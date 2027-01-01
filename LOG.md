@@ -149,3 +149,11 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: cousins may not have the panaxe, have health, and can die. A club, a fork and a hammer; beside the spores they get up again.
 - merlin: the version on the title, and remarks when nobody presses anything.
 - merlin: a guide with everything in it. `guide/index.html`, made from the game's own data. Writing it turned up several wrong texts.
+
+### Everybody else: 0.11.0
+- merlin: damage in colours with small icons, and who resists what. Plain has none; poison, fire, ice and spirit do. Numbers on every hit, "no use" when it does nothing, and the icon on the trap's button.
+- merlin: sorcerers, rangers with bows and crossbows, bombers, axe and knife throwers, summoners, necromancers, druids, golems, elementals, wolves, bears, ghosts. What is called up goes when its caller goes. Creatures do not want the hoard, they want Nilbog.
+- A bomb hurts everybody in its ring, and a bomber set alight goes off among his friends.
+- merlin: dwarves drop the red beard now. Spiders as helpers, in bobble hats. An icebox on the wall, because nothing did ice damage.
+- merlin: an animated goose, and music that is heavier: a riff through a broken amplifier over a techno beat, still made from arithmetic.
+- merlin chose kobolds for the looting party, and wants a grub that turns fallen heroes into bones, a forge, false hoards and mimics: next.

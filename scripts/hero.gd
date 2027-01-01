@@ -9,6 +9,8 @@ signal beaten(who: Hero)
 signal hit_nilbog(damage: float)
 signal snooped(who: Hero, room: String)
 signal cast(who: Hero)
+signal called(who: Hero)
+signal ached(n: float, kind: String, much: float)
 signal undressed(what: String, line: String)
 
 var data: Dictionary
@@ -23,8 +25,12 @@ var henrietta := false      # is he carrying her?
 var state := "in"           # in, out, beaten
 var cursed := 0.0           # traps hurt him twice as much
 var _fear := 0.0
-var _ail := 0.0
-var _ail_rate := 0.0
+var ails := {}              # kind of damage -> [so much a second, so many seconds, not shown yet]
+var caller: Hero            # who called him up: without that one he does not stay
+var bolts := 0
+var last := "plain"         # the kind of damage that hit him last
+var _call_wait := 3.0
+var _stays := 999.0
 var risen := false          # a cleric has put him back on his feet once
 var counted := false        # his pants are in the tally
 var look_for := 3.0
@@ -66,7 +72,8 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 	position = house.at(house.door_cell)
 	go(house.loot_at)
 	_burst = randf_range(2.0, d.burst_every)
-	doll = Figure.new() if d.has("figure") else Doll.new()
+	_stays = d.get("stays", 999.0)
+	doll = Beast.new() if d.has("beast") else Figure.new() if d.has("figure") else Doll.new()
 	add_child(doll)
 	doll.build(d.merged(lv))
 	doll.scale = Vector3.ONE * lv.size
@@ -94,6 +101,9 @@ func plan(rooms: Dictionary, curious: float) -> void:
 	_stops.clear()
 	if data.has("king"):
 		return
+	if data.has("hunts"):
+		_roam()
+		return
 	var way: int = randi() % maxi(1, house.routes.size())
 	var base: PackedVector3Array = house.path(position, house.loot_at) if way == 0 else house.routes[way]
 	var i := randi_range(3, 7)
@@ -114,7 +124,29 @@ func plan(rooms: Dictionary, curious: float) -> void:
 		_stops.insert(mini(best + 1, _stops.size()), [at, id])
 	_onward()
 
+## Beasts do not care for the hoard: they look for a goblin, and wander until they find one.
+func _roam() -> void:
+	var base: PackedVector3Array = house.path(house.at(house.door_cell), house.loot_at) if house.routes.size() < 2 or randf() < 0.3 else house.routes[randi_range(1, house.routes.size() - 1)]
+	go(base[randi_range(mini(4, base.size() - 1), base.size() - 1)])
+
+func _hunt(delta: float) -> void:
+	_stays -= delta
+	_look -= delta
+	if _stays <= 0.0 and state == "in":
+		state = "out"
+		go(house.at(house.door_cell))
+	elif state == "in" and _look <= 0.0 and nilbog and nilbog.seen() and position.distance_to(nilbog.position) < 8.0:
+		_look = 0.4
+		var c := house.cell(nilbog.position)
+		if house.grid.is_in_boundsv(c) and not house.grid.is_point_solid(c):
+			go(nilbog.position)
+
+var _look := 0.0
+
 func _onward() -> void:
+	if data.has("hunts"):
+		_roam()
+		return
 	go(house.loot_at if _stops.is_empty() else _stops[0][0])
 
 func go(to: Vector3) -> void:
@@ -188,9 +220,29 @@ func shove(by: float) -> void:
 	_rethink = true
 
 ## Burning or poisoned: so much health a second.
-func ail(rate: float, seconds: float) -> void:
-	_ail_rate = maxf(rate, _ail_rate if _ail > 0.0 else 0.0)
-	_ail = maxf(_ail, seconds)
+func ail(rate: float, seconds: float, kind := "poison") -> void:
+	var was: Array = ails.get(kind, [0.0, 0.0, 0.0])
+	ails[kind] = [maxf(rate, was[0]), maxf(seconds, was[1]), was[2]]
+
+func _suffer(delta: float) -> void:
+	for kind: String in ails.keys():
+		var a: Array = ails[kind]
+		var n: float = a[0] * minf(delta, a[1]) * soak(kind)
+		a[1] -= delta
+		a[2] += n
+		health -= n
+		last = kind
+		if a[2] >= 4.0 or a[1] <= 0.0:
+			ached.emit(a[2], kind, soak(kind))
+			a[2] = 0.0
+		if a[1] <= 0.0:
+			ails.erase(kind)
+	if health <= 0.0:
+		hurt(0.0, 0.0)
+
+## How much of a kind of damage gets through to him: 1 is all of it, 0 nothing, 2 twice.
+func soak(kind: String) -> float:
+	return float(data.get("resist", {}).get(kind, 1.0))
 
 ## Runs back the way he came for a while.
 func scare(seconds: float) -> void:
@@ -218,7 +270,7 @@ func _pace() -> float:
 func _begin(foe: Node3D) -> void:
 	if plays.is_empty():
 		plays = JSON.parse_string(FileAccess.get_file_as_string("res://data/attacks.json")).heroes
-	var play: Array = plays[data.get("figure", "fighter")]
+	var play: Array = plays[data.get("beast", data.get("figure", "fighter"))]
 	_blow = play[_turn % play.size()]
 	_turn += 1
 	_foe = foe
@@ -274,15 +326,22 @@ func flinch(seconds: float) -> void:
 	stun(seconds)
 	doll.hold(0.07)
 
-func hurt(damage: float, nerve: float, deadly := false) -> void:
+func hurt(damage: float, nerve: float, deadly := false, kind := "plain") -> void:
 	if not is_up():
 		return
+	var much := soak(kind)
+	if damage > 0.0:
+		last = kind
+	damage *= much
+	nerve *= much if data.has("beast") or much < 1.0 else 1.0
+	if damage + nerve >= 1.0 or much < 0.1:
+		ached.emit(damage + nerve, kind, much)
 	health -= damage
 	if data.has("king"):
 		health -= nerve * 0.5
 	else:
 		morale -= nerve
-	doll.scale = Vector3.ONE * level.size * (1.04 if data.has("figure") else 1.2)
+	doll.scale = Vector3.ONE * level.size * (1.2 if data.has("king") and not data.has("figure") else 1.04)
 	create_tween().tween_property(doll, "scale", Vector3.ONE * level.size, 0.2)
 	if data.has("king"):
 		var stages: Array = data.stages
@@ -299,7 +358,7 @@ func hurt(damage: float, nerve: float, deadly := false) -> void:
 		if _bag:
 			_bag.queue_free()
 			_bag = null
-		slain = deadly and health <= 0.0 and not data.has("king")
+		slain = deadly and health <= 0.0 and not data.has("king") or data.has("boneless")
 		if slain:
 			_fall()
 		else:
@@ -350,11 +409,15 @@ func _physics_process(delta: float) -> void:
 	_stun -= delta
 	cursed -= delta
 	_show_bars()
-	if _ail > 0.0 and is_up():
-		_ail -= delta
-		health -= _ail_rate * delta
-		if health <= 0.0:
-			hurt(0.0, 0.0)
+	if not ails.is_empty() and is_up():
+		_suffer(delta)
+	if data.has("calls") and is_up():
+		_call_wait -= delta
+		if _call_wait <= 0.0 and _stun <= 0.0 and _aim <= 0.0:
+			_call_wait = float(data.calls.every)
+			called.emit(self)
+	if data.has("hunts") and is_up() and _fear <= 0.0:
+		_hunt(delta)
 	if _fear > 0.0:
 		_fear -= delta
 		if _fear <= 0.0:
@@ -434,6 +497,8 @@ func _physics_process(delta: float) -> void:
 					_snoop = look_for
 				else:
 					_onward()
+			elif data.has("hunts") and state == "in":
+				_roam()
 			elif state == "in":
 				reached_loot.emit(self)
 			else:

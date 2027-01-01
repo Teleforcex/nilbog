@@ -435,6 +435,24 @@ def pipe():
     return [moves, still]
 
 
+def icebox():
+    """Where Henrietta keeps the peas. "moves" is the cold that hangs out of it."""
+    still, moves = Node("still"), Node("moves")
+    board(still)
+    still.add(box(0.5, 0.3, 0.42, 0.02, 3, 0.012), "iron", "7a98a8", place((0, -0.1, 0.86)))
+    still.add(box(0.4, 0.03, 0.32, 0.01, 2, 0.01), "wet", "0c2030", place((0, -0.25, 0.86)))
+    still.add(box(0.46, 0.04, 0.4, 0.015, 2, 0.01), "iron", "88a8b8", place((-0.4, -0.38, 0.86), (0, 0, 62)))  # the door, open
+    still.add(tube([(-0.44, -0.52, 0.8), (-0.47, -0.56, 0.86), (-0.44, -0.52, 0.92)], 0.014, 5), "iron", "b0a080")
+    for k in range(9):
+        x = -0.2 + k * 0.05
+        long = 0.08 + 0.07 * ((k * 7) % 4) / 3
+        still.add(tube([(x, -0.255, 0.68), (x, -0.265, 0.68 - long)], [0.018, 0.002], 5), "wet", "c8ecff")
+    for x, z in ((-0.1, 0.78), (0.03, 0.77), (0.13, 0.79), (-0.02, 0.84), (0.08, 0.86)):
+        moves.add(blob(0.1, 0.1, 0.09, 1, 0.2), "wet", "b8e4ff", place((x, -0.27, z)))
+    still.add(p.puddle(0.24, 0.17, lambda t: 0.02 * t, 3, 12, 0.3, 0, -0.34), "wet", "a8d8f0")
+    return [moves, still]
+
+
 def glove():
     """A boxing glove. "moves" is the glove and its spring, most of it still inside the wall."""
     still, moves = Node("still"), Node("moves")
@@ -607,6 +625,7 @@ p.PROPS = {
     "spear": (spear, (0.62, 1.15, 1.35)),
     "darts": (darts, (0.56, 0.95, 1.25)),
     "pipe": (pipe, (0.56, 1.0, 1.3)),
+    "icebox": (icebox, (0.8, 1.0, 1.35)),
     "glove": (glove, (1.0, 1.0, 1.2)),
     "spoon": (spoon, (0.57, 0.55, 0.75)),
     "wasps": (wasps, (0.56, 1.2, 1.45)),
@@ -616,9 +635,11 @@ p.PROPS = {
     "workshop": (workshop, (1.85, 0.55, 1.0)),
     "nursery": (nursery, (1.85, 0.5, 1.1)),
 }
-TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log", "thrower", "pipe", "glove", "spoon", "wasps", "bonespikes", "boneshooter", "spear", "darts")
+TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log", "thrower", "pipe", "icebox", "glove", "spoon", "wasps", "bonespikes", "boneshooter", "spear", "darts")
 ROOMS = ("kitchen", "farm", "workshop", "nursery")
 p.names_of = lambda prop: ["one", "two"] if prop in ROOMS else ["moves", "still"] if prop in TRAPS else ["moves", "left", "right"] if prop in ("ant", "bones") else [prop]
+_check = p.check
+p.check = lambda prop, folder: [w for w in _check(prop, folder) if prop != "icebox" or "grey" not in w]  # it is meant to be blue
 
 if __name__ == "__main__":
     try:

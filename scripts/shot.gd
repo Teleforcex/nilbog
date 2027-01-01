@@ -49,6 +49,9 @@ func _ready() -> void:
 			_bit("sphere", [0.05, 0.05, 0.07], [0, 0, 0.19], "70e040")
 			_bit("cone", [0.1, 0.12, 0.1], [0, 0, -0.1], "c03828")
 			_body.get_child(-1).rotation.x = PI / 2
+		"frost":
+			for i in 5:
+				_bit("sphere", [0.16, 0.14, 0.2], [cos(i * 2.4) * 0.12, sin(i * 1.9) * 0.1, sin(i * 3.1) * 0.14], ["c8ecff", "90d0f8"][i % 2])
 		"soup":
 			_bit("sphere", [0.36, 0.3, 0.36], [0, 0, 0], "7a9a30")
 	position = from

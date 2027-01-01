@@ -1,0 +1,26 @@
+{
+ "plain": {
+  "name": "Plain",
+  "color": "f4ecd8"
+ },
+ "poison": {
+  "name": "Poison",
+  "color": "78e048",
+  "does": "keeps hurting for a while"
+ },
+ "fire": {
+  "name": "Fire",
+  "color": "ff5a30",
+  "does": "burns, and sets off anything that stinks"
+ },
+ "ice": {
+  "name": "Ice",
+  "color": "6cc8ff",
+  "does": "slows whoever it touches"
+ },
+ "spirit": {
+  "name": "Spirit",
+  "color": "c890ff",
+  "does": "goes through armour, and hurts what is already dead"
+ }
+}

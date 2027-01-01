@@ -114,5 +114,22 @@
  "mender_broken": 3.2,
  "cousin_mends": 3.0,
  "idle_seconds": 18.0,
- "idle_again": 14.0
+ "idle_again": 14.0,
+ "bomb_size": 1.6,
+ "bomb_fuse": 0.55,
+ "chill": 0.6,
+ "chill_seconds": 1.5,
+ "venom_seconds": 3.0,
+ "spider": {
+  "name": "Cellar spider",
+  "prop": "spider",
+  "health": 30,
+  "speed": 3.0,
+  "power": 0.9,
+  "morale": 1.6,
+  "size": 1.0,
+  "kind": "poison",
+  "web": 0.45,
+  "web_seconds": 1.6
+ }
 }

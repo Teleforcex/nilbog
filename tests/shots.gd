@@ -238,6 +238,45 @@ func _run() -> void:
 			for i in 15:
 				await process_frame
 			main.trap_menu(main.traps[Vector2i(8, 3)])
+		if a[1] in ["throwers", "casters", "beasts", "elements"]:   # a new lot, and their kinds of damage
+			main.murphy.queue_free()
+			main.murphy = null
+			main.nilbog.steer = Vector2.ZERO
+			main.run.traps = []
+			main.run.hired = {"spider": 2} if a[1] == "beasts" else {}
+			main._clear()
+			main.phase = "raid"
+			main._parties = [[["fighter", "rookie"]]]
+			main._party_wait = 999.0
+			main.far_set = a[1] == "elements"
+			main.choose("")
+			main.scrap = 300
+			main.nilbog.position = Vector3(5.5, 0, 4.2)
+			main.nilbog.facing = Vector3(1, 0, 1).normalized()
+			main.settings.zoom = lerpf(main.NEAR, 1.0, 0.25)
+			var ids: Array = {"throwers": ["elf", "ranger", "axer", "knifer", "bomber", "dwarf"], "casters": ["sorcerer", "summoner", "necromancer", "druid", "beastcaller"],
+				"beasts": ["wolf", "bear", "ghost"], "elements": ["golem", "fire", "ice"]}[a[1]]
+			if a[1] == "beasts":
+				for k in main.helpers.size():
+					main.helpers[k].position = Vector3(4.6, 0, 5.1) + Vector3(1.9, 0, -1.9) * k
+			var all := []
+			for k in ids.size():
+				var who: Hero = main.enter(ids[k], "adventurer")
+				who.position = Vector3(6.3, 0, 5.0) + Vector3(0.7, 0, -0.7) * (k - (ids.size() - 1) / 2.0) * (1.15 if ids.size() > 4 else 1.9)   # across the screen
+				who.doll.rotation.y = PI / 4
+				who.stun(9.0)
+				who._call_wait = 99.0
+				all.append(who)
+			for i in 24:
+				if i == 17:
+					for who: Hero in all:
+						var play: Array = Hero.plays.get(who.data.get("beast", who.data.get("figure")), []) if not Hero.plays.is_empty() else JSON.parse_string(FileAccess.get_file_as_string("res://data/attacks.json")).heroes[who.data.get("beast", who.data.get("figure"))]
+						who.doll.attack(play[0][0], play[0][1], play[0][1] + 0.4)
+				if i == 21:
+					var kinds := ["fire", "ice", "poison", "spirit", "plain"]
+					for k in all.size():
+						main.show_hit(7.0 + 3 * k, kinds[k % 5], 1.0, all[k].position)
+				await process_frame
 		if a[1] in ["walls", "walls2"]:
 			main.murphy.queue_free()
 			main.murphy = null

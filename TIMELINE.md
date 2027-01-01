@@ -3,6 +3,61 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## Everybody else
+*2027-01-01 14:53, 0.11.0*
+
+Eighteen new intruders, five kinds of damage with their own colours and icons, spiders, an icebox, and metal techno.
+
+![The title](media/2027-01-01/0.11.0-1453-title.jpg)
+
+![Nilbog draws his own house](media/2027-01-01/0.11.0-1453-map2.jpg)
+
+![Elf, ranger, axe and knife throwers, a bomb tosser and a dwarf](media/2027-01-01/0.11.0-1453-throwers.jpg)
+
+![Sorcerer, summoner, necromancer, druid and beast caller](media/2027-01-01/0.11.0-1453-casters.jpg)
+
+![Wolf, bear and ghost, against two cellar spiders](media/2027-01-01/0.11.0-1453-beasts.jpg)
+
+![A golem, fire and ice. Trap buttons show their kind of damage](media/2027-01-01/0.11.0-1453-elements.jpg)
+
+![Blows with weight: drawn back, landing, following through](media/2027-01-01/0.11.0-1453-swings.jpg)
+
+![Healing spores in front of the farm, a cousin with a club, and a mender](media/2027-01-01/0.11.0-1453-spores.jpg)
+
+![Spear gun and dart pipe](media/2027-01-01/0.11.0-1453-walltraps.jpg)
+
+![Nilbog's things: rarities, sets, and what would change](media/2027-01-01/0.11.0-1453-bag.jpg)
+
+![The bone armour, earned by raising five of every kind](media/2027-01-01/0.11.0-1453-bonearmour.jpg)
+
+![Undead of every kind, bone spikes and a bone shooter](media/2027-01-01/0.11.0-1453-undead.jpg)
+
+![The Mythical Panaxe](media/2027-01-01/0.11.0-1453-pan5.jpg)
+
+![Night 5, played by the bot](media/2027-01-01/0.11.0-1453-n5.jpg)
+
+![Traps](media/2027-01-01/0.11.0-1453-gas.jpg)
+
+![Traps on the walls, and a spoon that throws over them](media/2027-01-01/0.11.0-1453-walls.jpg)
+
+![Heroes look around in the rooms](media/2027-01-01/0.11.0-1453-snoop.jpg)
+
+![The hoard has grown, and the eggs pile up](media/2027-01-01/0.11.0-1453-hoard3.jpg)
+
+![Bone minions](media/2027-01-01/0.11.0-1453-bones.jpg)
+
+![Two traps on one square](media/2027-01-01/0.11.0-1453-combine.jpg)
+
+![Nilbog hides in the sack, a cousin guards the hall](media/2027-01-01/0.11.0-1453-sack.jpg)
+
+![What he is made of](media/2027-01-01/0.11.0-1453-stats.jpg)
+
+![Helpers, paid in golden eggs](media/2027-01-01/0.11.0-1453-helpers.jpg)
+
+![The rooms Nilbog dug](media/2027-01-01/0.11.0-1453-rooms.jpg)
+
+![The king](media/2027-01-01/0.11.0-1453-king.jpg)
+
 ## Blows with weight
 *2027-01-01 14:32, 0.10.0*
 

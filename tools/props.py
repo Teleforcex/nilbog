@@ -1179,6 +1179,7 @@ def marbles():
 
 def goose():
     still, moves = Node("still"), Node("moves")
+    wings = {-1: Node("left"), 1: Node("right")}
     dirty = ("d3cbb9", "bdb4a1", "9b917e", "857b6a")
 
     def down(p):
@@ -1278,7 +1279,7 @@ def goose():
                 (s * 0.30, -0.03, 0.64),
             )
         ]
-        moves.add(
+        wings[s].add(
             tube(arm, [(0.05, 0.05), (0.036, 0.03), (0.02, 0.016)], 7),
             "plume",
             "c4bba8",
@@ -1312,7 +1313,7 @@ def goose():
                 length = min(length, room)
                 up = Vector((-s * 0.75, -0.25, 0.65))
                 tone = dirty[(3, 1, 0)[row]] if k % 3 else dirty[(2, 2, 1)[row]]
-                moves.add(
+                wings[s].add(
                     blade(length, wide, -0.03 * size, 3, 0.3),
                     "plume",
                     lambda p, tone=tone, n=length: mix(
@@ -1452,7 +1453,7 @@ def goose():
                 (random.uniform(-1, 1), random.uniform(-1, 1), 0),
             ),
         )
-    return [still, moves]
+    return [still, moves, wings[-1], wings[1]]
 
 
 def cauldron():
@@ -2300,6 +2301,8 @@ PROPS = {
 def names_of(prop):
     if prop in ("henrietta", "pan"):
         return [prop]
+    if prop == "goose":
+        return ["moves", "still", "left", "right"]
     return [f"heap{i}" for i in range(6)] if prop == "hoard" else ["moves", "still"]
 
 

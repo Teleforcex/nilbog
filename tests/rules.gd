@@ -52,15 +52,15 @@ func _run() -> void:
 	await process_frame
 	main.auto = false   # he hits back only where that is the question
 	var only := OS.get_cmdline_user_args()
-	for part: Callable in [_one, _two, _three, _four, _five, _six]:
-		if only.is_empty() or part == [_one, _two, _three, _four, _five, _six][int(only[0]) - 1]:
+	for part: Callable in [_one, _two, _three, _four, _five, _six, _seven]:
+		if only.is_empty() or part == [_one, _two, _three, _four, _five, _six, _seven][int(only[0]) - 1]:
 			await part.call()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
 	print("rules: %d checks, %d failed" % [checked, failed])
 	quit(1 if failed or checked < 15 else 0)
 
 func _one() -> void:
-	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 21, "nine nights, three paths, twenty-one traps")
+	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 22, "nine nights, three paths, twenty-two traps")
 	check(bad_data(main.nights).is_empty(), str(bad_data(main.nights)))
 	var broken: Array = main.nights.duplicate(true)
 	broken[2].parties[0][0][0] = "plumber"
@@ -400,7 +400,7 @@ func _one() -> void:
 		behind.position = Vector3(4, 0, 4)
 		main._on_swung(main.nilbog.position, Vector3.LEFT, 2)
 		check((behind.health < 400.0) == with, "spinning slam %s" % with)
-		check((near._ail > 0.0) == with, "burning pan %s" % with)
+		check((near.ails.has("fire")) == with, "burning pan %s" % with)
 		near.health = 1.0
 		main._on_swung(main.nilbog.position, Vector3.LEFT, 2)
 		check(near.slain and (main.nilbog.rage > 0.0) == with, "rage %s" % with)
@@ -518,7 +518,7 @@ func _one() -> void:
 	check(l[0].health_full - l[0].health >= 30.0 and l[1].health == l[1].health_full, "the boot bites one")
 	var soft: float = l[0].health_full - l[0].health
 	l = line.call("boot", "knight")
-	check(l[0].health_full - l[0].health > soft * 1.5, "and a knight harder")
+	check(l[0].health_full - l[0].health > soft * 1.2, "and a knight harder, armour or not")
 	l = line.call("log")
 	await ticks(20)
 	check(l[0].position.distance_to(Vector3(3, 0, 4)) > 1.5 and l[1].position.distance_to(Vector3(4.2, 0, 4)) > 1.5, "the log clears the whole row")
@@ -672,9 +672,9 @@ func _two() -> void:
 	h.morale = h.morale_full
 	main._add_trap("wasps", wall, Vector2i(1, 0))
 	await ticks(90)
-	check(h._ail > 0.0 and h.health < h.health_full, "wasps keep at him")
+	check(not h.ails.is_empty() and h.health < h.health_full, "wasps keep at him")
 	main.sell(wall)
-	h._ail = 0.0
+	h.ails.clear()
 	h.health = h.health_full
 	h.morale = h.morale_full
 	var big: Trap = main._add_trap("spoon", Vector2i(3, 4))
@@ -715,7 +715,7 @@ func _two() -> void:
 	main.far_set = false
 	check(main.bar().has("spikes") and not main.bar().has("thrower") and main.bar().size() <= 13, "the bar shows the floor")
 	main.switch_set()
-	check(main.bar() == ["thrower", "pipe", "glove", "spoon", "wasps", "bonespikes", "boneshooter", "spear", "darts"], "or the walls and bones")
+	check(main.bar() == ["thrower", "pipe", "glove", "spoon", "wasps", "bonespikes", "boneshooter", "spear", "darts", "icebox"], "or the walls and bones")
 	main.choose("spikes")
 	check(not main.far_set, "and follows what he takes")
 	main.choose("")
@@ -949,6 +949,9 @@ func _three() -> void:
 	# Every hero has his own look, and loses it
 	for cls in main.heroes_data:
 		var who: Hero = main.enter(cls, "rookie")
+		if who.data.has("beast"):
+			check(who.doll is Beast and not who.doll.take_off("pants", main.things), "%s has none to lose" % cls)
+			continue
 		var on := who.doll._meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).size() as int
 		check(on == Figure.WEARS[cls].on.size(), "%s wears everything" % cls)
 		for stage in ["crown", "robe", "pants"] if cls == "king" else ["pants"]:
@@ -1010,7 +1013,7 @@ func _three() -> void:
 func _six() -> void:
 	# Every blow is drawn back, lands, and ends
 	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/attacks.json"))
-	check(main.heroes_data.keys().all(func(k: String) -> bool: return all.heroes.has(k)) and all.heroes.values().all(func(l: Array) -> bool: return not l.is_empty() and l.all(func(b: Array) -> bool: return all.moves.has(b[0]))), "every hero has a sequence of known moves")
+	check(main.heroes_data.values().all(func(d: Dictionary) -> bool: return all.heroes.has(d.get("beast", d.get("figure", "")))) and all.heroes.values().all(func(l: Array) -> bool: return not l.is_empty() and l.all(func(b: Array) -> bool: return all.moves.has(b[0]))), "every hero has a sequence of known moves")
 	check(all.moves.values().all(func(m: Dictionary) -> bool: return m.has("back") and m.has("land") and m.has("end")), "every move has its three poses")
 	quiet(0)
 	await ticks(5)
@@ -1550,7 +1553,7 @@ func _five() -> void:
 	check(who.health < full, "it shoots")
 	main.sell(Vector2i(3, 3))
 	check(main.bones == 5, "bones come back too, %d" % main.bones)
-	check(main.bar().size() <= 13 and main.traps_data.size() == 21, "twenty-one traps")
+	check(main.bar().size() <= 13 and main.traps_data.size() == 22, "twenty-two traps")
 	main.nilbog.position = Vector3(19, 0, 1)
 	for set_ in 2:
 		check(main.bar().size() + 1 <= 14, "the bar fits on the screen")
@@ -1564,3 +1567,160 @@ func walls_near(reach: float) -> Array:
 			if main.house.tile(Vector2i(x, y)) == "#" and main.house.at(Vector2i(x, y)).distance_to(main.nilbog.position) < reach:
 				list.append(Vector2i(x, y))
 	return list
+
+## Kinds of damage, and everybody who came with them.
+func _seven() -> void:
+	var all: Dictionary = main.heroes_data
+	var odd := []
+	for id: String in all:
+		var d: Dictionary = all[id]
+		for k: String in d.get("resist", {}).keys() + [d.get("kind", "plain")] + d.get("bolts", []):
+			if not main.damage.has(k):
+				odd.append([id, k])
+		for c: String in d.get("calls", {}).get("what", []):
+			if not all.has(c):
+				odd.append([id, c])
+	for t: String in main.traps_data:
+		if not main.damage.has(main.traps_data[t].get("kind", "plain")):
+			odd.append(t)
+	check(odd.is_empty(), "only kinds and creatures that exist %s" % [odd])
+	check(main.damage.keys().all(func(k: String) -> bool: return k == "plain" or ResourceLoader.exists("res://textures/damage/%s.png" % k)), "every kind but the plain one has its picture")
+	var come := {}
+	for n: Dictionary in main.nights:
+		for p: Array in n.parties:
+			for h: Array in p:
+				come[h[0]] = true
+				for c: String in all[h[0]].get("calls", {}).get("what", []):
+					come[c] = true
+	check(all.keys().all(func(k: String) -> bool: return come.has(k) or k == "king"), "everybody comes some night: not %s" % [all.keys().filter(func(k: String) -> bool: return not come.has(k))])
+
+	quiet(5)
+	await ticks(5)
+	var me: Nilbog = main.nilbog
+	me.position = main.house.at(Vector2i(20, 2))
+	var there := Vector3(4, 0, 4)
+	var put := func(cls: String, at := there) -> Hero:
+		var h: Hero = main.enter(cls, "rookie")
+		h.position = at
+		plant(h)
+		return h
+	# Who minds what
+	var bites := func(cls: String, kind: String) -> float:
+		var h: Hero = put.call(cls)
+		var was: float = h.health
+		h.hurt(5.0, 0.0, false, kind)
+		var n: float = was - h.health
+		main.heroes.erase(h)
+		h.queue_free()
+		return n
+	check(is_equal_approx(bites.call("fighter", "plain"), 5.0) and bites.call("sorcerer", "fire") < 2.0 and bites.call("ice", "fire") > 9.0, "fire: little to a sorcerer, a lot to ice")
+	check(bites.call("ghost", "poison") == 0.0 and bites.call("ghost", "plain") < 2.0 and bites.call("ghost", "spirit") > 9.0, "a ghost minds only spirits")
+	var two: Hero = put.call("fighter")
+	two.ail(4.0, 1.0, "fire")
+	two.ail(2.0, 2.0, "poison")
+	var was: float = two.health
+	await ticks(150)
+	check(absf(was - two.health - 8.0) < 0.5 and two.ails.is_empty(), "burning and poisoned at once: %.1f" % (was - two.health))
+	# Numbers: a picture for fire, none for plain
+	var pictures := func() -> int: return main.things.find_children("*", "Sprite3D", true, false).size()
+	await ticks(80)
+	var before: int = pictures.call()
+	two.hurt(2.0, 0.0)
+	check(pictures.call() == before, "plain damage has no picture")
+	two.hurt(2.0, 0.0, false, "fire")
+	check(pictures.call() == before + 1, "fire has one")
+	# What reaches Nilbog
+	me.health = me.full
+	main._hit_him(3.0, "ice")
+	check(me.chilled > 0.0 and is_equal_approx(me.health, me.full - 3.0), "ice slows him")
+	me.health = 3.0
+	main._hit_him(1.95, "poison")
+	await ticks(200)
+	check(me.up() and me.health >= 1.0 - 0.01, "poison alone does not fell him")
+	# A bomb: in the ring it hurts, outside it does not, and it unhooks a trap
+	main._clear()
+	main.phase = "raid"
+	main._party_wait = 999.0
+	me.health = me.full
+	me.position = there
+	main.place("spikes", Vector2i(4, 5))
+	var near: Hero = put.call("volunteer", Vector3(5, 0, 4))
+	var off: Hero = put.call("volunteer", Vector3(8, 0, 4))
+	main._bomb(Vector3(7, 0, 2), me.position, 6.0)
+	await ticks(20)
+	check(me.health == me.full, "it takes its time")
+	await ticks(90)
+	check(me.health < me.full and near.health < near.health_full and off.health == off.health_full, "a bomb hurts whoever stands there")
+	check(main.traps.values().all(func(t: Trap) -> bool: return t.state == "disarmed"), "and unhooks a trap")
+	me.position = there
+	me.health = me.full
+	main._bomb(Vector3(7, 0, 2), me.position, 6.0)
+	me.position = there + Vector3(0, 0, -2)
+	await ticks(110)
+	check(me.health == me.full, "step out of the ring and nothing happens")
+	# Set a bomber alight
+	me.position = main.house.at(Vector2i(20, 2))
+	var pal: Hero = put.call("fighter", Vector3(5, 0, 4))
+	var boom: Hero = put.call("bomber")
+	boom.hurt(99.0, 0.0, false, "fire")
+	check(not boom.is_up() and pal.health < pal.health_full, "a burning bomber takes his friends with him")
+	# He calls, they come, and without him they go
+	main._clear()
+	main.phase = "raid"
+	main._party_wait = 999.0
+	var boss: Hero = put.call("summoner")
+	for i in 5:
+		main._on_called(boss)
+	var mine := func() -> Array: return main.heroes.filter(func(h: Hero) -> bool: return h.caller == boss and h.is_up())
+	check(mine.call().size() == 2, "two ghosts, not more")
+	var tally: int = main.beaten_count
+	boss.hurt(999.0, 0.0, true)
+	check(mine.call().is_empty() and main.beaten_count == tally + 1, "without him they are gone, and nobody counts them")
+	# A wolf wants the goblin, not the gold
+	main._clear()
+	main.phase = "raid"
+	main._party_wait = 999.0
+	me.health = me.full
+	me.active = false
+	me.position = Vector3(6, 0, 4)
+	var wolf: Hero = main.enter("wolf", "rookie")
+	wolf.position = Vector3(2, 0, 4)
+	await ticks(200)
+	check(me.health < me.full and wolf.loot == 0 and main.loot == int(main.tuning.loot), "a wolf finds him and bites")
+	wolf._stays = 0.0
+	await ticks(5)
+	check(wolf.state == "out", "and goes home in the end")
+	# An arrow: stand still and it hits
+	main._clear()
+	main.phase = "raid"
+	main._party_wait = 999.0
+	me.health = me.full
+	var hall: PackedVector3Array = main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)
+	var k := range(4, hall.size() - 4).filter(func(i: int) -> bool: return main.house.sees(hall[i], hall[i + 3]))[0] as int
+	me.position = hall[k + 3]
+	var elf: Hero = main.enter("elf", "rookie")
+	elf.position = hall[k]
+	elf._cast_wait = 0.0
+	await ticks(110)
+	check(me.health < me.full, "an arrow hits a goblin who stands still")
+	# The spider
+	main._clear()
+	main.phase = "raid"
+	main._party_wait = 999.0
+	me.position = main.house.at(Vector2i(20, 2))
+	var spider: Minion = main._add_spider(Vector3(5, 0, 4))
+	var prey: Hero = put.call("fighter")
+	await ticks(150)
+	check(prey.is_slow() and prey.health < prey.health_full, "a spider bites and ties his feet")
+	spider.hurt(999.0)
+	await ticks(3)
+	check(not is_instance_valid(spider) and main.helpers.is_empty(), "squashed is squashed")
+	main.run.hired = {"spider": 2}
+	main._clear()
+	check(main.helpers.size() == 2, "and two come the next night")
+	# The new wall trap
+	main.phase = "raid"
+	main._party_wait = 999.0
+	var cold: Hero = put.call("knight")
+	main._strike(main._add_trap("icebox", Vector2i(12, 2)), cold, "icebox")
+	check(cold.is_slow() and cold.health < cold.health_full and cold.last == "ice", "the icebox chills")

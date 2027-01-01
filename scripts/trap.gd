@@ -23,6 +23,7 @@ var _swing := 9.0         # seconds since the log came down
 var _lid := 0.0
 var _moves := Node3D.new()
 var _still := Node3D.new()
+var _wings: Array[Node3D] = []
 var _flag := Node3D.new()
 var _marks := Node3D.new()
 
@@ -37,6 +38,12 @@ func setup(k: String, d: Dictionary, at: Vector2i) -> void:
 		var n := model.find_child(part[0], true, false)
 		n.owner = null
 		n.reparent(part[1], false)
+	for side in ["left", "right"]:   # only the goose has wings
+		var w := model.find_child(side, true, false)
+		if w:
+			w.owner = null
+			w.reparent(_moves, false)
+			_wings.append(w)
 	model.free()
 	_part("box", [0.5, 0.06, 0.08], [0, 0.5, 0], "f0c040", _flag, 45.0)
 	_part("box", [0.5, 0.06, 0.08], [0, 0.5, 0], "f0c040", _flag, -45.0)
@@ -136,6 +143,21 @@ func _physics_process(delta: float) -> void:
 			_swing += delta
 			_lid = lerpf(_lid, 1.5 if _swing < 0.4 else 0.0, minf(1.0, delta * (26.0 if _swing < 0.4 else 1.5)))
 			_about(Vector3(0, 0.3, 0.1), _lid, 0.0)
+		"goose":   # shifts from foot to foot, then goes for them with everything she has
+			_swing += delta
+			var now := Time.get_ticks_msec() * 0.001 + cell.x
+			var mad := _swing < 1.1
+			var calm := 1.0 if ready_to_go() else 0.45   # afterwards she sits
+			_lid = lerpf(_lid, 1.0 if mad else 0.0, minf(1.0, delta * (18.0 if mad else 3.0)))
+			for i in _wings.size():
+				var s := -1.0 if i == 0 else 1.0
+				var beat := sin(_swing * 34.0) * 0.9 if mad else 0.12 * sin(now * 1.7) + (0.5 if fmod(now, 7.0) < 0.5 else 0.0) * absf(sin(now * 20.0)) - 0.25 * float(calm < 1.0)
+				var hinge := Vector3(s * 0.09, 0.43, 0.0)
+				var turn := Basis(Vector3.BACK, s * beat)
+				_wings[i].transform = Transform3D(turn, hinge - turn * hinge)
+			_moves.rotation = Vector3(0.35 * _lid * sin(_swing * 17.0) + 0.05 * sin(now * 2.3), 0.3 * sin(now * 0.9) * (1.0 - _lid) + _lid * sin(_swing * 9.0) * 0.8, 0.07 * sin(now * 2.9))
+			_moves.position = Vector3(0, 0.22 * _lid * absf(sin(_swing * 12.0)), 0.3 * _lid * sin(_swing * 9.0))
+			_moves.scale.y = lerpf(_moves.scale.y, calm, minf(1.0, delta * 5.0))
 		"wasps":
 			_moves.rotation.z = sin(Time.get_ticks_msec() * 0.006) * (0.05 if ready_to_go() else 0.25)
 		"boot":   # jaws up

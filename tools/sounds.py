@@ -142,106 +142,112 @@ def hz(n):
     return 440 * 2 ** ((NOTE[n[:-1]] + 12 * (int(n[-1]) + 1) - 69) / 12)
 
 
-def music(name, chords, tune, beat):
-    """A crooked waltz: bass, two plucks, and a tune on top. Loops: tails wrap round to the start."""
-    n = int(R * beat * 3 * len(chords))
+def saw(f, s):
+    """Two saws a hair apart."""
+    k = t(s)
+    return sum(2 * ((f * d * k) % 1) - 1 for d in (0.997, 1.004))
+
+
+def guitar(f, s, mute=False):
+    """A power chord through an amplifier that is too small for it. Muted: the chug."""
+    x = saw(f, s) + 0.8 * saw(f * 1.5, s) + 0.6 * saw(f * 2, s)
+    x = env(x, 0.002, 16 if mute else 2.2)
+    x = np.tanh(x * (3.2 if mute else 4.0))
+    return low(low(x, 7), 5)
+
+
+def kick(s=0.28):
+    k = t(s)
+    return np.tanh(2.2 * np.sin(2 * np.pi * (48 * k + 9 * (1 - np.exp(-k * 34)))) * np.exp(-k * 11))
+
+
+def snare(s=0.2):
+    k = t(s)
+    return rng.normal(0, 0.5, len(k)) * np.exp(-k * 20) + 0.6 * np.sin(2 * np.pi * 185 * k) * np.exp(-k * 26)
+
+
+def hat(s=0.05, d=70):
+    k = t(s)
+    x = rng.normal(0, 0.5, len(k))
+    return (x - low(x, 5)) * np.exp(-k * d)
+
+
+def acid(f, s, open_):
+    """The techno half: a square with a filter that opens."""
+    x = np.sign(np.sin(2 * np.pi * f * t(s)))
+    return env(np.tanh(1.6 * low(x, max(2, int(26 - 22 * open_)))), 0.003, 7)
+
+
+def lead(f, s):
+    k = t(s)
+    x = np.sin(2 * np.pi * f * k + 0.25 * np.sin(2 * np.pi * 5.5 * k) * np.minimum(1, k * 4))
+    return env(np.tanh(2.5 * (x + 0.4 * np.sign(x))), 0.01, 1.6)
+
+
+def metal(name, bpm, riffs, tune, order, heavy=1.0):
+    """Sixteen steps to a bar. riffs: {letter: (root of each step, or . for nothing, - for a chug on the last root)}."""
+    st = 60 / bpm / 4
+    n = int(R * st * 16 * len(order))
     buf = np.zeros(n + 3 * R)
-    for bar, (root, *rest) in enumerate(chords):
-        s = bar * 3 * beat
-        at(buf, tone(hz(root), 1.2, 3, (1, 0.5, 0.15)) * 0.9, s)
-        for b2 in (1, 2):
-            for r in rest:
-                at(buf, tone(hz(r), 0.35, 10, (1, 0.3)) * 0.28, s + b2 * beat)
-    for when, note, long in tune:
-        if note:
-            at(
-                buf,
-                tone(hz(note), long * beat + 0.5, 2.6, (1, 0.12, 0.3, 0.05)) * 0.5,
-                when * beat,
-            )
+    roots = {"e": "E2", "f": "F2", "g": "G2", "a": "A2", "b": "A#2", "c": "C3", "d": "D3"}
+    for bar, part in enumerate(order):
+        steps, beat, sing = riffs[part]
+        s0 = bar * 16 * st
+        last = "e"
+        for i, c in enumerate(steps):
+            s = s0 + i * st
+            if c in roots:
+                last = c
+                rest = len(steps[i + 1 :]) - len(steps[i + 1 :].lstrip("_"))
+                at(buf, guitar(hz(roots[c]), (1 + rest) * st + 0.08) * 0.33 * heavy, s)
+            elif c == "-":
+                at(buf, guitar(hz(roots[last]), st * 1.6, True) * 0.3 * heavy, s)
+            if beat in "xX":
+                at(buf, acid(hz(roots[last]) * (2 if i % 4 == 2 else 1), st * 0.95, 0.5 + 0.5 * np.sin(bar * 0.8 + i * 0.4)) * 0.16, s)
+                at(buf, hat() * (0.3 if i % 4 == 2 else 0.12), s)
+            if beat == "X" and i % 4 == 0 or beat == "x" and i in (0, 8) or beat == "D" and (i % 2 == 0 or i % 8 in (5, 7)):
+                at(buf, kick() * 0.75, s)
+            if beat != "." and i in (4, 12) or beat == "D" and i == 14:
+                at(buf, snare() * 0.5, s)
+        if sing:
+            for when, note, long in tune[sing]:
+                for late, loud in ((0, 0.16), (3 * st, 0.06)):
+                    at(buf, lead(hz(note), long * st + 0.25) * loud, s0 + when * st + late)
     buf[: 3 * R] += buf[n : n + 3 * R]
-    save(name, buf[:n], 0.5)
+    save(name, np.tanh(buf[:n] * 0.9), 0.55)
 
 
-ch = [
-    ("A2", "E4", "C4"),
-    ("E2", "D4", "G#3"),
-    ("A2", "E4", "C4"),
-    ("D2", "F4", "A3"),
-    ("A2", "E4", "C4"),
-    ("B2", "D4", "F4"),
-    ("E2", "D4", "G#3"),
-    ("A2", "C4", "E4"),
-]
-tu = [
-    (0, "A4", 2),
-    (2, "C5", 1),
-    (3, "B4", 2),
-    (5, "G#4", 1),
-    (6, "A4", 1),
-    (7, "E5", 1),
-    (8, "D#5", 1),
-    (9, "D5", 3),
-    (12, "C5", 2),
-    (14, "A4", 1),
-    (15, "D5", 1),
-    (16, "C5", 1),
-    (17, "B4", 1),
-    (18, "G#4", 2),
-    (20, "B4", 1),
-    (21, "A4", 3),
-]
-tu2 = [
-    (24 + a, n, long)
-    for a, n, long in [
-        (0, "E5", 1),
-        (1, "E5", 1),
-        (2, "D#5", 1),
-        (3, "E5", 2),
-        (5, "B4", 1),
-        (6, "C5", 1),
-        (7, "B4", 1),
-        (8, "A4", 1),
-        (9, "F4", 3),
-        (12, "E4", 2),
-        (14, "A4", 1),
-        (15, "B4", 1),
-        (16, "D5", 1),
-        (17, "F5", 1),
-        (18, "E5", 2),
-        (20, "G#4", 1),
-        (21, "A4", 3),
-    ]
-]
-music("night", ch * 2, tu + tu2, 0.42)
-music(
+TUNE = {
+    1: [(0, "E4", 3), (3, "G4", 3), (6, "F4", 2), (8, "E4", 4), (12, "A#4", 2), (14, "A4", 2), (16, "G4", 3), (19, "F4", 3), (22, "E4", 2), (24, "D4", 4), (28, "E4", 4)],
+    2: [(0, "B4", 3), (3, "C5", 3), (6, "B4", 2), (8, "G4", 4), (12, "F4", 2), (14, "G4", 2), (16, "E4", 6), (22, "F4", 2), (24, "E4", 8)],
+}
+metal(
+    "night",
+    138,
+    {
+        "a": ("e--e--f-e--e--g-", "X", 0),
+        "b": ("e--e--f-g_f_e_d_", "X", 0),
+        "A": ("e--e--f-e--e--g-", "X", 1),
+        "B": ("e--e--f-g_f_e_d_", "X", 2),
+        "n": ("c___b___a___g_f_", "D", 0),
+        "m": ("e---e---f---b_a_", "D", 0),
+        "t": ("................", "X", 0),
+        "s": ("e_______________", "x", 0),
+    },
+    TUNE,
+    "ababAbBbmnmnAbBbttabmnms",
+)
+metal(
     "home",
-    [
-        ("C3", "E4", "G4"),
-        ("G2", "D4", "B3"),
-        ("A2", "C4", "E4"),
-        ("F2", "C4", "A3"),
-        ("C3", "E4", "G4"),
-        ("F2", "A3", "C4"),
-        ("G2", "B3", "F4"),
-        ("C3", "E4", "G4"),
-    ],
-    [
-        (0, "G4", 2),
-        (2, "E5", 1),
-        (3, "D5", 3),
-        (6, "C5", 2),
-        (8, "B4", 1),
-        (9, "A4", 3),
-        (12, "G4", 1),
-        (13, "C5", 1),
-        (14, "E5", 1),
-        (15, "F5", 2),
-        (17, "A5", 1),
-        (18, "G5", 1),
-        (19, "D5", 2),
-        (21, "C5", 3),
-    ],
-    0.6,
+    84,
+    {
+        "s": ("e_______f___e___", ".", 0),
+        "d": ("e_____--g___f___", "x", 0),
+        "S": ("e_____--g___f___", "x", 1),
+        "T": ("c_____--b___a_g_", "x", 2),
+    },
+    TUNE,
+    "ssSdTdSdTdds",
+    0.8,
 )
 print(len(os.listdir(OUT)), "files")

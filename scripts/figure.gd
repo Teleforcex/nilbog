@@ -15,8 +15,21 @@ const WEARS := {
 	"cleric": {"kind": "women", "on": ["light_armor_3", "light_boots", "light_gloves_3", "head_2", "hair_2", "mitre", "stole"], "tint": {"light_armor": "!d8ccb0", "light_boots": "e8dcc0", "light_gloves": "e8dcc0"}},
 	"knight": {"kind": "men", "on": ["heavy_armor", "heavy_boots", "heavy_gloves", "heavy_helmet", "head_default", "plume", "knight", "cape"], "tint": {"heavy": "f0b850", "cape": "b02838"}},
 	"volunteer": {"kind": "men", "on": ["light_armor_2", "light_boots_2", "hands_default", "head_3", "hair_4", "straw", "scarf"], "tint": {}},
+	"dwarf": {"kind": "men", "wide": 1.3, "on": ["heavy_armor", "heavy_boots", "heavy_gloves", "head_4", "beard"], "tint": {"heavy": "9a8468", "beard": "9a3a14"}, "extra": "cap"},
+	"elf": {"kind": "women", "wide": 0.92, "on": ["medium_armor", "medium_boots", "medium_gloves", "head_default", "hair_3"], "tint": {"medium": "88c060", "hair": "!c0a050"}, "extra": "ears"},
+	"bomber": {"kind": "men", "on": ["light_armor_2", "light_boots_2", "heavy_gloves", "head_5", "scarf"], "tint": {"light_armor": "c87840", "scarf": "e03020"}, "extra": "goggles"},
+	"sorcerer": {"kind": "men", "on": ["light_armor_4", "light_boots", "light_gloves", "head_4", "hair_2"], "tint": {"light": "ff6038", "hair": "301010"}, "extra": "horns"},
+	"summoner": {"kind": "men", "on": ["light_armor_4", "light_boots", "light_gloves", "light_helmet", "head_3", "beard"], "tint": {"light": "6a4a90", "beard": "201828"}, "extra": "skull"},
+	"ranger": {"kind": "men", "on": ["light_armor_2", "light_boots_2", "light_gloves", "head_4", "hair_4", "cape"], "tint": {"light": "8a7a50", "cape": "3a4a2a", "hair": "5a3a20"}},
+	"axer": {"kind": "men", "wide": 1.15, "on": ["body_default", "undies", "heavy_boots", "heavy_gloves", "head_6", "hair_4", "beard"], "tint": {"heavy": "8a6a4c", "beard": "9a7838", "hair": "c8a050", "undies": "5a3c24"}, "extra": "bullhorns"},
+	"knifer": {"kind": "women", "on": ["light_armor_3", "medium_boots", "medium_gloves", "head_default", "hair_2"], "tint": {"light": "d04868", "medium": "805068", "hair": "241420"}},
+	"necromancer": {"kind": "men", "on": ["light_armor_4", "light_boots", "light_gloves", "light_helmet", "head_5"], "tint": {"light": "486858"}, "extra": "skull"},
+	"druid": {"kind": "men", "on": ["light_armor_4", "light_boots_2", "hands_default", "head_6", "hair_4", "beard"], "tint": {"light_armor": "78a048", "beard": "6a5230", "hair": "6a5230"}, "extra": "antlers"},
+	"beastcaller": {"kind": "women", "on": ["light_armor_3", "light_boots", "light_gloves_3", "head_2", "hair_2", "cape"], "tint": {"light": "a07848", "cape": "4a3420", "hair": "8a3a1c"}, "extra": "antlers"},
 	"king": {"kind": "men", "on": ["hands_default", "feet_default", "head_5", "hair_2", "kingcrown", "kingrobe", "kingbeard"], "tint": {}},
 }
+## Not two of them come in the same things.
+const SHADES := {"fighter": ["b8ad9e", "8c98a4", "b08a60", "70685e"], "rogue": ["d4bcf4", "a0b8c8", "c89090", "8c9a78"], "volunteer": ["ffffff", "c8a888", "a8b898", "98a0b8"], "dwarf": ["9a8468", "7c8894", "a06848"], "elf": ["88c060", "60a0a0", "c0a050"], "wizard": ["8ca0ff", "70c0b0", "c090e0"]}
 const UNDER := ["body_default", "feet_default", "undies"]   # what is left when the armour comes off
 const GRIP := 0.24          # where on the pole of the pan his hand is
 var _kind := ""
@@ -32,6 +45,7 @@ var _hand := -1
 var _pan: Node3D
 var _shine: OmniLight3D     # what a better pan throws on the ground
 var _casts := false
+var _orb := "70b8ff"
 static var _dyed := {}
 
 func _init() -> void:
@@ -45,7 +59,8 @@ func build(d: Dictionary) -> void:
 	var k: Dictionary = KINDS[_kind]
 	add_child(_body)
 	var model: Node3D = load("res://models/%s.glb" % _kind).instantiate()
-	var wide: float = k.get("wide", 1.0)
+	var wide: float = dress.get("wide", k.get("wide", 1.0))
+	_orb = d.get("orb", _orb)
 	model.scale = Vector3(wide, 1.0, wide) * tall / k.high
 	_body.add_child(model)
 	_anim = model.find_children("*", "AnimationPlayer", true, false)[0]
@@ -57,12 +72,15 @@ func build(d: Dictionary) -> void:
 	_blink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_blink.albedo_color = Color(1, 0.75, 0.6, 0.55)
 	_blink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var shade: String = SHADES[d.figure].pick_random() if SHADES.has(d.figure) else ""
 	for m: MeshInstance3D in _meshes:
 		if dress:
 			m.visible = _piece(m) in dress.on or _piece(m) == "cape" and d.has("cape") and not d.has("king")
 			for what in dress.tint:
 				if what in m.name:
 					_dye(m, dress.tint[what])
+			if shade != "" and "armor" in m.name:
+				_dye(m, shade)
 			if _piece(m) == "cape" and d.has("cape") and not dress.tint.has("cape"):
 				_dye(m, d.cape)
 			if _piece(m) == "undies":
@@ -86,6 +104,8 @@ func build(d: Dictionary) -> void:
 		hand.add_child(_arm)
 		_held_thing(d.get("tool", "sword"))
 	_limbs = Limbs.new(_bones, _body, _kind)
+	if dress.has("extra"):
+		_extra(dress.extra, k.high / tall)
 	if moves.is_empty():
 		moves = JSON.parse_string(FileAccess.get_file_as_string("res://data/attacks.json")).moves
 	if _pan == null:   # the blade lies along y of the weapon's bone
@@ -112,8 +132,116 @@ func _iron(mesh: Mesh, at: Vector3, color := "50545c", turn := Vector3.ZERO, glo
 	m.rotation = turn
 	_arm.add_child(m)
 
+## What the wardrobe does not have: it sits on the head.
+func _extra(what: String, times: float) -> void:
+	var at := BoneAttachment3D.new()
+	at.bone_idx = _limbs.head
+	_bones.add_child(at)
+	var n := Node3D.new()
+	at.add_child(n)
+	# The bone may lie any way round: stand the things upright, as the head is at rest.
+	n.transform = Transform3D(_bones.get_bone_global_rest(_limbs.head).basis.orthonormalized().inverse().scaled(Vector3.ONE * times), Vector3.ZERO)
+	var bits: Array = []
+	match what:
+		"ears":
+			for s in [-1, 1]:
+				bits.append({"shape": "cone", "size": [0.07, 0.26, 0.03], "at": [s * 0.15, 0.13, -0.02], "color": "ecd0b0", "tilt": -s * 62.0})
+		"goggles":
+			bits.append({"shape": "cylinder", "size": [0.26, 0.035, 0.27], "at": [0, 0.17, 0.01], "color": "3a2416"})
+			for s in [-1, 1]:
+				bits.append({"shape": "sphere", "size": [0.1, 0.1, 0.07], "at": [s * 0.055, 0.17, 0.13], "color": "b08040"})
+				bits.append({"shape": "sphere", "size": [0.075, 0.075, 0.05], "at": [s * 0.055, 0.17, 0.15], "color": "ffb050", "glow": 0.8})
+		"horns":
+			for s in [-1, 1]:
+				bits.append({"shape": "cone", "size": [0.07, 0.2, 0.07], "at": [s * 0.11, 0.28, 0.02], "color": "2a1410", "tilt": -s * 35.0})
+				bits.append({"shape": "cone", "size": [0.045, 0.14, 0.045], "at": [s * 0.165, 0.38, 0.02], "color": "ff6020", "tilt": s * 12.0, "glow": 1.0})
+		"cap", "bullhorns":   # an iron pot with a rim
+			bits.append({"shape": "sphere", "size": [0.27, 0.26, 0.29], "at": [0, 0.2, 0], "color": "8a8c90"})
+			bits.append({"shape": "cylinder", "size": [0.3, 0.035, 0.32], "at": [0, 0.19, 0], "color": "a07838"})
+			if what == "bullhorns":
+				for s in [-1, 1]:
+					bits.append({"shape": "cone", "size": [0.07, 0.17, 0.07], "at": [s * 0.19, 0.25, 0], "color": "d8c8a0", "tilt": -s * 70.0})
+					bits.append({"shape": "cone", "size": [0.045, 0.14, 0.045], "at": [s * 0.27, 0.33, 0], "color": "e8dcc0", "tilt": -s * 12.0})
+		"skull":
+			bits.append({"shape": "sphere", "size": [0.17, 0.16, 0.16], "at": [0, 0.33, 0.08], "color": "e8dcc0"})
+			for s in [-1, 1]:
+				bits.append({"shape": "sphere", "size": [0.05, 0.055, 0.04], "at": [s * 0.036, 0.33, 0.15], "color": "c070ff", "glow": 2.0})
+		"antlers":
+			for s in [-1, 1]:
+				bits.append({"shape": "cylinder", "size": [0.026, 0.3, 0.026], "at": [s * 0.13, 0.37, 0], "color": "c8b088", "tilt": -s * 28.0})
+				bits.append({"shape": "cone", "size": [0.024, 0.17, 0.024], "at": [s * 0.21, 0.4, 0], "color": "d8c49c", "tilt": -s * 65.0})
+				bits.append({"shape": "cone", "size": [0.024, 0.2, 0.024], "at": [s * 0.2, 0.56, 0], "color": "d8c49c", "tilt": -s * 8.0})
+				bits.append({"shape": "cone", "size": [0.022, 0.13, 0.022], "at": [s * 0.11, 0.47, 0], "color": "d8c49c", "tilt": s * 25.0})
+	for b: Dictionary in bits:
+		n.add_child(Shapes.part(b))
+
 func _held_thing(tool: String) -> void:
 	match tool:
+		"axe":
+			var haft := CylinderMesh.new()
+			haft.top_radius = 0.024
+			haft.bottom_radius = 0.028
+			haft.height = 0.95
+			_iron(haft, Vector3(0, 0.25, 0), "5a3a22")
+			for s in [-1, 1]:
+				var bit := PrismMesh.new()   # the edge outward, the point at the haft
+				bit.size = Vector3(0.34, 0.19, 0.03)
+				_iron(bit, Vector3(s * 0.11, 0.6, 0), "a8b0b8", Vector3(0, 0, s * PI / 2))
+			var cap := SphereMesh.new()
+			cap.radius = 0.045
+			cap.height = 0.11
+			_iron(cap, Vector3(0, 0.74, 0), "c89038")
+		"bow":
+			var last := Vector3.ZERO
+			for i in 9:   # along y, belly away from him
+				var a := lerpf(-1.15, 1.15, i / 8.0)
+				var p := Vector3(0, sin(a) * 0.62, (1.0 - cos(a)) * -0.5) * Vector3(1, 1, -1)
+				if i > 0:
+					var limb := CylinderMesh.new()
+					limb.top_radius = 0.012 + 0.008 * cos(a)
+					limb.bottom_radius = limb.top_radius
+					limb.height = p.distance_to(last) * 1.08
+					_iron(limb, (p + last) / 2, "8a5a2c", Vector3(atan2(p.z - last.z, p.y - last.y), 0, 0))
+				last = p
+			var string := CylinderMesh.new()
+			string.top_radius = 0.004
+			string.bottom_radius = 0.004
+			string.height = 1.13
+			_iron(string, Vector3(0, 0, last.z), "f0e8d0")
+		"crossbow":   # points along y
+			var stock := BoxMesh.new()
+			stock.size = Vector3(0.06, 0.8, 0.07)
+			_iron(stock, Vector3(0, 0.18, 0), "5a3a22")
+			for s in [-1, 1]:
+				var limb := CylinderMesh.new()
+				limb.top_radius = 0.01
+				limb.bottom_radius = 0.022
+				limb.height = 0.36
+				_iron(limb, Vector3(s * 0.17, 0.48, 0), "7c8088", Vector3(0, 0, -s * 1.85))
+				var half := CylinderMesh.new()
+				half.top_radius = 0.004
+				half.bottom_radius = 0.004
+				half.height = 0.38
+				_iron(half, Vector3(s * 0.17, 0.33, 0.03), "f0e8d0", Vector3(0, 0, -s * 1.3))
+			var quarrel := CylinderMesh.new()
+			quarrel.top_radius = 0.002
+			quarrel.bottom_radius = 0.014
+			quarrel.height = 0.45
+			_iron(quarrel, Vector3(0, 0.44, 0.05), "c0a070")
+		"bomb":
+			var ball := SphereMesh.new()
+			ball.radius = 0.15
+			ball.height = 0.3
+			_iron(ball, Vector3(0, 0.12, 0), "24222a")
+			var wick := CylinderMesh.new()
+			wick.top_radius = 0.008
+			wick.bottom_radius = 0.01
+			wick.height = 0.12
+			_iron(wick, Vector3(0, 0.31, 0), "c0a070")
+			var spark := SphereMesh.new()
+			spark.radius = 0.03
+			spark.height = 0.06
+			_iron(spark, Vector3(0, 0.38, 0), "ffb040", Vector3.ZERO, 5.0)
 		"club":
 			var wood := CylinderMesh.new()
 			wood.top_radius = 0.075
@@ -159,7 +287,7 @@ func _held_thing(tool: String) -> void:
 				var ball := SphereMesh.new()
 				ball.radius = 0.1 if tool == "mace" else 0.085
 				ball.height = ball.radius * 2
-				_iron(ball, Vector3(0, top, 0), {"staff": "70b8ff", "sceptre": "c02030", "mace": "c8a860"}[tool], Vector3.ZERO, 2.5 if tool == "staff" else 0.0)
+				_iron(ball, Vector3(0, top, 0), {"staff": _orb, "sceptre": "c02030", "mace": "c8a860"}[tool], Vector3.ZERO, 2.5 if tool == "staff" else 0.0)
 				for i in 6 if tool == "mace" else 3:
 					var a := i * TAU / (6.0 if tool == "mace" else 3.0)
 					var spike := CylinderMesh.new()
@@ -225,10 +353,16 @@ func _v(a: Array) -> Vector3:
 func _key(k: Dictionary) -> Dictionary:
 	var y := _v(k.pole).normalized()
 	var z := (Vector3.RIGHT if _move.has("over") else Vector3.UP).cross(y).normalized()   # the flat of it goes first
-	return {"hand": _v(k.hand), "q": Basis(y.cross(z), y, z).get_rotation_quaternion(), "turn": float(k.turn), "bend": float(k.bend)}
+	var out := {"hand": _v(k.hand), "q": Basis(y.cross(z), y, z).get_rotation_quaternion(), "turn": float(k.turn), "bend": float(k.bend)}
+	if k.has("off"):
+		out.off = _v(k.off)   # where the other hand is, on its own
+	return out
 
 func _mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
-	return {"hand": (a.hand as Vector3).lerp(b.hand, t), "q": (a.q as Quaternion).slerp(b.q, t), "turn": lerpf(a.turn, b.turn, t), "bend": lerpf(a.bend, b.bend, t)}
+	var out := {"hand": (a.hand as Vector3).lerp(b.hand, t), "q": (a.q as Quaternion).slerp(b.q, t), "turn": lerpf(a.turn, b.turn, t), "bend": lerpf(a.bend, b.bend, t)}
+	if b.has("off"):
+		out.off = (a.get("off", b.off) as Vector3).lerp(b.off, t)
+	return out
 
 func _swing_on(delta: float) -> void:
 	if _dead or _own > 0.0 and _pan == null:
@@ -288,6 +422,9 @@ func _bend() -> void:
 		var on: Vector3 = held + b.y * float(_move.get("left", 0.14)) * (tall / 1.02 if _pan else 1.0)
 		l.grab("L", on, Vector3(0.7, -0.7, -0.2))
 		l.across("L", b.y)
+		l.end(l.arms.L, _much)
+	elif _pose.has("off") and _much > 0.3:
+		l.grab("L", l.chest() + (_pose.off as Vector3) * l.reach, Vector3(0.7, -0.2, -0.5))
 		l.end(l.arms.L, _much)
 	l.remember()
 

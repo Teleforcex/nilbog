@@ -29,6 +29,9 @@ var _next := 0             # which comes next
 var _blow_time := 0.0
 var _chance := 0.0         # so long the next blow still belongs to the same combo
 var _want := 0.0           # a press a moment too early still counts
+var chilled := 0.0         # ice: slower for so long
+var sick := 0.0            # poison: so many seconds more
+var sick_rate := 0.0
 var rage := 0.0            # so long he swings twice as fast
 var throws := 1.0          # how fast he throws
 var _want_rock := 0.0
@@ -158,12 +161,18 @@ func _physics_process(delta: float) -> void:
 			_blow = -1
 			doll.play("")
 		return
+	chilled -= delta
+	sick -= delta
+	if sick > 0.0 and health > 1.0:   # poison alone does not fell him
+		health = maxf(1.0, health - sick_rate * delta)
 	health = minf(full, health + mends * delta)   # the game says when: see healing() there
 	var move := Input.get_vector("left", "right", "forward", "back") if active else Vector2.ZERO
 	var way := Vector3(move.x, 0, move.y).rotated(Vector3.UP, turn)
 	if steer != null and active:
 		way = Vector3(steer.x, 0, steer.y)
 	wish = way
+	if chilled > 0.0:
+		way *= float(tuning.chill)
 	_life.visible = health < full - 0.5 and not lurking
 	_life.scale.x = 0.9 * clampf(health / full, 0.02, 1.0)
 	if lurking:

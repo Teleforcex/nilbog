@@ -21,11 +21,19 @@ var _swing := 0.0
 var _blow := 0.0
 var _hits := false
 var _side := 1.0
+var _beast: Beast
 var _body: Node3D
 var _legs: Array[Node3D] = []
 
 func _ready() -> void:
 	health = kind.health
+	if kind.has("prop"):   # not bones: a beast of ours
+		_beast = Beast.new()
+		add_child(_beast)
+		_beast.build({"beast": kind.prop, "height": 0.6})
+		_rise = 1.0
+		scale = Vector3.ONE * float(kind.size)
+		return
 	var looks := Shapes.prop("bones")
 	add_child(looks)
 	_body = looks.find_child("moves", true, false)
@@ -80,6 +88,8 @@ func _physics_process(delta: float) -> void:
 			if _wait <= 0.0:
 				_wait = 1.1
 				_blow = 0.4
+				if _beast:
+					_beast.attack("bite", 0.3, 0.6)
 		elif _look <= 0.0:
 			_look = 0.4
 			_way = house.path(position, foe.position)
@@ -91,6 +101,9 @@ func _physics_process(delta: float) -> void:
 		position = position.move_toward(_way[0], float(kind.speed) * delta)
 		if position.distance_to(_way[0]) < 0.05:
 			_way.remove_at(0)
+	if _beast:
+		_beast.moving = walks
+		return
 	for i in 2:
 		_legs[i].rotation.x = sin(_time * 11.0 + i * PI) * 0.6 if walks else 0.0
 	_body.rotation = Vector3(0.5 * _swing, 0.7 * _swing * _side, sin(_time * 11.0) * 0.06 if walks else 0.0)

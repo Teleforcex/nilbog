@@ -311,7 +311,7 @@ func slider(text: String, value: float, changed: Callable) -> Control:
 	row.add_child(s)
 	return row
 
-## Tool buttons along the bottom: [key, name, cost, can pay, chosen].
+## Tool buttons along the bottom: [key, name, cost, can pay, chosen, kind of damage].
 var _tools_now := []
 var _open_at := 0       # a card takes no answer before this moment
 
@@ -336,12 +336,20 @@ func tools(list: Array) -> void:
 		l.gui_input.connect(func(e: InputEvent) -> void:
 			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 				tool_clicked.emit(i))
+		var pic := TextureRect.new()   # what kind of damage it does
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.size = Vector2(26, 26)
+		pic.position = Vector2(64, -9)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_child(pic)
 		_tools.add_child(l)
 	_tools.visible = not list.is_empty()
 	for i in list.size():
 		var t: Array = list[i]
 		var l: Label = _tools.get_child(i)
 		l.text = "%s  %s\n%s" % [t[0], t[1], t[2]]
+		var kind: String = t[5] if t.size() > 5 else ""
+		l.get_child(0).texture = load("res://textures/damage/%s.png" % kind) if kind != "" else null
 		l.modulate.a = 1.0 if t[3] else 0.5
 		l.add_theme_stylebox_override("normal", _style("4a3018" if t[4] else "191310", "e0a040" if t[4] else "6a4c2c", 3, 3 if t[4] else 2))
 

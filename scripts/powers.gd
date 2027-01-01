@@ -69,7 +69,7 @@ func text(path: String) -> String:
 
 func after_blow(h: Hero, heavy: bool) -> void:
 	if has("pan", 5) and h.is_up():
-		h.ail(float(game.tuning.burn), 3.0)
+		h.ail(float(game.tuning.burn), 3.0, "fire")
 		game.spray(h.position + Vector3.UP, Vector3.UP, Color("ff7020"), 10, true)
 	if heavy and h.slain and has("pan", 8):
 		game.nilbog.rage = 5.0
@@ -221,8 +221,7 @@ func _boom(at: Vector3) -> void:
 	for h: Hero in game.heroes.duplicate():
 		if h.is_up() and Vector2(h.position.x - at.x, h.position.z - at.z).length() < t.boom_size:
 			var many: float = 1.0 + game.more("trap_damage")
-			game.pop("%d" % roundi((t.boom_damage + t.boom_morale) * many), h.position, "ffa040")
-			h.hurt(t.boom_damage * many, t.boom_morale * many)
+			h.hurt(t.boom_damage * many, t.boom_morale * many, false, "fire")
 			h.shove(1.0)
 
 func possess() -> bool:
@@ -270,7 +269,7 @@ func _physics_process(delta: float) -> void:
 		for h: Hero in game.heroes:
 			if not h.is_up() or Vector2(h.position.x - c.node.position.x, h.position.z - c.node.position.z).length() >= c.size:
 				continue
-			h.ail(float(game.tuning.poison) * (1.0 + game.more("hex")) if c.spell else c.rate, c.linger)
+			h.ail(float(game.tuning.poison) * (1.0 + game.more("hex")) if c.spell else c.rate, c.linger, "fire" if c.fire else "poison")
 			if c.spell:
 				h.slow(0.55, 0.3)
 				if has("hex", 3):
@@ -297,4 +296,4 @@ func _fight_bird(delta: float) -> void:
 		game.sound.play("honk", 1.6)
 		game.bleed(prey.position, Vector3.UP, 0.8)
 		prey.flinch(0.15)
-		prey.hurt(float(game.tuning.fury_damage) * (1.0 + game.more("hex")), 3.0, true)
+		prey.hurt(float(game.tuning.fury_damage) * (1.0 + game.more("hex")), 3.0, true, "spirit")

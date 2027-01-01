@@ -76,5 +76,15 @@
   "gives": {
    "menders": 1
   }
+ },
+ "spider": {
+  "name": "A cellar spider",
+  "text": "bites heroes and ties their feet with web. Comes back every night",
+  "eggs": 3,
+  "most": 3,
+  "stays": true,
+  "gives": {
+   "spiders": 1
+  }
  }
 }

@@ -27,6 +27,10 @@ PAGE = ROOT / "build/web/timeline"
 SCENES = [
     ("title", 1, 0, 0, "The title"),
     ("map2", 1, 0, 0, "Nilbog draws his own house"),
+    ("throwers", 6, 1, 0, "Elf, ranger, axe and knife throwers, a bomb tosser and a dwarf"),
+    ("casters", 8, 1, 0, "Sorcerer, summoner, necromancer, druid and beast caller"),
+    ("beasts", 7, 1, 0, "Wolf, bear and ghost, against two cellar spiders"),
+    ("elements", 8, 1, 0, "A golem, fire and ice. Trap buttons show their kind of damage"),
     ("swings", 6, 1, 0, "Blows with weight: drawn back, landing, following through"),
     ("spores", 5, 1, 0, "Healing spores in front of the farm, a cousin with a club, and a mender"),
     ("walltraps", 6, 1, 0, "Spear gun and dart pipe"),

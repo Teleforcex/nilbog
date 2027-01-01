@@ -101,7 +101,8 @@
   "proud": [
    "Don't breathe in! ...He breathed in.",
    "I told them those weren't for eating. I never said anything about BREATHING."
-  ]
+  ],
+  "kind": "poison"
  },
  "cauldron": {
   "name": "Sunday soup",
@@ -136,7 +137,8 @@
   "proud": [
    "Extra HOT!",
    "Nobody ever asks for the recipe."
-  ]
+  ],
+  "kind": "fire"
  },
  "boot": {
   "name": "Boot with teeth",
@@ -277,7 +279,8 @@
   "proud": [
    "They're not mine. They just hate him.",
    "Don't RUN! They love it when you run!"
-  ]
+  ],
+  "kind": "poison"
  },
  "bonespikes": {
   "name": "Bone spikes",
@@ -354,6 +357,28 @@
   "proud": [
    "Just a little prick. Like the king.",
    "I licked one. Don't lick them."
+  ],
+  "kind": "poison"
+ },
+ "icebox": {
+  "name": "Open icebox",
+  "night": 5,
+  "cost": 35,
+  "wall": true,
+  "range": 4.5,
+  "flies": "frost",
+  "speed": 8.0,
+  "kind": "ice",
+  "damage": 9,
+  "morale": 3,
+  "area": 1.1,
+  "slow": 0.4,
+  "slow_seconds": 3.0,
+  "reset": 5.5,
+  "tip": "Cold breath out of the wall: hurts and slows.",
+  "proud": [
+   "Mind the peas!",
+   "Chilled adventurer. Keeps for WEEKS."
   ]
  }
 }

@@ -38,6 +38,16 @@ func _run() -> void:
 
 	var heroes: Dictionary = _read("heroes")
 	for id: String in heroes:
+		if heroes[id].has("beast"):
+			var b := Beast.new()
+			_view.add_child(b)
+			b.build(heroes[id])
+			b.rotation.y = 0.5
+			b.set_process(false)
+			_frame(_box(b))
+			await _shoot("hero-" + id)
+			b.free()
+			continue
 		if not heroes[id].has("figure") or not Figure.WEARS.has(heroes[id].figure):
 			continue
 		var f := Figure.new()

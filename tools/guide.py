@@ -18,10 +18,10 @@ from html import escape
 from pathlib import Path
 
 NEEDED = ["traps", "recipes", "upgrades", "heroes", "levels", "nights", "undead", "market", "rooms", "paths", "stats",
-          "pans", "gear", "rarity", "sets", "extras", "tuning", "words"]
+          "pans", "gear", "rarity", "sets", "extras", "tuning", "words", "damage"]
 # What words.json has no name for yet
 MORE_WORDS = {"mushrooms": "mushrooms after a night won", "ant_speed": "ant speed", "slow_seconds": "seconds that slowing lasts",
-              "pan_morale": "pan damage to nerve", "menders": "trap mender"}
+              "pan_morale": "pan damage to nerve", "menders": "trap mender", "spiders": "cellar spider"}
 # Shown as a percentage: items.gd has the list, these are missing there
 MORE_PARTS = {"pan_morale"}
 COUNTED = ("cousins", "ants", "menders")   # words.json names one of them
@@ -245,7 +245,7 @@ class Guide:
                 "trap", k, name_of(d, k), cost, self.picture("trap-" + k, name_of(d, k)),
                 [("Reach", "%s squares" % num(d["range"]) if far else "underfoot"), ("Health", num(d.get("damage", 0))), ("Nerve", num(d.get("morale", 0))),
                  ("Ready again", "%s s" % num(d["reset"]) if "reset" in d else "")],
-                [self.trap_does(d)], d.get("tip", ""), chips=[where, "From night %s" % num(d.get("night", 1))], kind="wall" if wall else "floor"))
+                [self.trap_does(d)], d.get("tip", ""), chips=[where, "From night %s" % num(d.get("night", 1))] + ([self.damage[d["kind"]]["name"]] if "kind" in d else []), kind="wall" if wall else "floor"))
         t = self.tuning
         intro = ["A hero has two bars: red is health, blue is nerve. Empty either one and he leaves. His trousers stay."]
         intro += t.say("Different traps soon after each other make a chain. Within {chain_seconds:g} seconds every further kind adds %s to the harm, up to {chain_most:g} times as much." % pct(t.get("chain_step", 0)))
@@ -298,17 +298,43 @@ class Guide:
         """As in enter() in main.gd."""
         return float(self.levels.get(level, {}).get("power", 1)) * (1 + float(self.tuning.get("tougher_each_night", 0)) * (night - 1))
 
+    def minds(self, d):
+        """What kind of damage somebody does, and which kinds do more or less to him."""
+        def pics(kinds):
+            return ", ".join(('<img class="kind" src="pictures/kind-%s.png" alt="" width="18" height="18"> ' % k if k != "plain" else "") + escape(self.damage[k]["name"].lower()) for k in kinds)
+
+        r, rows = d.get("resist", {}), []
+        own = d.get("bolts") or ([d["kind"]] if "kind" in d else [])
+        for label, kinds in (
+            ("Hurts with", own),
+            ("Weak to", [k for k, v in r.items() if v > 1]),
+            ("Resists", [k for k, v in r.items() if 0 < v < 1]),
+            ("Does not mind", [k for k, v in r.items() if v == 0]),
+        ):
+            if kinds:
+                rows.append("<tr><th>%s</th><td>%s</td></tr>" % (label, pics(kinds)))
+        return Html('<table class="grow"><tbody>%s</tbody></table>' % "".join(rows)) if rows else ""
+
     def hero_is(self, d):
         t, out = self.tuning, []
         if d.get("king"):
             out.append("Has no nerve to lose. What would scare another man takes half as much health from him.")
         if d.get("melee"):
-            play = self.blows.get(d.get("figure"), [])
+            play = self.blows.get(d.get("beast", d.get("figure")), [])
             row = "%s blows in a row%s" % (num(len(play)), ", the last the hardest" if play[-1][3] > max(b[3] for b in play[:-1]) else "") if len(play) > 1 else "One blow at a time"
             far = ", with a reach of %s squares" % num(max(b[4] for b in play)) if play else ""
             out.append("%s%s. You can see each one coming: step away%s." % (row, far, ". Hitting him first does not stop him" if d.get("king") else ", or hit him first"))
         if "cast" in d:
-            out.append("Throws bolts at Nilbog from up to %s squares, every %s seconds. They fly straight, so step aside." % (num(d.get("reach", 0)), num(d["cast"])))
+            what = {"arrow": "Shoots arrows", "quarrel": "Shoots bolts from a crossbow", "axe": "Throws axes", "knife": "Throws knives", "bomb": "Tosses bombs"}.get(d.get("looks"), "Throws spells")
+            how = "A ring on the floor shows how far one reaches: get out of it. Bombs hurt his friends too, and unhook traps." if d.get("looks") == "bomb" else "They fly straight, so step aside."
+            out.append("%s at Nilbog from up to %s squares, every %s seconds. %s" % (what, num(d.get("reach", 0)), num(d["cast"]), how))
+        if d.get("explodes"):
+            out.append("Set him alight and the rest of his bag goes off, among his friends.")
+        if "calls" in d:
+            c = d["calls"]
+            out.append("Calls up to %s at a time: %s. Beat him, and they go as well." % (num(c["most"]), " or ".join(name_of(self.heroes.get(k, {}), k).lower() for k in c["what"])))
+        if d.get("hunts"):
+            out.append("Does not care for the hoard. Wanders about until it sees Nilbog, and goes home in the end.")
         if "zap" in d:
             able = [human(k) for k, lv in self.levels.items() if "cape" in lv]
             out.append("Breaks a trap within 3 squares every %s seconds%s." % (num(d["zap"]), ", if he is %s" % " or ".join(("an " if a[0] in "aeiou" else "a ") + a for a in able) if able else ""))
@@ -334,7 +360,7 @@ class Guide:
         tough = float(self.tuning.get("tough", 1))
         for k, d in self.heroes.items():
             nights = who.get(k, {})
-            strong = [b[3] for b in self.blows.get(d.get("figure"), [])] if d.get("melee") else []
+            strong = [b[3] for b in self.blows.get(d.get("beast", d.get("figure")), [])] if d.get("melee") else []
             hits = [float(d.get("hit", 0)) * x for x in ((min(strong), max(strong)) if strong else (1, 1))]
             rows = []
             if nights:
@@ -350,10 +376,10 @@ class Guide:
             drops = [(g, name_of(v, g)) for g, v in self.gear.items() if v.get("from") == k] if not d.get("king") else []
             carry = d.get("carry", 0)
             cards.append(self.card(
-                "enemy", k, name_of(d, k), "Night%s %s" % ("" if len(nights) == 1 else "s", spans(nights)) if nights else "Not on any night yet",
+                "enemy", k, name_of(d, k), "Night%s %s" % ("" if len(nights) == 1 else "s", spans(nights)) if nights else "Only when somebody calls",
                 self.picture("hero-" + k, name_of(d, k), "tall"),
                 [("Speed", num(d.get("speed", 0))), ("Carries off", count(carry, "thing") if carry else "nothing"), ("Leaves", "%s scrap" % num(d["scrap"]) if "scrap" in d else "")],
-                [Html(table) if table else "", self.hero_is(d), self.links("May drop: ", "gear", drops)], kind="enemy"))
+                [Html(table) if table else "", self.minds(d), self.hero_is(d), self.links("May drop: ", "gear", drops)], kind="enemy"))
         rows = []
         for i, (n, tally) in enumerate(zip(self.nights, when, strict=False), 1):
             rows.append("<tr><th>%d</th><td>%s</td><td>%s</td></tr>" % (i, escape(n.get("title", "")), ", ".join(
@@ -558,6 +584,8 @@ class Guide:
             if n == 0:
                 raise Problem("nothing to show under " + title)
         self.copy("panel", "textures/panel.png")
+        for k in self.damage:
+            self.copy("kind-" + k, "textures/damage/%s.png" % k)
         font, licence = self.root / "fonts/Hamlet-Cicero12.otf", self.root / "fonts/Hamlet-license.txt"
         face = ""
         if font.exists() and licence.exists():   # the licence wants to travel with the letters

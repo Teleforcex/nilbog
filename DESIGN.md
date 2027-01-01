@@ -144,3 +144,10 @@ king chop, backhand, slash; wizard raises the staff before the bolt. Better hero
 ## Healing (0.10.0)
 None without the fungus farm. With it: slowly when no hero is within 6 metres, five times as fast beside healing spores, whoever is there.
 One ring before the farm, a second by the hoard from farm level 2. Cousins use them too.
+
+## Kinds of damage (0.11.0)
+Plain, poison, fire, ice, spirit. Poison lasts, fire sets off whatever stinks, ice slows, spirit goes through armour.
+Everybody takes a share of each between none and double and a bit; the guide lists it. The number on a hit has the kind's colour and icon.
+
+## Creatures (0.11.0)
+They ignore the hoard, wander until they see Nilbog, and go home after a while. Whatever was called up vanishes with its caller and is worth nothing.

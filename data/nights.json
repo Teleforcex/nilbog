@@ -137,7 +137,7 @@
      "rookie"
     ],
     [
-     "fighter",
+     "wolf",
      "rookie"
     ],
     [
@@ -201,7 +201,7 @@
    ],
    [
     [
-     "rogue",
+     "knifer",
      "rookie"
     ],
     [
@@ -215,7 +215,7 @@
      "adventurer"
     ],
     [
-     "rogue",
+     "elf",
      "rookie"
     ]
    ],
@@ -235,11 +235,11 @@
    ],
    [
     [
-     "rogue",
+     "wolf",
      "rookie"
     ],
     [
-     "rogue",
+     "wolf",
      "rookie"
     ],
     [
@@ -263,7 +263,7 @@
    ],
    [
     [
-     "rogue",
+     "elf",
      "rookie"
     ],
     [
@@ -325,7 +325,7 @@
    ],
    [
     [
-     "rogue",
+     "dwarf",
      "rookie"
     ],
     [
@@ -353,7 +353,7 @@
      "rookie"
     ],
     [
-     "fighter",
+     "axer",
      "rookie"
     ],
     [
@@ -367,7 +367,7 @@
      "adventurer"
     ],
     [
-     "fighter",
+     "bomber",
      "rookie"
     ],
     [
@@ -401,7 +401,7 @@
    ],
    [
     [
-     "rogue",
+     "dwarf",
      "rookie"
     ],
     [
@@ -409,7 +409,7 @@
      "rookie"
     ],
     [
-     "wizard",
+     "elf",
      "rookie"
     ],
     [
@@ -463,8 +463,8 @@
    ],
    [
     [
-     "rogue",
-     "adventurer"
+     "bomber",
+     "rookie"
     ],
     [
      "rogue",
@@ -491,7 +491,7 @@
    ],
    [
     [
-     "wizard",
+     "sorcerer",
      "rookie"
     ],
     [
@@ -519,11 +519,11 @@
    ],
    [
     [
-     "fighter",
+     "dwarf",
      "adventurer"
     ],
     [
-     "wizard",
+     "sorcerer",
      "adventurer"
     ],
     [
@@ -533,15 +533,15 @@
    ],
    [
     [
-     "fighter",
+     "wolf",
      "rookie"
     ],
     [
-     "fighter",
+     "wolf",
      "rookie"
     ],
     [
-     "rogue",
+     "druid",
      "rookie"
     ],
     [
@@ -551,12 +551,12 @@
    ],
    [
     [
-     "rogue",
+     "knifer",
      "adventurer"
     ],
     [
-     "rogue",
-     "adventurer"
+     "ranger",
+     "rookie"
     ],
     [
      "wizard",
@@ -623,11 +623,11 @@
    ],
    [
     [
-     "fighter",
-     "adventurer"
+     "fire",
+     "rookie"
     ],
     [
-     "volunteer",
+     "axer",
      "adventurer"
     ],
     [
@@ -637,7 +637,7 @@
    ],
    [
     [
-     "rogue",
+     "elf",
      "adventurer"
     ],
     [
@@ -645,7 +645,7 @@
      "adventurer"
     ],
     [
-     "wizard",
+     "druid",
      "rookie"
     ]
    ],
@@ -665,11 +665,11 @@
    ],
    [
     [
-     "wizard",
+     "sorcerer",
      "adventurer"
     ],
     [
-     "fighter",
+     "dwarf",
      "adventurer"
     ],
     [
@@ -679,7 +679,7 @@
    ],
    [
     [
-     "knight",
+     "bear",
      "rookie"
     ],
     [
@@ -689,7 +689,7 @@
    ],
    [
     [
-     "rogue",
+     "ranger",
      "adventurer"
     ],
     [
@@ -707,19 +707,19 @@
    ],
    [
     [
-     "fighter",
+     "dwarf",
      "adventurer"
     ],
     [
-     "fighter",
+     "dwarf",
      "adventurer"
     ],
     [
-     "wizard",
+     "bomber",
      "adventurer"
     ],
     [
-     "rogue",
+     "elf",
      "adventurer"
     ]
    ],
@@ -787,12 +787,12 @@
      "adventurer"
     ],
     [
-     "rogue",
-     "adventurer"
+     "ghost",
+     "rookie"
     ],
     [
-     "rogue",
-     "adventurer"
+     "ghost",
+     "rookie"
     ]
    ],
    [
@@ -811,7 +811,7 @@
    ],
    [
     [
-     "wizard",
+     "summoner",
      "adventurer"
     ],
     [
@@ -829,16 +829,44 @@
    ],
    [
     [
+     "necromancer",
+     "adventurer"
+    ],
+    [
      "fighter",
      "veteran"
+    ],
+    [
+     "rogue",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "veteran"
+    ]
+   ],
+   [
+    [
+     "dwarf",
+     "adventurer"
+    ],
+    [
+     "bomber",
+     "adventurer"
+    ],
+    [
+     "sorcerer",
+     "adventurer"
     ],
     [
      "cleric",
      "adventurer"
-    ],
-    [
-     "rogue",
-     "adventurer"
     ]
    ],
    [
@@ -847,39 +875,11 @@
      "adventurer"
     ],
     [
-     "rogue",
-     "veteran"
-    ]
-   ],
-   [
-    [
-     "fighter",
-     "adventurer"
+     "golem",
+     "rookie"
     ],
     [
-     "fighter",
-     "adventurer"
-    ],
-    [
-     "wizard",
-     "adventurer"
-    ],
-    [
-     "cleric",
-     "adventurer"
-    ]
-   ],
-   [
-    [
-     "knight",
-     "adventurer"
-    ],
-    [
-     "knight",
-     "adventurer"
-    ],
-    [
-     "fighter",
+     "axer",
      "adventurer"
     ]
    ],
@@ -889,11 +889,11 @@
      "veteran"
     ],
     [
-     "wizard",
+     "druid",
      "adventurer"
     ],
     [
-     "fighter",
+     "dwarf",
      "veteran"
     ],
     [
@@ -961,7 +961,7 @@
    ],
    [
     [
-     "rogue",
+     "elf",
      "veteran"
     ],
     [
@@ -969,7 +969,7 @@
      "adventurer"
     ],
     [
-     "wizard",
+     "bomber",
      "adventurer"
     ]
    ],
@@ -993,11 +993,11 @@
    ],
    [
     [
-     "wizard",
+     "sorcerer",
      "adventurer"
     ],
     [
-     "wizard",
+     "summoner",
      "adventurer"
     ],
     [
@@ -1007,21 +1007,21 @@
    ],
    [
     [
-     "fighter",
-     "veteran"
+     "ice",
+     "adventurer"
+    ],
+    [
+     "fire",
+     "adventurer"
     ],
     [
      "volunteer",
      "veteran"
-    ],
-    [
-     "cleric",
-     "adventurer"
     ]
    ],
    [
     [
-     "rogue",
+     "beastcaller",
      "adventurer"
     ],
     [
@@ -1039,8 +1039,8 @@
    ],
    [
     [
-     "wizard",
-     "veteran"
+     "necromancer",
+     "adventurer"
     ],
     [
      "fighter",
@@ -1051,7 +1051,7 @@
      "adventurer"
     ],
     [
-     "rogue",
+     "ranger",
      "adventurer"
     ]
    ],
@@ -1075,43 +1075,43 @@
    ],
    [
     [
-     "fighter",
+     "dwarf",
      "veteran"
     ],
     [
-     "fighter",
+     "dwarf",
      "veteran"
     ],
     [
-     "knight",
+     "bear",
      "adventurer"
     ]
    ],
    [
     [
-     "rogue",
+     "knifer",
      "veteran"
     ],
     [
-     "rogue",
+     "knifer",
      "adventurer"
     ],
     [
-     "wizard",
-     "adventurer"
+     "golem",
+     "rookie"
     ]
    ],
    [
     [
-     "fighter",
+     "elf",
      "adventurer"
     ],
     [
-     "fighter",
+     "bomber",
      "adventurer"
     ],
     [
-     "rogue",
+     "ghost",
      "adventurer"
     ],
     [
@@ -1169,7 +1169,7 @@
      "adventurer"
     ],
     [
-     "volunteer",
+     "ranger",
      "adventurer"
     ],
     [
@@ -1179,7 +1179,7 @@
    ],
    [
     [
-     "fighter",
+     "dwarf",
      "veteran"
     ],
     [
@@ -1187,7 +1187,7 @@
      "adventurer"
     ],
     [
-     "wizard",
+     "sorcerer",
      "adventurer"
     ]
    ],
@@ -1211,7 +1211,7 @@
    ],
    [
     [
-     "wizard",
+     "summoner",
      "veteran"
     ],
     [
@@ -1225,12 +1225,12 @@
    ],
    [
     [
-     "knight",
+     "golem",
      "adventurer"
     ],
     [
-     "knight",
-     "adventurer"
+     "axer",
+     "veteran"
     ],
     [
      "cleric",
@@ -1268,26 +1268,26 @@
     ]
    ],
    [
+    [
+     "elf",
+     "veteran"
+    ],
     [
      "rogue",
      "veteran"
     ],
     [
-     "rogue",
-     "veteran"
-    ],
-    [
-     "wizard",
+     "bomber",
      "adventurer"
     ],
     [
-     "cleric",
+     "druid",
      "adventurer"
     ]
    ],
    [
     [
-     "fighter",
+     "beastcaller",
      "veteran"
     ],
     [
@@ -1299,7 +1299,7 @@
      "adventurer"
     ],
     [
-     "wizard",
+     "sorcerer",
      "adventurer"
     ]
    ],
@@ -1309,8 +1309,8 @@
      "adventurer"
     ],
     [
-     "volunteer",
-     "adventurer"
+     "necromancer",
+     "veteran"
     ],
     [
      "volunteer",
@@ -1325,7 +1325,7 @@
      "adventurer"
     ],
     [
-     "knight",
+     "sorcerer",
      "adventurer"
     ]
    ]

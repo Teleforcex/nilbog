@@ -7,6 +7,7 @@ const NAMES := {"nilbog": "Nilbog", "henrietta": "Henrietta"}
 
 var tuning: Dictionary = read_json("res://data/tuning.json")
 var traps_data: Dictionary = read_json("res://data/traps.json")
+var damage: Dictionary = read_json("res://data/damage.json")   # kinds of it: colour, name
 var upgrades: Dictionary = read_json("res://data/upgrades.json")
 var heroes_data: Dictionary = read_json("res://data/heroes.json")
 var levels: Dictionary = read_json("res://data/levels.json")
@@ -482,10 +483,7 @@ func raise_bones() -> bool:
 	m.position = house.at(house.cell(nilbog.position + nilbog.facing * 0.9))
 	if house.grid.is_point_solid(house.cell(m.position)):
 		m.position = house.at(house.cell(nilbog.position))
-	m.struck.connect(func(h: Hero) -> void:
-		sound.play("hit", 1.6)
-		h.flinch(0.1)
-		h.hurt(float(tuning.minion_damage) * float(m.kind.power) * (1.0 + more("hex") + more("minion_power")), float(tuning.minion_morale) * float(m.kind.morale), true))
+	m.struck.connect(_minion_hit.bind(m))
 	m.fell.connect(func(at: Vector3) -> void:
 		minions -= 1
 		run.graves[whose] = int(run.graves.get(whose, 0)) + 1   # there he lies again
@@ -634,7 +632,6 @@ func _ambush(first: Hero) -> void:
 		var links: float = h.chain("nilbog", 2, tuning, float(tuning.chain_most) + more("chain"))
 		best_chain = maxf(best_chain, links)
 		var many := links * (1.0 + more("ambush"))
-		pop("%d" % roundi((float(tuning.ambush_damage) + float(tuning.ambush_morale)) * many), h.position, "ff6040")
 		bleed(h.position, Vector3.UP, 1.5)
 		h.stun(0.9)
 		h.hurt(float(tuning.ambush_damage) * many, float(tuning.ambush_morale) * many, true)
@@ -857,6 +854,8 @@ func _clear(at_title := false) -> void:
 			bleed(at, Vector3.UP, 2.0))
 		cousins.append(c)
 		helpers.append(c)
+	for i in int(more("spiders")):
+		_add_spider(hall[mini(16 + 8 * i, hall.size() - 4)])
 	_busy.clear()
 	for i in int(more("menders")):
 		var m := Mender.new()
@@ -1414,7 +1413,7 @@ func _close_menu() -> void:
 	ui.close_menu()
 	_pace()
 
-const NOISES := {"spikes": "thud", "glue": "splosh", "feathers": "throw", "marbles": "hop", "goose": "honk", "shrooms": "splosh", "cauldron": "clang", "floor": "thud", "chili": "throw", "boot": "clang", "chest": "pick", "log": "swish", "thrower": "throw", "pipe": "splosh", "glove": "clang", "spoon": "throw", "wasps": "swish", "bonespikes": "gore", "boneshooter": "throw", "spear": "slam", "darts": "swish"}
+const NOISES := {"spikes": "thud", "glue": "splosh", "feathers": "throw", "marbles": "hop", "goose": "honk", "shrooms": "splosh", "cauldron": "clang", "floor": "thud", "chili": "throw", "boot": "clang", "chest": "pick", "log": "swish", "thrower": "throw", "pipe": "splosh", "glove": "clang", "spoon": "throw", "wasps": "swish", "bonespikes": "gore", "boneshooter": "throw", "spear": "slam", "darts": "swish", "icebox": "swish"}
 
 func _spring(t: Trap, first: Hero) -> void:
 	t.sprung()
@@ -1603,7 +1602,7 @@ func _strike(t: Trap, who: Hero, kind: String) -> void:
 	if d.has("stun"):
 		who.stun(d.stun)
 	if d.has("sting"):
-		who.ail(float(d.sting.rate) * t.boost * (1.0 + more("trap_damage")) * (1.5 if "brutal" in t.ups else 1.0), d.sting.seconds)
+		who.ail(float(d.sting.rate) * t.boost * (1.0 + more("trap_damage")) * (1.5 if "brutal" in t.ups else 1.0), d.sting.seconds, d.get("kind", "plain"))
 	var nerve: float = d.morale
 	if kind == "feathers":
 		who.doll.feather()
@@ -1616,8 +1615,6 @@ func _strike(t: Trap, who: Hero, kind: String) -> void:
 			_proud_wait = 11.0
 			say("nilbog", d.proud.pick_random())
 	many *= t.boost * (d.get("sturdy", 1.0) if who.data.has("sturdy") else 1.0) * (1.5 if "brutal" in t.ups else 1.0) * (1.0 + more("trap_damage")) * (2.0 if who.cursed > 0.0 else 1.0)
-	var hit := roundi(float(d.damage) * many + nerve * many)
-	pop("%d" % hit, who.position, "ffffff")
 	if many >= 1.6:
 		pop("CHAIN x%.1f" % many, who.position + Vector3.UP * 0.5, "ffc040")
 	if kind in ["cauldron", "goose", "log", "chest", "boot"]:
@@ -1625,7 +1622,7 @@ func _strike(t: Trap, who: Hero, kind: String) -> void:
 	if float(d.damage) > 0.0:
 		bleed(who.position, Vector3.UP, 1.0)
 		who.flinch(0.2)
-	who.hurt(float(d.damage) * many, nerve * many)
+	who.hurt(float(d.damage) * many, nerve * many, false, d.get("kind", "plain"))
 	if d.has("shove"):
 		who.shove(d.shove)
 
@@ -1679,8 +1676,17 @@ func bleed(who: Vector3, way: Vector3, big: float) -> void:
 	_splat(who + way * 0.3, big)
 
 ## A word or a number that floats up and fades.
-func pop(text: String, where: Vector3, color: String) -> void:
+func pop(text: String, where: Vector3, color: String, icon := "") -> void:
 	var l := Label3D.new()
+	if icon != "":
+		var i := Sprite3D.new()
+		i.texture = load("res://textures/damage/%s.png" % icon)
+		i.pixel_size = 0.005
+		i.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		i.no_depth_test = true
+		i.offset = Vector2(-44 - 20 * text.length(), 0)
+		l.add_child(i)
+		i.create_tween().tween_property(i, "modulate:a", 0.0, 0.8).set_ease(Tween.EASE_IN)
 	l.text = text
 	l.font_size = 72
 	l.outline_size = 18
@@ -1695,6 +1701,26 @@ func pop(text: String, where: Vector3, color: String) -> void:
 	t.parallel().tween_property(l, "modulate:a", 0.0, 0.8).set_ease(Tween.EASE_IN)
 	t.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.8).set_ease(Tween.EASE_IN)
 	t.tween_callback(l.queue_free)
+
+## Every hit shows a number in the colour of its kind, with a small picture; a plain one has none.
+func show_hit(n: float, kind: String, much: float, where: Vector3) -> void:
+	var text := "%d" % maxi(1, roundi(n)) if much >= 0.1 else "no use"
+	if much >= 1.3:
+		text += "!"
+	pop(text, where, damage[kind].color if much >= 0.1 else "a8a098", "" if kind == "plain" else kind)
+
+## Somebody's blow, bolt or bomb on Nilbog himself.
+func _hit_him(n: float, kind: String) -> void:
+	if not nilbog.up() or nilbog._dash > 0.0:
+		return
+	nilbog.hurt(n)
+	pop("-%d" % maxi(1, roundi(n)), nilbog.position, damage[kind].color if kind != "plain" else "ffb0a0", "" if kind == "plain" else kind)
+	match kind:
+		"ice":
+			nilbog.chilled = tuning.chill_seconds
+		"poison":
+			nilbog.sick = tuning.venom_seconds
+			nilbog.sick_rate = n * 0.2
 
 func _mind_traps(delta: float) -> void:
 	for h in heroes.duplicate():
@@ -1740,6 +1766,8 @@ func enter(cls: String, level: String, called := "") -> Hero:
 	h.beaten.connect(_on_beaten)
 	h.cast.connect(_on_cast)
 	h.helpers = helpers
+	h.called.connect(_on_called)
+	h.ached.connect(func(n: float, kind: String, much: float) -> void: show_hit(n, kind, much, h.position))
 	h.swiped.connect(func(hit: bool) -> void:
 		if not hit or not h._foe is Nilbog:
 			sound.play("hit" if hit else "swish", 1.3))
@@ -1749,7 +1777,7 @@ func enter(cls: String, level: String, called := "") -> Hero:
 		call_out(h.title, line, h.data.voice))
 	h.hit_nilbog.connect(func(n: float) -> void:
 		if nilbog.up():
-			nilbog.hurt(n)
+			_hit_him(n, h.data.get("kind", "plain"))
 			if more("thorns") > 0.0:
 				h.hurt(more("thorns"), 0.0, true)
 			bleed(nilbog.position, (nilbog.position - h.position).normalized(), 0.6)
@@ -1841,16 +1869,21 @@ func _let_go(who: Hero) -> void:
 
 func _on_beaten(who: Hero) -> void:
 	var had_her := who.henrietta
+	_dismiss(who)
+	if who.data.has("explodes") and who.last == "fire":
+		_bomb_off(who.position, float(who.data.hit) * sqrt(who.level.power) * 1.5)   # he had more in the bag
 	_let_go(who)
 	_give_back(who)
 	if who.slain:
-		sound.play("gore")
-		_splat(who.position, 2.2)
-		if not who.counted:
+		sound.play("curse" if who.data.has("boneless") else "gore")
+		if not who.data.has("boneless"):
+			_splat(who.position, 2.2)
+		if not who.counted and not who.data.has("boneless"):
 			bones += int(tuning.bones_each)
-			var whose: String = who.get_meta("cls")
+			var whose: String = who.data.get("grave", who.get_meta("cls"))
 			whose = whose if undead.has(whose) else "knight"
-			run.graves[whose] = int(run.graves.get(whose, 0)) + 1
+			if not who.data.has("beast"):
+				run.graves[whose] = int(run.graves.get(whose, 0)) + 1
 			pop("+%d bones" % int(tuning.bones_each), who.position + Vector3.UP * 0.3, "e8dcc0")
 	else:
 		sound.play("good")
@@ -1863,7 +1896,7 @@ func _on_beaten(who: Hero) -> void:
 		powers.gain(float(tuning.kill_xp) * who.level.power)
 		_drop_scrap(who.position, int(who.data.scrap) + int(more("hero_scrap")))
 		_drop_gear(who)
-	if not who.slain and not who.risen and not who.data.has("king"):
+	if not who.slain and not who.risen and not who.data.has("king") and not who.data.has("beast"):
 		for c in heroes:
 			if c != who and c.is_up() and c.data.has("revive") and c.get_meta("revive") <= 0.0 and c.position.distance_to(who.position) < tuning.revive_reach:
 				c.set_meta("revive", float(c.data.revive))
@@ -1873,17 +1906,106 @@ func _on_beaten(who: Hero) -> void:
 	if not had_her and not who.slain:
 		call_out(who.title, who.data.beaten.pick_random(), who.data.voice)
 
+## He throws it at where Nilbog stands now. It hurts whoever is there when it goes off, his own friends too.
+func _toss(who: Hero) -> void:
+	sound.play("throw", 0.7)
+	_bomb(who.position, nilbog.position, float(who.data.hit) * sqrt(who.level.power))
+
+func _bomb(from: Vector3, to: Vector3, hit: float) -> void:
+	var b := Bomb.new()
+	b.position = from
+	b.to = Vector3(to.x, 0, to.z)
+	b.wide = tuning.bomb_size
+	b.fuse = tuning.bomb_fuse
+	b.burst.connect(_bomb_off.bind(hit))
+	things.add_child(b)
+
+func _bomb_off(at: Vector3, hit: float) -> void:
+	sound.play("slam", 0.75)
+	_shake = maxf(_shake, 0.3)
+	for i in 2:
+		spray(at + Vector3.UP * (0.3 + 0.4 * i), Vector3.UP, Color(1.0, 0.45 + 0.2 * i, 0.15), 22, true)
+	var wide: float = tuning.bomb_size
+	if nilbog.position.distance_to(at) < wide:
+		_hit_him(hit, "fire")
+	for n: Variant in helpers.duplicate():
+		if is_instance_valid(n) and n.up() and n.position.distance_to(at) < wide:
+			n.hurt(hit * 0.6)
+	for h in heroes.duplicate():
+		if h.is_up() and h.position.distance_to(at) < wide:
+			h.flinch(0.3)
+			h.hurt(hit, 2.0, false, "fire")
+	for t: Trap in traps.values():
+		if t.state == "set" and t.position.distance_to(at) < wide * 0.7:
+			t.spoil("disarmed")
+
+## A druid whistles, a summoner mumbles: somebody comes. Without him they do not stay.
+func _on_called(who: Hero) -> void:
+	var c: Dictionary = who.data.calls
+	if phase != "raid" or heroes.filter(func(h: Hero) -> bool: return h.caller == who and h.is_up()).size() >= int(c.most):
+		return
+	var h := enter(c.what.pick_random(), "rookie")
+	h.position = who.position
+	h.caller = who
+	h.counted = true      # nothing to be had from those
+	h.plan({}, 0.0)
+	who.stun(0.7)
+	who.doll.attack("cast", 0.35, 0.8)
+	sound.play("curse", 1.3)
+	spray(h.position + Vector3.UP * 0.5, Vector3.UP, Color(damage[who.data.get("kind", "spirit")].color), 24, true)
+
+func _minion_hit(h: Hero, m: Minion) -> void:
+	sound.play("hit", 1.6)
+	h.flinch(0.1)
+	if m.kind.has("web"):
+		h.slow(m.kind.web, m.kind.web_seconds)
+	h.hurt(float(tuning.minion_damage) * float(m.kind.power) * (1.0 + more("hex") + more("minion_power")), float(tuning.minion_morale) * float(m.kind.morale), true, m.kind.get("kind", "plain"))
+
+## Lives in the cellar, and only ever goes for heroes. Squashed, its sister comes the next night.
+func _add_spider(at: Vector3) -> Minion:
+	var m := Minion.new()
+	m.kind = tuning.spider
+	m.whose = "spider"
+	m.nilbog = nilbog
+	m.house = house
+	m.heroes = heroes
+	m.tuning = tuning
+	m.position = at
+	m.struck.connect(_minion_hit.bind(m))
+	m.fell.connect(func(where: Vector3) -> void:
+		helpers.erase(m)
+		sound.play("splosh", 1.5)
+		bleed(where, Vector3.UP, 0.8))
+	things.add_child(m)
+	helpers.append(m)
+	return m
+
+func _dismiss(who: Hero) -> void:
+	for h in heroes.duplicate():
+		if h.caller == who and h.is_up():
+			h.morale = 0.0
+			h.hurt(0.0, 0.0)
+
 func _on_cast(who: Hero) -> void:
-	sound.play("zap")
+	if who.data.get("looks", "") == "bomb":
+		_toss(who)
+		return
+	sound.play("swish" if who.data.has("looks") else "zap")
 	var b := Bolt.new()
 	b.position = who.position
 	b.way = (nilbog.position - who.position).normalized()
-	b.speed = tuning.bolt_speed
+	var kind: String = who.data.get("kind", "plain")
+	if who.data.has("bolts"):
+		kind = who.data.bolts[who.bolts % who.data.bolts.size()]
+		who.bolts += 1
+	b.speed = who.data.get("missile", tuning.bolt_speed)
+	b.color = damage[kind].color
+	b.looks = who.data.get("looks", "")
 	b.damage = who.data.hit * sqrt(who.level.power)
 	b.nilbog = nilbog
 	b.house = house
 	b.hit.connect(func(n: float) -> void:
-		nilbog.hurt(n)
+		_hit_him(n, kind)
 		sound.play("thud"))
 	things.add_child(b)
 
@@ -2046,7 +2168,7 @@ func _process(delta: float) -> void:
 	var list := []
 	if on:
 		for k: String in bar():
-			list.append(["G" if k == "sprout" else "1234567890-="[list.size()], "Sprout" if k == "sprout" else traps_data[k].name, "%d mushr." % tuning.sprout_cost if k == "sprout" else "%d scrap%s" % [traps_data[k].cost, ", %d bones" % traps_data[k].bones if traps_data[k].has("bones") else ""], can_pay(k), k == chosen])
+			list.append(["G" if k == "sprout" else "1234567890-="[list.size()], "Sprout" if k == "sprout" else traps_data[k].name, "%d mushr." % tuning.sprout_cost if k == "sprout" else "%d scrap%s" % [traps_data[k].cost, ", %d bones" % traps_data[k].bones if traps_data[k].has("bones") else ""], can_pay(k), k == chosen, "" if k == "sprout" else traps_data[k].get("kind", "")])
 		if unlocked().any(_far):
 			list.append(["R", "On the floor" if far_set else "Walls and bones", "", true, false])
 	ui.tools(list)
@@ -2128,7 +2250,7 @@ func _hint() -> String:
 	if chosen == "sprout":
 		return "Sets disarmed traps again and hurries the rest. Hides from heroes."
 	if phase == "prep":
-		return "%sClick a trap: combine or improve it      Enter: let them in" % (traps_data[chosen].tip + "      " if chosen != "" else "")
+		return "%sClick a trap: combine or improve it      Enter: let them in" % (traps_data[chosen].tip + (" %s damage." % damage[traps_data[chosen].kind].name if traps_data[chosen].has("kind") else "") + "      " if chosen != "" else "")
 	var can: Array[String] = ["In the sack. Shh. Move to get out." if nilbog.lurking else "X: hide in the sack" if _ambush_wait <= 0.0 else "sack %d" % ceili(_ambush_wait)]
 	if bones >= minion_price() and minions < minions_most():
 		can.append("B: raise a %s" % String(undead[next_undead()].name).to_lower())

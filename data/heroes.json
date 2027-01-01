@@ -92,7 +92,12 @@
    "My robes! My OTHER robes!",
    "Academic setback!"
   ],
-  "figure": "wizard"
+  "figure": "wizard",
+  "resist": {
+   "spirit": 0.7,
+   "poison": 1.3
+  },
+  "kind": "spirit"
  },
  "cleric": {
   "burst": 1.0,
@@ -124,7 +129,10 @@
    "Heavens! My knees!",
    "A vow was broken today!"
   ],
-  "figure": "cleric"
+  "figure": "cleric",
+  "resist": {
+   "spirit": 0.3
+  }
  },
  "knight": {
   "burst": 1.0,
@@ -157,7 +165,12 @@
    "I'm wool underneath!"
   ],
   "figure": "knight",
-  "tool": "greatsword"
+  "tool": "greatsword",
+  "resist": {
+   "plain": 0.8,
+   "spirit": 1.5,
+   "ice": 1.3
+  }
  },
  "volunteer": {
   "burst": 1.0,
@@ -188,7 +201,10 @@
    "Not for free, I don't!",
    "I'm telling my mum!"
   ],
-  "figure": "volunteer"
+  "figure": "volunteer",
+  "resist": {
+   "fire": 1.3
+  }
  },
  "king": {
   "burst": 1.0,
@@ -234,5 +250,725 @@
   ],
   "figure": "king",
   "tool": "sceptre"
+ },
+ "dwarf": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "name": "Dwarf",
+  "figure": "dwarf",
+  "tool": "axe",
+  "grave": "fighter",
+  "speed": 1.35,
+  "health": 48,
+  "morale": 46,
+  "hit": 8,
+  "melee": true,
+  "sturdy": true,
+  "scrap": 12,
+  "height": 1.3,
+  "voice": 0.55,
+  "color": "8a7a6a",
+  "pants": "6a3a20",
+  "skin": "d8a080",
+  "hat": "helmet",
+  "resist": {
+   "poison": 0.5,
+   "fire": 0.7,
+   "ice": 1.3
+  },
+  "lines": [
+   "Who dug this? It's a DISGRACE.",
+   "Gold! I smell gold! And feet!",
+   "This wall isn't even level."
+  ],
+  "beaten": [
+   "I was leaving anyway! Short legs, long memory!",
+   "Not the AXE! It was grandfather's!",
+   "My beard! Count the feathers!"
+  ]
+ },
+ "elf": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "name": "Elf",
+  "figure": "elf",
+  "tool": "bow",
+  "grave": "rogue",
+  "speed": 2.0,
+  "health": 22,
+  "morale": 28,
+  "hit": 6,
+  "cast": 2.4,
+  "reach": 6.5,
+  "looks": "arrow",
+  "missile": 11.0,
+  "scrap": 10,
+  "height": 1.74,
+  "voice": 1.35,
+  "color": "5a8a4a",
+  "pants": "3a5a2c",
+  "skin": "ecd0b0",
+  "hat": "hood",
+  "resist": {
+   "spirit": 0.6,
+   "fire": 1.4
+  },
+  "lines": [
+   "I have waited four hundred years to be this disappointed.",
+   "The air in here is UNDERGROUND.",
+   "I could hit a gnat's eyelash. Ooh, gnats."
+  ],
+  "beaten": [
+   "My HAIR! Do you know how long... four hundred years!",
+   "I shall write a very sad song!",
+   "The mud! It's TOUCHING me!"
+  ]
+ },
+ "bomber": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "name": "Bomb tosser",
+  "figure": "bomber",
+  "tool": "bomb",
+  "grave": "volunteer",
+  "speed": 1.6,
+  "health": 26,
+  "morale": 30,
+  "hit": 12,
+  "cast": 4.6,
+  "reach": 5.5,
+  "looks": "bomb",
+  "kind": "fire",
+  "scrap": 14,
+  "height": 1.62,
+  "voice": 1.5,
+  "color": "7a5a3a",
+  "pants": "4a3a2a",
+  "skin": "d8a078",
+  "hat": "helmet",
+  "explodes": true,
+  "resist": {
+   "fire": 2.0
+  },
+  "lines": [
+   "Fire in the HALL!",
+   "Is it lit? Is it LIT? It's lit!",
+   "I've still got nearly all my fingers!"
+  ],
+  "beaten": [
+   "Don't drop the bag! DON'T DROP THE BAG!",
+   "Short fuse! SHORT FUSE!",
+   "Worth it!"
+  ]
+ },
+ "sorcerer": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "name": "Sorcerer",
+  "figure": "sorcerer",
+  "tool": "staff",
+  "orb": "ff6020",
+  "grave": "wizard",
+  "speed": 1.5,
+  "health": 30,
+  "morale": 36,
+  "hit": 8,
+  "cast": 2.8,
+  "reach": 5.5,
+  "bolts": [
+   "fire",
+   "ice"
+  ],
+  "scrap": 13,
+  "height": 1.76,
+  "voice": 0.75,
+  "color": "a03020",
+  "pants": "5a1a14",
+  "skin": "d0a080",
+  "hat": "wizard",
+  "resist": {
+   "fire": 0.3,
+   "ice": 0.3,
+   "poison": 1.4
+  },
+  "lines": [
+   "Hot or cold, goblin? Trick question: BOTH.",
+   "I was asked to leave the academy. It was on fire.",
+   "Kindly stand where it is warm."
+  ],
+  "beaten": [
+   "I've frozen my own shoes!",
+   "My eyebrows! AGAIN!",
+   "Lukewarm! I've gone lukewarm!"
+  ],
+  "calls": {
+   "what": [
+    "fire",
+    "ice"
+   ],
+   "every": 14.0,
+   "most": 1
+  }
+ },
+ "summoner": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "name": "Summoner",
+  "figure": "summoner",
+  "tool": "staff",
+  "orb": "b060ff",
+  "grave": "wizard",
+  "speed": 1.25,
+  "health": 32,
+  "morale": 34,
+  "hit": 6,
+  "cast": 5.0,
+  "reach": 5.0,
+  "kind": "spirit",
+  "calls": {
+   "what": [
+    "ghost"
+   ],
+   "every": 9.0,
+   "most": 2
+  },
+  "scrap": 16,
+  "height": 1.74,
+  "voice": 0.5,
+  "color": "3a2850",
+  "pants": "2a1c3a",
+  "skin": "c8b0a0",
+  "hat": "wizard",
+  "resist": {
+   "spirit": 0.2,
+   "fire": 1.3
+  },
+  "lines": [
+   "Arise! ...Any of you. Whoever is nearest.",
+   "They follow me everywhere. It's the smell.",
+   "I know some people who died in here."
+  ],
+  "beaten": [
+   "Back in the jar! Everybody back in the JAR!",
+   "They're laughing at me! The DEAD are LAUGHING!",
+   "I'm calling my mother! She's also dead!"
+  ]
+ },
+ "druid": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "name": "Druid",
+  "figure": "druid",
+  "tool": "staff",
+  "orb": "70e040",
+  "grave": "cleric",
+  "speed": 1.5,
+  "health": 34,
+  "morale": 38,
+  "hit": 6,
+  "cast": 3.6,
+  "reach": 5.0,
+  "kind": "poison",
+  "calls": {
+   "what": [
+    "wolf"
+   ],
+   "every": 13.0,
+   "most": 1
+  },
+  "scrap": 13,
+  "height": 1.7,
+  "voice": 0.9,
+  "color": "4a6a30",
+  "pants": "5a4a2a",
+  "skin": "c89870",
+  "hat": "hood",
+  "resist": {
+   "poison": 0.2,
+   "fire": 1.5
+  },
+  "lines": [
+   "The roots told me about you. The roots are APPALLED.",
+   "Shh. You'll wake the moss.",
+   "Nature finds a way. It was the front door."
+  ],
+  "beaten": [
+   "I'm going to go and be a TREE!",
+   "Not the sandals! They're ALIVE!",
+   "The moss was right!"
+  ]
+ },
+ "beastcaller": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "name": "Beast caller",
+  "figure": "beastcaller",
+  "tool": "staff",
+  "orb": "ffb040",
+  "grave": "cleric",
+  "speed": 1.4,
+  "health": 38,
+  "morale": 40,
+  "hit": 5,
+  "cast": 5.0,
+  "reach": 4.5,
+  "kind": "poison",
+  "calls": {
+   "what": [
+    "wolf",
+    "bear"
+   ],
+   "every": 10.0,
+   "most": 2
+  },
+  "scrap": 18,
+  "height": 1.68,
+  "voice": 1.2,
+  "color": "7a5a34",
+  "pants": "4a3420",
+  "skin": "b88058",
+  "hat": "hood",
+  "resist": {
+   "poison": 0.4,
+   "fire": 1.4
+  },
+  "lines": [
+   "Good boy! BITE him! Good boy!",
+   "He's never done that before!",
+   "Who wants a goblin? Who WANTS one?"
+  ],
+  "beaten": [
+   "Bad dog! BAD DOG!",
+   "Heel! HEEL! Not MY heel!",
+   "The bear was a RENTAL!"
+  ]
+ },
+ "wolf": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 0,
+  "hunts": true,
+  "melee": true,
+  "pants": "000000",
+  "skin": "000000",
+  "color": "000000",
+  "hat": "",
+  "stays": 45.0,
+  "name": "Wolf",
+  "beast": "wolf",
+  "speed": 2.9,
+  "health": 18,
+  "morale": 20,
+  "hit": 5,
+  "scrap": 4,
+  "height": 1.0,
+  "voice": 0.5,
+  "resist": {
+   "ice": 0.5,
+   "fire": 1.5
+  },
+  "lines": [
+   "Grrrrr."
+  ],
+  "beaten": [
+   "Awoooo! (That means 'taxi'.)",
+   "Yip! Yip yip yip!"
+  ]
+ },
+ "bear": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 0,
+  "hunts": true,
+  "melee": true,
+  "pants": "000000",
+  "skin": "000000",
+  "color": "000000",
+  "hat": "",
+  "stays": 45.0,
+  "name": "Bear",
+  "beast": "bear",
+  "speed": 1.5,
+  "health": 70,
+  "morale": 50,
+  "hit": 12,
+  "sturdy": true,
+  "scrap": 10,
+  "height": 1.15,
+  "voice": 0.3,
+  "resist": {
+   "plain": 0.85,
+   "ice": 0.4,
+   "poison": 1.3
+  },
+  "lines": [
+   "HRRRRMPH."
+  ],
+  "beaten": [
+   "Hrmph. (There had better be honey outside.)",
+   "Rrrowf!"
+  ]
+ },
+ "ghost": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 0,
+  "hunts": true,
+  "melee": true,
+  "pants": "000000",
+  "skin": "000000",
+  "color": "000000",
+  "hat": "",
+  "stays": 45.0,
+  "name": "Ghost",
+  "beast": "ghost",
+  "speed": 1.7,
+  "health": 20,
+  "morale": 60,
+  "hit": 5,
+  "kind": "spirit",
+  "floats": true,
+  "boneless": true,
+  "scrap": 6,
+  "height": 1.45,
+  "voice": 1.8,
+  "resist": {
+   "plain": 0.35,
+   "poison": 0.0,
+   "ice": 0.6,
+   "fire": 1.2,
+   "spirit": 2.0
+  },
+  "lines": [
+   "Oooooo. This used to be MY hall."
+  ],
+  "beaten": [
+   "Ooooo... I'd only just sat DOWN...",
+   "I'm telling the living!"
+  ]
+ },
+ "ranger": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "name": "Ranger",
+  "figure": "ranger",
+  "tool": "crossbow",
+  "grave": "rogue",
+  "speed": 1.6,
+  "health": 30,
+  "morale": 34,
+  "hit": 11,
+  "cast": 3.8,
+  "reach": 7.0,
+  "looks": "quarrel",
+  "missile": 14.0,
+  "scrap": 12,
+  "height": 1.76,
+  "voice": 0.85,
+  "color": "5a4a30",
+  "pants": "3a3020",
+  "skin": "c89870",
+  "hat": "hood",
+  "resist": {
+   "poison": 0.7
+  },
+  "lines": [
+   "I've tracked you for days. You were at home.",
+   "One bolt. Maybe two. Bring the bag of bolts.",
+   "The trail ends here. At the sign that says 'HOARD'."
+  ],
+  "beaten": [
+   "It jammed! It ALWAYS jams!",
+   "Retreat! Quietly! NOT THAT QUIETLY!",
+   "I'll track you again! Same place?"
+  ]
+ },
+ "axer": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "name": "Axe thrower",
+  "figure": "axer",
+  "tool": "axe",
+  "grave": "fighter",
+  "speed": 1.55,
+  "health": 40,
+  "morale": 36,
+  "hit": 10,
+  "cast": 3.0,
+  "reach": 4.5,
+  "looks": "axe",
+  "missile": 8.0,
+  "scrap": 12,
+  "height": 1.82,
+  "voice": 0.6,
+  "color": "6a4a34",
+  "pants": "4a3420",
+  "skin": "d8a888",
+  "hat": "helmet",
+  "resist": {
+   "ice": 0.5,
+   "fire": 1.2
+  },
+  "lines": [
+   "I brought SIX axes! Five. I brought five axes!",
+   "HURRRL! That's the noise. HURRRL!",
+   "Who needs to walk over there?"
+  ],
+  "beaten": [
+   "I threw the one I was HOLDING!",
+   "Out of axes! Out of AXES!",
+   "My arm! My THROWING arm! And my trousers!"
+  ]
+ },
+ "knifer": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "name": "Knife thrower",
+  "figure": "knifer",
+  "tool": "dagger",
+  "grave": "rogue",
+  "speed": 2.1,
+  "health": 24,
+  "morale": 26,
+  "hit": 4,
+  "cast": 1.5,
+  "reach": 4.5,
+  "looks": "knife",
+  "missile": 12.0,
+  "scrap": 10,
+  "height": 1.62,
+  "voice": 1.25,
+  "color": "6a3048",
+  "pants": "2c2030",
+  "skin": "d8a888",
+  "hat": "hood",
+  "resist": {
+   "spirit": 1.3
+  },
+  "lines": [
+   "I'm with the circus. I WAS with the circus.",
+   "Stand very still. Arms out. It's an ACT.",
+   "I have never hit the lady. Twice."
+  ],
+  "beaten": [
+   "The show is CANCELLED!",
+   "I've sat on my own knives!",
+   "No refunds!"
+  ]
+ },
+ "necromancer": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "name": "Necromancer",
+  "figure": "necromancer",
+  "tool": "staff",
+  "orb": "60ffb0",
+  "grave": "wizard",
+  "speed": 1.2,
+  "health": 36,
+  "morale": 42,
+  "hit": 7,
+  "cast": 4.4,
+  "reach": 5.0,
+  "kind": "spirit",
+  "calls": {
+   "what": [
+    "walker"
+   ],
+   "every": 6.5,
+   "most": 3
+  },
+  "scrap": 18,
+  "height": 1.78,
+  "voice": 0.45,
+  "color": "20302a",
+  "pants": "101814",
+  "skin": "b8c0a8",
+  "hat": "wizard",
+  "resist": {
+   "spirit": 0.1,
+   "poison": 0.4,
+   "fire": 1.4
+  },
+  "lines": [
+   "Bones! Up! No, the OTHER way up!",
+   "You raise the dead too? We should talk. After.",
+   "Your bones have excellent posture."
+  ],
+  "beaten": [
+   "I'll be back! That's the whole POINT of me!",
+   "Somebody else raise ME!",
+   "Not in front of the skeletons!"
+  ]
+ },
+ "walker": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 0,
+  "hunts": true,
+  "melee": true,
+  "pants": "000000",
+  "skin": "000000",
+  "color": "000000",
+  "hat": "",
+  "stays": 45.0,
+  "name": "Somebody's bones",
+  "beast": "bones",
+  "speed": 1.6,
+  "health": 12,
+  "morale": 60,
+  "hit": 3,
+  "boneless": true,
+  "scrap": 2,
+  "height": 1.0,
+  "voice": 1.7,
+  "resist": {
+   "poison": 0.0,
+   "ice": 0.5,
+   "spirit": 1.8
+  },
+  "lines": [
+   "Clack."
+  ],
+  "beaten": [
+   "Clack! (Rude.)"
+  ]
+ },
+ "golem": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 0,
+  "hunts": true,
+  "melee": true,
+  "pants": "000000",
+  "skin": "000000",
+  "color": "000000",
+  "hat": "",
+  "stays": 70.0,
+  "name": "Golem",
+  "beast": "golem",
+  "speed": 0.95,
+  "health": 95,
+  "morale": 90,
+  "hit": 14,
+  "sturdy": true,
+  "boneless": true,
+  "scrap": 16,
+  "height": 1.7,
+  "voice": 0.25,
+  "resist": {
+   "plain": 0.6,
+   "poison": 0.0,
+   "fire": 0.6,
+   "ice": 1.5,
+   "spirit": 1.4
+  },
+  "lines": [
+   "MASTER SAY: GOBLIN. THAT GOBLIN?"
+  ],
+  "beaten": [
+   "GOLEM... WILL... SIT... DOWN..."
+  ]
+ },
+ "fire": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 0,
+  "hunts": true,
+  "melee": true,
+  "pants": "000000",
+  "skin": "000000",
+  "color": "000000",
+  "hat": "",
+  "stays": 45.0,
+  "name": "Fire elemental",
+  "beast": "fire",
+  "speed": 1.9,
+  "health": 30,
+  "morale": 60,
+  "hit": 7,
+  "kind": "fire",
+  "floats": true,
+  "boneless": true,
+  "scrap": 8,
+  "height": 1.4,
+  "voice": 1.1,
+  "resist": {
+   "plain": 0.7,
+   "fire": 0.0,
+   "poison": 0.3,
+   "ice": 2.2
+  },
+  "lines": [
+   "Fsssssh!"
+  ],
+  "beaten": [
+   "Fssss... pfft."
+  ]
+ },
+ "ice": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 0,
+  "hunts": true,
+  "melee": true,
+  "pants": "000000",
+  "skin": "000000",
+  "color": "000000",
+  "hat": "",
+  "stays": 45.0,
+  "name": "Ice elemental",
+  "beast": "ice",
+  "speed": 1.4,
+  "health": 38,
+  "morale": 60,
+  "hit": 6,
+  "kind": "ice",
+  "floats": true,
+  "boneless": true,
+  "scrap": 8,
+  "height": 1.4,
+  "voice": 1.6,
+  "resist": {
+   "plain": 0.9,
+   "ice": 0.0,
+   "poison": 0.2,
+   "fire": 2.2
+  },
+  "lines": [
+   "Crrrk. Crrrk."
+  ],
+  "beaten": [
+   "Drip."
+  ]
  }
 }
