@@ -3,6 +3,41 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## Draw your own house
+*2027-01-01 12:56, 0.8.0*
+
+The player digs the path and places the hoard and the rooms. Heroes use every way in. The pan goes from rusty to mythical.
+
+![The title](media/2027-01-01/0.8.0-1256-title.jpg)
+
+![Nilbog draws his own house](media/2027-01-01/0.8.0-1256-map2.jpg)
+
+![The Mythical Panaxe](media/2027-01-01/0.8.0-1256-pan5.jpg)
+
+![Night 5, played by the bot](media/2027-01-01/0.8.0-1256-n5.jpg)
+
+![Traps](media/2027-01-01/0.8.0-1256-gas.jpg)
+
+![Traps on the walls, and a spoon that throws over them](media/2027-01-01/0.8.0-1256-walls.jpg)
+
+![Heroes look around in the rooms](media/2027-01-01/0.8.0-1256-snoop.jpg)
+
+![The hoard has grown, and the eggs pile up](media/2027-01-01/0.8.0-1256-hoard3.jpg)
+
+![Bone minions](media/2027-01-01/0.8.0-1256-bones.jpg)
+
+![Two traps on one square](media/2027-01-01/0.8.0-1256-combine.jpg)
+
+![Nilbog hides in the sack, a cousin guards the hall](media/2027-01-01/0.8.0-1256-sack.jpg)
+
+![What he is made of](media/2027-01-01/0.8.0-1256-stats.jpg)
+
+![Helpers, paid in golden eggs](media/2027-01-01/0.8.0-1256-helpers.jpg)
+
+![The rooms Nilbog dug](media/2027-01-01/0.8.0-1256-rooms.jpg)
+
+![The king](media/2027-01-01/0.8.0-1256-king.jpg)
+
 ## Walls, open rooms, bones and a beard
 *2027-01-01 12:25, 0.7.0*
 

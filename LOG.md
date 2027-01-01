@@ -108,3 +108,13 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - Ten voice samples made on our own computer with Kokoro (Apache 2.0), for merlin to choose from. Not in the game yet.
 - The rules now run in three parts side by side. That showed a fault: a rogue could hardly ever unhook a wall trap. Fixed.
 - Later nights are tougher: the bot won every night with the whole hoard.
+
+### Draw your own house: 0.8.0
+- merlin: the player draws the house before the first night: the path, the layout, and where later rooms lie.
+  `scripts/plan.gd` holds the rules, `scripts/mapper.gd` the table. Left button digs, right button fills in, rooms and
+  the hoard are dragged. Three ready-made houses, and "Dig it for me". Six more squares after every night.
+- A house needs 20 to 62 steps from the door to the hoard, and a way to every room. Two really different ways in: heroes use both.
+- The house, its walls, torches, rooms and the growing hoard are now built from the map. Traps on filled-in squares are paid back.
+- merlin: the pan gets better the more it is used. Six ranks, from Rusty Great Panaxe to Mythical Panaxe (2400 blows, 40% harder).
+- merlin: a bigger start: 100 scrap instead of 70, 3 mushrooms and a golden egg.
+- The bot now plays its nights in different houses, some of them dug by chance.

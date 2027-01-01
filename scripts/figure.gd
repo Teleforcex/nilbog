@@ -30,6 +30,7 @@ var _meshes: Array = []
 var _bones: Skeleton3D
 var _hand := -1
 var _pan: Node3D
+var _shine: OmniLight3D     # what a better pan throws on the ground
 var _carried := 1.0         # 1: the pan over his shoulder, 0: where the blow takes it
 var _casts := false
 static var _dyed := {}
@@ -174,6 +175,32 @@ func _carry_pan(delta: float) -> void:
 		b = Basis(turn) * b
 	at.y += maxf(0.0, 0.03 - _pan_low(b, at))
 	_pan.transform = Transform3D(b, at - b.y * GRIP)
+
+## Rust first, and something that glows in the end. Only the iron changes, not the pole.
+func pan_look(rank: Dictionary) -> void:
+	if _pan == null:
+		return
+	for m: MeshInstance3D in _pan.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(i) as StandardMaterial3D
+			if mat == null or mat.metallic < 0.05:
+				continue
+			var n: StandardMaterial3D = mat.duplicate()
+			n.vertex_color_use_as_albedo = false   # painted nearly black, it would swallow every colour
+			n.albedo_color = Color(rank.color).darkened(0.45 if mat.resource_name == "rust" else 0.0)
+			n.metallic = 0.2   # nothing down here for it to mirror
+			n.emission_enabled = rank.has("glow")
+			n.emission = Color(rank.color)
+			n.emission_energy_multiplier = float(rank.get("glow", 0.0))
+			m.set_surface_override_material(i, n)
+	if _shine == null:
+		_shine = OmniLight3D.new()
+		_shine.position.y = 0.92
+		_shine.omni_range = 2.2
+		_pan.add_child(_shine)
+	_shine.visible = rank.has("glow")
+	_shine.light_color = Color(rank.color)
+	_shine.light_energy = 3.0 * float(rank.get("glow", 0.0))
 
 ## How low the lowest point of the pan is.
 func _pan_low(b: Basis, hand: Vector3) -> float:

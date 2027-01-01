@@ -30,7 +30,8 @@ func build(house: House, doors: Array[Vector2i], torches: Array) -> void:
 	_ground()
 	_props()
 	for t in torches:
-		_torch(Vector3(t[0], 0, t[1]))
+		var at := Vector3(t[0], 0, t[1])
+		_torch(at, Vector3(t[2], 0, t[3]) if t.size() > 2 else Vector3(_house.area.get_center().x, 0, _house.area.get_center().y) - at)
 
 ## Opens these squares as well, and only these.
 func dig(cells: Array[Vector2i]) -> void:
@@ -64,16 +65,16 @@ func height(x: float, z: float) -> float:
 	return wall * (1.35 + 0.5 * _noise.get_noise_2d(x * 1.3 + 50, z * 1.3) + 0.25 * rough) + 0.02 * rough
 
 func _ground() -> void:
-	var size := _house.hall_size()
-	var nx := int((size.x + 2 * EDGE) / STEP)
-	var nz := int((size.y + 2 * EDGE) / STEP)
+	var area := _house.area
+	var nx := int((area.size.x + 2 * EDGE) / STEP)
+	var nz := int((area.size.y + 2 * EDGE) / STEP)
 	var points := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var high := PackedFloat32Array()
 	for j in nz:
 		for i in nx:
 			var x := i * STEP - EDGE
-			var z := j * STEP - EDGE
+			var z := area.position.y + j * STEP - EDGE
 			high.append(height(x, z))
 			points.append(Vector3(x, high[-1], z))
 	for j in nz:
@@ -127,9 +128,8 @@ func _props() -> void:
 	_rock = ArrayMesh.new()
 	_rock.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	var rubble := {}
-	var size := _house.hall_size()
-	for z in size.y:
-		for x in size.x:
+	for z in range(_house.area.position.y, _house.area.end.y):
+		for x in _house.area.size.x:
 			if _solid(x, z) > 0.0:
 				continue
 			for side in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
@@ -140,7 +140,7 @@ func _props() -> void:
 				for i in rng.randi_range(0, 3):
 					var turn := Basis.from_euler(Vector3(rng.randf() * 3, rng.randf() * 6, 0))
 					var big := Vector3.ONE * rng.randf_range(0.12, 0.42) * Vector3(1, 0.7, 1)
-					var key := Vector2i(x / 5, z / 5)   # one batch for each patch of floor
+					var key := Vector2i(x / 5, (z - _house.area.position.y) / 5)   # one batch for each patch of floor
 					if not rubble.has(key):
 						rubble[key] = []
 					rubble[key].append(Transform3D(turn * Basis.from_scale(big), foot + along * rng.randf_range(-0.5, 0.5) + Vector3.UP * 0.05))
@@ -181,7 +181,7 @@ func _post(where: Vector3, along: Vector3, rng: RandomNumberGenerator) -> void:
 	var beam := Shapes.part({"shape": "box", "size": [0.15 + absf(along.x) * 0.9, 0.14, 0.15 + absf(along.z) * 0.9], "at": [where.x, 1.6, where.z], "color": "2e1e12"})
 	add_child(beam)
 
-func _torch(where: Vector3) -> void:
+func _torch(where: Vector3, inward: Vector3) -> void:
 	where.y = clampf(height(where.x, where.z), 0.0, 0.9)
 	add_child(Shapes.part({"shape": "cylinder", "size": [0.07, 0.7, 0.07], "at": [where.x, where.y + 0.3, where.z], "color": "3a2414", "tilt": 8}))
 	var fire := CPUParticles3D.new()
@@ -208,8 +208,6 @@ func _torch(where: Vector3) -> void:
 	fire.material_override = glow()
 	add_child(fire)
 	var l := OmniLight3D.new()
-	var inward := Vector3(_house.hall_size().x / 2.0, 0, _house.hall_size().y / 2.0) - where
-	inward.y = 0
 	l.position = where + Vector3.UP * 1.15 + inward.normalized() * 0.35
 	l.light_color = Color("ffa562")
 	l.omni_range = 5.5

@@ -27,9 +27,9 @@ func _new_plan() -> void:
 	_way = game.house.path(game.house.at(game.house.door_cell), game.house.loot_at)
 	var kinds: Array = PATTERN.filter(func(k: String) -> bool: return k in game.unlocked())
 	for id: String in game.house.looks_at:   # somebody always goes and has a look
-		var gate: int = game.house.ROOMS[id][1]
-		_plan.append(["glue", Vector2i(gate, 0), Vector2i.ZERO])
-		_plan.append(["spikes", Vector2i(gate, -1), Vector2i.ZERO])
+		var gate := Vector2i(int(game.house.plots[id][2]), int(game.house.plots[id][1]))
+		_plan.append(["glue", gate, Vector2i.ZERO])
+		_plan.append(["spikes", gate + Vector2i.UP, Vector2i.ZERO])
 	var far: Array = game.unlocked().filter(func(k: String) -> bool: return game.traps_data[k].has("range"))
 	for start in [8, 20, 31]:
 		for i in kinds.size():
@@ -62,7 +62,16 @@ func _physics_process(delta: float) -> void:
 		return
 	match game.phase:
 		"title":
-			game.new_game()
+			game.draw_house()
+		"map":   # a ready-made house or one by chance, and she looks at it first
+			if game.mapper.trouble() != "":
+				if randf() < 0.5:
+					game.mapper.use(Plan.from_map(game.maps.pick_random()))
+				else:
+					game.mapper.by_chance()
+				_wait = 3.0
+			else:
+				game.mapper.accept()
 		"card":
 			game.start_prep()
 		"prep":
@@ -110,7 +119,8 @@ func _physics_process(delta: float) -> void:
 
 func _build() -> bool:
 	if "sprout" in game.offers() and game.can_pay("sprout"):
-		for c in [Vector2i(7, 5), Vector2i(11, 4), Vector2i(15, 5), Vector2i(3, 3)]:
+		for i in [6, 12, 17, 24]:
+			var c: Vector2i = game.house.cell(_way[mini(i, _way.size() - 4)])
 			if game.is_free(c):
 				return game.place("sprout", c)
 	while not _plan.is_empty() and not game.fits(_plan[0][0], _plan[0][1], _plan[0][2]):
@@ -160,7 +170,7 @@ func _walk() -> void:
 	me.steer = Vector2.ZERO
 	if me.lurking:
 		return
-	var goal: Vector3 = game.house.loot_at + Vector3(-1, 0, -3)
+	var goal: Vector3 = game.house.standing(game.house.loot_at + Vector3(-1, 0, -3))
 	var foe: Hero = null
 	for h: Hero in game.heroes:
 		if h.is_up() and (foe == null or _worry(h) > _worry(foe)):

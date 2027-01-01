@@ -23,6 +23,7 @@ var _boss_name := Label.new()
 var _centre := CenterContainer.new()
 var _life := ProgressBar.new()
 var _life_text := Label.new()
+var _pan := Label.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -90,6 +91,13 @@ func _ready() -> void:
 	_life_text.add_theme_font_size_override("font_size", 18)
 	_life_text.add_theme_constant_override("outline_size", 6)
 	_life_text.add_theme_color_override("font_outline_color", Color.BLACK)
+	_hud(_pan, 17)
+	_pan.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_pan.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_pan.offset_left = 22
+	_pan.offset_right = 420
+	_pan.offset_top = -184
+	_pan.offset_bottom = -158
 	_shade.color = Color(0.03, 0.02, 0.03, 0.8)
 	add_child(_shade)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -157,6 +165,12 @@ func life(now: float, full: float, on: bool) -> void:
 	_life.max_value = full
 	_life.value = now
 	_life_text.text = "Nilbog  %d / %d" % [ceili(now), roundi(full)] if now > 0.0 else "Nilbog is having a lie-down"
+
+## The pan's name, and how many blows it still wants for the next one.
+func weapon(rank: Dictionary, hits: int, next: int, on: bool) -> void:
+	_pan.visible = on
+	_pan.text = rank.name + ("   %d / %d" % [hits, next] if next > 0 else "")
+	_pan.add_theme_color_override("font_color", Color(rank.color).lightened(0.35))
 
 func _picture(name: String, edge: int, pad: int, tint := Color.WHITE) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
@@ -233,27 +247,37 @@ func card(title: String, body: String, buttons: Array, paper := false, extra: Ar
 	for e in extra:
 		_extra.add_child(e)
 	for b in buttons:
-		var button := Button.new()
-		button.text = b[0]
-		button.disabled = b.size() > 2 and b[2]
-		button.add_theme_font_size_override("font_size", 20)
-		button.add_theme_color_override("font_color", Color("fff2d8"))
-		button.add_theme_color_override("font_focus_color", Color("fff2d8"))
-		button.add_theme_color_override("font_hover_color", Color("fff2d8"))
-		button.add_theme_color_override("font_disabled_color", Color("a89878"))
-		button.add_theme_stylebox_override("normal", _picture("button", 8, 10))
-		button.add_theme_stylebox_override("hover", _picture("button", 8, 10, Color(1.5, 1.4, 1.3)))
-		button.add_theme_stylebox_override("pressed", _picture("button", 8, 10, Color(0.7, 0.7, 0.7)))
-		button.add_theme_stylebox_override("disabled", _picture("button", 8, 10, Color(0.5, 0.52, 0.55)))
-		button.add_theme_stylebox_override("focus", _style("00000000", "f2c75c", 9, 3))
-		button.pressed.connect(func() -> void:
-			if Time.get_ticks_msec() >= _open_at:
-				b[1].call())
-		_buttons.add_child(button)
+		_buttons.add_child(button(b))
 	# Somebody still swinging the pan must not click the story away.
 	_open_at = Time.get_ticks_msec() + (900 if paper else 200)
 	_shade.show()
 	_buttons.get_child(0).grab_focus()
+
+## [what it says, what it does, true when it cannot be pressed].
+func button(b: Array) -> Button:
+	var it := Button.new()
+	it.text = b[0]
+	it.disabled = b.size() > 2 and b[2]
+	it.add_theme_font_size_override("font_size", 20)
+	it.add_theme_color_override("font_color", Color("fff2d8"))
+	it.add_theme_color_override("font_focus_color", Color("fff2d8"))
+	it.add_theme_color_override("font_hover_color", Color("fff2d8"))
+	it.add_theme_color_override("font_disabled_color", Color("a89878"))
+	it.add_theme_stylebox_override("normal", _picture("button", 8, 10))
+	it.add_theme_stylebox_override("hover", _picture("button", 8, 10, Color(1.5, 1.4, 1.3)))
+	it.add_theme_stylebox_override("pressed", _picture("button", 8, 10, Color(0.7, 0.7, 0.7)))
+	it.add_theme_stylebox_override("disabled", _picture("button", 8, 10, Color(0.5, 0.52, 0.55)))
+	it.add_theme_stylebox_override("focus", _style("00000000", "f2c75c", 9, 3))
+	it.pressed.connect(func() -> void:
+		if Time.get_ticks_msec() >= _open_at:
+			b[1].call())
+	return it
+
+func old_letters(l: Label) -> void:
+	l.add_theme_font_override("font", _serif)
+
+func letters() -> Font:
+	return FIGURES
 
 func close() -> void:
 	_shade.hide()

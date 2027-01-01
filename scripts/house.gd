@@ -1,9 +1,13 @@
 class_name House
 extends Node3D
-## The hall from map.json: # wall, D door, L hoard. One square is one metre.
+## The house Nilbog lives in, built from a map: # earth, . floor, D door, L hoard. One square is one metre.
 
-const TORCHES := [[2.5, 0.55], [7, 0.55], [11, 0.55], [15, 0.55], [19, 0.55], [3, 7.45], [7, 7.45], [11, 7.45], [15, 7.45]]
+const LIT := 4.4            # metres between torches, at least
 
+var top := 0                # the row of squares the map starts with
+var area := Rect2i()
+var plots := {}             # room -> [its first square, the row of its wall, its way in]: dug or not
+var routes: Array = []      # ways in that differ, the shortest first; each a list of places
 var rows: Array
 var grid := AStarGrid2D.new()
 var loot_cells: Array[Vector2i] = []
@@ -20,19 +24,18 @@ func build(map: Dictionary) -> void:
 	rows = map.rows
 	add_child(_steps)
 	add_child(_rooms)
-	add_child(_walls)
 	add_child(_eggs)
 	add_child(_riches)
-	grid.region = Rect2i(0, -3, rows[0].length(), rows.size() + 3) if rows[0].length() >= 20 else Rect2i(0, 0, rows[0].length(), rows.size())
+	top = int(map.get("top", 0))
+	plots = map.get("rooms", {})
+	area = Rect2i(0, top, rows[0].length(), rows.size())
+	grid.region = area
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
-	for z in range(grid.region.position.y, 0):   # earth, until he digs there
-		for x in rows[0].length():
-			grid.set_point_solid(Vector2i(x, z))
 	var doors: Array[Vector2i] = []
 	for y in rows.size():
 		for x in rows[y].length():
-			var c := Vector2i(x, y)
+			var c := Vector2i(x, y + top)
 			match rows[y][x]:
 				"#": grid.set_point_solid(c)
 				"D": doors.append(c)
@@ -40,13 +43,14 @@ func build(map: Dictionary) -> void:
 	door_cell = doors[0]
 	for c in loot_cells:
 		loot_at += at(c) / loot_cells.size()
-	for y in rows.size():
-		for x in rows[y].length():
-			if rows[y][x] == "#":
-				_gates[Vector2i(x, y)] = _stop(Vector3(x, 1, y), Vector3(1, 3, 1))
+	_wall_in()
 	_stop(Vector3(-1, 1, (doors[0].y + doors[-1].y) / 2.0), Vector3(1, 3, 3))   # Nilbog stays in
-	_eggs.position = loot_at + Vector3(0.95, 0, -1.7)
-	_cave.build(self, doors, map.get("torches", TORCHES))
+	if not plots.is_empty():
+		_plan_hoard()
+	for way: Array in Plan.routes(grid, door_cell, cell(loot_at)):
+		routes.append(PackedVector3Array(way.map(at)))
+	_eggs.position = standing(loot_at + Vector3(0.95, 0, -1.7))
+	_cave.build(self, doors, map.get("torches", _torches()))
 	add_child(_cave)
 	_hoard()
 	_light()
@@ -70,27 +74,69 @@ func at(c: Vector2i) -> Vector3:
 func cell(p: Vector3) -> Vector2i:
 	return Vector2i(roundi(p.x), roundi(p.z))
 
+## This place, or the nearest one with floor under it.
+func standing(p: Vector3) -> Vector3:
+	var c := cell(p)
+	if tile(c) in [".", "L"]:
+		return p
+	var best := loot_at
+	var near := INF
+	for z in range(c.y - 6, c.y + 7):
+		for x in range(c.x - 6, c.x + 7):
+			var n := Vector2i(x, z)
+			if tile(n) == "." and at(n).distance_to(p) < near:
+				near = at(n).distance_to(p)
+				best = at(n)
+	return best
+
+## Along the walls, so that nowhere is black: on the far wall where there is one, for the light falls our way.
+func _torches() -> Array:
+	var out := []
+	for side: Vector2i in [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]:
+		for z in range(area.position.y, area.end.y):
+			for x in area.size.x:
+				var c := Vector2i(x, z)
+				var wall := c + side
+				if tile(c) != "." or tile(wall) != "#" or plots.values().any(func(r: Array) -> bool: return wall == Vector2i(int(r[2]), int(r[1]))):
+					continue
+				var p := Vector2(x, z) + Vector2(side) * 0.45
+				if out.all(func(t: Array) -> bool: return p.distance_to(Vector2(t[0], t[1])) >= LIT):
+					out.append([p.x, p.y, -side.x, -side.y])
+	return out
+
+## Earth that Nilbog runs into, wherever there is floor beside it.
+func _wall_in() -> void:
+	for z in range(area.position.y, area.end.y):
+		for x in area.size.x:
+			var c := Vector2i(x, z)
+			var solid := grid.is_point_solid(c)
+			if solid and not _earth.has(c):
+				for dx in range(-1, 2):
+					for dz in range(-1, 2):
+						var n := c + Vector2i(dx, dz)
+						if not _earth.has(c) and grid.is_in_boundsv(n) and not grid.is_point_solid(n):
+							_earth[c] = _stop(Vector3(x, 1, z), Vector3(1, 3, 1))
+			if _earth.has(c):
+				_earth[c].disabled = not solid
+
 func can_place(c: Vector2i) -> bool:
 	return tile(c) == "."
-
-func hall_size() -> Vector2i:
-	return Vector2i(rows[0].length(), rows.size())
 
 ## "." floor, "#" earth, "F" furniture, "D" the door, "L" the hoard. Dug rooms have floor of their own.
 func tile(c: Vector2i) -> String:
 	if _floor.has(c):
 		return "."
-	if c.y < 0:
-		return "F" if c.y < -2 else "#"
-	return rows[c.y][c.x] if grid.is_in_boundsv(c) else "F"
+	if not grid.is_in_boundsv(c):
+		return "F"
+	return "F" if _full.has(c) else rows[c.y - top][c.x]
 
 ## A wall that something can hang on: earth, with floor in front, and no room behind it.
 func can_hang(c: Vector2i, face: Vector2i) -> bool:
-	if rows[0].length() >= 20 and c.x == rows[0].length() - 1 and c.y >= 3:
+	if _hole.has(c):
 		return false   # the hoard grows that way
 	if not grid.is_in_boundsv(c) or tile(c) != "#" or tile(c + face) not in [".", "L", "D"]:
 		return false
-	return rows[0].length() < 20 or c.y != 0 or not ROOMS.values().any(func(r: Array) -> bool: return r[1] == c.x)
+	return not plots.values().any(func(r: Array) -> bool: return c == Vector2i(int(r[2]), int(r[1])))
 
 const SIDES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]
 
@@ -135,18 +181,18 @@ func sees(from: Vector3, to: Vector3) -> bool:
 ## Footprints on the floor: this is how they will come.
 func show_way(on: bool) -> void:
 	if _steps.get_child_count() == 0:
-		var way := path(at(door_cell), loot_at)
-		for i in range(1, way.size() - 1):
-			for s in [-1, 1]:
-				var f := Shapes.part({"shape": "sphere", "size": [0.11, 0.01, 0.2], "at": [0, 0, 0], "color": "8a6a3c", "glow": 0.35})
-				var to := way[i + 1] - way[i]
-				_steps.add_child(f)
-				f.position = way[i] + to.normalized().cross(Vector3.UP) * 0.13 * s + to * 0.25 * s + Vector3.UP * 0.02
-				f.rotation.y = atan2(to.x, to.z)
+		for n in routes.size():   # the usual way is the clearest
+			var way: PackedVector3Array = routes[n]
+			for i in range(1, way.size() - 1):
+				for s in [-1, 1]:
+					var f := Shapes.part({"shape": "sphere", "size": [0.11, 0.01, 0.2], "at": [0, 0, 0], "color": "8a6a3c" if n == 0 else "6a5a44", "glow": 0.35 if n == 0 else 0.15})
+					var to := way[i + 1] - way[i]
+					_steps.add_child(f)
+					f.position = way[i] + to.normalized().cross(Vector3.UP) * 0.13 * s + to * 0.25 * s + Vector3.UP * 0.02
+					f.rotation.y = atan2(to.x, to.z)
 	_steps.visible = on
 
-## The rooms Nilbog digs, behind the north wall: four squares wide, three deep, and a way in with a gate.
-const ROOMS := {"kitchen": [1, 4], "farm": [6, 9], "workshop": [11, 14], "nursery": [16, 17]}   # first square, gate
+## The rooms Nilbog digs, where the map has a place for them: four squares wide, three deep, and a way in with a gate.
 const ROOM_LIGHT := {"kitchen": "ff9a4c", "farm": "8ce0a0", "workshop": "ffb060", "nursery": "ffb088"}
 
 func show_rooms(rooms: Dictionary, names: Dictionary) -> void:
@@ -156,22 +202,23 @@ func show_rooms(rooms: Dictionary, names: Dictionary) -> void:
 	_embers.clear()
 	var open: Array[Vector2i] = []
 	for id: String in names:
-		if not rooms.has(id) or rows[0].length() < 20:
+		if not rooms.has(id) or not plots.has(id):
 			continue
-		var x: int = ROOMS[id][0]
-		var gate: int = ROOMS[id][1]
-		for z in range(-4, 0):
+		var x := int(plots[id][0])
+		var wall := int(plots[id][1])
+		var gate := int(plots[id][2])
+		for z in range(wall - 4, wall):
 			for i in 4:
 				open.append(Vector2i(x + i, z))
-		open.append(Vector2i(gate, 0))
+		open.append(Vector2i(gate, wall))
 		var n := Node3D.new()
-		n.position = Vector3(x + 1.5, 0, -2.75)
+		n.position = Vector3(x + 1.5, 0, wall - 2.75)
 		_rooms.add_child(n)
 		var things := Shapes.prop(id)
 		things.find_child("two", true, false).visible = int(rooms[id]) > 1
 		n.add_child(things)
 		var bars := Shapes.prop("gate")
-		bars.position = Vector3(gate, 0, 0.05)
+		bars.position = Vector3(gate, 0, wall + 0.05)
 		_rooms.add_child(bars)
 		var light := OmniLight3D.new()
 		light.position = Vector3(-0.3, 1.5, 0.5)
@@ -187,7 +234,7 @@ func show_rooms(rooms: Dictionary, names: Dictionary) -> void:
 		l.modulate = Color("e8c890")
 		l.outline_size = 14
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		l.position = Vector3(gate, 1.95, 0.3)
+		l.position = Vector3(gate, 1.95, wall + 0.3)
 		l.no_depth_test = true   # the sign may not hide it
 		_rooms.add_child(l)
 	_open = open
@@ -196,35 +243,30 @@ func show_rooms(rooms: Dictionary, names: Dictionary) -> void:
 
 var _floor := {}                    # squares of dug rooms one can walk on
 var looks_at := {}                  # room -> where somebody stands who has a look around
-var _walls := Node3D.new()          # of the rooms
-var _gates := {}                    # square of a gate -> the earth in it, for Nilbog
+var _full := {}                     # squares of dug rooms with furniture on them
+var _earth := {}                    # square -> what Nilbog runs into there
 
 ## Rooms have two rows of floor, with the furniture behind. Heroes, traps and Nilbog can all go in.
 func _open_floor(rooms: Dictionary) -> void:
-	if rows[0].length() < 20:
-		return
 	for c: Vector2i in _floor:
 		grid.set_point_solid(c, true)
 	_floor.clear()
+	_full.clear()
 	looks_at.clear()
-	for c in _walls.get_children():
-		_walls.remove_child(c)
-		c.queue_free()
-	for id: String in ROOMS:
-		var x: int = ROOMS[id][0]
-		var gate := Vector2i(ROOMS[id][1], 0)
-		_gates[gate].disabled = rooms.has(id)
+	for id: String in plots:
 		if not rooms.has(id):
 			continue
-		_floor[gate] = id
-		for z in [-2, -1]:
-			for i in 4:
-				_floor[Vector2i(x + i, z)] = id
-		looks_at[id] = at(Vector2i(x + 1, -2))
-		for wall in [[Vector3(x + 1.5, 1, -3), Vector3(6, 3, 1)], [Vector3(x - 1, 1, -1.5), Vector3(1, 3, 2)], [Vector3(x + 4, 1, -1.5), Vector3(1, 3, 2)]]:
-			_stop(wall[0], wall[1], _walls)
+		var x := int(plots[id][0])
+		var wall := int(plots[id][1])
+		_floor[Vector2i(int(plots[id][2]), wall)] = id
+		for i in 4:
+			for z in [1, 2]:
+				_floor[Vector2i(x + i, wall - z)] = id
+				_full[Vector2i(x + i, wall - z - 2)] = true
+		looks_at[id] = at(Vector2i(x + 1, wall - 2))
 	for c: Vector2i in _floor:
 		grid.set_point_solid(c, false)
+	_wall_in()
 
 func room_at(c: Vector2i) -> String:
 	return _floor.get(c, "")
@@ -236,12 +278,28 @@ var _eggs := Node3D.new()
 var _riches := Node3D.new()
 var hoard_size := -1
 
-## The more he has, the deeper he digs behind the hoard. Step 0 to 3; nobody can walk in there.
-const HOLES: Array[Rect2i] = [Rect2i(), Rect2i(21, 5, 2, 3), Rect2i(21, 4, 3, 5), Rect2i(21, 3, 5, 7)]
-const HEAPS := [[22.2, 6.2], [21.9, 7.2], [23.3, 6.6], [22.8, 4.7], [23.2, 7.9], [24.6, 6.2], [24.5, 4.6], [24.3, 8.4], [22.6, 8.8], [25.0, 7.4]]
+## The more he has, the deeper he digs behind the hoard, into earth that nothing else needs. Nobody can walk in there.
+const DEEP := [0, 6, 15, 30]        # squares
+const HEAPS := [0, 2, 5, 10]
+var _hole := {}                     # square -> how many were dug before it
+
+func _plan_hoard() -> void:
+	var taken: Array = plots.values().map(func(r: Array) -> Rect2i: return Rect2i(int(r[0]) - 1, int(r[1]) - 5, 6, 6))
+	var edge: Array = loot_cells.duplicate()
+	while _hole.size() < DEEP[-1] and not edge.is_empty():
+		edge.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return at(a).distance_to(loot_at) < at(b).distance_to(loot_at))
+		var from: Vector2i = edge.pop_front()
+		for side in SIDES:
+			var c := from + side
+			if _hole.has(c) or c in loot_cells or c.x < 1 or not area.grow(4).has_point(c) or taken.any(func(r: Rect2i) -> bool: return r.has_point(c)):
+				continue
+			if grid.is_in_boundsv(c) and not grid.is_point_solid(c) or SIDES.any(func(s: Vector2i) -> bool: return tile(c + s) in [".", "D"]):
+				continue
+			_hole[c] = _hole.size()
+			edge.append(c)
 
 func grow_hoard(step: int) -> void:
-	step = clampi(step, 0, 3) if rows[0].length() >= 20 else 0
+	step = clampi(step, 0, 3) if not _hole.is_empty() else 0
 	if step == hoard_size:
 		return
 	hoard_size = step
@@ -249,29 +307,26 @@ func grow_hoard(step: int) -> void:
 		_riches.remove_child(c)
 		c.queue_free()
 	_hall.clear()
-	var hole := HOLES[step]
-	for z in range(hole.position.y, hole.end.y):
-		for x in range(hole.position.x, hole.end.x):
-			_hall.append(Vector2i(x, z))
+	_hall.assign(_hole.keys().slice(0, DEEP[step]))
 	_cave.dig(_open + _hall)
-	var n: int = [0, 2, 5, 10][step]
+	var n := mini(HEAPS[step], _hall.size() / 2)
 	for i in n:
 		var heap: Node3D = Shapes.prop("hoard")
 		for k in 6:
 			var part: Node3D = heap.find_child("heap%d" % k, true, false)
 			part.visible = k == i % 6
 			part.position = Vector3.ZERO
-		heap.position = Vector3(HEAPS[i][0], 0, HEAPS[i][1])
+		heap.position = at(_hall[i * _hall.size() / n]) + Vector3(0.25 * sin(i * 2.4), 0, 0.25 * cos(i * 2.4))
 		heap.rotation.y = i * 1.9
 		heap.scale = Vector3.ONE * (1.25 + 0.12 * (i % 4))
 		_riches.add_child(heap)
 	if step > 0:
 		var chest := Shapes.prop("chest")
-		chest.position = Vector3(21.6, 0, 5.4)
+		chest.position = at(_hall[-1])
 		chest.rotation.y = -0.9
 		_riches.add_child(chest)
 		var l := OmniLight3D.new()
-		l.position = Vector3(hole.get_center().x, 1.7, hole.get_center().y)
+		l.position = _hall.reduce(func(sum: Vector3, c: Vector2i) -> Vector3: return sum + at(c) / _hall.size(), Vector3.UP * 1.7)
 		l.light_color = Color("ffc860")
 		l.light_energy = 0.9
 		l.omni_range = 2.5 + step
@@ -298,14 +353,14 @@ func show_eggs(n: int) -> void:
 			var at := Vector3(i % side - (side - 1) / 2.0, 0.55 + layer * 0.72, i / side - (side - 1) / 2.0) * 0.17
 			_eggs.add_child(Shapes.part({"shape": "sphere", "size": [0.165, 0.21, 0.165], "at": [at.x, at.y, at.z], "color": "ffc42e", "glow": 0.25}))
 
-func _stop(where: Vector3, size: Vector3, into: Node3D = self) -> CollisionShape3D:
+func _stop(where: Vector3, size: Vector3) -> CollisionShape3D:
 	var body := StaticBody3D.new()
 	var col := CollisionShape3D.new()
 	col.shape = BoxShape3D.new()
 	col.shape.size = size
 	body.position = where
 	body.add_child(col)
-	into.add_child(body)
+	add_child(body)
 	return col
 
 func _hoard() -> void:

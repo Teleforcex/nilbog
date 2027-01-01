@@ -300,5 +300,73 @@
     "The king"
    ]
   ]
+ },
+ {
+  "when": "2027-01-01 12:56",
+  "version": "0.8.0",
+  "title": "Draw your own house",
+  "text": "The player digs the path and places the hoard and the rooms. Heroes use every way in. The pan goes from rusty to mythical.",
+  "pictures": [
+   [
+    "2027-01-01/0.8.0-1256-title.jpg",
+    "The title"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-map2.jpg",
+    "Nilbog draws his own house"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-pan5.jpg",
+    "The Mythical Panaxe"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-n5.jpg",
+    "Night 5, played by the bot"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-gas.jpg",
+    "Traps"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-walls.jpg",
+    "Traps on the walls, and a spoon that throws over them"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-snoop.jpg",
+    "Heroes look around in the rooms"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-hoard3.jpg",
+    "The hoard has grown, and the eggs pile up"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-bones.jpg",
+    "Bone minions"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-combine.jpg",
+    "Two traps on one square"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-sack.jpg",
+    "Nilbog hides in the sack, a cousin guards the hall"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-stats.jpg",
+    "What he is made of"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-helpers.jpg",
+    "Helpers, paid in golden eggs"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-rooms.jpg",
+    "The rooms Nilbog dug"
+   ],
+   [
+    "2027-01-01/0.8.0-1256-king.jpg",
+    "The king"
+   ]
+  ]
  }
 ]

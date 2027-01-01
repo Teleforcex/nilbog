@@ -52,6 +52,8 @@ var _menu_trap: Trap
 var _lamp := OmniLight3D.new()
 var _splats: Array[Node3D] = []
 var house := House.new()
+var maps: Array = read_json("res://data/maps.json")
+var _built := {}                 # the map it was built from
 var sound := Sound.new()
 var ui := Screen.new()
 var nilbog := Nilbog.new()
@@ -81,7 +83,7 @@ static func read_json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 static func new_run() -> Dictionary:
-	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "sprouts": [], "rooms": {}, "xp": 0.0, "paths": {}, "stats": {}, "eggs": 0, "bones": 0, "hired": {}, "recipes": [], "tonight": {}, "gear": {}, "wardrobe": [], "pants": 0, "chain": 1.0, "poorer": 0, "step": "", "format": FORMAT}
+	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "sprouts": [], "rooms": {}, "xp": 0.0, "paths": {}, "stats": {}, "eggs": 0, "bones": 0, "hired": {}, "recipes": [], "tonight": {}, "gear": {}, "wardrobe": [], "pants": 0, "chain": 1.0, "poorer": 0, "step": "", "map": {}, "pan": 0, "format": FORMAT}
 
 ## What paths, rooms and clothes add up to, for one thing.
 func more(what: String) -> float:
@@ -104,11 +106,12 @@ func _ready() -> void:
 	_keys()
 	add_child(house)
 	room = _asked("room")
-	var map: Dictionary = read_json("res://data/room.json" if room else "res://data/map.json")
+	var map: Dictionary = read_json("res://data/room.json") if room else maps[0]
 	if room:
 		nights = [map.night]
 		save_path = "user://room.json"
 	house.build(map)
+	_built = map
 	for n in [sound, ui, things, scraps, camera, _ghost]:
 		add_child(n)
 	nilbog.setup(tuning)
@@ -164,10 +167,10 @@ func watch() -> void:
 # --- screens ---
 
 func title() -> void:
-	_clear()
+	_clear(true)
 	phase = "title"
 	sound.song("night")
-	var buttons := [["Defend the house", _how.bind(new_game)], ["How it goes", _how.bind(title)], ["Settings", _settings.bind(title)]]
+	var buttons := [["Defend the house", _how.bind(draw_house)], ["How it goes", _how.bind(title)], ["Settings", _settings.bind(title)]]
 	if int(run.night) > 0 or run.step != "":
 		buttons[0] = ["Start over", _sure]
 		buttons.push_front(["Go on: night %d" % (int(run.night) + 1) if run.step == "" else "Go on", go_on])
@@ -191,11 +194,94 @@ func go_on() -> void:
 		_: start_night()
 
 func _sure() -> void:
-	ui.card("Start over?", "You are on night %d. That game will be gone." % (int(run.night) + 1), [["Keep it", title], ["Start over", new_game]])
+	ui.card("Start over?", "You are on night %d. That game will be gone." % (int(run.night) + 1), [["Keep it", title], ["Start over", draw_house]])
 
-func new_game() -> void:
+func new_game(map := {}) -> void:
 	run = new_run()
+	run.map = map
+	run.mushrooms = int(tuning.start_mushrooms)
+	run.eggs = int(tuning.start_eggs)
 	start_night()
+
+# --- the map table ---
+
+var mapper: Mapper = null
+
+## Before the first night he draws the house he will live in.
+func draw_house() -> void:
+	if room:
+		new_game()
+		return
+	_table(Plan.blank(rooms.keys()), false)
+	mapper.left.connect(title)
+	mapper.done.connect(func(map: Dictionary) -> void: new_game(map))
+
+## Between two nights he may dig a little further.
+func redraw_house() -> void:
+	_table(Plan.from_map(maps[0] if run.map.is_empty() else run.map), true)
+	mapper.left.connect(_dig)
+	mapper.done.connect(func(map: Dictionary) -> void:
+		move_house(map)
+		_dig())
+
+func squares() -> int:
+	return Plan.SQUARES + int(tuning.squares_each_night) * (int(run.night) + 1)
+
+func _table(plan: Plan, between: bool) -> void:
+	ui.close()
+	phase = "map"
+	var table := Mapper.new()
+	mapper = table
+	for s: Signal in [table.left, table.done]:   # first of all: off the table
+		s.connect(func(_map := {}) -> void:
+			mapper = null
+			table.queue_free(), CONNECT_ONE_SHOT)
+	mapper.open(ui, plan, rooms, maps, squares() if between else Plan.SQUARES, run.rooms.keys() if between else [], between)
+
+## The same things in a house of another shape. What has lost its place is paid back.
+func move_house(map: Dictionary) -> void:
+	var had: Array = run.traps
+	var sprouted: Array = run.sprouts
+	run.map = map
+	run.traps = []
+	run.sprouts = []
+	_clear()
+	for t in had:
+		var c := Vector2i(int(t[1]), int(t[2]))
+		var face := Vector2i(int(t[6]), int(t[7])) if t.size() > 7 else Vector2i.ZERO
+		if house.can_hang(c, face) if face != Vector2i.ZERO else house.can_place(c):
+			run.traps.append(t)
+			continue
+		var n: int = t[3].size()
+		run.scrap = _purse() + int(traps_data[t[0]].cost) + 10 * n * (n + 1) + (int(traps_data[t[5]].cost) if t.size() > 5 and traps_data.has(t[5]) else 0)
+	for c in sprouted:
+		if house.can_place(Vector2i(int(c[0]), int(c[1]))):
+			run.sprouts.append(c)
+		else:
+			run.mushrooms = int(run.mushrooms) + int(tuning.sprout_cost)
+	_save()
+
+# --- the pan ---
+
+var pans: Array = read_json("res://data/pans.json")
+
+## Which rank it has: every hero it lands on counts.
+func pan_rank() -> int:
+	var n := 0
+	for i in pans.size():
+		if int(run.pan) >= int(pans[i].hits):
+			n = i
+	return n
+
+func _use_pan(times: int) -> void:
+	var before := pan_rank()
+	run.pan = int(run.pan) + times
+	if pan_rank() > before:
+		var now: Dictionary = pans[pan_rank()]
+		nilbog.doll.pan_look(now)
+		sound.play("good", 1.2)
+		pop(now.name + "!", nilbog.position + Vector3.UP * 0.6, now.color)
+		spray(nilbog.position + Vector3.UP, Vector3.UP, Color(now.color), 30, true)
 
 func start_night() -> void:
 	_clear()
@@ -500,7 +586,7 @@ func _dig() -> void:
 		var level := int(run.rooms.get(id, 0))
 		if all_dug or level == 0:
 			buttons.append(["%s%s\n%s" % [rooms[id].name, " lvl %d" % (level + 1), rooms[id].text], dig.bind(id)])
-	ui.card("Nilbog Picks up the Shovel", "Every room is dug. Make one bigger." if all_dug else "There's good earth behind the north wall. What goes in it?", buttons)
+	ui.card("Nilbog Picks up the Shovel", "Every room is dug. Make one bigger." if all_dug else "Every room has its place on the map. Which one does he dig tonight?", buttons + [["Change the map (%d squares left)" % (squares() - Plan.from_map(maps[0] if run.map.is_empty() else run.map).dug.size()), redraw_house]])
 
 func dig(id: String) -> void:
 	run.rooms[id] = int(run.rooms.get(id, 0)) + 1
@@ -632,16 +718,30 @@ func _load() -> void:
 				if run.gear[s] not in run.wardrobe:
 					run.wardrobe.append(run.gear[s])
 
-func _clear() -> void:
+## Another map: the old house comes down and a new one is dug.
+func _dig_house(map: Dictionary) -> void:
+	if room or map == _built:
+		return
+	_built = map
+	remove_child(house)
+	house.queue_free()
+	house = House.new()
+	add_child(house)
+	house.build(map)
+
+## Everything off the floor, and what was saved back on it. Behind the title always lies the old house.
+func _clear(at_title := false) -> void:
 	_found.clear()
 	choose("")
 	nilbog.active = false
 	house.bring_back()
 	house.flying = false
+	_dig_house(maps[0] if at_title or run.map.is_empty() else run.map)
 	house.show_way(false)
 	_dress()
+	nilbog.doll.pan_look(pans[pan_rank()])
 	nilbog.health = nilbog.full
-	nilbog.position = house.loot_at + Vector3(-1.2, 0, -2.5)
+	nilbog.position = house.standing(house.loot_at + Vector3(-1.2, 0, -2.5))
 	for box in [things, scraps]:
 		for c in box.get_children():
 			box.remove_child(c)
@@ -685,7 +785,8 @@ func _clear() -> void:
 	best_chain = 1.0
 	house.show_loot(loot, tuning.loot)
 	house.show_rooms(run.rooms, rooms)
-	for t in run.traps:
+	var bare: bool = at_title and not run.map.is_empty()   # his traps hang in another house
+	for t in [] if bare else run.traps:
 		var trap := _add_trap(t[0], Vector2i(int(t[1]), int(t[2])), Vector2i(int(t[6]), int(t[7])) if t.size() > 7 else Vector2i.ZERO)
 		if t.size() > 5 and traps_data.has(t[5]):
 			_join(trap, t[5])
@@ -693,14 +794,14 @@ func _clear() -> void:
 			trap.add_up(u)
 		if t[4] != "set":
 			trap.spoil(t[4])
-	for c in run.sprouts:
+	for c in [] if bare else run.sprouts:
 		_add_sprout(Vector2i(int(c[0]), int(c[1])))
 	for i in int(tuning.ants) + int(more("ants")):
 		var a := Ant.new()
 		a.house = house
 		a.scraps = scraps
 		a.speed = float(tuning.ant_speed) + more("ant_speed")
-		a.position = house.loot_at + Vector3(-1, 0, (i % 3) - 1)
+		a.position = house.standing(house.loot_at + Vector3(-1, 0, (i % 3) - 1))
 		a.delivered.connect(func(n: int) -> void:
 			scrap += n
 			sound.play("coin", 1.3))
@@ -1574,19 +1675,20 @@ func _on_swung(from: Vector3, way: Vector3, blow := 0) -> void:
 	if spin:
 		spray(from + Vector3.UP * 0.6, Vector3.UP, Color("ffa040"), 24, true)
 	var many: float = tuning.pan_heavy if heavy else 1.0
-	var landed := false
+	var landed := 0
 	for h in heroes.duplicate():
 		var to: Vector3 = h.position - from
 		if h.is_up() and to.length() < float(tuning.pan_reach) + (0.7 if spin else 0.25 if heavy else 0.0) and (spin or to.length() < 0.5 or to.normalized().dot(way) > (0.0 if heavy else 0.2)) and house.sees(from, h.position):
-			landed = true
+			landed += 1
 			bleed(h.position, way, 1.8 if heavy else 0.8)
 			spray(h.position + Vector3.UP, -way, Color("ffc060"), 8, true)
 			h.flinch(0.45 if heavy else 0.16)
-			h.hurt(float(tuning.pan_damage) * many * (1.0 + more("pan_damage")), float(tuning.pan_morale) * many * (1.0 + more("pan_morale")), heavy)
+			h.hurt(float(tuning.pan_damage) * many * (1.0 + more("pan_damage") + float(pans[pan_rank()].damage)), float(tuning.pan_morale) * many * (1.0 + more("pan_morale")), heavy)
 			powers.after_blow(h, heavy)
 			if heavy and h.is_up():
 				h.panned(float(tuning.pan_push) + more("pan_push"))
-	if landed:
+	if landed > 0:
+		_use_pan(landed)
 		sound.play("slam" if heavy else "hit")
 		nilbog.hold(0.09 if heavy else 0.045)
 		_shake = maxf(_shake, 0.3 if heavy else 0.1)
@@ -1691,6 +1793,7 @@ func _process(delta: float) -> void:
 	var on := phase in ["prep", "raid"]
 	ui.till.visible = on
 	ui.life(nilbog.health if nilbog.up() else 0.0, nilbog.full, on)
+	ui.weapon(pans[pan_rank()], int(run.pan), int(pans[pan_rank() + 1].hits) if pan_rank() + 1 < pans.size() else 0, on)
 	var boss: Array = heroes.filter(func(h: Hero) -> bool: return h.data.has("king") and h.is_up()) if on else []
 	if boss.is_empty():
 		ui.boss("", 0.0)

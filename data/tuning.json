@@ -1,5 +1,5 @@
 {
- "start_scrap": 70,
+ "start_scrap": 100,
  "prep_seconds": 60,
  "slow_time": 0.3,
  "loot": 6,
@@ -93,5 +93,8 @@
   12
  ],
  "curious": 0.45,
- "snoop_seconds": 3.0
+ "snoop_seconds": 3.0,
+ "start_mushrooms": 3,
+ "start_eggs": 1,
+ "squares_each_night": 6
 }

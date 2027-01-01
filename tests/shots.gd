@@ -23,7 +23,15 @@ func _run() -> void:
 	for i in night - 1:
 		main.run.rooms[main.rooms.keys()[i % 4]] = 1 + i / 4
 		main.run.gear[main.gear[main.nights[i].gear].slot] = main.nights[i].gear
-	if a[1] != "title":
+	if a.size() > 5:   # which house
+		var rng := RandomNumberGenerator.new()
+		rng.seed = int(a[5])
+		main.run.map = main.maps[int(a[5])] if int(a[5]) < 3 else Plan.random(main.rooms.keys(), main.rooms, rng).to_map()
+	if a[1] in ["map", "map2"]:
+		main.draw_house()
+		if a[1] == "map2":
+			main.mapper.use(Plan.from_map(main.maps[2]))
+	elif a[1] != "title":
 		main.start_night()
 	if a[1] == "dig":
 		main._dig()
@@ -38,7 +46,7 @@ func _run() -> void:
 			main.open_market(main.title)
 		else:
 			main.level_up()
-	elif a[1] not in ["title", "card"]:
+	elif a[1] not in ["title", "card", "map", "map2"]:
 		main.murphy = Murphy.new()
 		main.murphy.game = main
 		main.nilbog.steer = Vector2.ZERO
@@ -99,7 +107,9 @@ func _run() -> void:
 				who.stun(3.0)
 			for i in 10:
 				await process_frame
-		if a[1] == "beard":
+		if a[1].begins_with("pan"):
+			main.run.pan = int(main.pans[int(a[1].right(1))].hits)
+		if a[1] == "beard" or a[1].begins_with("pan"):
 			main.settings.zoom = main.NEAR
 			main._clear()
 			main.phase = "raid"
@@ -111,7 +121,7 @@ func _run() -> void:
 			main.nilbog.facing = Vector3(1, 0, 1).normalized()
 			main.nilbog.position = Vector3(7, 0, 2)
 			for i in 30:
-				main.camera.fov = 9
+				main.camera.fov = 9 if a[1] == "beard" else 15
 				await process_frame
 		if a[1] in ["near", "far"]:
 			main.settings.zoom = main.NEAR if a[1] == "near" else main.FAR

@@ -94,12 +94,15 @@ func plan(rooms: Dictionary, curious: float) -> void:
 	_stops.clear()
 	if data.has("king"):
 		return
-	var base := house.path(position, house.loot_at)
+	var way: int = randi() % maxi(1, house.routes.size())
+	var base: PackedVector3Array = house.path(position, house.loot_at) if way == 0 else house.routes[way]
 	var i := randi_range(3, 7)
 	while i < base.size() - 5:
 		var c := house.cell(base[i]) + Vector2i(randi_range(-2, 2), randi_range(-2, 2))
 		if house.can_place(c) and house.room_at(c) == "" and house.sees(base[i], house.at(c)):
 			_stops.append([house.at(c), ""])
+		elif way > 0:   # or he would take the short way after all
+			_stops.append([base[i], ""])
 		i += randi_range(5, 9)
 	if not rooms.is_empty() and randf() < curious:
 		var id: String = rooms.keys().pick_random()

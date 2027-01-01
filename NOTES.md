@@ -1,10 +1,10 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
-0.7.0 on `main`: seventeen traps (five on walls or throwing), open rooms, wandering heroes, bone minions, a growing hoard, the beard.
+0.8.0 on `main`: the player draws the house (`scripts/plan.gd`, `scripts/mapper.gd`, `data/maps.json`), the pan has six ranks (`data/pans.json`), seventeen traps (five on walls or throwing), open rooms, wandering heroes, bone minions, a growing hoard, the beard.
 merlin playtests the Windows build; no person has played it to the end yet.
 Before each commit of a worked day: `python3 tools/progress.py "Title" "What changed."` (pictures and timeline).
-Waiting for merlin's yes: one plan for resources (coffee), rooms won from each kind of hero, inventory, trap upgrades, bombs, alchemy; and which voices.
+merlin said yes to the plan, in this order: resources with coffee and a new screen; seven rooms won from heroes, then bombs; trap upgrades by kind, and the inventory. Bone minions will wait for a stolen spell book and the Library. New features stop around January 14.
 
 ## Next
 1. Difficulty: the bot wins every night with the whole hoard. Wait for what merlin finds.

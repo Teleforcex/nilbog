@@ -113,3 +113,12 @@ Wood and stone, rats, beetles, spiders, survival mode, the necromancer hat.
 January 1-3 hallway, fighter, three chaining traps, ants (done January 1). 4-10 all heroes, traps and core minions.
 11-17 all nine nights (first version of all of it: January 1). 18-22 visuals, playtests, 30 minutes confirmed. 23-26 trailer and upload. 27-28 fixes only.
 Cut first if time runs short: survival mode, necromancer hat, beetles and spiders, extra gear, nights 5 and 7.
+
+## The house is the player's (0.8.0)
+- Before night 1 the player digs the path on a map of 26 by 18 squares, and says where the hoard and the later rooms lie.
+- Rooms open to the south, so that the camera looks into them. A wall of one square always stays around them.
+- Limits keep every map playable: 124 squares (6 more each night), 20 to 62 steps, every room within reach.
+- A second way in counts only if it is really different and not much longer. Heroes then split up between the two.
+
+## The pan
+Every hero it lands on counts: Rusty (0), Iron (60), Steel (200), Runed (500), Legendary (1200), Mythical (2400, about the last night). Damage +0 to +40%.

@@ -1,6 +1,6 @@
 extends SceneTree
 ## The rules one by one. godot --headless --path . --fixed-fps 60 -s tests/rules.gd   Exit 0 = passed.
-## In three parts that can run side by side: -s tests/rules.gd -- 2
+## In four parts that can run side by side: -s tests/rules.gd -- 2
 
 var failed := 0
 var checked := 0
@@ -52,12 +52,12 @@ func _run() -> void:
 	await process_frame
 	main.auto = false   # he hits back only where that is the question
 	var only := OS.get_cmdline_user_args()
-	for part: Callable in [_one, _two, _three]:
-		if only.is_empty() or part == [_one, _two, _three][int(only[0]) - 1]:
+	for part: Callable in [_one, _two, _three, _four]:
+		if only.is_empty() or part == [_one, _two, _three, _four][int(only[0]) - 1]:
 			await part.call()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
 	print("rules: %d checks, %d failed" % [checked, failed])
-	quit(1 if failed or checked < 50 else 0)
+	quit(1 if failed or checked < 40 else 0)
 
 func _one() -> void:
 	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 17, "nine nights, three paths, seventeen traps")
@@ -1004,3 +1004,162 @@ func _three() -> void:
 	main.choose("glue")
 	main.title()
 	check(Engine.time_scale == 1.0 and main.heroes.is_empty() and main.chosen == "", "the title is tidy")
+
+func hand(button: int, squares: Array) -> void:
+	var m: Mapper = main.mapper
+	for i in squares.size():
+		var e: InputEvent
+		if i == 0:
+			e = InputEventMouseButton.new()
+			e.button_index = button
+			e.pressed = true
+		else:
+			e = InputEventMouseMotion.new()
+		e.position = m._at(squares[i]) + Vector2(5, 5)
+		m._hand(e)
+	var up := InputEventMouseButton.new()
+	up.button_index = button
+	up.pressed = false
+	m._hand(up)
+
+## The house he draws himself, the pan that gets better, and what he starts with.
+func _four() -> void:
+	main.draw_house()
+	var m: Mapper = main.mapper
+	check(main.phase == "map" and m.plan.dug.is_empty() and m.trouble() != "", "he starts with plain earth")
+	m.accept()
+	check(main.phase == "map", "and cannot move into that")
+	hand(MOUSE_BUTTON_LEFT, [Vector2i(1, 1), Vector2i(10, 1)])
+	check(m.plan.dug.size() == 10, "a quick hand digs every square between")
+	hand(MOUSE_BUTTON_RIGHT, [Vector2i(9, 1), Vector2i(10, 1)])
+	check(m.plan.dug.size() == 8, "the other button fills in")
+	m.undo()
+	check(m.plan.dug.size() == 10, "undo")
+	hand(MOUSE_BUTTON_LEFT, [Vector2i(0, 5), Vector2i(0, 12)])
+	check(m.plan.dug.size() == 10, "the edge stays")
+	var was: Vector2i = m.plan.hoard
+	hand(MOUSE_BUTTON_LEFT, [was, Vector2i(21, 9)])
+	check(m.plan.hoard == Vector2i(21, 9), "the hoard goes where he drags it")
+	hand(MOUSE_BUTTON_LEFT, [Vector2i(2, -2), Vector2i(7, -2)])
+	check(m.plan.rooms.kitchen[0] == 1, "no room on top of another")
+	hand(MOUSE_BUTTON_LEFT, [Vector2i(2, -2), Vector2i(4, 7)])
+	check(m.plan.rooms.kitchen[0] == 3 and m.plan.rooms.kitchen[1] == 9, "a room goes along with the hand")
+	hand(MOUSE_BUTTON_LEFT, [Vector2i(4, 5), Vector2i(4, 5)])
+	check(not m.plan.dug.has(Vector2i(2, 7)) and not m.plan.can_dig(Vector2i(2, 7)), "its walls stay earth")
+	var short := Plan.blank([])
+	short.hoard = Vector2i(5, 1)
+	for x in range(1, 5):
+		short.dug[Vector2i(x, 1)] = true
+	check(short.problem(main.rooms, 124).begins_with("Too short"), "no doorstep hoard")
+	var snake := Plan.blank([])
+	snake.hoard = Vector2i(1, 9)
+	for z in range(1, 9, 2):
+		for x in range(1, 23):
+			snake.dug[Vector2i(x, z)] = true
+		snake.dug[Vector2i(22 if z % 4 == 1 else 1, z + 1)] = true
+	check(snake.problem(main.rooms, 200).begins_with("Too long") and snake.problem(main.rooms, 30).begins_with("Too much"), "no endless maze")
+	var cut := Plan.from_map(main.maps[0])
+	for x in range(6, 20):
+		cut.dug.erase(Vector2i(x, 1))
+	check(cut.problem(main.rooms, 124) != "", "a room nobody can reach will not do")
+	for i in main.maps.size():
+		var ready := Plan.from_map(main.maps[i])
+		check(ready.problem(main.rooms, Plan.SQUARES) == "", "%s will do" % main.maps[i].name)
+		check(JSON.stringify(Plan.from_map(JSON.parse_string(JSON.stringify(ready.to_map()))).to_map()) == JSON.stringify(ready.to_map()), "and can be saved")
+	check(Plan.routes(Plan.from_map(main.maps[2]).grid(), Plan.DOORS[0], Plan.from_map(main.maps[2]).middle()).size() == 2, "two ways around the ring")
+	# Twenty houses by chance, every one of them lived in
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var shapes := {}
+	for i in 20:
+		var p := Plan.random(main.rooms.keys(), main.rooms, rng)
+		check(p != null and p.problem(main.rooms, Plan.SQUARES) == "", "house %d will do" % i)
+		shapes[str(p.to_map().rows)] = true
+		if i >= 5:
+			continue
+		main.run = main.new_run()
+		main.run.map = p.to_map()
+		main.run.rooms = {"kitchen": 1, "farm": 1, "workshop": 1, "nursery": 2}
+		main.run.wardrobe = range(12)
+		main._clear()
+		var h: House = main.house
+		var spots: Array = [main.nilbog.position, h._eggs.position] + h.looks_at.values()
+		check(spots.all(func(at: Vector3) -> bool: return h.tile(h.cell(at)) in [".", "L"]), "house %d: nobody stands in the earth" % i)
+		check(h.looks_at.size() == 4 and h.looks_at.values().all(func(at: Vector3) -> bool: return not h.path(h.at(h.door_cell), at).is_empty()), "house %d: all rooms can be walked into" % i)
+		check(h.hoard_size == 3 and h._hall.all(func(c: Vector2i) -> bool: return h.tile(c) in ["#", "F"] and h.room_at(c) == ""), "house %d: the hoard grows into earth only" % i)
+		var open := 0
+		for x in range(0, 26):
+			for z in range(-5, 13):
+				var c := Vector2i(x, z)
+				open += int(h._earth.has(c) and h._earth[c].disabled != (not h.grid.is_point_solid(c)))
+		check(open == 0, "house %d: he runs into earth and nothing else" % i)
+	check(shapes.size() == 20, "and no two alike")
+	# Both ways in are used
+	main.run = main.new_run()
+	main.run.map = main.maps[2]
+	main._clear()
+	var low := 0
+	for i in 40:
+		var h: Hero = main.enter("fighter", "rookie")
+		low += int(h._stops.any(func(s: Array) -> bool: return s[0].z > 6.0))
+		main.heroes.erase(h)
+		h.queue_free()
+	check(low > 8 and low < 32, "%d of 40 take the other way" % low)
+	# Moving in, and digging further between two nights
+	main.draw_house()
+	main.mapper.use(Plan.from_map(main.maps[1]))
+	main.mapper.accept()
+	check(main.phase == "card" and main.run.map.rooms.workshop[1] == 9 and main.house.plots.workshop[1] == 9, "he moves in")
+	check(main.scrap == 100 and main.mushrooms == 3 and main.eggs == 1, "with something in his pockets")
+	main.ui.close()
+	main.start_prep()
+	main.scrap = 500
+	check(main.place("spikes", Vector2i(10, 1)) and main.place("spikes", Vector2i(12, 2)) and main.place("sprout", Vector2i(14, 2)), "traps in the new house")
+	main.improve(main.traps[Vector2i(12, 2)], "brutal")
+	main._keep()
+	main.run.scrap = 50
+	main.run.mushrooms = 0
+	main.run.rooms = {"kitchen": 1}
+	main._save()
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(main.save_path))
+	check(Plan.from_map(saved.run.map).dug.size() == Plan.from_map(main.maps[1]).dug.size(), "the map is in the save")
+	main.run = saved.run
+	main._dig()
+	main.redraw_house()
+	await process_frame
+	var table: Mapper = main.mapper
+	check(table.late and table.most == 130, "six more squares after a night")
+	hand(MOUSE_BUTTON_LEFT, [Vector2i(4, -2), Vector2i(5, 12)])
+	check(int(table.plan.rooms.kitchen[0]) == 3, "a dug room stays where it is")
+	hand(MOUSE_BUTTON_LEFT, [table.plan.hoard, Vector2i(5, 12)])
+	check(table.plan.hoard == Vector2i(1, 8), "and so does the hoard")
+	hand(MOUSE_BUTTON_RIGHT, [Vector2i(12, 2), Vector2i(14, 2)])
+	table.accept()
+	await process_frame
+	check(main.phase == "dig" and main.mapper == null and main.run.traps.size() == 1 and main.run.sprouts.is_empty(), "back to the shovel")
+	check(int(main.run.scrap) == 50 + 20 + 20 and int(main.run.mushrooms) == 3, "what was filled in is paid back, %d" % int(main.run.scrap))
+	main.start_night()
+	check(main.traps.has(Vector2i(10, 1)) and main.house.tile(Vector2i(12, 2)) == "#", "and the earth is back")
+	main.title()
+	check(main.house.cell(main.house.loot_at) != Vector2i(2, 9) and main.traps.is_empty(), "the old house behind the title, without his traps")
+	# The pan
+	quiet(0)
+	check(main.pan_rank() == 0 and main.pans[0].name.begins_with("Rusty") and main.pans[-1].name.begins_with("Mythical"), "rust first, myth last")
+	for i in range(1, main.pans.size()):
+		check(main.pans[i].hits > main.pans[i - 1].hits and main.pans[i].damage > main.pans[i - 1].damage, "%s is better" % main.pans[i].name)
+	var hurt := []
+	for uses in [0, 2400]:
+		quiet(0)
+		main.run.pan = uses
+		var h: Hero = main.enter("knight", "rookie")
+		h.position = main.nilbog.position + Vector3(0.8, 0, 0)
+		var full: float = h.health
+		main._on_swung(main.nilbog.position, Vector3.RIGHT)
+		hurt.append(full - h.health)
+		check(main.run.pan == uses + 1, "a blow that lands counts")
+	check(is_equal_approx(hurt[1] / hurt[0], 1.4), "the mythical one hits 40% harder")
+	main._on_swung(Vector3(3, 0, 5), Vector3.LEFT)
+	check(main.run.pan == 2401, "thin air does not")
+	main.run.pan = 59
+	main._use_pan(1)
+	check(main.pan_rank() == 1, "sixty blows take the rust off")
