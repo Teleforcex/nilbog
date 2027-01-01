@@ -16,7 +16,7 @@ var _light := OmniLight3D.new()
 
 ## What the next point costs when there are so many already.
 static func need(points: int) -> int:
-	return 60 + 28 * (points + 1)
+	return 40 + 66 * (points + 1)
 
 func earned() -> int:
 	var left := float(game.run.xp)
