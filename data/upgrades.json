@@ -1,0 +1,26 @@
+[
+ {
+  "id": "boots",
+  "name": "Better boots",
+  "text": "Walk faster",
+  "cost": 10
+ },
+ {
+  "id": "arm",
+  "name": "A longer arm",
+  "text": "Reach further",
+  "cost": 12
+ },
+ {
+  "id": "tea",
+  "name": "Tea for the queue",
+  "text": "Customers wait longer",
+  "cost": 15
+ },
+ {
+  "id": "lullaby",
+  "name": "A lullaby",
+  "text": "Live stock hops less",
+  "cost": 8
+ }
+]

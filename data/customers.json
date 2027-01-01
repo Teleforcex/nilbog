@@ -1,0 +1,2083 @@
+{
+ "dunstan": {
+  "name": "Sir Dunstan the Damp",
+  "asks": "I have mislaid my weapon. Long. Noble. I fell in a moat, and when I came out it hadn't.",
+  "patience": 75,
+  "height": 1.8,
+  "color": "7f8c99",
+  "answers": {
+   "sword": [
+    5,
+    "My sword! Still wet. Like me.",
+    "KNIGHT FINDS SWORD. Sir Dunstan at once loses it in a second moat."
+   ],
+   "mop": [
+    4,
+    "It is long. It is noble. It is ABSORBENT.",
+    "MOAT GONE BY DAWN. Knight of the Mop hailed as hero; castle now easy to walk into."
+   ],
+   "baguette": [
+    3,
+    "En garde. ...It has gone stale. Like justice.",
+    "DUEL ENDS IN SANDWICHES. Both sides call it the best war yet."
+   ],
+   "toad": [
+    2,
+    "It looked at me. I think I work for it now.",
+    "TOAD KNIGHTED. Sir Dunstan to serve as squire."
+   ],
+   "#long": [
+    2,
+    "Is this... was it always this shape? Very well.",
+    "KNIGHT CHARGES DRAGON WITH FURNITURE. Dragon 'honestly touched'."
+   ],
+   "#round": [
+    1,
+    "A short, round sword. Modern.",
+    "KNIGHT DROPS WEAPON ON OWN FOOT. Hopping declared a battle cry."
+   ],
+   "*": [
+    0,
+    "This is no weapon. But a knight never says no to free things.",
+    "KNIGHT SEEN WAVING HOUSEHOLD OBJECT. Public asked to look away."
+   ]
+  },
+  "short": "a weapon: long, noble",
+  "hat": "helmet",
+  "skin": "d8a882",
+  "voice": 0.8,
+  "beard": 1
+ },
+ "vesper": {
+  "name": "Madam Vesper",
+  "asks": "I've lost my husband. I don't need the same one. Just somebody quiet.",
+  "patience": 65,
+  "height": 1.65,
+  "color": "5a3d73",
+  "answers": {
+   "jar": [
+    5,
+    "Gerald! You've lost weight.",
+    "WIDOW REUNITED WITH GERALD. 'He listens now,' she says."
+   ],
+   "hatstand": [
+    5,
+    "Tall. Silent. Holds my coat. Oh, he's perfect.",
+    "SOCIETY WEDDING OF THE YEAR. Groom stands throughout."
+   ],
+   "toad": [
+    3,
+    "He's already arguing. It IS like being married.",
+    "TOAD MARRIES INTO MONEY. Demands a larger pond."
+   ],
+   "boot": [
+    2,
+    "That's his smell. That's him exactly.",
+    "WOMAN DINES WITH BOOT. Boot sends back the soup."
+   ],
+   "#warm": [
+    2,
+    "Warm! That's new.",
+    "MADAM VESPER 'NEVER HAPPIER'. Won't say who is in the cosy."
+   ],
+   "#sharp": [
+    1,
+    "Oh, I shan't need a husband with one of these.",
+    "MADAM VESPER TAKES UP FENCING. Three suitors withdraw."
+   ],
+   "*": [
+    1,
+    "Well. I've had worse.",
+    "ODD COUPLE SEEN STROLLING. One of them was being carried."
+   ]
+  },
+  "short": "a husband: quiet",
+  "hat": "veil",
+  "skin": "e8d0c0",
+  "voice": 1.15
+ },
+ "cinder": {
+  "name": "Cinder, a small dragon",
+  "asks": "Mum left me in charge of ONE egg. It's round. It's warm. She's home at sunrise.",
+  "patience": 55,
+  "height": 1.1,
+  "color": "b5452c",
+  "answers": {
+   "egg": [
+    5,
+    "It's him! He bit me! It's really him!",
+    "DRAGON FAMILY ENJOYS QUIET MORNING. Village relieved, slightly singed."
+   ],
+   "cannonball": [
+    3,
+    "He's heavier. He's been eating. That's good, right?",
+    "DRAGON HATCHES CANNONBALL. 'He has his father's eyes,' says proud mother."
+   ],
+   "teapot": [
+    3,
+    "It's warm! It's... got a spout. Mum won't look closely.",
+    "DRAGON RAISES TEAPOT AS OWN. First words: a whistle."
+   ],
+   "toad": [
+    3,
+    "He hatched! He's ugly! I love him!",
+    "TOAD ADOPTED BY DRAGONS. Is now third in line to a mountain."
+   ],
+   "#haunted": [
+    1,
+    "This egg is whispering my name.",
+    "EGG PREDICTS WEATHER, DEATHS. Dragons start a small business."
+   ],
+   "*": [
+    0,
+    "I'll paint it. I'll paint it and I'll cry on it.",
+    "DRAGON MOTHER NOT FOOLED. Skies over the east 'mostly fire' until further notice."
+   ]
+  },
+  "short": "an egg: round, warm",
+  "hat": "horns",
+  "skin": "b5452c",
+  "voice": 1.7,
+  "snout": 1
+ },
+ "aldous": {
+  "name": "Brother Aldous",
+  "short": "(a drawing of something loud, crossed out)",
+  "asks": "(He holds up a card.) VOW OF SILENCE. LOST MY TEMPER. NEED SOMETHING CALM.",
+  "patience": 70,
+  "height": 1.7,
+  "color": "6b4f34",
+  "skin": "d8a882",
+  "hat": "hood",
+  "voice": 0.6,
+  "answers": {
+   "teapot": [
+    5,
+    "(He writes:) TEA. YES. (He underlines it twice.)",
+    "MONASTERY CALM AGAIN. Monks report 'aggressively good' tea."
+   ],
+   "hatstand": [
+    4,
+    "(He bows to it. It does not bow back. He respects that.)",
+    "HAT STAND MADE ABBOT. Sermons now shorter."
+   ],
+   "cannonball": [
+    2,
+    "(He writes:) THIS IS THE OPPOSITE. THANK YOU.",
+    "MONASTERY WALL 'HAD IT COMING'. Brother Aldous much refreshed."
+   ],
+   "toad": [
+    1,
+    "(The toad speaks first. Brother Aldous screams.)",
+    "VOW OF SILENCE ENDS AT 31 YEARS. First words unprintable."
+   ],
+   "#sharp": [
+    1,
+    "(He writes:) NO. (He takes it anyway.)",
+    "MONK ASKED TO STOP POINTING. Points harder."
+   ],
+   "*": [
+    2,
+    "(He shuts his eyes. He hums. It nearly works.)",
+    "MONK FOUND HUMMING AT HOUSEHOLD GOODS. Order calls it 'progress'."
+   ]
+  }
+ },
+ "ogden": {
+  "name": "Ogden, moat keeper",
+  "short": "something wet",
+  "asks": "There's a hole where my moat was. I need something wet, and I need it to look like it means it.",
+  "patience": 60,
+  "height": 1.6,
+  "color": "3f6f6a",
+  "skin": "c98f6a",
+  "hat": "cap",
+  "voice": 0.75,
+  "answers": {
+   "mop": [
+    5,
+    "The moat's IN there? Right. I'll wring it out.",
+    "MOAT WRUNG OUT, GOOD AS NEW. Two knights and a cow recovered."
+   ],
+   "toad": [
+    4,
+    "He says he'll do it, but he wants a title.",
+    "TOAD APPOINTED MOAT. Stares at invaders until they leave."
+   ],
+   "fish": [
+    4,
+    "One fish. It's a start. Moats start with a fish.",
+    "ONE-FISH MOAT HOLDS. Army 'didn't want to upset it'."
+   ],
+   "#wet": [
+    3,
+    "Damp. I can work with damp.",
+    "CASTLE DEFENDED BY PUDDLE. Enemy removes shoes, loses heart."
+   ],
+   "#sharp": [
+    2,
+    "Not wet. But nobody's swimming in it, are they?",
+    "MOAT REPLACED WITH ONE SHARP THING. 'Budget,' says keeper."
+   ],
+   "#loud": [
+    2,
+    "An alarm! For a moat! That isn't there!",
+    "CASTLE WARNS OF OWN LACK OF MOAT, LOUDLY."
+   ],
+   "*": [
+    1,
+    "I'll put it in the hole. Hole's a hole.",
+    "CASTLE HOLE NOW CONTAINS OBJECT. Tourists pleased."
+   ]
+  },
+  "asks_if": {
+   "dunstan:mop": "Some fool with a MOP had my whole moat away. I need something wet, and quick.",
+   "dunstan:sword": "Your damp friend fell in again and splashed it all out. I need something wet."
+  }
+ },
+ "king": {
+  "name": "King Bertrand the Brief",
+  "short": "something royal",
+  "asks": "One has lost one's crown. One would like it back before one's brother notices. He's very tall.",
+  "patience": 60,
+  "height": 1.4,
+  "color": "7a2048",
+  "skin": "e8b898",
+  "hat": "none",
+  "voice": 1.0,
+  "answers": {
+   "crown": [
+    5,
+    "Ha! Chewed, but so is the kingdom.",
+    "KING STILL KING. Brother 'not even looking at it'."
+   ],
+   "teapot": [
+    4,
+    "It pours. Can HIS crown pour? No.",
+    "KING CROWNED IN TEAPOT. Every speech ends at four o'clock."
+   ],
+   "boot": [
+    3,
+    "One will say it's fashion. One is the king. It IS fashion.",
+    "BOOTS WORN ON HEADS THIS SPRING. Cobblers baffled, rich."
+   ],
+   "skull": [
+    3,
+    "Oh, that's frightening. Oh, that's GOOD.",
+    "KING BERTRAND NOW 'THE DREAD'. Taxes arrive early."
+   ],
+   "wig": [
+    3,
+    "One has HAIR!",
+    "KING'S NEW HAIR PASSES FIRST LAW: more combs."
+   ],
+   "toad": [
+    2,
+    "It's sitting up there as if it owns the place.",
+    "TOAD ON KING'S HEAD ISSUES DECREES. They're quite good."
+   ],
+   "#round": [
+    2,
+    "Round. Crowns are round. Say nothing.",
+    "KING BALANCES ROUND OBJECT FOR SIX-HOUR COURT. Standing ovation."
+   ],
+   "#tall": [
+    3,
+    "One is now the tallest man in the kingdom.",
+    "KING ADDS FOUR FEET. Brother weeps openly."
+   ],
+   "*": [
+    1,
+    "One will simply insist.",
+    "KING WEARS IT, DARES ANYONE TO SPEAK. Nobody speaks."
+   ]
+  }
+ },
+ "mortimer": {
+  "name": "Mortimer, mostly bones",
+  "short": "a head: round",
+  "asks": "Evening. I'd shake my head, but there's the trouble. Round, hollow, good teeth.",
+  "patience": 60,
+  "height": 1.7,
+  "color": "cfc8b0",
+  "skin": "e8e0c8",
+  "hat": "headless",
+  "voice": 0.7,
+  "answers": {
+   "skull": [
+    5,
+    "THERE I am. I've missed my sense of humour.",
+    "SKELETON MAKES HEAD JOKE. 'Forty years I've waited.'"
+   ],
+   "cannonball": [
+    4,
+    "Heavy thoughts. I like it.",
+    "SKELETON WINS HEADBUTTING CUP. Gate to be rebuilt."
+   ],
+   "cheese": [
+    3,
+    "Everyone's being so friendly. Mice, mainly.",
+    "SKELETON FOLLOWED BY MICE. Plays pipe to seem deliberate."
+   ],
+   "egg": [
+    3,
+    "Something's having ideas in here.",
+    "SKELETON'S HEAD HATCHES. Proud father of himself."
+   ],
+   "teapot": [
+    3,
+    "I whistle when I'm cross now.",
+    "SKELETON BOILS OVER IN QUEUE. Serves eight."
+   ],
+   "#round": [
+    3,
+    "Round enough. Is my smile on straight?",
+    "SKELETON SPORTS NEW LOOK. Friends 'too polite'."
+   ],
+   "#haunted": [
+    2,
+    "There's somebody else in here. Cosy.",
+    "SKELETON ARGUES WITH OWN HEAD. Loses."
+   ],
+   "*": [
+    1,
+    "I'll draw a face on it.",
+    "FACE DRAWN ON OBJECT. Object elected to council."
+   ]
+  }
+ },
+ "nan": {
+  "name": "Nan Tuck",
+  "short": "her sleep: soft, quiet",
+  "asks": "I've lost forty winks, dear. Something soft. Something that doesn't TALK.",
+  "patience": 60,
+  "height": 1.35,
+  "color": "a06888",
+  "skin": "e0b8a0",
+  "hat": "bonnet",
+  "voice": 1.3,
+  "answers": {
+   "pillow": [
+    5,
+    "Oh, that's the... that's... zzz.",
+    "WOMAN ASLEEP STANDING UP. Village tiptoes round her."
+   ],
+   "sheet": [
+    4,
+    "It tucks ITSELF in. What manners.",
+    "GHOST SHEET SINGS LULLABIES. Whole street oversleeps."
+   ],
+   "toad": [
+    1,
+    "It's telling me about its childhood.",
+    "NAN TUCK AWAKE NINE DAYS. 'And then he was a tadpole AGAIN.'"
+   ],
+   "cannonball": [
+    3,
+    "I'll drop it on my foot till I see stars. Same thing.",
+    "NAN TUCK 'OUT LIKE A LIGHT'. Floor also out."
+   ],
+   "#soft": [
+    3,
+    "Soft as soup. Night, dear.",
+    "NAN TUCK SNORES. Sailors use it as a foghorn."
+   ],
+   "#quiet": [
+    3,
+    "Quiet as my late Harold. Lovely.",
+    "NAN TUCK SLEEPS BESIDE SILENT OBJECT. 'Best company in years.'"
+   ],
+   "#loud": [
+    0,
+    "Are you being FUNNY, dear?",
+    "NAN TUCK UP ALL NIGHT. So is everyone else."
+   ],
+   "*": [
+    1,
+    "I'll count it. One. One. One.",
+    "WOMAN COUNTS SINGLE OBJECT TILL DAWN. 'One,' she confirms."
+   ]
+  }
+ },
+ "pough": {
+  "name": "Reverend Pough",
+  "short": "a wedding ring: round, metal",
+  "asks": "There's a wedding at dawn and I've lost the ring. Round. Metal. Says 'forever'.",
+  "patience": 60,
+  "height": 1.75,
+  "color": "2a2a32",
+  "skin": "e0b090",
+  "hat": "none",
+  "voice": 0.9,
+  "answers": {
+   "crown": [
+    5,
+    "Bit roomy. She can grow into it.",
+    "BRIDE WEARS RING AS HAT. Groom technically now a duke."
+   ],
+   "cannonball": [
+    4,
+    "Nobody will be able to lift it. That IS forever.",
+    "WEDDING RING STOPS WEDDING: four men and a horse needed."
+   ],
+   "trumpet": [
+    3,
+    "It has a hole. The finger goes in the hole.",
+    "BRIDE'S HAND STUCK IN TRUMPET. Vows very loud."
+   ],
+   "snowball": [
+    2,
+    "Till spring do us part.",
+    "MARRIAGE MELTS BY LUNCH. Both 'fine about it'."
+   ],
+   "#round": [
+    3,
+    "Round. God likes round.",
+    "COUPLE EXCHANGE ROUND THINGS. Not a dry eye."
+   ],
+   "#metal": [
+    3,
+    "Metal. I'll say it's been straightened.",
+    "RING 'A BIT LONG,' SAYS BEST MAN. Now stuck in door."
+   ],
+   "#alive": [
+    2,
+    "It has said 'I do'. That's legally a problem.",
+    "THREE PEOPLE MARRIED AT TWO-PERSON WEDDING."
+   ],
+   "*": [
+    1,
+    "I'll talk fast and hold it high.",
+    "PRIEST HIDES RING BEHIND LONGEST SERMON ON RECORD."
+   ]
+  },
+  "asks_if": {
+   "vesper:hatstand": "I'm marrying Madam Vesper to a hat stand at dawn and HE has lost the ring. Round. Metal.",
+   "vesper:toad": "I'm marrying Madam Vesper to a toad, and he ATE the ring. Round. Metal."
+  },
+  "beard": 1
+ },
+ "moth": {
+  "name": "A Large Moth",
+  "short": "something bright",
+  "asks": "LAMP. Where LAMP. Had lamp. LAMP GONE. You have... lamp?",
+  "patience": 55,
+  "height": 1.5,
+  "color": "a09080",
+  "skin": "c8b8a0",
+  "hat": "antennae",
+  "voice": 1.5,
+  "answers": {
+   "candle": [
+    5,
+    "LAMP. LAMP. LAMP. Ow. LAMP.",
+    "MOTH BLISSFUL. Singed, but blissful."
+   ],
+   "moon": [
+    5,
+    "BIG LAMP. I HAVE THE BIG LAMP.",
+    "MOTH OWNS MOON. Tides now 'a bit flappy'."
+   ],
+   "mirror": [
+    4,
+    "Lamp! And ANOTHER MOTH! Hello! HELLO!",
+    "MOTH MAKES FRIEND. Friend 'a very good listener'."
+   ],
+   "egg": [
+    2,
+    "Warm lamp. Quiet lamp. Lamp has a heartbeat.",
+    "MOTH SITS ON EGG. Dragon sends thank-you card."
+   ],
+   "#bright": [
+    4,
+    "LAMP ENOUGH.",
+    "MOTH CONTENT. Curtains safe for now."
+   ],
+   "#warm": [
+    2,
+    "Off lamp. Is OFF lamp. I wait.",
+    "MOTH WAITS FOR OBJECT TO TURN ON. Day three."
+   ],
+   "#soft": [
+    3,
+    "Not lamp. But... delicious.",
+    "MOTH EATS PROPERTY. 'Best soft lamp I ever had.'"
+   ],
+   "*": [
+    0,
+    "NOT LAMP. YOU ARE NOT LAMP PERSON.",
+    "MOTH TELLS EVERYONE. Everyone is moths."
+   ]
+  }
+ },
+ "pip": {
+  "name": "Pip, a small ghost",
+  "short": "a sheet: soft, or something spooky",
+  "asks": "I was hung out to dry and now I've got no edges! I need something to go 'boo' IN.",
+  "patience": 55,
+  "height": 1.1,
+  "color": "dfe8ff",
+  "skin": "dfe8ff",
+  "hat": "none",
+  "voice": 1.9,
+  "answers": {
+   "sheet": [
+    5,
+    "Boo! ...Was it good? BOO! Oh, it's GOOD!",
+    "SMALL GHOST FRIGHTENS BAKER. Gets a bun. Comes back daily."
+   ],
+   "pillow": [
+    4,
+    "I'm a SQUARE ghost! Nobody's got a square ghost!",
+    "HAUNTED PILLOW IN GUEST ROOM. Guests sleep well, somehow."
+   ],
+   "skull": [
+    3,
+    "I'm OLDER now. I'm going to haunt a bank.",
+    "SMALL GHOST WITH SKULL DEMANDS SWEETS. Bank complies."
+   ],
+   "wig": [
+    3,
+    "Now I'm haunting as a LADY.",
+    "HAUNTED WIG CLEARS THEATRE. Critics rave."
+   ],
+   "jar": [
+    3,
+    "There's a Gerald in here. He says I can stay.",
+    "JAR NOW CONTAINS TWO. 'We needed a fourth for cards, but still.'"
+   ],
+   "trumpet": [
+    3,
+    "BOOOOOOT!",
+    "GHOST SAYS 'BOOT'. Nobody scared, everybody awake."
+   ],
+   "#soft": [
+    3,
+    "It's got edges! I've got edges!",
+    "SMALL GHOST SEEN IN NEW OUTFIT. 'Adorable,' scream witnesses."
+   ],
+   "#haunted": [
+    3,
+    "Oh. Hello. Is this one taken?",
+    "TWO GHOSTS SHARE ONE OBJECT. Rota on the door."
+   ],
+   "*": [
+    1,
+    "I'll stand behind it and go 'boo'.",
+    "GHOST HIDES BEHIND OBJECT. Object blamed."
+   ]
+  },
+  "ghost": 1
+ },
+ "hob": {
+  "name": "Farmer Hob",
+  "short": "a chicken",
+  "asks": "Lost me best layer. Two legs, loud, no manners. Name o' Princess Margaret.",
+  "patience": 55,
+  "height": 1.7,
+  "color": "8a7030",
+  "skin": "c88860",
+  "hat": "straw",
+  "voice": 0.65,
+  "answers": {
+   "chicken": [
+    5,
+    "PRINCESS MARGARET! Get in the cart. We'll talk at home.",
+    "PRINCESS MARGARET HOME SAFE. Crowds line the lane."
+   ],
+   "egg": [
+    4,
+    "She's gone backwards. Well, I'll wait.",
+    "FARMER HATCHES 'CHICKEN'. Barn gone, farmer delighted."
+   ],
+   "crown": [
+    3,
+    "She's left me her CROWN. She knew. She knew she was going.",
+    "CHICKEN HAD CROWN ALL ALONG. Succession crisis."
+   ],
+   "feather": [
+    4,
+    "This is hers. Then she's... up there. Go on, girl.",
+    "FARMER WAVES AT SKY. Birds wave back, briefly."
+   ],
+   "toad": [
+    2,
+    "She's let herself go.",
+    "'CHICKEN' LAYS SPAWN. Farmer asks no questions."
+   ],
+   "#alive": [
+    3,
+    "Two legs, four legs. Who's counting.",
+    "UNUSUAL CHICKEN WINS COUNTY SHOW. Judge bitten."
+   ],
+   "#loud": [
+    3,
+    "That's her voice! What've you DONE with the rest of her?",
+    "FARM WOKEN BY SOMETHING THAT ISN'T A COCKEREL."
+   ],
+   "#food": [
+    2,
+    "Oh. Oh, no. ...Smells nice, mind.",
+    "FARMER EATS IN SILENCE. Hat off throughout."
+   ],
+   "*": [
+    1,
+    "She'd want me to have summat to remember her by.",
+    "FARMER NAMES OBJECT PRINCESS MARGARET II."
+   ]
+  }
+ },
+ "vlod": {
+  "name": "Count Vlod",
+  "short": "his reflection: glass, flat",
+  "asks": "I have not seen my own face in four hundred years. Be honest. Is there spinach?",
+  "patience": 55,
+  "height": 1.95,
+  "color": "1c1420",
+  "skin": "dcd8e0",
+  "hat": "widow",
+  "voice": 0.55,
+  "answers": {
+   "mirror": [
+    5,
+    "Ah! It is late, but it arrives. ...FOUR HUNDRED YEARS of spinach?",
+    "COUNT SEES SELF. Stays in to 'process it'."
+   ],
+   "midnight": [
+    5,
+    "You have bottled my favourite time.",
+    "COUNT DRINKS MIDNIGHT. Tuesday simply not dark."
+   ],
+   "mask": [
+    4,
+    "So this is my face. It looks away from me. I understand.",
+    "COUNT WEARS MASK BACKWARDS. 'Now I face my fears AND you.'"
+   ],
+   "skull": [
+    3,
+    "I have aged BEAUTIFULLY.",
+    "COUNT SHOWS EVERYONE PORTRAIT. It is a skull."
+   ],
+   "baguette": [
+    1,
+    "Is there GARLIC in this?",
+    "COUNT SNEEZES INTO 40 BATS. Collecting self all week."
+   ],
+   "#glass": [
+    3,
+    "I see... a shape. He seems lonely. Wave.",
+    "COUNT WAVES AT GLASSWARE. Glassware not available for comment."
+   ],
+   "#flat": [
+    3,
+    "It is flat. It says nothing. It is honest.",
+    "COUNT FRAMES FLAT OBJECT. Calls it 'Me, At Rest'."
+   ],
+   "#sharp": [
+    0,
+    "Pointy. At ME. Bold.",
+    "GOBLIN THREATENS NOBLEMAN. Nobleman 'quite liked it'."
+   ],
+   "*": [
+    1,
+    "So I look like THIS. I had hoped for cheekbones.",
+    "COUNT BELIEVES HE IS OBJECT. Sits very still on shelf."
+   ]
+  }
+ },
+ "tilly": {
+  "name": "Tilly, aged six",
+  "short": "a monster: alive, warm",
+  "asks": "There was a thing under my bed and now there ISN'T. I can't sleep without it breathing.",
+  "patience": 55,
+  "height": 1.0,
+  "color": "e0a040",
+  "skin": "f0c8a8",
+  "hat": "bow",
+  "voice": 2.0,
+  "answers": {
+   "toad": [
+    5,
+    "It's a SMALL monster. It said a RUDE word. It's perfect.",
+    "CHILD'S VOCABULARY 'TRANSFORMED'. School closed."
+   ],
+   "book": [
+    5,
+    "It BIT me! Goodnight, monster!",
+    "CHILD READS EVERY NIGHT. With gloves."
+   ],
+   "egg": [
+    4,
+    "It's not out yet. I'll wait. I'm good at waiting.",
+    "DRAGON UNDER BED. Parents told, 'finally', by child."
+   ],
+   "chicken": [
+    4,
+    "Under the bed. Good monster. Stay. STAY.",
+    "MONSTER UNDER BED LAYS EGG. Breakfast sorted."
+   ],
+   "boot": [
+    3,
+    "That's its FOOT. Where's the rest? ...It's COMING.",
+    "CHILD DELIGHTED BY FOOT. Household not."
+   ],
+   "heart": [
+    4,
+    "It goes bump, bump. Like a little one.",
+    "CHILD SLEEPS. Thing under bed sleeps too."
+   ],
+   "#alive": [
+    4,
+    "It wriggles! Mum's going to scream!",
+    "MUM SCREAMS. Child 'so happy'."
+   ],
+   "#haunted": [
+    4,
+    "It whispers. That's nearly breathing.",
+    "WHISPERING UNDER BED 'MOSTLY SUMS', child reports."
+   ],
+   "#warm": [
+    3,
+    "It's warm like it was. I'll pretend the rest.",
+    "CHILD TUCKED UP WITH WARM OBJECT. Only slightly singed."
+   ],
+   "*": [
+    2,
+    "It's a very shy monster.",
+    "CHILD DEFENDS OBJECT FROM BROOM. 'It's SHY!'"
+   ]
+  }
+ },
+ "agnes": {
+  "name": "Agnes, a witch",
+  "short": "a curse",
+  "asks": "I put a curse down for ONE minute. Don't touch it. If you've touched it, tell me what your feet are doing.",
+  "patience": 55,
+  "height": 1.6,
+  "color": "3a2a50",
+  "skin": "9ab070",
+  "hat": "witch",
+  "voice": 1.2,
+  "answers": {
+   "mask": [
+    5,
+    "That's him. He looks the wrong way. I tried to teach him.",
+    "CURSE CAUGHT. Town walks forwards again, misses it."
+   ],
+   "feather": [
+    5,
+    "My floater! Three cows I lost to that.",
+    "COWS COME DOWN. One 'changed'."
+   ],
+   "midnight": [
+    4,
+    "My good midnight. You've not SIPPED it?",
+    "WITCH'S PARTY STARTS AT MIDNIGHT, ALSO ENDS THERE."
+   ],
+   "toad": [
+    3,
+    "Kevin! I told you to wait by the cauldron.",
+    "TOAD REVEALED AS KEVIN. Refuses to go back."
+   ],
+   "sock": [
+    3,
+    "Worst curse there is, a single sock. Nicely done.",
+    "EVERY SOCK IN KINGDOM NOW SINGLE. Riots."
+   ],
+   "#cursed": [
+    4,
+    "Close enough. They all go in the same stew.",
+    "WITCH RESTOCKED. Neighbours move out."
+   ],
+   "#smelly": [
+    2,
+    "Not cursed. But give it a week.",
+    "WITCH AWARDS SECOND PRIZE TO SMELL."
+   ],
+   "#alive": [
+    2,
+    "That'll do for a familiar. Can you type?",
+    "WITCH'S NEW ASSISTANT UNQUALIFIED, KEEN."
+   ],
+   "*": [
+    1,
+    "Perfectly normal. Horrible.",
+    "WITCH HAUNTED BY ORDINARY OBJECT. 'What does it WANT?'"
+   ]
+  }
+ },
+ "lindo": {
+  "name": "Lindo the Bard",
+  "short": "his voice: loud",
+  "asks": "(whispering) I sang a note so high it left. Something loud. I play the king's birthday.",
+  "patience": 50,
+  "height": 1.7,
+  "color": "b04080",
+  "skin": "e0b090",
+  "hat": "feathercap",
+  "voice": 1.4,
+  "answers": {
+   "trumpet": [
+    5,
+    "(BLAAAART) Oh, that's BETTER than me!",
+    "BARD'S NEW VOICE KNOCKS HAT OFF KING. Encore demanded."
+   ],
+   "chicken": [
+    5,
+    "Bk... bk-KAW! The high notes! I have the HIGH NOTES!",
+    "BARD CLUCKS 40-VERSE BALLAD. Not a dry egg in the house."
+   ],
+   "clock": [
+    3,
+    "Tick. Tock. ...Percussion. I've gone modern.",
+    "BARD PERFORMS TICKING. Critics call it 'timely'."
+   ],
+   "toad": [
+    4,
+    "He'll do the words. I'll do the hair.",
+    "TOAD AND BARD DUET TOPS LISTS. Toad wants top billing."
+   ],
+   "pillow": [
+    1,
+    "(says nothing, softly)",
+    "BARD FINALLY QUIET. Kingdom sends flowers."
+   ],
+   "skull": [
+    3,
+    "He tells jokes, I move my mouth. Nobody must know.",
+    "BARD NOW FUNNY. Suspicion grows."
+   ],
+   "#loud": [
+    4,
+    "LA! LAAA! Who needs a throat!",
+    "BARD HEARD THREE COUNTIES AWAY. Counties complain."
+   ],
+   "#metal": [
+    3,
+    "If I hit it, it sings. I know how it feels.",
+    "BARD STRIKES METAL. Calls it an album."
+   ],
+   "*": [
+    1,
+    "(whispering) Interpretive dance, then.",
+    "BARD DANCES TO NO MUSIC. King 'asked him to stop, twice'."
+   ]
+  }
+ },
+ "grum": {
+  "name": "Grum, a troll",
+  "short": "a bridge: long or flat",
+  "asks": "BRIDGE GONE. GRUM LIVE UNDER NOTHING NOW. IT RAIN ON GRUM. NEED LONG FLAT.",
+  "patience": 55,
+  "height": 2.1,
+  "color": "5a7050",
+  "skin": "6a8458",
+  "hat": "none",
+  "voice": 0.4,
+  "answers": {
+   "hatstand": [
+    4,
+    "IT STICK. GOATS CROSS ON STICK. GOATS FALL. GOOD BRIDGE.",
+    "HAT STAND BRIDGE OPENS. Goats furious."
+   ],
+   "baguette": [
+    5,
+    "GRUM EAT BRIDGE. GRUM HAPPY. GRUM SEE PROBLEM.",
+    "TROLL EATS OWN HOUSE. 'Crusty,' he says."
+   ],
+   "mirror": [
+    4,
+    "OTHER GRUM UNDER BRIDGE TOO. HELLO GRUM.",
+    "TROLL NO LONGER LONELY. River now has two trolls, one river."
+   ],
+   "map": [
+    4,
+    "BRIDGE ON MAP. GRUM LIVE UNDER MAP.",
+    "TROLL CHARGES TOLL ON MAP. Geographers outraged, pay."
+   ],
+   "feather": [
+    3,
+    "BRIDGE GO UP. GRUM GO UP. HELLO BIRD.",
+    "TROLL SIGHTED AT 4,000 FEET. Charges geese toll."
+   ],
+   "#long": [
+    4,
+    "LONG. GOOD. NOW IT GRUM'S. YOU PAY TO LEAVE SHOP.",
+    "TROLL BRIDGE REOPENS, ONE FOOT AT A TIME."
+   ],
+   "#flat": [
+    4,
+    "FLAT. SMALL. GRUM STAND UNDER WITH HEAD ONLY.",
+    "TROLL KEEPS HEAD DRY. Rest of troll 'managing'."
+   ],
+   "#soft": [
+    2,
+    "NOT BRIDGE. BED. ...GRUM ALLOWED BED?",
+    "TROLL HAS FIRST EVER LIE-IN. Goats cross free."
+   ],
+   "*": [
+    1,
+    "GRUM STAND UNDER IT. IT BRIDGE IF GRUM SAY.",
+    "TROLL LIVES UNDER SMALL OBJECT. Nobody argues."
+   ]
+  }
+ },
+ "nobody": {
+  "name": "Nobody",
+  "short": "an alibi",
+  "asks": "I was never here. I lost an alibi, about so big. Flat, dark, tells no tales. You didn't see me.",
+  "patience": 50,
+  "height": 1.7,
+  "color": "22242c",
+  "skin": "b89878",
+  "hat": "hood",
+  "voice": 0.85,
+  "answers": {
+   "midnight": [
+    5,
+    "'Where were you at midnight?' 'In my pocket, officer.'",
+    "THIEF OWNS MIDNIGHT. Courts cannot prove it happened."
+   ],
+   "mask": [
+    4,
+    "Nobody will know which way I was going.",
+    "THIEF SEEN LEAVING BEFORE HE ARRIVED."
+   ],
+   "map": [
+    4,
+    "I was HERE. Look. It says here.",
+    "THIEF PROVES HE WAS HERE. Was asked where he was."
+   ],
+   "clock": [
+    4,
+    "So it hasn't happened YET. Lovely.",
+    "ROBBERY NOT UNTIL YESTERDAY. Police wait."
+   ],
+   "hatstand": [
+    4,
+    "He'll say he was with me all night. Won't you, Harold.",
+    "HAT STAND GIVES EVIDENCE. Cannot be shaken."
+   ],
+   "key": [
+    5,
+    "The ONLY key? To all of them? You never saw me smile.",
+    "EVERYTHING IN KINGDOM UNLOCKED. Nobody arrested."
+   ],
+   "toad": [
+    0,
+    "He's already told them.",
+    "TOAD NAMES NAMES. Nobody in prison."
+   ],
+   "#quiet": [
+    3,
+    "Says nothing. My kind of witness.",
+    "SILENT WITNESS IMPRESSES JURY."
+   ],
+   "#dark": [
+    3,
+    "Dark. Good. Didn't see a thing, did I.",
+    "THIEF HIDES IN SMALL DARKNESS. Feet found."
+   ],
+   "#loud": [
+    0,
+    "Are you TRYING to get me... oh, listen to it.",
+    "THIEF CAUGHT WITH VERY LOUD OBJECT."
+   ],
+   "*": [
+    1,
+    "This? This was always mine. You'd swear to that.",
+    "GOBLIN CALLED AS WITNESS. Says 'no returns'."
+   ]
+  }
+ },
+ "updraft": {
+  "name": "Professor Updraft",
+  "short": "something light",
+  "asks": "My balloon has lost its UP. It still has plenty of sideways. Anything light? Anything that REFUSES to fall?",
+  "patience": 50,
+  "height": 1.6,
+  "color": "a8743c",
+  "skin": "e8c0a0",
+  "hat": "goggles",
+  "voice": 1.1,
+  "answers": {
+   "feather": [
+    5,
+    "It pulls! It PULLS! Tell my wife I'm aloooo...",
+    "PROFESSOR LAST SEEN WAVING. Wife waves back, makes tea for one."
+   ],
+   "chicken": [
+    4,
+    "A bird! Of course! Flap, madam. FLAP.",
+    "CHICKEN PILOTS BALLOON. Better than professor."
+   ],
+   "candle": [
+    4,
+    "Hot air! Hot air goes up! Why did I use soup?",
+    "BALLOON FLIES ON ONE CANDLE. Lands on same candle."
+   ],
+   "heart": [
+    3,
+    "Light as a... oh. Oh, I feel brave.",
+    "PROFESSOR FLIES BY COURAGE ALONE. Down by gravity."
+   ],
+   "pillow": [
+    3,
+    "For the landing. Wise goblin.",
+    "PROFESSOR FALLS ELEGANTLY. Bounces twice."
+   ],
+   "cannonball": [
+    2,
+    "It goes up if you start from a CANNON!",
+    "PROFESSOR CROSSES KINGDOM IN FOUR SECONDS. Arrives all over."
+   ],
+   "#warm": [
+    3,
+    "Warm air! Some of the air will be warm!",
+    "BALLOON RISES SLIGHTLY. Crowd applauds slightly."
+   ],
+   "#soft": [
+    2,
+    "Wrong end of the journey, but thank you.",
+    "PROFESSOR PLANS LANDING ONLY. 'One thing at a time.'"
+   ],
+   "*": [
+    1,
+    "Down. This is mostly DOWN.",
+    "BALLOON NOW DIGGING. Professor calls it 'inverse flight'."
+   ]
+  },
+  "beard": 1
+ },
+ "grimsby": {
+  "name": "Inspector Grimsby",
+  "short": "something SILENT (he says)",
+  "asks": "Inspector Grimsby. I NEVER lie. I have lost something perfectly silent. It is absolutely not loud.",
+  "patience": 50,
+  "height": 1.8,
+  "color": "40444c",
+  "skin": "d8a882",
+  "hat": "bowler",
+  "voice": 0.7,
+  "answers": {
+   "trumpet": [
+    5,
+    "How did you... I mean: NO. Wrong. Terrible. (He hugs it.)",
+    "INSPECTOR FOUND PLAYING TRUMPET IN CUPBOARD. 'I was not.'"
+   ],
+   "chicken": [
+    4,
+    "This is not my chicken Deborah. I do not love her.",
+    "INSPECTOR AND CHICKEN REUNITED. Both deny it."
+   ],
+   "clock": [
+    4,
+    "I did NOT lose this at the races.",
+    "INSPECTOR EARLY FOR EVERYTHING. Clock runs backwards."
+   ],
+   "toad": [
+    3,
+    "It is calling me a liar. That is a lie. Which is...",
+    "INSPECTOR AND TOAD IN FOUR-HOUR LOOP. Nobody will help."
+   ],
+   "pillow": [
+    1,
+    "Yes. Exactly right. I am very happy. (He is not.)",
+    "INSPECTOR FILES GLOWING REPORT. It's a lie."
+   ],
+   "#loud": [
+    4,
+    "Awful. So... gloriously... awful.",
+    "INSPECTOR MAKES NOISE. Blames building."
+   ],
+   "#quiet": [
+    1,
+    "Perfect. Just what I asked for. (His moustache droops.)",
+    "INSPECTOR 'DELIGHTED'. Moustache says otherwise."
+   ],
+   "*": [
+    2,
+    "I know EXACTLY what this is.",
+    "INSPECTOR IDENTIFIES OBJECT WRONGLY IN NINE-PAGE REPORT."
+   ]
+  },
+  "moustache": 1
+ },
+ "marguerite": {
+  "name": "Marguerite, a chef",
+  "short": "a main course: food",
+  "asks": "The main course has LEFT. Through the window. I've eighty guests. Food. Anything that was once food.",
+  "patience": 50,
+  "height": 1.7,
+  "color": "e8e4dc",
+  "skin": "e0a888",
+  "hat": "chef",
+  "voice": 1.1,
+  "answers": {
+   "fish": [
+    5,
+    "Slow fish! It didn't run! It is the FIRST not to run!",
+    "BANQUET SAVED BY SLOW FISH. Fish takes a bow, slowly."
+   ],
+   "cheese": [
+    5,
+    "This cheese has SEEN things. I'll serve it a chair.",
+    "CHEESE SEATED AT HEAD OF TABLE. Tells stories."
+   ],
+   "chicken": [
+    3,
+    "She is looking at me. ...Fine. She can WAIT TABLES.",
+    "CHICKEN PROMOTED TO HEAD WAITER. Tips in corn."
+   ],
+   "baguette": [
+    4,
+    "Older than my kitchen. I shall call it 'heritage'.",
+    "GUESTS CHIP TEETH ON HERITAGE. Five stars."
+   ],
+   "boot": [
+    3,
+    "Slow cooked. Nine hours. With thyme.",
+    "BOOT 'FALLS OFF THE LACE'. Recipe demanded."
+   ],
+   "snowball": [
+    4,
+    "Dessert FIRST. I am a genius. I've always said it.",
+    "AUGUST SNOW SERVED. Guests 'briefly hopeful'."
+   ],
+   "#food": [
+    4,
+    "Food! Actual food! Move!",
+    "EIGHTY FED. Nobody asks."
+   ],
+   "#smelly": [
+    2,
+    "The smell says 'kitchen'. That's half of it.",
+    "GUESTS SERVED A SMELL. 'Light,' say critics."
+   ],
+   "#round": [
+    2,
+    "On a plate, with a lid. They'll chew for HOURS.",
+    "GUESTS STILL CHEWING. Peace talks succeed by default."
+   ],
+   "*": [
+    1,
+    "Gravy. Enough gravy and it's dinner.",
+    "GRAVY SERVED WITH SOMETHING IN IT. 'Don't look,' says chef."
+   ]
+  }
+ },
+ "coat": {
+  "name": "A Normal Tall Man",
+  "short": "nothing fun (he says)",
+  "asks": "Good evening. I am one adult. I've lost my TAXES. They're boring. Nobody stands on my shoulders.",
+  "patience": 50,
+  "height": 1.95,
+  "color": "8a7a58",
+  "skin": "f0c8a8",
+  "hat": "cap",
+  "voice": 1.8,
+  "answers": {
+   "toad": [
+    5,
+    "TOAD! I mean. Taxes. Good. ...Shut UP, Billy, I'm doing it!",
+    "TALL MAN FALLS IN HALF. Both halves laughing."
+   ],
+   "snowball": [
+    5,
+    "(From the coat:) SNOWBALL! (From the hat:) I am an ADULT.",
+    "SNOWBALL FIGHT IN AUGUST. Mayor 'started it'."
+   ],
+   "sword": [
+    3,
+    "I'm allowed this. I'm forty-eleven.",
+    "TALL MAN DISARMED BY OWN MOTHER."
+   ],
+   "cheese": [
+    3,
+    "(Chewing, from the waist.) Mm. Taxes.",
+    "MAN'S STOMACH EATS INDEPENDENTLY. Doctors intrigued."
+   ],
+   "map": [
+    2,
+    "It IS taxes. Aww. I mean: hooray.",
+    "CHILDREN COMPLETE TAX RETURN. Most accurate this year."
+   ],
+   "#alive": [
+    4,
+    "It's MOVING! Put it in the coat! Put it in the COAT!",
+    "COAT SEEN WRESTLING SELF. Wins."
+   ],
+   "#loud": [
+    4,
+    "We love... I love... business noises!",
+    "TALL MAN MAKES RACKET. 'It's for work.'"
+   ],
+   "#round": [
+    3,
+    "A ball! For my... office.",
+    "OFFICE WINDOW BROKEN. Tall man ran off in two directions."
+   ],
+   "#food": [
+    3,
+    "Supper! Adults say supper.",
+    "TALL MAN EATS TWO SUPPERS AT ONCE."
+   ],
+   "#flat": [
+    1,
+    "Oh. Actual taxes.",
+    "TALL MAN SIGHS IN STEREO."
+   ],
+   "*": [
+    1,
+    "Very adult. We... I hate it. Thank you.",
+    "TALL MAN BORED. Kicks own shin."
+   ]
+  },
+  "moustache": 1
+ },
+ "pellam": {
+  "name": "Pellam the Bald",
+  "short": "hair",
+  "asks": "A wizard is his BEARD. Mine exploded. I'm told I now look like a thumb with opinions.",
+  "patience": 50,
+  "height": 1.75,
+  "color": "304a8a",
+  "skin": "e8b898",
+  "hat": "none",
+  "voice": 0.9,
+  "answers": {
+   "wig": [
+    5,
+    "It's GINGER. I feel... dangerous.",
+    "WIZARD'S SPELLS NOW GINGER. Nobody knows what that means."
+   ],
+   "mop": [
+    5,
+    "Damp. Flowing. It cleans as I walk. I AM ABSOLUTE.",
+    "WIZARD IN MOP BEARD FLOODS TOWER, THEN DRIES IT."
+   ],
+   "chicken": [
+    3,
+    "On my chin. Stay. She'll settle.",
+    "WIZARD'S BEARD LAYS EGG DURING DUEL. Opponent concedes."
+   ],
+   "fish": [
+    2,
+    "It slaps me when I talk. It may have a point.",
+    "WIZARD CHINNED BY FISH. Wiser already."
+   ],
+   "toad": [
+    3,
+    "An expressive beard. It disagrees with me.",
+    "WIZARD'S BEARD CASTS BETTER SPELLS THAN WIZARD."
+   ],
+   "sock": [
+    3,
+    "One sock, hung from the lip. Yes. YES.",
+    "WIZARD STARTS SOCK-BEARD ORDER. Forty members."
+   ],
+   "#hairy": [
+    4,
+    "Hair! Real hair! Whose? Don't tell me.",
+    "WIZARD RESTORED."
+   ],
+   "#soft": [
+    3,
+    "Soft. I shall say it's winter plumage.",
+    "WIZARD 'FLUFFY'. Turns critic into lamp."
+   ],
+   "#long": [
+    3,
+    "I can stroke it. That's the main thing. Hmm. HMMM.",
+    "WIZARD STROKES OBJECT, LOOKS WISE. Works."
+   ],
+   "*": [
+    1,
+    "I'll glue it on. Magic glue. It's just glue.",
+    "WIZARD PERMANENTLY ATTACHED TO OBJECT."
+   ]
+  }
+ },
+ "drift": {
+  "name": "Mr. Drift, a snowman",
+  "short": "something cold",
+  "asks": "Bit warm in here? Only I've lost my cool. Something cold. I've about a minute of leg left.",
+  "patience": 42,
+  "height": 1.6,
+  "color": "f0f6ff",
+  "skin": "f0f6ff",
+  "hat": "tophat",
+  "voice": 0.95,
+  "answers": {
+   "snowball": [
+    5,
+    "August! A good year. Straight on the hip. Aaah.",
+    "SNOWMAN LASTS TILL MARCH. Takes up jogging."
+   ],
+   "moon": [
+    5,
+    "Cold as a landlord. I'll wear it as a tummy.",
+    "SNOWMAN GLOWS. Wolves sing at him, kindly."
+   ],
+   "candle": [
+    0,
+    "Oh, you're not a bright lad, are you.",
+    "SNOWMAN NOW PUDDLE. Ogden the moat keeper 'very interested'."
+   ],
+   "teapot": [
+    0,
+    "Hot. Hot! HOT! ...Milk, two sugars.",
+    "SNOWMAN DIES AS HE LIVED: politely."
+   ],
+   "pillow": [
+    3,
+    "I'll lie down. Gravity's a friend if you lie down.",
+    "SNOWMAN NOW SNOW HEAP. Says it's a lifestyle."
+   ],
+   "mirror": [
+    3,
+    "I look solid. That's half of being solid.",
+    "SNOWMAN STAYS FROZEN ON CONFIDENCE."
+   ],
+   "#cold": [
+    5,
+    "Lovely. I can feel my buttons.",
+    "SNOWMAN SAVED."
+   ],
+   "#wet": [
+    3,
+    "That's just me from the future. Cheers.",
+    "SNOWMAN TOPS SELF UP. Now slightly pond."
+   ],
+   "#metal": [
+    3,
+    "Cool to the touch. I'll touch it, then.",
+    "SNOWMAN HUGS METAL. Stuck. Happy."
+   ],
+   "#warm": [
+    0,
+    "Ah. No. That's the other one.",
+    "SNOWMAN SHORTER."
+   ],
+   "*": [
+    1,
+    "I'll stand in its shade.",
+    "SNOWMAN SHELTERS BEHIND OBJECT. Sun walks round."
+   ]
+  }
+ },
+ "fox": {
+  "name": "Definitely Not A Fox",
+  "short": "NOT a chicken (he says)",
+  "asks": "Hello! I'm Steve. I have lost a salad. I would HATE for you to give me a chicken.",
+  "patience": 50,
+  "height": 1.3,
+  "color": "d07030",
+  "skin": "d07030",
+  "hat": "ears",
+  "voice": 1.35,
+  "answers": {
+   "chicken": [
+    5,
+    "Oh NO. A chicken. How DREADFUL. (He is running.)",
+    "FOX AND CHICKEN ELOPE. 'She drove,' says fox."
+   ],
+   "egg": [
+    3,
+    "A salad egg! Ow! It's HOT! It's BITING!",
+    "FOX ADOPTED BY DRAGON. Afraid to leave."
+   ],
+   "feather": [
+    3,
+    "Just the wrapper. Cruel, but fair.",
+    "FOX FLOATS PAST HENHOUSE. Both sides stare."
+   ],
+   "wig": [
+    4,
+    "Now I'm STEPHANIE. Stephanie can go ANYWHERE.",
+    "STEPHANIE HIRED TO GUARD HENS. References glowing."
+   ],
+   "fish": [
+    4,
+    "It's a sea chicken! I mean, a sea SALAD.",
+    "'STEVE' EATS SEA SALAD WHOLE."
+   ],
+   "#food": [
+    3,
+    "Mm. Salad. I love how this salad isn't a chicken.",
+    "FOX EATS WELL. Hens sleep well."
+   ],
+   "#soft": [
+    2,
+    "Fluffy. If I shut my eyes... mm. Chicken.",
+    "FOX CUDDLES OBJECT. Hens 'unsettled'."
+   ],
+   "#alive": [
+    2,
+    "It's alive! It's not a... it'll do. Run, salad.",
+    "FOX CHASES SALAD ACROSS COUNTY."
+   ],
+   "*": [
+    1,
+    "Hm. This is quite like a salad. Sadly.",
+    "FOX EATS FIRST SALAD. Writes poem."
+   ]
+  },
+  "moustache": 1,
+  "snout": 1
+ },
+ "dunstan2": {
+  "name": "Sir Dunstan, again",
+  "short": "a way to be forgiven",
+  "asks": "It's me. It has gone badly. I need something to say SORRY with. Soft, or warm, or edible.",
+  "patience": 45,
+  "height": 1.8,
+  "color": "7f8c99",
+  "skin": "d8a882",
+  "hat": "helmet",
+  "voice": 0.8,
+  "answers": {
+   "heart": [
+    5,
+    "I'll give them this. It's what one gives, isn't it?",
+    "KNIGHT SAYS SORRY. Whole kingdom has something in its eye."
+   ],
+   "sword": [
+    4,
+    "My SWORD. ...No. No, I think I'm done with swords.",
+    "SIR DUNSTAN PLANTS SWORD IN GARDEN. Beans climb it."
+   ],
+   "mop": [
+    4,
+    "I'll clean it up. All of it. Starting with the moat.",
+    "KNIGHT MOPS UP. Literally. Statue planned."
+   ],
+   "baguette": [
+    3,
+    "We'll break bread. With a hammer.",
+    "PEACE SIGNED OVER VERY OLD BREAD."
+   ],
+   "#food": [
+    4,
+    "Nobody stays angry at lunch.",
+    "KNIGHT FEEDS EVERYONE HE FELL ON."
+   ],
+   "#soft": [
+    4,
+    "Soft. That's what I've been missing. Under the armour.",
+    "KNIGHT HUGS ENEMY. Enemy 'needed it'."
+   ],
+   "#warm": [
+    4,
+    "It's warm. I'd forgotten warm.",
+    "SIR DUNSTAN DRY AT LAST."
+   ],
+   "#sharp": [
+    0,
+    "I'll say sorry HARDER, then.",
+    "APOLOGY INJURES FOUR."
+   ],
+   "*": [
+    2,
+    "I'll hold this, and look sad. It's honest.",
+    "KNIGHT LOOKS SAD AT OBJECT. Forgiven by most."
+   ]
+  },
+  "beard": 1,
+  "asks_if": {
+   "dunstan:mop": "I am the Knight of the Mop. I've four hundred followers and NO MOATS. I need something to say SORRY with.",
+   "dunstan:toad": "My master the toad sent me. He says I'm to apologise. He didn't say how. Soft, warm, or edible?",
+   "dunstan:baguette": "I ate my sword. Then I ate a man's sandwich. I need to say SORRY. Soft, warm, or edible."
+  }
+ },
+ "vesper2": {
+  "name": "Madam Vesper, again",
+  "short": "something lasting",
+  "asks": "You were kind, or careless. I can't tell which. I'd like something that LASTS this time.",
+  "patience": 45,
+  "height": 1.65,
+  "color": "5a3d73",
+  "skin": "e8d0c0",
+  "hat": "veil",
+  "voice": 1.15,
+  "answers": {
+   "jar": [
+    5,
+    "Gerald. All right. Let's try again. You talk, I'll stir.",
+    "VESPER AND GERALD RENEW VOWS. He is moved. By her. To the mantelpiece."
+   ],
+   "candle": [
+    5,
+    "It won't go out. No. Nor shall I, I think.",
+    "MADAM VESPER KEEPS LIGHT IN WINDOW. Travellers find the way."
+   ],
+   "hatstand": [
+    4,
+    "Oh, you've kept him for me.",
+    "HAT STAND HOME. Coat finally off floor."
+   ],
+   "heart": [
+    4,
+    "Someone's lost this. I'll mind it till they ask.",
+    "HEART IN SAFE HANDS."
+   ],
+   "cheese": [
+    4,
+    "My dear, this will outlive us ALL.",
+    "CHEESE NAMED HEIR TO VESPER FORTUNE."
+   ],
+   "snowball": [
+    1,
+    "You have a cruel streak, goblin.",
+    "MADAM VESPER MOURNS PUDDLE."
+   ],
+   "#metal": [
+    4,
+    "Cold, solid, doesn't leave. I've dated worse.",
+    "VESPER AND METAL OBJECT 'VERY HAPPY'."
+   ],
+   "#haunted": [
+    3,
+    "Already dead. Saves time.",
+    "VESPER OPENS HOME FOR THE RECENTLY GONE."
+   ],
+   "#alive": [
+    3,
+    "It'll leave too. But it'll leave a mess, and that's company.",
+    "VESPER TAKES IN LODGER. Lodger bites."
+   ],
+   "*": [
+    2,
+    "It'll outlast my interest. Most things do.",
+    "MADAM VESPER PLACES OBJECT BY WINDOW."
+   ]
+  },
+  "asks_if": {
+   "vesper:hatstand": "My husband the hat stand has woodworm. I want something that LASTS this time.",
+   "vesper:toad": "The toad left me for a wider pond. I want something that LASTS.",
+   "vesper:jar": "Gerald's lid came off. Gerald is now 'in the curtains'. I want something that LASTS."
+  }
+ },
+ "mum": {
+  "name": "Cinder's Mum",
+  "short": "an explanation",
+  "asks": "I am Cinder's mother. I'd like to talk about the EGG. Put something in my hand that explains it.",
+  "patience": 45,
+  "height": 2.3,
+  "color": "8a2418",
+  "skin": "8a2418",
+  "hat": "horns",
+  "voice": 0.35,
+  "answers": {
+   "egg": [
+    5,
+    "There you are, small one. ...You may keep your eyebrows, goblin.",
+    "EGG HOME. Hatches by breakfast. Named Nilbog."
+   ],
+   "heart": [
+    4,
+    "Hm. That is, in fact, the only explanation I accept.",
+    "DRAGON MOVED. So is hillside."
+   ],
+   "candle": [
+    4,
+    "A tiny fire. You made a tiny fire. For ME.",
+    "DRAGON KEEPS CANDLE. Calls it 'my other son'."
+   ],
+   "teapot": [
+    4,
+    "So THIS is who whistles. He's very like his father.",
+    "TEAPOT RETURNS TO LOVING HOME."
+   ],
+   "chicken": [
+    3,
+    "Snack. Talking to your manager is hungry work.",
+    "DRAGON FULL. Farmer Hob not told."
+   ],
+   "map": [
+    3,
+    "'You are here.' Yes. Yes, I am.",
+    "DRAGON KNOWS WHERE YOU WORK."
+   ],
+   "#round": [
+    3,
+    "It is round. My child is a fool, but not blind. You tried.",
+    "DRAGON ADOPTS ROUND THING. That's four now."
+   ],
+   "#warm": [
+    3,
+    "Warm. So you DO know what matters.",
+    "DRAGON CURLS ROUND OBJECT, SLEEPS. Roads open."
+   ],
+   "#loud": [
+    1,
+    "I can be loud too.",
+    "CELLAR LOSES ONE WALL, GAINS ANOTHER."
+   ],
+   "*": [
+    1,
+    "This explains NOTHING. I respect that.",
+    "DRAGON BAFFLED INTO LEAVING."
+   ]
+  },
+  "snout": 1,
+  "asks_if": {
+   "cinder:egg": "You gave my boy the right egg. So whose egg is the OTHER one? Put something in my hand that explains it.",
+   "cinder:cannonball": "I have been sitting on a CANNONBALL. For FIVE DAYS. Put something in my hand that explains it.",
+   "cinder:toad": "My youngest is a TOAD. He's top of his class. Put something in my hand that explains it.",
+   "cinder:teapot": "My son WHISTLES at four o'clock. Put something in my hand that explains it."
+  }
+ },
+ "king2": {
+  "name": "King Bertrand, hiding",
+  "short": "somewhere or something to hide with",
+  "asks": "One has been deposed. By a committee. Hide one. Or give one something to hide IN.",
+  "patience": 45,
+  "height": 1.4,
+  "color": "7a2048",
+  "skin": "e8b898",
+  "hat": "none",
+  "voice": 1.0,
+  "answers": {
+   "sheet": [
+    5,
+    "Woo. One is dead. Woo.",
+    "KING'S GHOST SEEN BUYING PIES."
+   ],
+   "mask": [
+    4,
+    "They'll think one is leaving when one's arriving!",
+    "KING RETURNS BY WALKING AWAY."
+   ],
+   "wig": [
+    5,
+    "Call one Barbara.",
+    "BARBARA ELECTED. First act: pardons King Bertrand."
+   ],
+   "crown": [
+    3,
+    "That's the ONE thing that... oh, go on.",
+    "KING HIDES WEARING CROWN. Found at once. Re-crowned."
+   ],
+   "hatstand": [
+    4,
+    "One shall stand behind it. One is thin from worry.",
+    "COURT HANGS COATS ON KING. Nobody knows."
+   ],
+   "midnight": [
+    4,
+    "Nobody looks for a king in the dark.",
+    "KING DISSOLVES INTO EVENING. Returns for meals."
+   ],
+   "#soft": [
+    3,
+    "Under this. Tell them one's a cushion.",
+    "CUSHION GIVES ORDERS. Obeyed."
+   ],
+   "#dark": [
+    3,
+    "One can't see them, so they can't see one.",
+    "KING SHUTS EYES. Coup confused."
+   ],
+   "#loud": [
+    0,
+    "HIDE one, one said. HIDE!",
+    "KING LOCATED."
+   ],
+   "*": [
+    1,
+    "One will hold it in front of one's face.",
+    "COMMITTEE HUNTS KING, FINDS OBJECT WITH LEGS."
+   ]
+  }
+ },
+ "tilly2": {
+  "name": "Tilly, still six",
+  "short": "something to give back",
+  "asks": "The monster came home! So I don't need yours. But I'm not allowed to return it. So I want a friend for it.",
+  "patience": 45,
+  "height": 1.0,
+  "color": "e0a040",
+  "skin": "f0c8a8",
+  "hat": "bow",
+  "voice": 2.0,
+  "answers": {
+   "heart": [
+    5,
+    "It can have this one. Mine's still in.",
+    "CHILD GIVES HEART TO MONSTER. Monster gives it back. They share."
+   ],
+   "toad": [
+    5,
+    "They know each other! They're SHOUTING!",
+    "UNDER-BED POPULATION NOW THREE. Rent discussed."
+   ],
+   "sock": [
+    4,
+    "It ONLY ever had one sock!",
+    "MONSTER COMPLETE. Cries, a bit, in the good way."
+   ],
+   "pillow": [
+    4,
+    "For its head. It's got four. They can take turns.",
+    "MONSTER SLEEPS FIRST NIGHT IN 300 YEARS."
+   ],
+   "#alive": [
+    4,
+    "Be nice to each other or I'll tell.",
+    "MONSTERS MAKE FRIENDS. House 'louder'."
+   ],
+   "#food": [
+    3,
+    "It likes midnight snacks. Mostly the midnight.",
+    "MONSTER FED. Stops eyeing the cat."
+   ],
+   "#soft": [
+    3,
+    "It's for cuddling. You do it like THIS.",
+    "MONSTER LEARNS CUDDLE. Nobody hurt."
+   ],
+   "#bright": [
+    3,
+    "It's scared of the dark. Don't TELL anyone.",
+    "MONSTER HAS NIGHT LIGHT. Secret safe with us."
+   ],
+   "*": [
+    2,
+    "It'll chew it. Thank you, Mister Nilbog.",
+    "CHILD SAYS THANK YOU. Goblin seen blinking."
+   ]
+  }
+ },
+ "grimsby2": {
+  "name": "Inspector Grimsby, unmasked",
+  "short": "the truth: bright, or a mirror",
+  "asks": "No moustache today. I'm to close this place for good, unless somebody shows me one TRUE thing.",
+  "patience": 45,
+  "height": 1.8,
+  "color": "40444c",
+  "skin": "d8a882",
+  "hat": "bowler",
+  "voice": 0.7,
+  "answers": {
+   "mirror": [
+    5,
+    "(A long pause. It's a bit late.) ...Oh. There he is.",
+    "INSPECTOR RESIGNS. Opens bakery. 'I like bread,' he says, truthfully."
+   ],
+   "heart": [
+    5,
+    "That's true. Yes. That's the truest thing in the shop.",
+    "INSPECTOR CLOSES FILE, NOT SHOP."
+   ],
+   "trumpet": [
+    4,
+    "(He plays it. Badly. Happily. In front of everyone.)",
+    "INSPECTOR PLAYS IN PUBLIC. Is dreadful. Is free."
+   ],
+   "toad": [
+    4,
+    "'You're lonely,' it says. Well. It isn't WRONG.",
+    "INSPECTOR, TOAD TAKE LONG WALK."
+   ],
+   "skull": [
+    3,
+    "Everybody's going there in the end. Hm. Lunch?",
+    "INSPECTOR TAKES FIRST LUNCH HOUR IN 20 YEARS."
+   ],
+   "#bright": [
+    4,
+    "So THAT's what it looks like with the light on.",
+    "INSPECTOR SEES LIGHT. Describes it accurately."
+   ],
+   "#cursed": [
+    1,
+    "A curse is at least honest about itself.",
+    "INSPECTOR NOW WALKS BACKWARDS. Report does too."
+   ],
+   "*": [
+    2,
+    "It's only a thing. ...That's true. That IS true. Well done.",
+    "SHOP STAYS OPEN ON TECHNICALITY."
+   ]
+  }
+ },
+ "gentleman": {
+  "name": "The Tall Thin Gentleman",
+  "short": "an appointment: a clock, or quiet",
+  "asks": "I COME FOR EVERYONE. I HAVE LOST THE LIST. AND MY WATCH. TAKE YOUR TIME. I SEEM TO HAVE PLENTY.",
+  "patience": 60,
+  "height": 2.25,
+  "color": "14141a",
+  "skin": "e8e0c8",
+  "hat": "hood",
+  "voice": 0.3,
+  "answers": {
+   "clock": [
+    5,
+    "IT GOES BACKWARDS. OH, THAT IS KIND. THAT WILL MAKE PEOPLE SO HAPPY.",
+    "EVERYONE OVER 80 'FEELING MUCH BETTER'."
+   ],
+   "skull": [
+    4,
+    "UNCLE!",
+    "DEATH TAKES FAMILY HOLIDAY. Nobody dies Thursday."
+   ],
+   "toad": [
+    4,
+    "IT SAYS 'NOT TODAY'. NO ONE HAS EVER JUST SAID IT.",
+    "TOAD DEFEATS DEATH BY BEING FIRM."
+   ],
+   "map": [
+    4,
+    "SO THAT IS WHERE EVERYONE WENT.",
+    "DEATH ASKS DIRECTIONS. Sent wrong way."
+   ],
+   "bell": [
+    4,
+    "IT TOLLS FOR NO ONE. WHAT A LOVELY DAY OFF.",
+    "NO BELL TOLLS. Gravediggers play cards."
+   ],
+   "heart": [
+    3,
+    "I HAVE OFTEN WONDERED WHAT THEY WERE FOR.",
+    "DEATH HAS FEELINGS. Keeps them in box."
+   ],
+   "#quiet": [
+    4,
+    "PEACE. I ONLY EVER DELIVER IT.",
+    "DEATH SITS DOWN. First time."
+   ],
+   "#alive": [
+    3,
+    "IT IS WARM AND IT IS NOT AFRAID OF ME.",
+    "DEATH GETS PET. Names it Susan."
+   ],
+   "*": [
+    2,
+    "I SHALL ADD IT TO THE LIST. WHEN I FIND THE LIST.",
+    "OBJECT BRIEFLY IMMORTAL."
+   ]
+  }
+ },
+ "mouse": {
+  "name": "The Management",
+  "short": "his nerve",
+  "asks": "(A mouse, in a waistcoat.) Yes. It was me. The notes. I only wrote NO RETURNS because I couldn't lift anything.",
+  "patience": 60,
+  "height": 0.75,
+  "color": "3a5a40",
+  "skin": "a09088",
+  "hat": "tophat",
+  "voice": 2.3,
+  "answers": {
+   "cheese": [
+    5,
+    "Oh, my word. Oh, take the week off. Take the SHOP.",
+    "MANAGEMENT RESIGNS, FULL. Sends love."
+   ],
+   "heart": [
+    5,
+    "Is THAT what nerve looks like? It's bigger than me.",
+    "MANAGEMENT FINDS COURAGE. Writes note: 'WELL DONE.'"
+   ],
+   "crown": [
+    4,
+    "I shall manage EVERYTHING.",
+    "MOUSE RULES FROM INSIDE CROWN. Uses it as hallway."
+   ],
+   "sword": [
+    4,
+    "I cannot lift it, but it KNOWS.",
+    "MOUSE KNIGHTED. Needs four friends to draw sword."
+   ],
+   "toad": [
+    3,
+    "He wants my job. He's very good. Oh dear.",
+    "TOAD MADE DEPUTY MANAGER. Seven rules already."
+   ],
+   "#food": [
+    4,
+    "A bonus! For ME! You do understand this is backwards?",
+    "STAFF PAY MANAGEMENT. Economists faint."
+   ],
+   "#sharp": [
+    3,
+    "En garde, cat.",
+    "CAT RETIRES."
+   ],
+   "#soft": [
+    3,
+    "I'll live in it. I've been living in the PIPE, you know.",
+    "MANAGEMENT MOVES OUT OF PIPE. Notes to come by door."
+   ],
+   "*": [
+    2,
+    "It's squashing me. But I FEEL managed.",
+    "MANAGEMENT UNDER OBJECT. Says 'carry on'."
+   ]
+  },
+  "snout": 1
+ },
+ "lamplighter": {
+  "name": "Wick, the lamplighter",
+  "short": "the morning: bright",
+  "asks": "I do the sun, last thing. Went to light it and it's gone. If I can't find a morning, there won't be one.",
+  "patience": 60,
+  "height": 1.75,
+  "color": "c09040",
+  "skin": "d8a070",
+  "hat": "cap",
+  "voice": 1.0,
+  "answers": {
+   "moon": [
+    5,
+    "Small, cold, but it's TRYING. Up you go, love.",
+    "SUN 'A BIT PALE' TODAY. Everyone agrees not to mention it."
+   ],
+   "candle": [
+    5,
+    "Won't go out? Ever? Then it'll do for all of them.",
+    "MORNING LIT BY ONE CANDLE. Warmest in years."
+   ],
+   "egg": [
+    4,
+    "It's glowing. It's MOVING. Best sunrise I've ever... duck.",
+    "SUN HATCHES AT 6:04. Beautiful, bites."
+   ],
+   "heart": [
+    5,
+    "Well. That's what it was for, wasn't it.",
+    "SUNRISE 'PERSONAL'. People phone their mothers."
+   ],
+   "cheese": [
+    3,
+    "From far enough away, who's to know?",
+    "SUN SMELLS. Mice line the hills."
+   ],
+   "midnight": [
+    1,
+    "That's... you've given me MORE NIGHT.",
+    "MORNING CANCELLED. Schools pleased."
+   ],
+   "mirror": [
+    4,
+    "I'll bounce yesterday's. It's a bit late, mind.",
+    "YESTERDAY'S SUNRISE REPEATED. Nobody notices."
+   ],
+   "#bright": [
+    4,
+    "That's a morning. That's a good morning.",
+    "MORNING. On time."
+   ],
+   "#warm": [
+    4,
+    "You'll feel it before you see it.",
+    "WARM, NO SUN. 'Like a hug from someone behind you.'"
+   ],
+   "#round": [
+    2,
+    "Shape's right. We'll tell them it's cloudy.",
+    "CLOUDY, INSISTS LAMPLIGHTER."
+   ],
+   "*": [
+    1,
+    "Hung high enough, folk'll make up the rest.",
+    "OBJECT RISES IN EAST. Farmers get up anyway."
+   ]
+  }
+ },
+ "cat": {
+  "name": "A Cat With One Life Left",
+  "short": "something alive, or warm",
+  "asks": "I had nine. I put them down somewhere. I don't CARE, obviously. Obviously. Warm ones, if you have them.",
+  "patience": 60,
+  "height": 0.9,
+  "color": "2c2830",
+  "skin": "2c2830",
+  "hat": "ears",
+  "voice": 1.25,
+  "answers": {
+   "heart": [
+    5,
+    "That's one. That's a good one. ...Don't look at me.",
+    "CAT SAYS 'THANK YOU'. Denies it."
+   ],
+   "chicken": [
+    3,
+    "Eight left, if I'm quick.",
+    "CAT AND CHICKEN IN STAND-OFF. Chicken winning."
+   ],
+   "fish": [
+    4,
+    "One doesn't need lives, if one has lunch.",
+    "CAT CONTENT FOR FOUR MINUTES. A record."
+   ],
+   "pillow": [
+    4,
+    "I shall be careful instead. Here. For a year.",
+    "CAT SLEEPS 23 HOURS, CALLS IT 'CAUTION'."
+   ],
+   "clock": [
+    5,
+    "They're coming BACK. Three. Four. Oh, I remember the fountain.",
+    "CAT RE-LIVES LIVES. Makes same mistakes, happily."
+   ],
+   "moon": [
+    3,
+    "I knocked it off the table. I had to.",
+    "MOON ON FLOOR. Cat 'saw nothing'."
+   ],
+   "#alive": [
+    4,
+    "It has one. We'll share.",
+    "CAT HAS FRIEND. Will not discuss it."
+   ],
+   "#warm": [
+    4,
+    "Warm. Put it down. Now go away. Not far.",
+    "CAT SITS ON WARM THING. World correct."
+   ],
+   "#small": [
+    3,
+    "(It is under the cupboard already.)",
+    "ONLY KEY UNDER CUPBOARD FOREVER."
+   ],
+   "*": [
+    2,
+    "I'll have the box it came in.",
+    "CAT DELIGHTED WITH NO BOX AT ALL."
+   ]
+  },
+  "snout": 1
+ },
+ "mam": {
+  "name": "An Old Goblin Woman",
+  "short": "her lost one. She holds half a tag.",
+  "asks": "I left a box by the door, a long time ago, in the rain. I've looked in every cellar there is. The tag's torn. My half says BOX 1. What does yours say?",
+  "patience": 150,
+  "height": 1.15,
+  "color": "70583c",
+  "skin": "7fa050",
+  "hat": "shawl",
+  "voice": 0.9,
+  "answers": {
+   "tag": [
+    0,
+    "GOBLIN. It says GOBLIN. You've been reading it from inside the box, love.",
+    ""
+   ],
+   "*": [
+    0,
+    "...Oh. No. That's not him. But you've kind hands. I'll take it. I'll look after it as if it was.",
+    ""
+   ],
+   "!": [
+    0,
+    "No? No. I see. You've customers. ...You've his ears, you know.",
+    ""
+   ]
+  },
+  "snout": 0
+ }
+}

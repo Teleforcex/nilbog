@@ -1,0 +1,1676 @@
+{
+ "sword": {
+  "name": "A damp sword",
+  "traits": [
+   "sharp",
+   "long",
+   "metal"
+  ],
+  "at": [
+   -3.6,
+   2.2,
+   3.6
+  ],
+  "mass": 1.5,
+  "parts": [
+   {
+    "shape": "box",
+    "size": [
+     0.07,
+     0.8,
+     0.025
+    ],
+    "at": [
+     0,
+     0.3,
+     0
+    ],
+    "color": "b9c4cc"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.3,
+     0.05,
+     0.06
+    ],
+    "at": [
+     0,
+     -0.1,
+     0
+    ],
+    "color": "8a6a2f"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     0.05,
+     0.2,
+     0.05
+    ],
+    "at": [
+     0,
+     -0.22,
+     0
+    ],
+    "color": "4a2f20"
+   }
+  ],
+  "night": 1
+ },
+ "mop": {
+  "name": "A mop",
+  "traits": [
+   "long",
+   "wet"
+  ],
+  "at": [
+   3.9,
+   1.0,
+   1.5
+  ],
+  "mass": 1.0,
+  "parts": [
+   {
+    "shape": "cylinder",
+    "size": [
+     0.05,
+     1.1,
+     0.05
+    ],
+    "at": [
+     0,
+     0.15,
+     0
+    ],
+    "color": "a9814f"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.34,
+     0.22,
+     0.34
+    ],
+    "at": [
+     0,
+     -0.45,
+     0
+    ],
+    "color": "c9c7b0"
+   }
+  ],
+  "night": 1
+ },
+ "baguette": {
+  "name": "A very old baguette",
+  "traits": [
+   "long",
+   "food"
+  ],
+  "at": [
+   1.2,
+   1.5,
+   4.5
+  ],
+  "mass": 0.7,
+  "parts": [
+   {
+    "shape": "capsule",
+    "size": [
+     0.15,
+     0.8,
+     0.15
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "c98d45"
+   }
+  ],
+  "night": 1
+ },
+ "jar": {
+  "name": "A jar with somebody in it",
+  "traits": [
+   "glass",
+   "haunted"
+  ],
+  "at": [
+   -1.4,
+   2.2,
+   4.5
+  ],
+  "mass": 0.8,
+  "parts": [
+   {
+    "shape": "cylinder",
+    "size": [
+     0.28,
+     0.36,
+     0.28
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "6fb7a8",
+    "glow": 0.5
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     0.3,
+     0.05,
+     0.3
+    ],
+    "at": [
+     0,
+     0.2,
+     0
+    ],
+    "color": "6b4a2b"
+   }
+  ],
+  "night": 1
+ },
+ "toad": {
+  "name": "A toad with opinions",
+  "traits": [
+   "alive",
+   "wet"
+  ],
+  "at": [
+   0.5,
+   0.4,
+   1.6
+  ],
+  "mass": 0.6,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.36,
+     0.26,
+     0.4
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "6d8f3a"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "at": [
+     0.1,
+     0.14,
+     -0.12
+    ],
+    "color": "f2e6a0"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.1,
+     0.1,
+     0.1
+    ],
+    "at": [
+     -0.1,
+     0.14,
+     -0.12
+    ],
+    "color": "f2e6a0"
+   }
+  ],
+  "night": 1
+ },
+ "hatstand": {
+  "name": "A hat stand",
+  "traits": [
+   "tall",
+   "quiet"
+  ],
+  "at": [
+   -4.0,
+   1.0,
+   0.8
+  ],
+  "mass": 2.0,
+  "parts": [
+   {
+    "shape": "cylinder",
+    "size": [
+     0.07,
+     1.4,
+     0.07
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "5b3a22"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     0.42,
+     0.06,
+     0.42
+    ],
+    "at": [
+     0,
+     -0.7,
+     0
+    ],
+    "color": "5b3a22"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.5,
+     0.05,
+     0.05
+    ],
+    "at": [
+     0,
+     0.6,
+     0
+    ],
+    "color": "5b3a22"
+   }
+  ],
+  "night": 1
+ },
+ "egg": {
+  "name": "An egg, warm",
+  "traits": [
+   "round",
+   "warm",
+   "alive"
+  ],
+  "at": [
+   3.2,
+   0.4,
+   3.4
+  ],
+  "mass": 0.9,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.34,
+     0.44,
+     0.34
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "d9683c",
+    "glow": 0.35
+   }
+  ],
+  "night": 1
+ },
+ "cannonball": {
+  "name": "A cannonball",
+  "traits": [
+   "round",
+   "metal"
+  ],
+  "at": [
+   2.0,
+   0.4,
+   2.6
+  ],
+  "mass": 4.0,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.32,
+     0.32,
+     0.32
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "2c2f36"
+   }
+  ],
+  "night": 1
+ },
+ "teapot": {
+  "name": "A teapot, still hot",
+  "traits": [
+   "warm",
+   "metal"
+  ],
+  "at": [
+   3.2,
+   2.2,
+   4.5
+  ],
+  "mass": 0.8,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.32,
+     0.28,
+     0.32
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "9b4a8c"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     0.06,
+     0.24,
+     0.06
+    ],
+    "at": [
+     0.2,
+     0.04,
+     0
+    ],
+    "tilt": -50,
+    "color": "9b4a8c"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.08,
+     0.08,
+     0.08
+    ],
+    "at": [
+     0,
+     0.17,
+     0
+    ],
+    "color": "e3c04f"
+   }
+  ],
+  "night": 1
+ },
+ "boot": {
+  "name": "One left boot",
+  "traits": [
+   "smelly"
+  ],
+  "at": [
+   -2.4,
+   0.4,
+   2.0
+  ],
+  "mass": 0.8,
+  "parts": [
+   {
+    "shape": "box",
+    "size": [
+     0.17,
+     0.34,
+     0.18
+    ],
+    "at": [
+     0,
+     0.08,
+     0.06
+    ],
+    "color": "59402c"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.17,
+     0.13,
+     0.36
+    ],
+    "at": [
+     0,
+     -0.1,
+     -0.04
+    ],
+    "color": "4a3423"
+   }
+  ],
+  "night": 1
+ },
+ "crown": {
+  "name": "A crown, slightly chewed",
+  "traits": [
+   "metal",
+   "royal",
+   "round"
+  ],
+  "mass": 0.8,
+  "night": 2,
+  "parts": [
+   {
+    "shape": "cylinder",
+    "size": [
+     0.34,
+     0.12,
+     0.34
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "e0b030"
+   },
+   {
+    "shape": "cone",
+    "size": [
+     0.09,
+     0.16,
+     0.09
+    ],
+    "at": [
+     0.12,
+     0.13,
+     0
+    ],
+    "color": "e0b030"
+   },
+   {
+    "shape": "cone",
+    "size": [
+     0.09,
+     0.16,
+     0.09
+    ],
+    "at": [
+     -0.12,
+     0.13,
+     0
+    ],
+    "color": "e0b030"
+   },
+   {
+    "shape": "cone",
+    "size": [
+     0.09,
+     0.16,
+     0.09
+    ],
+    "at": [
+     0,
+     0.13,
+     0.12
+    ],
+    "color": "e0b030"
+   },
+   {
+    "shape": "cone",
+    "size": [
+     0.09,
+     0.16,
+     0.09
+    ],
+    "at": [
+     0,
+     0.13,
+     -0.12
+    ],
+    "color": "e0b030"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.07,
+     0.07,
+     0.07
+    ],
+    "at": [
+     0,
+     0.01,
+     0.17
+    ],
+    "color": "c02840",
+    "glow": 0.5
+   }
+  ]
+ },
+ "skull": {
+  "name": "A cheerful skull",
+  "traits": [
+   "bone",
+   "round",
+   "haunted"
+  ],
+  "mass": 0.9,
+  "night": 2,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.32,
+     0.32,
+     0.34
+    ],
+    "at": [
+     0,
+     0.04,
+     0
+    ],
+    "color": "e8e0c8"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.18,
+     0.12,
+     0.16
+    ],
+    "at": [
+     0,
+     -0.13,
+     0.07
+    ],
+    "color": "e8e0c8"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.09,
+     0.1,
+     0.06
+    ],
+    "at": [
+     0.07,
+     0.03,
+     0.15
+    ],
+    "color": "201818"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.09,
+     0.1,
+     0.06
+    ],
+    "at": [
+     -0.07,
+     0.03,
+     0.15
+    ],
+    "color": "201818"
+   }
+  ]
+ },
+ "pillow": {
+  "name": "A pillow",
+  "traits": [
+   "soft",
+   "quiet"
+  ],
+  "mass": 0.5,
+  "night": 2,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.6,
+     0.2,
+     0.42
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "dcd8ea"
+   }
+  ]
+ },
+ "trumpet": {
+  "name": "A trumpet, loaded",
+  "traits": [
+   "metal",
+   "loud",
+   "long"
+  ],
+  "mass": 0.9,
+  "night": 2,
+  "parts": [
+   {
+    "shape": "cylinder",
+    "size": [
+     0.06,
+     0.6,
+     0.06
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "d9a530"
+   },
+   {
+    "shape": "cone",
+    "size": [
+     0.28,
+     0.24,
+     0.28
+    ],
+    "at": [
+     0,
+     -0.36,
+     0
+    ],
+    "color": "d9a530"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.05,
+     0.2,
+     0.16
+    ],
+    "at": [
+     0,
+     0.06,
+     0.08
+    ],
+    "color": "b98a20"
+   }
+  ]
+ },
+ "candle": {
+  "name": "A candle that won't go out",
+  "traits": [
+   "warm",
+   "bright"
+  ],
+  "mass": 0.5,
+  "night": 3,
+  "parts": [
+   {
+    "shape": "cylinder",
+    "size": [
+     0.14,
+     0.34,
+     0.14
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "efe6c8"
+   },
+   {
+    "shape": "cone",
+    "size": [
+     0.08,
+     0.16,
+     0.08
+    ],
+    "at": [
+     0,
+     0.25,
+     0
+    ],
+    "color": "ffb030",
+    "glow": 4
+   }
+  ]
+ },
+ "chicken": {
+  "name": "A chicken",
+  "traits": [
+   "alive",
+   "loud",
+   "food"
+  ],
+  "mass": 0.7,
+  "night": 3,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.36,
+     0.34,
+     0.46
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "f4efe4"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.2,
+     0.22,
+     0.2
+    ],
+    "at": [
+     0,
+     0.24,
+     0.18
+    ],
+    "color": "f4efe4"
+   },
+   {
+    "shape": "cone",
+    "size": [
+     0.08,
+     0.1,
+     0.08
+    ],
+    "at": [
+     0,
+     0.23,
+     0.31
+    ],
+    "color": "e8a020"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.04,
+     0.1,
+     0.14
+    ],
+    "at": [
+     0,
+     0.38,
+     0.17
+    ],
+    "color": "d03030"
+   }
+  ]
+ },
+ "mirror": {
+  "name": "A mirror that is a bit late",
+  "traits": [
+   "glass",
+   "flat",
+   "bright"
+  ],
+  "mass": 1,
+  "night": 3,
+  "parts": [
+   {
+    "shape": "box",
+    "size": [
+     0.5,
+     0.7,
+     0.05
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "8a6a2f"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.4,
+     0.6,
+     0.06
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "bfe0f0",
+    "glow": 0.6
+   }
+  ]
+ },
+ "sheet": {
+  "name": "A ghost's other sheet",
+  "traits": [
+   "soft",
+   "haunted"
+  ],
+  "mass": 0.5,
+  "night": 3,
+  "parts": [
+   {
+    "shape": "cone",
+    "size": [
+     0.5,
+     0.6,
+     0.5
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "eef2ff",
+    "glow": 0.2
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.07,
+     0.1,
+     0.05
+    ],
+    "at": [
+     0.07,
+     0.02,
+     0.13
+    ],
+    "color": "202030"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.07,
+     0.1,
+     0.05
+    ],
+    "at": [
+     -0.07,
+     0.02,
+     0.13
+    ],
+    "color": "202030"
+   }
+  ]
+ },
+ "feather": {
+  "name": "A feather that hates the ground",
+  "traits": [
+   "light",
+   "cursed"
+  ],
+  "mass": 0.3,
+  "night": 4,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.14,
+     0.7,
+     0.04
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "70d8f0",
+    "glow": 0.8
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     0.02,
+     0.9,
+     0.02
+    ],
+    "at": [
+     0,
+     -0.05,
+     0
+    ],
+    "color": "ffffff"
+   }
+  ],
+  "curse": "float"
+ },
+ "mask": {
+  "name": "A mask that faces the wrong way",
+  "traits": [
+   "cursed",
+   "flat"
+  ],
+  "mass": 0.6,
+  "night": 4,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.36,
+     0.48,
+     0.14
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "9a50d0",
+    "glow": 0.5
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.09,
+     0.06,
+     0.08
+    ],
+    "at": [
+     0.08,
+     0.06,
+     0.06
+    ],
+    "color": "ffe060"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.09,
+     0.06,
+     0.08
+    ],
+    "at": [
+     -0.08,
+     0.06,
+     0.06
+    ],
+    "color": "ffe060"
+   }
+  ],
+  "curse": "mirror"
+ },
+ "midnight": {
+  "name": "A bottle of midnight",
+  "traits": [
+   "cursed",
+   "dark",
+   "glass"
+  ],
+  "mass": 0.7,
+  "night": 4,
+  "parts": [
+   {
+    "shape": "cylinder",
+    "size": [
+     0.24,
+     0.34,
+     0.24
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "181838",
+    "glow": 0.6
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     0.1,
+     0.14,
+     0.1
+    ],
+    "at": [
+     0,
+     0.23,
+     0
+    ],
+    "color": "181838"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.1,
+     0.08,
+     0.1
+    ],
+    "at": [
+     0,
+     0.32,
+     0
+    ],
+    "color": "a07040"
+   }
+  ],
+  "curse": "dark"
+ },
+ "cheese": {
+  "name": "A cheese with a past",
+  "traits": [
+   "food",
+   "smelly",
+   "round"
+  ],
+  "mass": 1.2,
+  "night": 4,
+  "parts": [
+   {
+    "shape": "cylinder",
+    "size": [
+     0.42,
+     0.2,
+     0.42
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "f0c040"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.09,
+     0.06,
+     0.09
+    ],
+    "at": [
+     0.08,
+     0.1,
+     0.05
+    ],
+    "color": "c89020"
+   }
+  ]
+ },
+ "book": {
+  "name": "A book that bites",
+  "traits": [
+   "alive",
+   "flat",
+   "sharp"
+  ],
+  "mass": 0.9,
+  "night": 4,
+  "parts": [
+   {
+    "shape": "box",
+    "size": [
+     0.34,
+     0.1,
+     0.44
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "7a2030"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.3,
+     0.08,
+     0.45
+    ],
+    "at": [
+     0.02,
+     0,
+     0
+    ],
+    "color": "f0e8d0"
+   },
+   {
+    "shape": "cone",
+    "size": [
+     0.04,
+     0.07,
+     0.04
+    ],
+    "at": [
+     -0.1,
+     0.06,
+     0.21
+    ],
+    "color": "ffffff"
+   },
+   {
+    "shape": "cone",
+    "size": [
+     0.04,
+     0.07,
+     0.04
+    ],
+    "at": [
+     0,
+     0.06,
+     0.21
+    ],
+    "color": "ffffff"
+   },
+   {
+    "shape": "cone",
+    "size": [
+     0.04,
+     0.07,
+     0.04
+    ],
+    "at": [
+     0.1,
+     0.06,
+     0.21
+    ],
+    "color": "ffffff"
+   }
+  ]
+ },
+ "fish": {
+  "name": "A fish in no hurry",
+  "traits": [
+   "wet",
+   "smelly",
+   "food"
+  ],
+  "mass": 0.7,
+  "night": 5,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.2,
+     0.24,
+     0.55
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "6090b0"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.03,
+     0.24,
+     0.16
+    ],
+    "at": [
+     0,
+     0,
+     -0.32
+    ],
+    "color": "50809f"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.05,
+     0.05,
+     0.05
+    ],
+    "at": [
+     0.08,
+     0.04,
+     0.18
+    ],
+    "color": "ffffff"
+   }
+  ]
+ },
+ "clock": {
+  "name": "A clock running backwards",
+  "traits": [
+   "loud",
+   "metal"
+  ],
+  "mass": 1,
+  "night": 5,
+  "parts": [
+   {
+    "shape": "cylinder",
+    "size": [
+     0.38,
+     0.34,
+     0.38
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "b08040"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.14,
+     0.14,
+     0.14
+    ],
+    "at": [
+     0.14,
+     0.24,
+     0
+    ],
+    "color": "d0a050"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.14,
+     0.14,
+     0.14
+    ],
+    "at": [
+     -0.14,
+     0.24,
+     0
+    ],
+    "color": "d0a050"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.03,
+     0.14,
+     0.02
+    ],
+    "at": [
+     0,
+     0.04,
+     0.2
+    ],
+    "color": "201810"
+   }
+  ]
+ },
+ "wig": {
+  "name": "A wig of some importance",
+  "traits": [
+   "soft",
+   "hairy"
+  ],
+  "mass": 0.4,
+  "night": 5,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.44,
+     0.3,
+     0.44
+    ],
+    "at": [
+     0,
+     0.05,
+     0
+    ],
+    "color": "c8742c"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.2,
+     0.34,
+     0.2
+    ],
+    "at": [
+     0.18,
+     -0.1,
+     0
+    ],
+    "color": "c8742c"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.2,
+     0.34,
+     0.2
+    ],
+    "at": [
+     -0.18,
+     -0.1,
+     0
+    ],
+    "color": "c8742c"
+   }
+  ]
+ },
+ "snowball": {
+  "name": "A snowball from August",
+  "traits": [
+   "cold",
+   "round",
+   "wet"
+  ],
+  "mass": 0.6,
+  "night": 5,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.34,
+     0.34,
+     0.34
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "eaf6ff",
+    "glow": 0.3
+   }
+  ]
+ },
+ "sock": {
+  "name": "The other sock",
+  "traits": [
+   "soft",
+   "smelly"
+  ],
+  "mass": 0.3,
+  "night": 6,
+  "parts": [
+   {
+    "shape": "box",
+    "size": [
+     0.14,
+     0.4,
+     0.12
+    ],
+    "at": [
+     0,
+     0.06,
+     0
+    ],
+    "color": "d05070"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.14,
+     0.12,
+     0.3
+    ],
+    "at": [
+     0,
+     -0.14,
+     0.08
+    ],
+    "color": "f0e0d0"
+   }
+  ]
+ },
+ "heart": {
+  "name": "Somebody's heart",
+  "traits": [
+   "warm",
+   "alive",
+   "soft"
+  ],
+  "mass": 0.6,
+  "night": 6,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.24,
+     0.24,
+     0.2
+    ],
+    "at": [
+     0.09,
+     0.06,
+     0
+    ],
+    "color": "e02848",
+    "glow": 1
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.24,
+     0.24,
+     0.2
+    ],
+    "at": [
+     -0.09,
+     0.06,
+     0
+    ],
+    "color": "e02848",
+    "glow": 1
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.26,
+     0.34,
+     0.2
+    ],
+    "at": [
+     0,
+     -0.08,
+     0
+    ],
+    "color": "e02848",
+    "glow": 1
+   }
+  ]
+ },
+ "key": {
+  "name": "The only key",
+  "traits": [
+   "metal",
+   "small"
+  ],
+  "mass": 0.3,
+  "night": 6,
+  "parts": [
+   {
+    "shape": "cylinder",
+    "size": [
+     0.05,
+     0.4,
+     0.05
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "c0c4d0"
+   },
+   {
+    "shape": "sphere",
+    "size": [
+     0.2,
+     0.2,
+     0.05
+    ],
+    "at": [
+     0,
+     0.26,
+     0
+    ],
+    "color": "c0c4d0"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.14,
+     0.05,
+     0.04
+    ],
+    "at": [
+     0.08,
+     -0.16,
+     0
+    ],
+    "color": "c0c4d0"
+   }
+  ]
+ },
+ "map": {
+  "name": "A map of here",
+  "traits": [
+   "flat",
+   "quiet"
+  ],
+  "mass": 0.3,
+  "night": 6,
+  "parts": [
+   {
+    "shape": "box",
+    "size": [
+     0.55,
+     0.03,
+     0.4
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "e0cc98"
+   },
+   {
+    "shape": "box",
+    "size": [
+     0.1,
+     0.035,
+     0.1
+    ],
+    "at": [
+     0.1,
+     0,
+     0.05
+    ],
+    "color": "c04030"
+   }
+  ]
+ },
+ "moon": {
+  "name": "The moon, the small one",
+  "traits": [
+   "round",
+   "bright",
+   "cold"
+  ],
+  "mass": 1.4,
+  "night": 7,
+  "parts": [
+   {
+    "shape": "sphere",
+    "size": [
+     0.46,
+     0.46,
+     0.46
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "f4f0d0",
+    "glow": 1.6
+   }
+  ]
+ },
+ "bell": {
+  "name": "A bell with no clapper",
+  "traits": [
+   "metal",
+   "quiet"
+  ],
+  "mass": 1.4,
+  "night": 7,
+  "parts": [
+   {
+    "shape": "cone",
+    "size": [
+     0.5,
+     0.5,
+     0.5
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "c09030"
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     0.52,
+     0.06,
+     0.52
+    ],
+    "at": [
+     0,
+     -0.24,
+     0
+    ],
+    "color": "c09030"
+   }
+  ]
+ },
+ "tag": {
+  "name": "Half a tag, torn",
+  "traits": [
+   "small",
+   "quiet"
+  ],
+  "mass": 0.3,
+  "night": 99,
+  "parts": [
+   {
+    "shape": "box",
+    "size": [
+     0.3,
+     0.03,
+     0.2
+    ],
+    "at": [
+     0,
+     0,
+     0
+    ],
+    "color": "f0d890",
+    "glow": 0.9
+   },
+   {
+    "shape": "cylinder",
+    "size": [
+     0.05,
+     0.04,
+     0.05
+    ],
+    "at": [
+     -0.1,
+     0,
+     0
+    ],
+    "color": "604020"
+   }
+  ]
+ }
+}

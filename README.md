@@ -2,10 +2,10 @@
 
 An entry for Asmongold's AI Game Jam, January 2027: https://joinaigamejam.com/
 
-Status: 0.1.0, a first playable night in plain shapes. The organizers have said the game may go on.
+Status: 0.2.0, all seven nights and three endings playable from start to finish. The organizers have said the game may go on.
 
 Run it: open the folder in Godot 4.8 and press F5.
-Test it: `godot --headless --path . --import`, then `godot --headless --path . -s tests/run.gd`
+Test it: `bash tests/all.sh` (plays the whole game once for each ending)
 
 - [DESIGN.md](DESIGN.md): the story and the plan
 - [RULING.md](RULING.md): what the organizers said about the early plans

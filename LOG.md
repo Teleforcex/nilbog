@@ -26,3 +26,11 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 ### The ruling
 - merlin reports the organizers' answer: the early plans count as brainstorming, and work may proceed.
   The whole course of events is in `RULING.md`. merlin will add a screenshot.
+
+### After the ruling: 0.2.0
+- Done: the whole game runs from title to ending. Seven nights, 36 customers, 34 items, 315 written answers, three
+  endings. Consequences carry over; items handed over are gone, then lost again two nights later. Blackout, cursed
+  stock, liars in false moustaches. Tips buy upgrades. Saving, settings, pause, controller support.
+- Look and sound: stone and wood shader, built customers with faces, Nilbog's hands, grumbled voices, two tunes.
+- Checked by machine: a full run for each ending. Not checked: play by a person, feel, length, a real controller.
+- Pictures in `media/2027-01-01/`.
