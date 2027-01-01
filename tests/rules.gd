@@ -79,8 +79,22 @@ func _run() -> void:
 	check(main.improve(t, "quick") and main.improve(t, "hidden") and not main.improve(t, "brutal"), "two improvements, not three")
 	t.spoil("broken")
 	check(not t.ready_to_go() and main.mend(t) and t.ready_to_go() and t.ups.size() == 2, "mending keeps the improvements")
-	main.sell(spot)
-	check(not main.traps.has(spot), "sold")
+	# Picked up and moved: free, and it stays what it was
+	var purse: int = main.scrap
+	var to := spot + Vector2i(0, 1)
+	while not main.is_free(to):
+		to += Vector2i(1, 0)
+	main.pick_up(t)
+	check(not t.ready_to_go(), "a trap in hand catches nobody")
+	main.choose("")
+	check(main.traps.get(spot) == t and t.visible, "put back, it never left")
+	main.pick_up(t)
+	check(main.place(t.kind, to) and main.traps.get(to) == t and not main.traps.has(spot), "moved")
+	check(main.scrap == purse and t.ups.size() == 2 and t.ready_to_go() and main.chosen == "", "for nothing, improvements and all")
+	check(t.position.distance_to(main.house.at(to)) < 0.01, "and it stands there")
+	var value: int = t.worth()
+	main.sell(to)
+	check(not main.traps.has(to) and main.scrap == purse + value, "taken away: every scrap comes back")
 	quiet(0)
 	check(not main.place("cauldron", spot), "no soup on the first night")
 
@@ -415,6 +429,17 @@ func _run() -> void:
 	check(main.house.path(h.position, main.house.loot_at).size() > steps_before, "dread sends him back")
 	await ticks(150)
 	check(h._fear <= 0.0 and h._way[-1].distance_to(main.house.loot_at) < 1.5, "and then he dares again")
+	# He wears his levels
+	main.run.paths = {}
+	check(main.outfit().is_empty(), "nothing but his boxers")
+	for path in ["pan", "rock", "hex"]:
+		main.run.paths = {"pan": 5, "rock": 5, "hex": 5}
+		main.run.paths[path] = 8
+		main._dress()
+		var on: Array = main.nilbog.doll.worn()
+		check(main.outfit().all(func(p: String) -> bool: return p in on) and "boxers" in on, "%s clothes are on, boxers too" % path)
+		var hats := on.filter(func(p: String) -> bool: return p.get_slice("_", 1) in ["pot", "hood", "skull"])
+		check(hats.size() == 1 and hats[0].begins_with(path), "one hat, for %s" % path)
 	# The traps
 	quiet(0)
 	main.trap_menu(main._add_trap("glue", spot))

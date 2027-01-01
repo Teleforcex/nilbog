@@ -70,3 +70,7 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
   under the mouse goes first.
 - Levels instead of a skill each night: three paths, Pan, Rock and Hex, with ten powers. Basic blows weaker and heroes
   tougher, so that traps matter again. The bot's nine nights take about 36 minutes, tested in four parts.
+- merlin's picks for Nilbog: shorter, goofier, white boxers with red hearts, and a look that follows his levels. New body and
+  clothes by script from the CC0 goblin (tools/nilbog_body.py): big head, odd eyes, buck teeth, belly, big feet, scars.
+  Pan gives apron, pot and spikes; Rock bag, pack, hood and goggles; Hex potions, skull, cape and antlers; the king's crown last.
+- Traps can be picked up and moved for nothing, and taking one away gives all its scrap back.

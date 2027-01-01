@@ -41,7 +41,7 @@ func add_up(id: String) -> void:
 	_part("sphere", [0.15, 0.15, 0.15], [-0.4 + 0.2 * (ups.size() - 1), 0.1, 0.42], color, _marks)
 
 func ready_to_go() -> bool:
-	return state == "set" and wait <= 0.0
+	return state == "set" and wait <= 0.0 and visible   # not while it is being carried
 
 func sprung() -> void:
 	wait = data.reset

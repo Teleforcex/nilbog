@@ -3,7 +3,7 @@ extends Doll
 ## A sculpted, animated person from models/. Does all a Doll does.
 
 const KINDS := {
-	"goblin": {"high": 12.05, "hand": "hand_R", "run": "run", "pace": 1.5},
+	"goblin": {"high": 13.3, "wide": 1.14, "hand": "hand_R", "run": "run", "pace": 1.5},
 	"fighter": {"high": 4.23, "hand": "wep_pos_R", "run": "run", "pace": 1.25},
 }
 var _kind := ""
@@ -21,7 +21,8 @@ func build(d: Dictionary) -> void:
 	var k: Dictionary = KINDS[_kind]
 	add_child(_body)
 	var model: Node3D = load("res://models/%s.glb" % _kind).instantiate()
-	model.scale = Vector3.ONE * tall / k.high
+	var wide: float = k.get("wide", 1.0)
+	model.scale = Vector3(wide, 1.0, wide) * tall / k.high
 	_body.add_child(model)
 	_anim = model.find_children("*", "AnimationPlayer", true, false)[0]
 	_anim.playback_default_blend_time = 0.08
@@ -50,6 +51,7 @@ func build(d: Dictionary) -> void:
 	_arm.scale = Vector3.ONE * k.high / tall
 	hand.add_child(_arm)
 	_held_thing(d.get("tool", "sword"))
+	outfit([])
 	_anim.play("idle")
 	_anim.seek(randf() * 0.5)
 
@@ -137,11 +139,21 @@ func take_off(what: String, onto: Node3D) -> bool:
 		t.tween_callback(p.queue_free)
 	return true
 
+## The pieces of clothing that come with the model; the boxers never come off.
+func outfit(pieces: Array) -> void:
+	for m: MeshInstance3D in _meshes:
+		for path in ["pan", "rock", "hex", "king"]:
+			if m.name.begins_with(path):
+				m.visible = String(m.name) in pieces
+
+func worn() -> Array:
+	return _meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).map(func(m: MeshInstance3D) -> String: return m.name)
+
 func bare() -> void:
-	pass   # clothes for the sculpted Nilbog are still to come
+	pass
 
 func wear(_slot: String, _what: String, _color: String) -> void:
-	pass
+	pass   # the old clothes of the shop do not fit him; levels dress him
 
 func _process(delta: float) -> void:
 	_own -= delta

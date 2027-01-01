@@ -35,6 +35,7 @@ var room := false      # the trial room: one room, one raid
 var auto := true       # tests turn it off
 var _holding := false  # the button is down
 var _last := Vector2i(-9, -9)
+var _moving: Trap      # picked up, not put down yet
 var _menu_trap: Trap
 var _lamp := OmniLight3D.new()
 var _splats: Array[Node3D] = []
@@ -224,6 +225,8 @@ func _finish(won: bool) -> void:
 		run.gear[g.slot] = n.gear
 		_dress()
 		if last:
+			run.crowned = true
+			_dress()
 			run.step = "end"
 			_save()
 			_ending()
@@ -441,6 +444,22 @@ func _clear() -> void:
 			sound.play("coin", 1.3))
 		things.add_child(a)
 
+## What his levels dress him in. Only one path at a time has his head.
+func outfit() -> Array:
+	var first: String = "pan"
+	for p in paths:
+		if powers.points(p) > powers.points(first):
+			first = p
+	var on := []
+	for piece: String in ["pan1_apron", "pan3_pot", "pan5_spikes", "rock1_bag", "rock3_pack", "rock5_hood", "rock8_goggles", "hex1_potions", "hex3_skull", "hex5_cape", "hex8_antlers"]:
+		var path := piece.left(-1 - piece.get_slice("_", 1).length()).left(-1)
+		var on_head := piece.get_slice("_", 1) in ["pot", "hood", "goggles", "skull", "antlers"]
+		if powers.has(path, int(piece.get_slice("_", 0).right(1))) and (not on_head or path == first):
+			on.append(piece)
+	if run.get("crowned", false):
+		on = on.filter(func(p: String) -> bool: return p.get_slice("_", 1) not in ["pot", "hood", "goggles", "skull", "antlers", "cape"]) + ["king_cape", "king_crown"]
+	return on
+
 func _dress() -> void:
 	nilbog.full = float(tuning.nilbog_health) + more("health")
 	nilbog.mends = float(tuning.nilbog_mends_per_second) + more("mend")
@@ -448,6 +467,7 @@ func _dress() -> void:
 	nilbog.dash_more = 1.0 + more("dash")
 	nilbog.throws = 1.0 + more("rock_haste")
 	nilbog.doll.bare()
+	nilbog.doll.outfit(outfit())
 	for slot in run.gear:
 		nilbog.doll.wear(slot, run.gear[slot], gear[run.gear[slot]].color)
 
@@ -464,6 +484,9 @@ func offers() -> Array:
 	return list
 
 func choose(kind: String) -> void:
+	if is_instance_valid(_moving):   # changed his mind: it never left
+		_moving.visible = true
+	_moving = null
 	chosen = "" if kind == chosen else kind
 	_menu_trap = null
 	_ghost.hide()
@@ -503,6 +526,8 @@ func is_free(c: Vector2i) -> bool:
 	return house.can_place(c) and not traps.has(c) and not sprouts.has(c)
 
 func place(kind: String, c: Vector2i) -> bool:
+	if _moving:
+		return _put_down(c)
 	if phase not in ["prep", "raid"] or kind not in offers() or not is_free(c) or not can_pay(kind):
 		sound.play("bad", 1.5)
 		return false
@@ -532,9 +557,33 @@ func _add_sprout(c: Vector2i) -> void:
 	things.add_child(s)
 	sprouts[c] = s
 
+## Nothing is lost by taking a trap away, except what mending it would cost.
+func sale(t: Trap) -> int:
+	return t.worth() - (mend_cost(t) if t.state == "broken" else 0)
+
+## In hand, to be put down on another square for nothing. It keeps its improvements.
+func pick_up(t: Trap) -> void:
+	choose("")
+	choose(t.kind)
+	_moving = t
+	t.visible = false
+	sound.play("pick")
+
+func _put_down(c: Vector2i) -> bool:
+	if c != _moving.cell and not is_free(c):
+		sound.play("bad", 1.5)
+		return false
+	traps.erase(_moving.cell)
+	_moving.cell = c
+	_moving.position = house.at(c)
+	traps[c] = _moving
+	sound.play("drop")
+	choose("")
+	return true
+
 func sell(c: Vector2i) -> void:
 	if traps.has(c):
-		scrap += int(traps[c].worth() * float(tuning.refund) * (0.5 if traps[c].state == "broken" else 1.0))
+		scrap += sale(traps[c])
 		traps[c].queue_free()
 		traps.erase(c)
 		sound.play("pick")
@@ -571,7 +620,9 @@ func trap_menu(t: Trap) -> void:
 	var again := func(done: bool) -> void:
 		if done:
 			trap_menu(t)
-	var buttons := []
+	var buttons := [["Pick it up and move it", func() -> void:
+		_close_menu()
+		pick_up(t)]]
 	if t.state != "set":
 		var cost := mend_cost(t) if t.state == "broken" else 0
 		buttons.append(["Mend   %d scrap" % cost, func() -> void: again.call(mend(t)), scrap < cost])
@@ -580,9 +631,9 @@ func trap_menu(t: Trap) -> void:
 		for id in upgrades:
 			if id not in t.ups:
 				buttons.append(["%s   %d scrap\n%s" % [upgrades[id].name, cost, upgrades[id].text], func() -> void: again.call(improve(t, id)), scrap < cost])
-	buttons.append(["Take it away", func() -> void:
+	buttons.append(["Take it away   +%d scrap" % sale(t), func() -> void:
 		_close_menu()
-		sell(t.cell)])
+		sell(t.cell), phase == "raid" and t.state == "set" and t.wait > 0.0])
 	var has := ", ".join(t.ups.map(func(u: String) -> String: return upgrades[u].name))
 	ui.menu(camera.unproject_position(t.position), t.data.name + (": " + has if has else ""), buttons)
 	_pace()
@@ -962,7 +1013,7 @@ func _process(delta: float) -> void:
 		var c := aim()
 		_ghost.visible = house.grid.is_in_boundsv(c) and not ui.card_open()
 		_ghost.position = house.at(c) + Vector3.UP * 0.05
-		_ghost.material_override.albedo_color = Color("60ff80") if is_free(c) and can_pay(chosen) else Color("ff5040")
+		_ghost.material_override.albedo_color = Color("60ff80") if (is_free(c) or _moving and c == _moving.cell) and (_moving or can_pay(chosen)) else Color("ff5040")
 		_ghost.material_override.emission = _ghost.material_override.albedo_color
 
 ## What a held button does: lays traps along the way, or keeps swinging.
@@ -1050,6 +1101,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("act"):
 		if ui.menu_open():
 			_close_menu()
+		elif _moving:
+			_put_down(aim())
 		elif traps.has(aim()):
 			trap_menu(traps[aim()])
 		else:

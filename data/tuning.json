@@ -3,7 +3,6 @@
  "prep_seconds": 60,
  "slow_time": 0.3,
  "loot": 6,
- "refund": 0.6,
  "walk_speed": 4.6,
  "dash_speed": 14.0,
  "dash_seconds": 0.18,

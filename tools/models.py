@@ -7,6 +7,7 @@ import sys
 
 import bpy
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 kind, textures, out = sys.argv[sys.argv.index("--") + 1 :]
 scene = bpy.context.scene
 
@@ -61,7 +62,7 @@ def greener(image):
     px = list(image.pixels)
     for i in range(0, len(px), 4):
         r, g, b = px[i : i + 3]
-        px[i], px[i + 1], px[i + 2] = r * 0.78, min(1, g * 1.06), b * 0.6
+        px[i], px[i + 1], px[i + 2] = r * 0.74, g * 0.98, b * 0.58
     image.pixels = px
 
 
@@ -74,7 +75,7 @@ def hearts(size=256, across=4):
             u = (x / size * across) % 1 * 2.6 - 1.3
             v = (y / size * across) % 1 * 2.6 - 1.2
             red = (u * u + v * v - 1) ** 3 - u * u * v**3 < 0
-            px += [0.6, 0.03, 0.05, 1] if red else [0.72, 0.68, 0.6, 1]
+            px += [0.8, 0.01, 0.03, 1] if red else [0.95, 0.92, 0.86, 1]
     image.pixels = px
     return image
 
@@ -92,13 +93,28 @@ if kind == "goblin":
     eyes = surface("eyes", color=(1, 0.55, 0.05, 1), rough=0.2)
     keep = {
         "Body": skin,
-        "Belt": skin,
-        "Cloth": surface("cloth", hearts()),
         "Neck": skin,
         "Tooth": skin,
         "Ear": gold,
         "Eyes": eyes,
     }
+    import nilbog_body
+
+    arm.hide_set(False)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for n in ("Cloth", "Belt"):
+        bpy.data.objects.remove(bpy.data.objects[n])
+    parts = [bpy.data.objects[n] for n in keep]
+    for o in parts:
+        o.hide_set(False)
+        rig(o, arm)
+        for name in [u.name for u in o.data.uv_layers if u.name != "UV"]:
+            if "UV" in o.data.uv_layers:
+                o.data.uv_layers.remove(o.data.uv_layers[name])
+    nilbog_body.reshape(parts[0], parts[1:])
+    for o in nilbog_body.dress(parts[0], arm, surface, hearts()):
+        keep[o.name] = None
     # The idle of the file is one long take; the short pieces are enough.
     keep_actions(
         {
@@ -149,20 +165,38 @@ for o in list(bpy.data.objects):
             rig(o, arm)
         layers = o.data.uv_layers
         if kind == "goblin" and "UV" in layers:
-            for name in [
-                u.name
-                for u in layers
-                if u.name != ("PROJ" if o.name == "Cloth" else "UV")
-            ]:
+            for name in [u.name for u in layers if u.name != "UV"]:
                 layers.remove(layers[name])
         for i in range(len(o.material_slots)):
-            o.material_slots[i].material = keep[o.name]
+            if keep[o.name]:
+                o.material_slots[i].material = keep[o.name]
     elif o is not arm:
         bpy.data.objects.remove(o)
 if arm.animation_data is None:
     arm.animation_data_create()
 for t in list(arm.animation_data.nla_tracks):
     arm.animation_data.nla_tracks.remove(t)
+if os.environ.get("LOOK"):  # front, side and back, as plain pictures
+    from mathutils import Vector
+
+    arm.data.pose_position = "REST"
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.display.shading.color_type = "TEXTURE"
+    scene.display.shading.show_cavity = True
+    scene.render.resolution_x, scene.render.resolution_y = 520, 640
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    cam.data.type, cam.data.ortho_scale = "ORTHO", 17
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    shown = os.environ["LOOK"].split(",")
+    for o in list(bpy.data.objects):
+        o.hide_render = any(o.name.startswith(k) for k in ("pan", "rock", "hex", "king")) and not any(o.name.startswith(k) for k in shown if k)
+    for name, at in (("front", (3, -30, 9)), ("side", (30, -4, 9)), ("back", (-12, 28, 12))):
+        cam.location = at
+        cam.rotation_euler = (Vector((0, 0, 7)) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = os.environ["LOOK_TO"] + "-" + name + ".png"
+        bpy.ops.render.render(write_still=True)
+    sys.exit()
 bpy.ops.export_scene.gltf(
     filepath=out,
     export_format="GLB",

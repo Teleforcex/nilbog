@@ -41,6 +41,7 @@ func _run() -> void:
 		main.level_up()
 	elif a[1] == "hex":
 		main.run.paths = {"hex": 8, "pan": 3}
+		main._dress()
 		main.start_raid()
 		main._party_wait = 999.0
 		main._file.clear()

@@ -15,10 +15,12 @@ run() {
   done
   wait $p; echo "exit $?" >> "$out/$name"
 }
-run rules -s tests/rules.gd
+# Short pieces, four at a time: more would only slow each other down.
+n=0
+start() { run "$@" & n=$((n + 1)); [ $((n % 4)) -ne 0 ] || wait; }
+start rules -s tests/rules.gd
 for s in "$@"; do
-  for leg in "1 4" "5 6" "7 8" "9 9"; do run "campaign$s-${leg% *}" -s tests/campaign.gd -- "$s" $leg & done
-  wait   # one seed at a time: four legs at once is enough for this machine
+  for leg in "9 9" "8 8" "7 7" "6 6" "5 5" "4 4" "1 3"; do start "campaign$s-${leg% *}" -s tests/campaign.gd -- "$s" $leg; done
 done
 wait
 bad=0

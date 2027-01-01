@@ -45,7 +45,7 @@ func setup(t: Dictionary) -> void:
 	col.position.y = 0.55
 	add_child(col)
 	add_child(doll)
-	doll.build({"figure": "goblin", "height": 1.2, "tool": "pan"})
+	doll.build({"figure": "goblin", "height": 1.02, "tool": "pan"})
 
 func up() -> bool:
 	return _out <= 0.0
