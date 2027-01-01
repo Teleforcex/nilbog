@@ -1,7 +1,7 @@
 extends Node3D
 ## Nine nights: a story card, time to set traps, the raid, then a room to dig and a skill to learn.
 
-const FORMAT := 1      # goes up when an older save no longer fits
+const FORMAT := 2      # goes up when an older save no longer fits
 const NAMES := {"nilbog": "Nilbog", "henrietta": "Henrietta"}
 
 var tuning: Dictionary = read_json("res://data/tuning.json")
@@ -59,7 +59,7 @@ static func read_json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 static func new_run() -> Dictionary:
-	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "sprouts": [], "rooms": {}, "skills": [], "gear": {}, "pants": 0, "chain": 1.0, "poorer": 0, "format": FORMAT}
+	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "sprouts": [], "rooms": {}, "skills": [], "gear": {}, "pants": 0, "chain": 1.0, "poorer": 0, "step": "", "format": FORMAT}
 
 ## What skills, rooms and clothes add up to, for one thing.
 func more(what: String) -> float:
@@ -117,12 +117,20 @@ func title() -> void:
 	phase = "title"
 	sound.song("night")
 	var buttons := [["Defend the house", new_game], ["Settings", _settings.bind(title)]]
-	if int(run.night) > 0:
+	if int(run.night) > 0 or run.step != "":
 		buttons[0] = ["Start over", _sure]
-		buttons.push_front(["Go on: night %d" % (int(run.night) + 1), start_night])
+		buttons.push_front(["Go on: night %d" % (int(run.night) + 1) if run.step == "" else "Go on", go_on])
 	if not OS.has_feature("web"):
 		buttons.append(["Leave", get_tree().quit])
 	ui.card("NILBOG'S LOST & FOUND", "No Returns\n\nHeroes keep breaking in to steal the hoard.\nSet traps in the hall. Chain them. Keep the pan handy.\n\nWASD: move      Space: dash      Left click: frying pan\n1 to 7: choose a trap, left click: place it, right click: put away or sell\nClick a trap before the raid: improve or mend it\nEnter: let them in early      Esc: pause", buttons)
+
+## Back to where the saved game stopped: a night, or the choices after one.
+func go_on() -> void:
+	match run.step:
+		"dig": _dig()
+		"skill": _learn()
+		"end": _ending()
+		_: start_night()
 
 func _sure() -> void:
 	ui.card("Start over?", "You are on night %d. That game will be gone." % (int(run.night) + 1), [["Keep it", title], ["Start over", new_game]])
@@ -180,11 +188,15 @@ func _finish(won: bool) -> void:
 		run.gear[g.slot] = n.gear
 		_dress()
 		if last:
+			run.step = "end"
+			_save()
 			_ending()
 			return
 		_keep()
 		run.scrap = scrap + int(float(tuning.night_scrap) + float(tuning.night_scrap_more) * int(run.night) + more("night_scrap")) + _scrap_left()
 		run.mushrooms = mushrooms + int(more("mushrooms"))
+		run.step = "dig"
+		_save()
 		ui.card("THE HOARD IS SAFE", n.won + "\n\nNilbog puts on: %s." % g.name + tally, [["Dig a room", _dig]], true)
 	else:
 		var buttons := [["Try that night again", start_night]]
@@ -193,7 +205,11 @@ func _finish(won: bool) -> void:
 		ui.card("HENRIETTA IS GONE" if _taken else "CLEANED OUT", n.lost + tally, buttons, true)
 
 func _scrap_left() -> int:
-	return scraps.get_children().reduce(func(sum: int, s: Node) -> int: return sum + (0 if s.is_queued_for_deletion() else int(s.get_meta("amount"))), 0)
+	var carried := 0
+	for a in things.get_children():
+		if a is Ant:
+			carried += a._amount
+	return carried + scraps.get_children().reduce(func(sum: int, s: Node) -> int: return sum + (0 if s.is_queued_for_deletion() else int(s.get_meta("amount"))), 0)
 
 ## What stands in the hall goes along to the next night.
 func _keep() -> void:
@@ -205,6 +221,8 @@ func _poorer() -> void:
 	run.scrap = int(scrap * float(tuning.poorer_scrap)) + int(tuning.night_scrap)
 	run.mushrooms = mushrooms
 	run.poorer = int(run.poorer) + 1
+	run.step = "skill"
+	_save()
 	_learn()
 
 func _dig() -> void:
@@ -219,6 +237,8 @@ func _dig() -> void:
 
 func dig(id: String) -> void:
 	run.rooms[id] = int(run.rooms.get(id, 0)) + 1
+	run.step = "skill"
+	_save()
 	house.show_rooms(run.rooms, rooms)
 	sound.play("thud")
 	_learn()
@@ -235,6 +255,7 @@ func _learn() -> void:
 func learn(id: String) -> void:
 	run.skills.append(id)
 	run.night = int(run.night) + 1
+	run.step = ""
 	_save()
 	start_night()
 
@@ -592,11 +613,16 @@ func _on_gone(who: Hero) -> void:
 		house.bring_back()   # out of his arms before he is gone
 		if phase == "raid":
 			_finish(false)
+	elif who.data.has("king") and who.is_up() and phase == "raid":
+		_finish(false)   # an unbeaten king is no victory
 
 func at_home() -> bool:
 	return house.henrietta.get_parent() == house and not house.flying
 
 func _on_loot(who: Hero) -> void:
+	# She is in the air, or in another's arms: he stands there and waits for her.
+	if who.data.get("wants", "") == "henrietta" and (house.flying or who.data.has("king") and not at_home()):
+		return
 	sound.play("bad")
 	if who.data.get("wants", "") == "henrietta" and at_home():
 		who.grab(0, house.henrietta)
@@ -645,6 +671,7 @@ func _on_cast(who: Hero) -> void:
 	b.speed = tuning.bolt_speed
 	b.damage = who.data.hit * sqrt(who.level.power)
 	b.nilbog = nilbog
+	b.house = house
 	b.hit.connect(func(n: float) -> void:
 		nilbog.hurt(n)
 		sound.play("thud"))

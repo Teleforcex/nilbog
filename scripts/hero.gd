@@ -83,9 +83,13 @@ func carrying() -> bool:
 func chain(kind: String, weight: int, t: Dictionary, most: float) -> float:
 	_chain[kind] = [_clock, weight]
 	var n := 0
+	var kinds := 0
 	for k in _chain:
 		if _clock - _chain[k][0] <= t.chain_seconds:
 			n += _chain[k][1]
+			kinds += 1
+	if kinds < 2:
+		return 1.0   # one trap alone is no chain
 	return minf(1.0 + t.chain_step * (n - 1), most)
 
 func slow(amount: float, seconds: float) -> void:

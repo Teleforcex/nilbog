@@ -9,30 +9,56 @@ December 31, which the organizers cleared (RULING.md). It replaces the desk game
 - **King Aldric the Radiant**, broke, sells fake treasure maps, wants Henrietta. Under the royal pants: matching boxers.
 
 ## A night
-Story card, timed preparation, raid. Parties come in single file on a timer, or sooner once the last is cleared; then
-the featured hero. Heroes are beaten when health or nerve runs out: they drop their pants and flee. The night is lost
-when all the loot is out of the door, or (later) Henrietta is.
+Story card, 60 seconds to prepare, raid. Parties come in single file on a timer, or sooner once the last is cleared;
+then the featured hero. Heroes are beaten when health or nerve runs out: they drop their pants and flee. The night is
+lost when all the loot is out of the door, or Henrietta is. Won: dig a room, then pick one of three skills. Lost: try
+again, or carry on with half the scrap and no new room. What stands in the hall stays for the next night.
 
 ## Traps
-On the grid, never blocking the way. Setup, payoff, mover; different traps in quick succession chain for more damage
-and scrap. Made of household junk. Six in all: spikes, glue, feathers (built), marbles, goose, cauldron.
+On the grid, never blocking the way, made of household junk. Different traps in quick succession chain for more damage
+and scrap. Two improvements each, of four (self-resetting, brutal, hidden, chaining).
+
+| Trap | From night | Does |
+|---|---|---|
+| Fork drawer, old porridge, pillow on a string | 1 | hurts; slows; scares, far more if he is stuck |
+| Bag of marbles | 2 | sends him back over the other traps |
+| Angry goose | 3 | scares everyone near |
+| Sunday soup | 5 | hurts and shoves everyone near |
+
+## Heroes
+| Hero | Trick | Answer |
+|---|---|---|
+| Fighter | fights Nilbog | any chain |
+| Rogue | disarms traps, carries two | walk over the trap to set it again; the hidden improvement; Sprouts |
+| Wizard | throws bolts; from adventurer up, breaks a trap | dash aside; mend it before the next raid |
+| Cleric | puts each fallen hero back up once | beat the cleric first |
+| Knight | sturdy; takes Henrietta, slowly | beat him before the door |
+| Volunteer | many and weak | area traps |
+| King Aldric | loses crown, robe, pants in turn | everything |
+
+## House and helpers
+Kitchen (health), mushroom farm (mushrooms for Sprouts), workshop (scrap), nursery (ants). Ants haul dropped scrap.
+A Sprout sets disarmed traps again and hides from heroes. Nine things to wear, one for each night. Twelve skills.
 
 ## The nine nights
-| Night | New | Minutes |
+| Night | New | Minutes, played by the bot |
 |---|---|---|
-| 1 | Fighter with a map; placing traps (built) | 2 |
-| 2 | Rogue, royal seal | 3 |
-| 3 | Wizard; first factory | 4 |
-| 4 | Cleric admits the crown sold her the map | 4 |
-| 5 | Cheated customers team up | 5 |
-| 6 | Royal knights | 5 |
-| 7 | Royal banners, veterans | 6 |
-| 8 | Siege | 7 |
-| 9 | The king grabs Henrietta's tail feathers; she fights | 8 |
+| 1 | Fighter with a map; placing traps | 1.7 |
+| 2 | Rogue, royal seal, marbles | 2.1 |
+| 3 | Wizard, goose | 2.8 |
+| 4 | Cleric admits the crown sold her the map | 3.2 |
+| 5 | Cheated customers team up; soup | 4.0 |
+| 6 | Royal knights | 4.1 |
+| 7 | Royal banners, veterans | 6.0 |
+| 8 | Siege | 7.0 |
+| 9 | The king | 5.4 |
 
-After each night: dig a room, and pick one of three skills.
+Together about 36 minutes of preparing and raiding, without cards and menus. The bot is quick and never hesitates.
+
+## Left out so far
+Wood and stone, rats, beetles, spiders, survival mode, the necromancer hat, and more than nine things to wear.
 
 ## Order of work
 January 1-3 hallway, fighter, three chaining traps, ants (done January 1). 4-10 all heroes, traps and core minions.
-11-17 all nine nights. 18-22 visuals, playtests, 30 minutes confirmed. 23-26 trailer and upload. 27-28 fixes only.
+11-17 all nine nights (first version of all of it: January 1). 18-22 visuals, playtests, 30 minutes confirmed. 23-26 trailer and upload. 27-28 fixes only.
 Cut first if time runs short: survival mode, necromancer hat, beetles and spiders, extra gear, nights 5 and 7.

@@ -44,3 +44,13 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
   a bot who plays by herself.
 - Checked by machine: night 1 without traps (lost), with chained traps, with the pan only, and by Murphy (all won).
 - Not checked: play by a person, feel, balance, a real controller.
+
+### 0.4.0: all nine nights
+- Done: seven kinds of hero, six traps with improvements, Sprouts, four rooms, twelve skills, nine things to wear, taunt
+  and Chicken Toss, the king in three stages, the ending, saving between nights, carrying on poorer after a loss.
+- Murphy plays the whole game. Her nine nights take about 36 minutes of preparing and raiding.
+- Code review by Claude Code: five faults found and fixed, each with a test that fails without the fix. Among them: the
+  king could leave unbeaten and the player still won, and closing the game on the victory card lost the night.
+- Nights 7 and 8 made easier: the bot got through night 8 in only 2 of 7 tries. Afterwards 5 of 5.
+- Checked by machine: the rules one by one, nine nights by the bot, the browser build in a browser.
+- Not checked: play by a person, feel, balance, a real controller, the Windows build on Windows.

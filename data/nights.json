@@ -725,7 +725,7 @@
  },
  {
   "title": "Banners",
-  "every": 23,
+  "every": 27,
   "gear": "boots",
   "card": "You can see them from the chimney: banners, all the way down the hill, every one with a crown on it.\n\n\"He's hired veterans,\" says Henrietta. \"He can't afford veterans.\"\n\n\"What's he paying them with?\"\n\n\"Me,\" says Henrietta.",
   "say": [
@@ -895,7 +895,7 @@
  },
  {
   "title": "The Siege",
-  "every": 26,
+  "every": 32,
   "gear": "bucket",
   "card": "There's a battering ram on the lawn. The door isn't locked. Nobody has told them.\n\n\"I've been thinking,\" says Nilbog. \"If I gave him the spoons. ALL the spoons.\"\n\nIt's the most anybody has ever offered for her.\n\n\"Put the kettle on, dear,\" says Henrietta, not quite steadily. \"And then the soup.\"",
   "say": [
@@ -1049,10 +1049,6 @@
     [
      "knight",
      "adventurer"
-    ],
-    [
-     "cleric",
-     "adventurer"
     ]
    ],
    [
@@ -1084,14 +1080,6 @@
     ],
     [
      "wizard",
-     "adventurer"
-    ],
-    [
-     "cleric",
-     "adventurer"
-    ],
-    [
-     "knight",
      "adventurer"
     ]
    ]

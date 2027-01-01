@@ -231,6 +231,54 @@ func _run() -> void:
 	main.ui._open_at = 0
 	main.ui._buttons.get_child(0).pressed.emit()
 	check(answered[0] == 1, "a moment later it does")
+	# From the second review
+	quiet(8)
+	h = main.enter("king", "rookie")
+	main.house.flying = true
+	main._on_loot(h)
+	check(h.state == "in", "the king waits while she is in the air")
+	main.house.flying = false
+	main._on_loot(h)
+	check(h.henrietta, "and then takes her")
+	quiet(8)
+	h = main.enter("king", "rookie")
+	main._featured = true
+	main._on_gone(h)
+	check(main.phase == "lost", "a king who leaves unbeaten is no victory")
+	quiet(0)
+	h = main.enter("fighter", "rookie")
+	check(h.chain("glue", 2, main.tuning, 9.0) == 1.0, "one chaining trap alone is no chain")
+	check(h.chain("spikes", 1, main.tuning, 9.0) > 1.3, "with another it counts double")
+	quiet(2)
+	h = main.enter("wizard", "rookie")
+	h.position = Vector3(4.2, 0, 3)
+	main.nilbog.position = Vector3(6, 0, 3)
+	main.nilbog.health = main.nilbog.full
+	main._on_cast(h)
+	h.position = Vector3(19, 0, 1)
+	await ticks(60)
+	check(main.nilbog.health == main.nilbog.full, "a bolt stops at a wall")
+	quiet(0)
+	var without: int = main._scrap_left()
+	for a in main.things.get_children():
+		if a is Ant:
+			a._amount = 7
+			break
+	check(main._scrap_left() == without + 7, "what an ant carries is not lost")
+	main._finish(true)
+	main.run = main.new_run()
+	main._load()
+	check(main.run.step == "dig" and main.run.gear.has("head"), "a won night is saved at once")
+	main.title()
+	main.go_on()
+	check(main.phase == "dig", "going on leads to the choice that was open")
+	main.dig("farm")
+	main.run = main.new_run()
+	main._load()
+	main.go_on()
+	check(main.phase == "skill" and main.run.rooms.has("farm"), "a dug room is not dug twice")
+	main.learn("tough")
+	check(main.run.step == "" and main.run.night == 1, "then the next night")
 	main.choose("glue")
 	main.title()
 	check(Engine.time_scale == 1.0 and main.heroes.is_empty() and main.chosen == "", "the title is tidy")
