@@ -44,6 +44,8 @@ func _ready() -> void:
 	_tools.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	_tools.offset_top = -74
 	_tools.offset_bottom = -14
+	add_child(_menu)
+	_menu.hide()
 	_shade.color = Color(0.03, 0.02, 0.03, 0.8)
 	add_child(_shade)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -99,6 +101,44 @@ func _style(bg: String, edge: String, pad: int, wide: int) -> StyleBoxFlat:
 	s.content_margin_top = pad
 	s.content_margin_bottom = pad
 	return s
+
+## A small menu beside something in the world. The game goes on.
+var _menu := PanelContainer.new()
+
+func menu(at: Vector2, title: String, buttons: Array) -> void:
+	for c in _menu.get_children():
+		_menu.remove_child(c)
+		c.queue_free()
+	var rows := VBoxContainer.new()
+	_menu.add_child(rows)
+	var head := Label.new()
+	head.text = title
+	head.add_theme_font_override("font", _serif)
+	head.add_theme_font_size_override("font_size", 19)
+	head.add_theme_color_override("font_color", Color("e0b868"))
+	rows.add_child(head)
+	for b in buttons:
+		var button := Button.new()
+		button.text = b[0]
+		button.disabled = b.size() > 2 and b[2]
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.focus_mode = Control.FOCUS_NONE
+		button.add_theme_font_size_override("font_size", 16)
+		for k in [["normal", "2a1f18"], ["hover", "5a3a20"], ["pressed", "3a2414"], ["disabled", "1c1815"]]:
+			button.add_theme_stylebox_override(k[0], _style(k[1], "4a3624", 4, 1))
+		button.pressed.connect(b[1])
+		rows.add_child(button)
+	_menu.add_theme_stylebox_override("panel", _style("14100ef0", "6a4c2c", 8, 2))
+	_menu.show()
+	_menu.reset_size()
+	var room := get_viewport().get_visible_rect().size - _menu.size
+	_menu.position = (at + Vector2(24, -40)).clamp(Vector2(8, 50), room - Vector2(8, 90))
+
+func menu_open() -> bool:
+	return _menu.visible
+
+func close_menu() -> void:
+	_menu.hide()
 
 ## Buttons are [text, action] or [text, action, disabled].
 func card(title: String, body: String, buttons: Array, paper := false, extra: Array = []) -> void:
@@ -178,7 +218,7 @@ func tools(list: Array) -> void:
 		var l := Label.new()
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_font_size_override("font_size", 15)
-		l.add_theme_color_override("font_color", Color("241a10"))
+		l.add_theme_color_override("font_color", Color("e8d2a0"))
 		l.mouse_filter = Control.MOUSE_FILTER_STOP
 		var i := _tools.get_child_count()
 		l.gui_input.connect(func(e: InputEvent) -> void:
@@ -191,7 +231,7 @@ func tools(list: Array) -> void:
 		var l: Label = _tools.get_child(i)
 		l.text = "%s  %s\n%s" % [t[0], t[1], t[2]]
 		l.modulate.a = 1.0 if t[3] else 0.5
-		l.add_theme_stylebox_override("normal", _style("f8e7a8" if t[4] else "e9dcb8", "f2a020" if t[4] else "8a7448", 7, 4 if t[4] else 2))
+		l.add_theme_stylebox_override("normal", _style("4a3018" if t[4] else "191310", "e0a040" if t[4] else "6a4c2c", 7, 3 if t[4] else 2))
 
 func _input(event: InputEvent) -> void:
 	if card_open() and event.is_action_pressed("accept"):

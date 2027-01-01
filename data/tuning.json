@@ -11,10 +11,9 @@
  "nilbog_health": 30,
  "nilbog_mends_per_second": 0.8,
  "knocked_out_seconds": 4.0,
- "pan_damage": 5,
- "pan_morale": 4,
+ "pan_damage": 3.2,
+ "pan_morale": 2.5,
  "pan_reach": 1.7,
- "pan_every": 0.6,
  "pan_push": 1.0,
  "chain_seconds": 5.0,
  "chain_step": 0.3,
@@ -48,5 +47,6 @@
  "revive_reach": 4.5,
  "bolt_speed": 6,
  "king_stage_pause": 2.2,
- "tougher_each_night": 0.07
+ "tougher_each_night": 0.07,
+ "pan_heavy": 2.4
 }

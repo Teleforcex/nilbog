@@ -10,7 +10,7 @@
   "burst": 1.9,
   "burst_every": 6.0,
   "burst_seconds": 1.1,
-  "height": 1.25,
+  "height": 1.75,
   "color": "8a97a5",
   "pants": "3c5c9c",
   "skin": "e0ac84",
@@ -26,7 +26,8 @@
    "Not worth it! NOT WORTH IT!",
    "Tell no one!"
   ],
-  "melee": true
+  "melee": true,
+  "figure": "fighter"
  },
  "rogue": {
   "burst": 1.0,

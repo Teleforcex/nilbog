@@ -24,7 +24,9 @@ var risen := false          # a cleric has put him back on his feet once
 var counted := false        # his pants are in the tally
 var nilbog: Nilbog
 var house: House
-var doll := Doll.new()
+var slain := false          # struck down for good: no fleeing, no getting up
+var doll: Doll
+var _aim := -1.0            # a blow is on its way
 var _way: PackedVector3Array = []
 var _step := 1
 var _slow := 1.0
@@ -53,12 +55,14 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 	position = house.at(house.door_cell)
 	go(house.loot_at)
 	_burst = randf_range(2.0, d.burst_every)
+	doll = Figure.new() if d.has("figure") else Doll.new()
 	add_child(doll)
 	doll.build(d.merged(lv))
 	doll.scale = Vector3.ONE * lv.size
 	for i in 2:
-		var b := Shapes.part({"shape": "box", "size": [_bar_width(), 0.07, 0.02], "at": [0, d.height * lv.size + 0.55 - i * 0.1, 0], "color": ["e04040", "50a8f0"][i], "glow": 0.6})
+		var b := Shapes.part({"shape": "box", "size": [_bar_width(), 0.07, 0.02], "at": [0, d.height * lv.size + 0.55 - i * 0.1, 0], "color": ["b02020", "4878a8"][i], "glow": 0.5})
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		b.rotation.y = PI / 4   # square to the camera
 		b.visible = not (i == 1 and d.has("king"))
 		add_child(b)
 		_bars.append(b)
@@ -122,7 +126,15 @@ func shove(by: float) -> void:
 	_stun = maxf(_stun, 0.22)
 	_rethink = true
 
-func hurt(damage: float, nerve: float) -> void:
+## Knocked out of what he was doing.
+func flinch(seconds: float) -> void:
+	stun(seconds)
+	doll.hold(0.07)
+	if _aim > 0.0 and not data.has("king"):
+		_aim = -1.0
+		_hit_wait = 0.5
+
+func hurt(damage: float, nerve: float, deadly := false) -> void:
 	if not is_up():
 		return
 	health -= damage
@@ -130,7 +142,7 @@ func hurt(damage: float, nerve: float) -> void:
 		health -= nerve * 0.5
 	else:
 		morale -= nerve
-	doll.scale = Vector3.ONE * level.size * 1.2
+	doll.scale = Vector3.ONE * level.size * (1.04 if data.has("figure") else 1.2)
 	create_tween().tween_property(doll, "scale", Vector3.ONE * level.size, 0.2)
 	if data.has("king"):
 		var stages: Array = data.stages
@@ -147,8 +159,22 @@ func hurt(damage: float, nerve: float) -> void:
 		if _bag:
 			_bag.queue_free()
 			_bag = null
-		go(house.at(house.door_cell))
+		slain = deadly and health <= 0.0 and not data.has("king")
+		if slain:
+			_fall()
+		else:
+			go(house.at(house.door_cell))
 		beaten.emit(self)
+
+func _fall() -> void:
+	set_physics_process(false)
+	doll.die()
+	var t := create_tween()
+	t.tween_interval(1.0)
+	t.tween_callback(func() -> void: gone.emit(self))
+	t.tween_interval(14.0)
+	t.tween_property(self, "position:y", -0.8, 2.0)
+	t.tween_callback(queue_free)
 
 ## A cleric's doing: back on his feet, half well, and no pants.
 func rise() -> void:
@@ -200,6 +226,12 @@ func _physics_process(delta: float) -> void:
 			speed *= data.burst
 			if _burst < -data.burst_seconds:
 				_burst = data.burst_every
+		if _aim > 0.0:
+			doll.moving = false
+			_aim -= delta
+			if _aim <= 0.0 and nilbog.up() and position.distance_to(nilbog.position) < 1.5:
+				hit_nilbog.emit(data.hit * sqrt(level.power))
+			return
 		if nilbog and nilbog.up():
 			var away := position.distance_to(nilbog.position)
 			if data.has("cast") and away < data.reach and _cast_wait <= 0.0 and house.sees(position, nilbog.position):
@@ -213,9 +245,9 @@ func _physics_process(delta: float) -> void:
 				doll.moving = false
 				_face(nilbog.position - position, delta)
 				if _hit_wait <= 0.0:
-					_hit_wait = 1.3
+					_hit_wait = 1.5
+					_aim = 0.42   # you can see it coming: step away or hit him first
 					doll.swing()
-					hit_nilbog.emit(data.hit * sqrt(level.power))
 				return
 	if _way.is_empty():
 		return

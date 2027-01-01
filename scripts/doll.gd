@@ -161,6 +161,19 @@ func _heart(at: Vector3, s: float) -> void:
 		_add("sphere", [s, s, s * 0.5], [at.x + x * s, at.y + s * 0.3, at.z], "d8203c")
 	_add("sphere", [s * 1.1, s * 1.3, s * 0.5], [at.x, at.y - s * 0.3, at.z], "d8203c")
 
+func play(_what: String, _speed := 1.0) -> void:
+	set_process(true)
+	rotation.x = 0.0
+
+func die() -> void:
+	moving = false
+	set_process(false)
+	create_tween().tween_property(self, "rotation:x", -PI / 2, 0.3).set_ease(Tween.EASE_IN)
+
+## Stands still for a blink when a blow lands.
+func hold(_seconds: float) -> void:
+	pass
+
 func swing() -> void:
 	var t := create_tween()
 	t.tween_property(_arm, "rotation:x", 1.9, 0.09)

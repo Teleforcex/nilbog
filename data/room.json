@@ -1,0 +1,120 @@
+{
+ "rows": [
+  "################",
+  "#......#######.#",
+  "D.......####...#",
+  "D..............#",
+  "###......##....#",
+  "###.....####...#",
+  "#.......####...#",
+  "#...#....##....#",
+  "#..###.........#",
+  "#...#........LL#",
+  "#.......##...LL#",
+  "################"
+ ],
+ "torches": [
+  [
+   3,
+   0.55
+  ],
+  [
+   8.6,
+   1.6
+  ],
+  [
+   13,
+   0.55
+  ],
+  [
+   2.5,
+   4.6
+  ],
+  [
+   9.5,
+   3.55
+  ],
+  [
+   9.6,
+   7.45
+  ],
+  [
+   4,
+   7.3
+  ],
+  [
+   0.6,
+   9
+  ],
+  [
+   8.5,
+   10.5
+  ],
+  [
+   15.4,
+   7.5
+  ]
+ ],
+ "night": {
+  "title": "One Room",
+  "card": "This is the trial room: the new look, the new fighting, the new traps.\n\nOnly fighters tonight. Hold the left button to swing. The third blow is the heavy one.",
+  "say": [
+   [
+    "nilbog",
+    "My hole. My rules."
+   ]
+  ],
+  "every": 14,
+  "parties": [
+   [
+    [
+     "fighter",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ]
+   ]
+  ],
+  "featured": {
+   "class": "fighter",
+   "level": "veteran",
+   "name": "Sir Brannoc",
+   "line": "Stand still, vermin."
+  },
+  "gear": "helmet",
+  "won": "The dirt drinks it up. Good dirt.",
+  "lost": "They left the dirt. Only the dirt."
+ }
+}

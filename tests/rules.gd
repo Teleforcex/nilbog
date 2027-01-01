@@ -279,6 +279,57 @@ func _run() -> void:
 	check(main.phase == "skill" and main.run.rooms.has("farm"), "a dug room is not dug twice")
 	main.learn("tough")
 	check(main.run.step == "" and main.run.night == 1, "then the next night")
+	# The fighting
+	quiet(0)
+	var blows := []
+	main.nilbog.swung.connect(func(_f: Vector3, _w: Vector3, blow: int) -> void: blows.append(blow))
+	for i in 90:
+		main.nilbog.swing()
+		await physics_frame
+	check(blows.slice(0, 4) == [0, 1, 2, 0], "held down: two quick blows and a heavy one, over and over: %s" % [blows])
+	await ticks(60)
+	blows.clear()
+	main.nilbog.swing()
+	await ticks(3)
+	main.nilbog.dash()
+	await ticks(30)
+	check(blows.is_empty(), "a dash breaks off a blow")
+	h = main.enter("fighter", "rookie")
+	h.position = main.nilbog.position + Vector3(-1, 0, 0)
+	full = main.nilbog.health
+	await ticks(12)
+	check(h._aim > 0.0 and main.nilbog.health >= full, "a fighter's blow can be seen coming")
+	h.flinch(0.1)
+	check(h._aim < 0.0, "and hit first, he does not land it")
+	for i in 240:
+		await physics_frame
+		if main.nilbog.health < full:
+			break
+	check(main.nilbog.health < full, "left alone, he does")
+	c = main.enter("cleric", "rookie")
+	c.position = h.position
+	h.hurt(999, 0, true)
+	check(h.slain and not h.is_up() and not h.risen, "struck down by the heavy blow, no cleric gets him up")
+	await ticks(70)
+	check(h not in main.heroes, "the dead don't hold up the night")
+	# The traps
+	quiet(0)
+	main.trap_menu(main._add_trap("glue", spot))
+	check(main.ui.menu_open() and not paused, "the trap menu does not stop the game")
+	main._close_menu()
+	check(not main.ui.menu_open() and Engine.time_scale == 1.0, "and it closes")
+	main.choose("glue")
+	check(main._ghost.get_child_count() == 1, "the trap itself is in hand")
+	main.pads = true   # lays at the feet: hold and walk
+	main._holding = true
+	var laid: int = main.traps.size()
+	for x in 3:
+		main.nilbog.position = Vector3(6 + x, 0, 7)
+		main.nilbog.facing = Vector3(0, 0, -1)
+		await ticks(2)
+	check(main.traps.size() == laid + 3, "hold and drag lays a row, %d" % (main.traps.size() - laid))
+	main._holding = false
+	main.pads = false
 	main.choose("glue")
 	main.title()
 	check(Engine.time_scale == 1.0 and main.heroes.is_empty() and main.chosen == "", "the title is tidy")

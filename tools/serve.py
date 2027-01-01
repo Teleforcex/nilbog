@@ -25,7 +25,13 @@ class Page(BaseHTTPRequestHandler):
     timeout = 60
 
     def do_GET(self):
-        name = Path(self.path.split("?")[0]).name or "index.html"
+        asked = self.path.split("?")[0]
+        name = Path(asked).name
+        room = asked.startswith("/room/")  # the trial room, the only folder inside
+        if room and asked == "/room/" or not name:
+            name = "index.html"
+        if room:
+            name = "room/" + name
         if name == "status":
             ok = (WEB / "index.pck").exists()
             says = (WEB / "news.txt").read_text().strip() if (WEB / "news.txt").exists() else ""

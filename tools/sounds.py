@@ -104,6 +104,19 @@ save("honk", low(h, 4), 0.4)
 save("clang", sum(a * tone(f, 0.7, 7, (1,)) for f, a in ((510, 1), (823, 0.7), (1377, 0.5), (2210, 0.3))), 0.5)
 save("zap", sweep(1800, 300, 0.25, 9) * (1 + 0.6 * np.sin(t(0.25) * 260)), 0.35)
 save("splosh", env(low(rng.standard_normal(int(R * 0.5)), 14), a=0.02, d=7), 0.55)
+# Blows: a dull thump, something that cracks, and iron for the pan.
+n = rng.standard_normal(int(R * 0.35))
+thump = sweep(150, 42, 0.35, 11)
+crack = env(low(n, 3), a=0.001, d=38)
+save("hit", thump + 0.5 * crack + 0.25 * env(low(n, 20), d=14), 0.7)
+iron = sum(a * tone(f, 0.6, 9, (1,)) for f, a in ((390, 1), (640, 0.6), (1130, 0.4)))
+h = np.zeros(int(R * 0.6))
+at(h, 1.6 * sweep(120, 30, 0.6, 7), 0)
+at(h, 0.9 * crack, 0)
+at(h, 0.35 * iron, 0)
+save("slam", h, 0.85)
+save("swish", env(low(rng.standard_normal(int(R * 0.18)), 5), a=0.05, d=16), 0.3)
+save("gore", env(low(rng.standard_normal(int(R * 0.3)), 26) * (1 + np.sin(t(0.3) * 300)), a=0.01, d=12), 0.5)
 # Voices: short grumbled syllables. The game changes the pitch for each customer.
 for i, (f, v) in enumerate(
     (

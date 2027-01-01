@@ -2,6 +2,7 @@ extends Node3D
 ## Nine nights: a story card, time to set traps, the raid, then a room to dig and a skill to learn.
 
 const FORMAT := 2      # goes up when an older save no longer fits
+const TURN := PI / 4   # the camera looks across the corner
 const NAMES := {"nilbog": "Nilbog", "henrietta": "Henrietta"}
 
 var tuning: Dictionary = read_json("res://data/tuning.json")
@@ -30,6 +31,12 @@ var sprouts := {}      # square -> Sprout
 var heroes: Array[Hero] = []
 var beaten_count := 0
 var best_chain := 1.0
+var room := false      # the trial room: one room, one raid
+var _holding := false  # the button is down
+var _last := Vector2i(-9, -9)
+var _menu_trap: Trap
+var _lamp := OmniLight3D.new()
+var _splats: Array[Node3D] = []
 var house := House.new()
 var sound := Sound.new()
 var ui := Screen.new()
@@ -75,7 +82,12 @@ func more(what: String) -> float:
 func _ready() -> void:
 	_keys()
 	add_child(house)
-	house.build(read_json("res://data/map.json"))
+	room = _asked("room")
+	var map: Dictionary = read_json("res://data/room.json" if room else "res://data/map.json")
+	if room:
+		nights = [map.night]
+		save_path = "user://room.json"
+	house.build(map)
 	for n in [sound, ui, things, scraps, camera, _ghost]:
 		add_child(n)
 	nilbog.setup(tuning)
@@ -84,12 +96,19 @@ func _ready() -> void:
 	nilbog.knocked_out.connect(func() -> void:
 		sound.play("bad")
 		say("henrietta", words.out.pick_random()))
-	_ghost.mesh = BoxMesh.new()
-	_ghost.mesh.size = Vector3(0.96, 0.06, 0.96)
+	_ghost.mesh = TorusMesh.new()
+	_ghost.mesh.inner_radius = 0.44
+	_ghost.mesh.outer_radius = 0.5
 	_ghost.material_override = Shapes.material("60ff80", 1.0)
 	_ghost.hide()
-	camera.fov = 42
-	camera.rotation.x = -0.98
+	camera.fov = 30
+	camera.rotation = Vector3(-0.92, TURN, 0)
+	nilbog.turn = TURN
+	_lamp.light_color = Color("ffc890")
+	_lamp.omni_range = 4.5
+	_lamp.light_energy = 0.9
+	_lamp.position.y = 2.0
+	nilbog.add_child(_lamp)
 	ui.pause_asked.connect(_pause)
 	ui.tool_clicked.connect(func(i: int) -> void:
 		if phase in ["prep", "raid"] and i < offers().size() and not murphy:
@@ -99,6 +118,11 @@ func _ready() -> void:
 	title()
 	if Murphy.wanted():
 		watch()
+
+static func _asked(word: String) -> bool:
+	if OS.has_feature("web"):
+		return word in str(JavaScriptBridge.eval("location.search"))
+	return "--" + word in OS.get_cmdline_user_args()
 
 func watch() -> void:
 	murphy = Murphy.new()
@@ -122,7 +146,7 @@ func title() -> void:
 		buttons.push_front(["Go on: night %d" % (int(run.night) + 1) if run.step == "" else "Go on", go_on])
 	if not OS.has_feature("web"):
 		buttons.append(["Leave", get_tree().quit])
-	ui.card("NILBOG'S LOST & FOUND", "No Returns\n\nHeroes keep breaking in to steal the hoard.\nSet traps in the hall. Chain them. Keep the pan handy.\n\nWASD: move      Space: dash      Left click: frying pan\n1 to 7: choose a trap, left click: place it, right click: put away or sell\nClick a trap before the raid: improve or mend it\nEnter: let them in early      Esc: pause", buttons)
+	ui.card("NILBOG'S LOST & FOUND", "No Returns\n\nHeroes keep breaking in to steal the hoard.\nSet traps in the hall. Chain them. Keep the pan handy.\n\nWASD: move      Space: dash      Hold left click: swing the pan\n1 to 7: take a trap, hold left click: lay it, right click: put it back\nE on a trap: improve it, mend it or take it away\nEnter: let them in early      Esc: pause", buttons)
 
 ## Back to where the saved game stopped: a night, or the choices after one.
 func go_on() -> void:
@@ -181,6 +205,10 @@ func _finish(won: bool) -> void:
 	run.chain = maxf(run.chain, best_chain)
 	var n: Dictionary = nights[run.night]
 	var last := int(run.night) == nights.size() - 1
+	if room:
+		var left := "\n\nHoard: %d of %d     Beaten: %d     Best chain: x%.1f" % [loot, tuning.loot, beaten_count, best_chain]
+		ui.card("STILL STANDING" if won else "CLEANED OUT", (n.won if won else n.lost) + left, [["Again", new_game], ["Title", title]], true)
+		return
 	var tally := "\n\nHoard saved: %d of %d     Pants tonight: %d     Best chain: x%.1f" % [loot, tuning.loot, beaten_count, best_chain]
 	if won:
 		sound.song("home")
@@ -342,6 +370,8 @@ func _clear() -> void:
 	traps.clear()
 	sprouts.clear()
 	heroes.clear()
+	_splats.clear()
+	_close_menu()
 	_file.clear()
 	_parties.clear()
 	_talk.clear()
@@ -398,22 +428,36 @@ func offers() -> Array:
 
 func choose(kind: String) -> void:
 	chosen = "" if kind == chosen else kind
+	_menu_trap = null
 	_ghost.hide()
+	ui.close_menu()
+	_last = Vector2i(-9, -9)
+	for c in _ghost.get_children():
+		_ghost.remove_child(c)
+		c.queue_free()
+	if traps_data.has(chosen):
+		var t := Trap.new()
+		t.setup(chosen, traps_data[chosen], Vector2i.ZERO)
+		t.set_physics_process(false)
+		_ghost.add_child(t)
 	_pace()
 
 ## Time slows while a trap is in hand during a raid.
 func _pace() -> void:
-	Engine.time_scale = tuning.slow_time if chosen != "" and phase == "raid" else 1.0
+	Engine.time_scale = tuning.slow_time if (chosen != "" or ui.menu_open()) and phase == "raid" else 1.0
 
 func aim() -> Vector2i:
+	return house.cell(aim_at())
+
+func aim_at() -> Vector3:
 	if pads:
-		return house.cell(nilbog.position + nilbog.facing * 1.1)
+		return nilbog.position + nilbog.facing * 1.1
 	var m := get_viewport().get_mouse_position()
 	var from := camera.project_ray_origin(m)
 	var way := camera.project_ray_normal(m)
 	if absf(way.y) < 0.001:
-		return Vector2i(-1, -1)
-	return house.cell(from - way * from.y / way.y)
+		return Vector3(-9, 0, -9)
+	return from - way * from.y / way.y
 
 func can_pay(kind: String) -> bool:
 	return mushrooms >= int(tuning.sprout_cost) if kind == "sprout" else scrap >= int(traps_data[kind].cost)
@@ -484,26 +528,32 @@ func improve(t: Trap, id: String) -> bool:
 	sound.play("coin")
 	return true
 
-func _trap_card(t: Trap) -> void:
-	get_tree().paused = true
-	var buttons := [["Leave it", _resume]]
+## The small menu on a trap. The raid goes on, slowly.
+func trap_menu(t: Trap) -> void:
+	_menu_trap = t
+	var again := func(done: bool) -> void:
+		if done:
+			trap_menu(t)
+	var buttons := []
 	if t.state != "set":
 		var cost := mend_cost(t) if t.state == "broken" else 0
-		buttons.append(["Mend it (%d)" % cost, func() -> void:
-			mend(t)
-			_trap_card(t), scrap < cost])
+		buttons.append(["Mend   %d scrap" % cost, func() -> void: again.call(mend(t)), scrap < cost])
 	elif t.ups.size() < int(tuning.upgrades_most):
 		var cost := int(tuning.upgrade_cost) * (t.ups.size() + 1)
 		for id in upgrades:
 			if id not in t.ups:
-				buttons.append(["%s (%d)\n%s" % [upgrades[id].name, cost, upgrades[id].text], func() -> void:
-					improve(t, id)
-					_trap_card(t), scrap < cost])
+				buttons.append(["%s   %d scrap\n%s" % [upgrades[id].name, cost, upgrades[id].text], func() -> void: again.call(improve(t, id)), scrap < cost])
 	buttons.append(["Take it away", func() -> void:
-		sell(t.cell)
-		_resume()])
+		_close_menu()
+		sell(t.cell)])
 	var has := ", ".join(t.ups.map(func(u: String) -> String: return upgrades[u].name))
-	ui.card(t.data.name, "%s\n\n%s\nScrap: %d" % [t.data.tip, "Improved: " + has if has else "Two improvements at most.", scrap], buttons)
+	ui.menu(camera.unproject_position(t.position), t.data.name + (": " + has if has else ""), buttons)
+	_pace()
+
+func _close_menu() -> void:
+	_menu_trap = null
+	ui.close_menu()
+	_pace()
 
 func _spring(t: Trap, first: Hero) -> void:
 	t.sprung()
@@ -539,9 +589,61 @@ func _strike(t: Trap, who: Hero) -> void:
 		_pop("CHAIN x%.1f" % many, who.position + Vector3.UP * 0.5, "ffc040")
 	if t.kind in ["cauldron", "goose"]:
 		_shake = 0.25
+	if float(d.damage) > 0.0:
+		_bleed(who.position, Vector3.UP, 1.0)
+		who.flinch(0.2)
 	who.hurt(float(d.damage) * many, nerve * many)
 	if d.has("shove"):
 		who.shove(d.shove)
+
+func _spray(where: Vector3, way: Vector3, color: Color, n: int, bright := false) -> void:
+	var p := CPUParticles3D.new()
+	p.position = where
+	p.amount = n
+	p.one_shot = true
+	p.explosiveness = 1.0
+	p.lifetime = 0.5
+	p.direction = way + Vector3.UP * 0.6
+	p.spread = 35
+	p.initial_velocity_min = 2.0
+	p.initial_velocity_max = 5.5
+	p.gravity = Vector3(0, -14, 0)
+	p.scale_amount_min = 0.4
+	p.color = color
+	if bright:
+		p.mesh = QuadMesh.new()
+		p.mesh.size = Vector2(0.12, 0.12)
+		p.material_override = Cave.glow()
+	else:
+		p.mesh = SphereMesh.new()
+		p.mesh.radius = 0.045
+		p.mesh.height = 0.09
+		p.mesh.radial_segments = 6
+		p.mesh.rings = 3
+		p.material_override = Shapes.material(color.to_html(false))
+	things.add_child(p)
+	p.emitting = true
+	var t := p.create_tween()
+	t.tween_interval(1.0)
+	t.tween_callback(p.queue_free)
+
+## Blood on the floor stays for the night; the oldest goes first.
+func _splat(where: Vector3, big: float) -> void:
+	for i in 3:
+		var size := big * randf_range(0.25, 0.6)
+		var s := Shapes.part({"shape": "sphere", "size": [size, 0.012, size * randf_range(0.6, 1.0)], "at": [0, 0, 0], "color": "3c0505"})
+		s.position = Vector3(where.x + randf_range(-0.35, 0.35) * big, 0.03, where.z + randf_range(-0.35, 0.35) * big)
+		s.rotation.y = randf() * TAU
+		things.add_child(s)
+		_splats.append(s)
+	while _splats.size() > 120:
+		var old: Variant = _splats.pop_front()
+		if is_instance_valid(old):
+			old.queue_free()
+
+func _bleed(who: Vector3, way: Vector3, big: float) -> void:
+	_spray(who + Vector3.UP * 0.9, way, Color("7a0a0a"), int(10 * big), false)
+	_splat(who + way * 0.3, big)
 
 ## A word or a number that floats up and fades.
 func _pop(text: String, where: Vector3, color: String) -> void:
@@ -597,8 +699,11 @@ func enter(cls: String, level: String, called := "") -> Hero:
 		sound.play("clang", 0.7)
 		call_out(h.title, line, h.data.voice))
 	h.hit_nilbog.connect(func(n: float) -> void:
-		nilbog.hurt(n)
-		sound.play("thud"))
+		if nilbog.up():
+			nilbog.hurt(n)
+			_bleed(nilbog.position, (nilbog.position - h.position).normalized(), 0.6)
+			_shake = maxf(_shake, 0.2)
+			sound.play("hit", 0.85))
 	h.gone.connect(_on_gone)
 	h.set_meta("revive", 0.0)
 	h.set_meta("zap", 4.0)
@@ -647,20 +752,24 @@ func _let_go(who: Hero) -> void:
 func _on_beaten(who: Hero) -> void:
 	var had_her := who.henrietta
 	_let_go(who)
-	sound.play("good")
-	who.doll.take_off("pants", things)
+	if who.slain:
+		sound.play("gore")
+		_splat(who.position, 2.2)
+	else:
+		sound.play("good")
+		who.doll.take_off("pants", things)
 	if not who.counted:
 		who.counted = true
 		beaten_count += 1
 		_drop_scrap(who.position, int(who.data.scrap) + int(more("hero_scrap")))
-	if not who.risen and not who.data.has("king"):
+	if not who.slain and not who.risen and not who.data.has("king"):
 		for c in heroes:
 			if c != who and c.is_up() and c.data.has("revive") and c.get_meta("revive") <= 0.0 and c.position.distance_to(who.position) < tuning.revive_reach:
 				c.set_meta("revive", float(c.data.revive))
 				who.rise()
 				call_out(c.title, words.revived.pick_random(), c.data.voice)
 				return
-	if not had_her:
+	if not had_her and not who.slain:
 		call_out(who.title, who.data.beaten.pick_random(), who.data.voice)
 
 func _on_cast(who: Hero) -> void:
@@ -686,14 +795,25 @@ func _drop_scrap(where: Vector3, amount: int) -> void:
 	s.set_meta("amount", amount)
 	scraps.add_child(s)
 
-func _on_swung(from: Vector3, way: Vector3) -> void:
-	sound.play("throw")
+func _on_swung(from: Vector3, way: Vector3, blow := 0) -> void:
+	sound.play("swish", 0.8 if blow == 2 else 1.1)
+	var heavy := blow == 2
+	var many: float = tuning.pan_heavy if heavy else 1.0
+	var landed := false
 	for h in heroes.duplicate():
 		var to: Vector3 = h.position - from
-		if h.is_up() and to.length() < float(tuning.pan_reach) and (to.length() < 0.5 or to.normalized().dot(way) > 0.2) and house.sees(from, h.position):
-			sound.play("clang", 1.2)
-			h.hurt(float(tuning.pan_damage) * (1.0 + more("pan_damage")), float(tuning.pan_morale) * (1.0 + more("pan_morale")))
-			h.panned(float(tuning.pan_push) + more("pan_push"))
+		if h.is_up() and to.length() < float(tuning.pan_reach) + (0.25 if heavy else 0.0) and (to.length() < 0.5 or to.normalized().dot(way) > (0.0 if heavy else 0.2)) and house.sees(from, h.position):
+			landed = true
+			_bleed(h.position, way, 1.8 if heavy else 0.8)
+			_spray(h.position + Vector3.UP, -way, Color("ffc060"), 8, true)
+			h.flinch(0.45 if heavy else 0.16)
+			h.hurt(float(tuning.pan_damage) * many * (1.0 + more("pan_damage")), float(tuning.pan_morale) * many * (1.0 + more("pan_morale")), heavy)
+			if heavy and is_instance_valid(h) and h.is_up():
+				h.panned(float(tuning.pan_push) + more("pan_push"))
+	if landed:
+		sound.play("slam" if heavy else "hit")
+		nilbog.hold(0.09 if heavy else 0.045)
+		_shake = maxf(_shake, 0.3 if heavy else 0.1)
 
 func taunt() -> bool:
 	if phase != "raid" or "taunt" not in run.skills or _taunt_wait > 0.0 or not nilbog.up():
@@ -790,6 +910,9 @@ func _physics_process(delta: float) -> void:
 	_toss_wait -= delta
 	if phase not in ["prep", "raid"]:
 		return
+	_hands()
+	if _menu_trap and (not is_instance_valid(_menu_trap) or _menu_trap.position.distance_to(nilbog.position) > 9.0):
+		_close_menu()
 	_mind_traps(delta)
 	if run.rooms.has("workshop"):
 		_work_wait -= delta
@@ -808,7 +931,7 @@ func _physics_process(delta: float) -> void:
 		_raid(delta)
 
 func _process(delta: float) -> void:
-	var goal := Vector3(clampf(nilbog.position.x, 4.5, 16.5), 11.2, 11.0)
+	var goal := nilbog.position + Vector3(0, 11.2, 8.5).rotated(Vector3.UP, TURN)
 	camera.position = goal if phase in ["title", "card"] else camera.position.lerp(goal, minf(1.0, delta * 4.0))
 	_shake = maxf(0.0, _shake - delta)
 	camera.h_offset = randf_range(-1, 1) * _shake * 0.5
@@ -835,10 +958,32 @@ func _process(delta: float) -> void:
 	ui.prompt.text = _hint()
 	if chosen != "":
 		var c := aim()
-		_ghost.visible = house.grid.is_in_boundsv(c)
+		_ghost.visible = house.grid.is_in_boundsv(c) and not ui.card_open()
 		_ghost.position = house.at(c) + Vector3.UP * 0.05
 		_ghost.material_override.albedo_color = Color("60ff80") if is_free(c) and can_pay(chosen) else Color("ff5040")
 		_ghost.material_override.emission = _ghost.material_override.albedo_color
+
+## What a held button does: lays traps along the way, or keeps swinging.
+func _hands() -> void:
+	if not _holding or murphy or phase not in ["prep", "raid"]:
+		return
+	if chosen != "":
+		var c := aim()
+		if c != _last:
+			var first := _last == Vector2i(-9, -9)
+			_last = c
+			if is_free(c) and can_pay(chosen) or first:
+				place(chosen, c)
+			if not can_pay(chosen):
+				choose("")
+				_holding = false   # not a swing at once
+		return
+	if not pads:
+		var way := aim_at() - nilbog.position
+		way.y = 0
+		if way.length() > 0.2:
+			nilbog.facing = way.normalized()
+	nilbog.swing()
 
 func _hint() -> String:
 	if chosen == "sprout":
@@ -846,7 +991,7 @@ func _hint() -> String:
 	if chosen != "":
 		return traps_data[chosen].tip
 	if phase == "prep":
-		return "Enter: let them in      Click a trap: improve or mend it"
+		return "Enter: let them in      E on a trap: improve, mend or take it away"
 	var can: Array[String] = []
 	if "taunt" in run.skills:
 		can.append("F: taunt" if _taunt_wait <= 0.0 else "taunt %d" % ceili(_taunt_wait))
@@ -869,21 +1014,25 @@ func _unhandled_input(event: InputEvent) -> void:
 		var i := kinds.find(chosen) + 1
 		choose(kinds[i] if i < kinds.size() else chosen)
 	elif event.is_action_pressed("act"):
-		if chosen != "":
-			place(chosen, aim())
-		elif phase == "prep" and traps.has(aim()):
-			_trap_card(traps[aim()])
+		if ui.menu_open():
+			_close_menu()
+		elif chosen == "" and phase == "prep" and traps.has(aim()):
+			trap_menu(traps[aim()])
 		else:
-			if not pads:
-				var way := house.at(aim()) - nilbog.position
-				if way.length() > 0.4:
-					nilbog.facing = Vector3(way.x, 0, way.z).normalized()
-			nilbog.swing()
-	elif event.is_action_pressed("cancel"):
-		if chosen != "":
+			_holding = true
+	elif event.is_action_released("act"):
+		_holding = false
+		_last = Vector2i(-9, -9)
+	elif event.is_action_pressed("trap_menu"):
+		if ui.menu_open():
+			_close_menu()
+		elif traps.has(aim()):
 			choose("")
-		else:
+			trap_menu(traps[aim()])
+		elif sprouts.has(aim()):
 			sell(aim())
+	elif event.is_action_pressed("cancel"):
+		choose("")
 	elif event.is_action_pressed("dash"):
 		nilbog.dash()
 	elif event.is_action_pressed("taunt"):
@@ -899,8 +1048,8 @@ func _notification(what: int) -> void:
 
 func _keys() -> void:
 	var keys := {"forward": [KEY_W, KEY_UP], "back": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "dash": [KEY_SPACE],
-		"begin": [KEY_ENTER], "pause": [KEY_ESCAPE], "accept": [KEY_E], "trap1": [KEY_1], "trap2": [KEY_2], "trap3": [KEY_3], "trap4": [KEY_4], "trap5": [KEY_5], "trap6": [KEY_6], "trap7": [KEY_7], "taunt": [KEY_F], "toss": [KEY_C], "next_trap": [KEY_TAB], "act": [], "cancel": [KEY_Q]}
-	var buttons := {"dash": JOY_BUTTON_A, "act": JOY_BUTTON_X, "cancel": JOY_BUTTON_B, "next_trap": JOY_BUTTON_RIGHT_SHOULDER, "begin": JOY_BUTTON_Y, "taunt": JOY_BUTTON_DPAD_LEFT, "toss": JOY_BUTTON_DPAD_RIGHT, "pause": JOY_BUTTON_START}
+		"begin": [KEY_ENTER], "pause": [KEY_ESCAPE], "accept": [KEY_E], "trap1": [KEY_1], "trap2": [KEY_2], "trap3": [KEY_3], "trap4": [KEY_4], "trap5": [KEY_5], "trap6": [KEY_6], "trap7": [KEY_7], "taunt": [KEY_F], "toss": [KEY_C], "next_trap": [KEY_TAB], "trap_menu": [KEY_E], "act": [], "cancel": [KEY_Q]}
+	var buttons := {"dash": JOY_BUTTON_A, "act": JOY_BUTTON_X, "cancel": JOY_BUTTON_B, "next_trap": JOY_BUTTON_RIGHT_SHOULDER, "begin": JOY_BUTTON_Y, "trap_menu": JOY_BUTTON_LEFT_SHOULDER, "taunt": JOY_BUTTON_DPAD_LEFT, "toss": JOY_BUTTON_DPAD_RIGHT, "pause": JOY_BUTTON_START}
 	var sticks := {"left": [JOY_AXIS_LEFT_X, -1], "right": [JOY_AXIS_LEFT_X, 1], "forward": [JOY_AXIS_LEFT_Y, -1], "back": [JOY_AXIS_LEFT_Y, 1]}
 	for a in keys:
 		if not InputMap.has_action(a):

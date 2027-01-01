@@ -2,7 +2,10 @@ class_name Nilbog
 extends CharacterBody3D
 ## The goblin himself: walk, dash, frying pan. Knocked out, he gets up again.
 
-signal swung(at: Vector3, way: Vector3)
+signal swung(at: Vector3, way: Vector3, blow: int)
+
+# The three blows: animation, when it lands, how long it takes.
+const BLOWS := [["left", 0.14, 0.32], ["right", 0.14, 0.32], ["heavy", 0.3, 0.52]]
 signal knocked_out
 
 var tuning: Dictionary
@@ -10,7 +13,8 @@ var active := false
 var health := 1.0
 var steer: Variant = null   # Murphy's hand on the stick
 var facing := Vector3.LEFT
-var doll := Doll.new()
+var turn := 0.0             # which way the camera looks: forward is up the screen
+var doll: Doll = Figure.new()
 var full := 30.0        # these five change with skills, rooms and clothes
 var mends := 0.8
 var walk := 4.6
@@ -18,7 +22,12 @@ var dash_more := 1.0
 var _out := 0.0
 var _dash := 0.0
 var _dash_wait := 0.0
-var _pan_wait := 0.0
+var _blow := -1            # which blow is going on
+var _next := 0             # which comes next
+var _blow_time := 0.0
+var _chance := 0.0         # so long the next blow still belongs to the same combo
+var _want := 0.0           # a press a moment too early still counts
+var _held := 0.0
 
 func setup(t: Dictionary) -> void:
 	tuning = t
@@ -30,7 +39,7 @@ func setup(t: Dictionary) -> void:
 	col.position.y = 0.55
 	add_child(col)
 	add_child(doll)
-	doll.build({"height": 1.05, "color": "7a9c44", "skin": "86ac4c", "hat": "goblin", "tool": "pan", "boxers": "hearts"})
+	doll.build({"figure": "goblin", "height": 1.2, "tool": "pan"})
 
 func up() -> bool:
 	return _out <= 0.0
@@ -41,41 +50,68 @@ func hurt(amount: float) -> void:
 	health -= amount
 	if health <= 0.0:
 		_out = tuning.knocked_out_seconds
+		doll.die()
 		knocked_out.emit()
 
 func swing() -> void:
-	if active and up() and _pan_wait <= 0.0:
-		_pan_wait = tuning.pan_every
-		doll.swing()
-		swung.emit(position, facing)
+	_want = 0.2
+
+func hold(seconds: float) -> void:
+	_held = seconds
+	doll.hold(seconds)
+
+func _fight(delta: float) -> void:
+	_want -= delta
+	_chance -= delta
+	if _blow < 0:
+		if _want <= 0.0 or not active or _dash > 0.0:
+			return
+		_blow = _next if _chance > 0.0 else 0
+		_blow_time = 0.0
+		doll.play(BLOWS[_blow][0], 2.1)
+	var before := _blow_time
+	_blow_time += delta
+	if before < BLOWS[_blow][1] and _blow_time >= BLOWS[_blow][1]:
+		swung.emit(position, facing, _blow)
+	if _blow_time >= BLOWS[_blow][2]:
+		_next = (_blow + 1) % BLOWS.size()
+		_chance = 0.4
+		_blow = -1
 
 func dash() -> void:
 	if active and up() and _dash_wait <= 0.0:
 		_dash = tuning.dash_seconds * dash_more
 		_dash_wait = tuning.dash_every
+		_blow = -1      # a dash breaks off a blow
+		_want = 0.0
 
 func _physics_process(delta: float) -> void:
 	# Time slows while placing traps; Nilbog slows with it.
+	_held -= delta
+	if _held > 0.0:
+		return
 	_dash -= delta
 	_dash_wait -= delta
-	_pan_wait -= delta
 	if not up():
 		_out -= delta
-		doll.rotation.x = -PI / 2
 		doll.moving = false
 		if up():
 			health = full
-			doll.rotation.x = 0.0
+			_blow = -1
+			doll.play("")
 		return
 	health = minf(full, health + mends * delta)
 	var move := Input.get_vector("left", "right", "forward", "back") if active else Vector2.ZERO
+	var way := Vector3(move.x, 0, move.y).rotated(Vector3.UP, turn)
 	if steer != null and active:
-		move = steer
-	var way := Vector3(move.x, 0, move.y)
-	if way.length() > 0.1:
+		way = Vector3(steer.x, 0, steer.y)
+	_fight(delta)
+	if way.length() > 0.1 and _blow < 0:
 		facing = way.normalized()
 	velocity = facing * float(tuning.dash_speed) if _dash > 0.0 else way * walk
+	if _blow >= 0 and _dash <= 0.0:   # slow while swinging, and a step into the blow
+		velocity = way * walk * 0.35 + facing * (3.0 if _blow_time < BLOWS[_blow][1] else 0.0)
 	move_and_slide()
 	position.y = 0.0
 	doll.moving = velocity.length() > 0.3
-	doll.rotation.y = lerp_angle(doll.rotation.y, atan2(facing.x, facing.z), minf(1.0, delta * 14.0))
+	doll.rotation.y = lerp_angle(doll.rotation.y, atan2(facing.x, facing.z), minf(1.0, delta * 22.0))

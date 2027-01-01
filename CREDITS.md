@@ -2,5 +2,15 @@
 
 Every asset not made for this game is listed here, with its source and license.
 
-None yet. All shapes, the surface shader, the sounds and the music are made by code in this repo.
+Up to 0.4.0: none. Shapes, shaders, sounds and music are made by code in this repo.
 Engine: Godot 4.8 (MIT licence), https://godotengine.org/
+
+## Third-party work, from January 1, 2027 (branch `rpg`)
+All of it is CC0 (public domain); no credit is required, and it is given gladly. `tools/models.py` turns the figures into
+the files in `models/`.
+
+| What | By | From | Changed |
+|---|---|---|---|
+| Goblin body, skeleton, animations (`models/goblin.glb`) | cdmir and tinyworlds | https://opengameart.org/content/goblin-1 | greener skin, heart-print loincloth, frying pan |
+| Armoured man, skeleton, animations (`models/fighter.glb`) | System G6 | https://opengameart.org/content/modular-rpg-characters | dirtier steel, sword |
+| Dirt and rock pictures (`textures/`) | Poly Haven | https://polyhaven.com/a/brown_mud_dry and https://polyhaven.com/a/rock_face_03 | blended in the cave shader |

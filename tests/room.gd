@@ -1,0 +1,56 @@
+extends SceneTree
+## Pictures of the trial room: -s tests/room.gd -- <folder> <scene> [--room]   scenes: wide, fight, slam, traps, menu
+var main: Node
+
+func _initialize() -> void:
+	_run()
+
+func ticks(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+func _run() -> void:
+	var a := OS.get_cmdline_user_args()
+	seed(4)
+	RenderingServer.render_loop_enabled = false
+	main = load("res://main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	main.new_game()
+	main.start_prep()
+	main.nilbog.steer = Vector2.ZERO
+	main.nilbog.position = Vector3(5, 0, 8.4)
+	for t in [["glue", Vector2i(6, 7)], ["spikes", Vector2i(6, 9)], ["feathers", Vector2i(4, 9)]]:
+		main.place(t[0], t[1])
+	if a[1] == "wide":
+		main.camera.fov = 52
+	elif a[1] == "traps":
+		main.scrap = 90
+		main.choose("spikes")
+	elif a[1] == "menu":
+		main.scrap = 90
+		await ticks(20)
+		main.trap_menu(main.traps.values()[1])
+	else:
+		main.start_raid()
+		main._parties = [[["fighter", "rookie"]]]
+		main._party_wait = 999.0
+		main._file.clear()
+		for i in 3:
+			var h: Hero = main.enter("fighter", "rookie")
+			h.position = Vector3(5.9 + 0.3 * i, 0, 7.6 + i * 0.9)
+		main.nilbog.facing = Vector3.RIGHT
+		main.nilbog.full = 200.0
+		main.nilbog.health = 200.0
+		main._holding = false
+		for i in (52 if a[1] == "slam" else 22):
+			main.nilbog.swing()
+			main.nilbog.facing = Vector3.RIGHT
+			await physics_frame
+	await ticks(1 if a[1] in ["fight", "slam"] else 30)
+	RenderingServer.render_loop_enabled = true
+	for i in 2:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(a[0].path_join("r-%s.png" % a[1]))
+	quit()

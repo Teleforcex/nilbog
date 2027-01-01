@@ -54,3 +54,12 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - Nights 7 and 8 made easier: the bot got through night 8 in only 2 of 7 tries. Afterwards 5 of 5.
 - Checked by machine: the rules one by one, nine nights by the bot, the browser build in a browser.
 - Not checked: play by a person, feel, balance, a real controller, the Windows build on Windows.
+
+### After 0.4.0: one room in a new direction (branch `rpg`)
+- merlin played 0.4.0 and decided: darker, more brutal, more of an RPG, in the mood of the old isometric classics. The
+  attack and the traps were clunky, and the house had to be dirt, rock and torches. It stays a tower defence.
+- Done, as a trial in one room: cave of dirt and rock, sculpted and animated figures (free CC0 bodies, see CREDITS.md),
+  a three-blow combo with stagger and blood, blows from fighters that can be seen coming, killing blows, traps held in
+  hand and laid in a row, a small trap menu that does not stop the game, a closer slanted camera.
+- Not yet: the other heroes, clothes on the new Nilbog, the dug rooms, and balance. The new attack makes the nine nights
+  too short, about 20 minutes for the bot; levels and loot come first, then balance.

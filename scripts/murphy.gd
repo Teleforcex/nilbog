@@ -60,6 +60,8 @@ func _physics_process(delta: float) -> void:
 			if not game.taunt():
 				game.toss()
 			_build()
+		"won" when game.room:
+			game.new_game()
 		"won":
 			game._dig()
 		"lost":
