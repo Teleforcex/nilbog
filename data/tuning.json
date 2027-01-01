@@ -38,7 +38,7 @@
  "revive_reach": 4.5,
  "bolt_speed": 6,
  "king_stage_pause": 2.2,
- "tougher_each_night": 0.24,
+ "tougher_each_night": 0.33,
  "pan_heavy": 2.4,
  "rock_damage": 1.5,
  "rock_morale": 0.6,
@@ -60,7 +60,7 @@
  "room_xp": 4,
  "forget_cost": 15,
  "tough": 1.5,
- "gear_chance": 0.07,
+ "gear_chance": 0.1,
  "room_gear": 4,
  "boom_damage": 28,
  "boom_morale": 12,
@@ -80,8 +80,8 @@
  "ambush_reach": 1.5,
  "ambush_every": 9,
  "recipe_xp": 12,
- "bones_each": 2,
- "minion_bones": 6,
+ "bones_each": 3,
+ "minion_bones": 5,
  "minions_most": 4,
  "minion_health": 20,
  "minion_reach": 6.0,
@@ -96,5 +96,18 @@
  "snoop_seconds": 3.0,
  "start_mushrooms": 3,
  "start_eggs": 1,
- "squares_each_night": 6
+ "squares_each_night": 6,
+ "luck_each_night": 0.1,
+ "undead_each": 5,
+ "prize_rarity": [
+  1,
+  1,
+  2,
+  2,
+  2,
+  3,
+  3,
+  4,
+  5
+ ]
 }

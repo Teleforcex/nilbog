@@ -28,6 +28,11 @@ func _ready() -> void:
 		"wasps":
 			for i in 6:
 				_bit("sphere", [0.07, 0.07, 0.1], [cos(i * 2.1) * 0.2, sin(i * 1.7) * 0.16, sin(i * 2.9) * 0.2], "f0b820" if i % 2 else "2a1a08")
+		"bone":
+			_bit("capsule", [0.06, 0.06, 0.36], [0, 0, 0], "f0e6cc")
+			for end in [-0.17, 0.17]:
+				for x in [-0.035, 0.035]:
+					_bit("sphere", [0.08, 0.07, 0.08], [x, 0, end], "f0e6cc")
 		"soup":
 			_bit("sphere", [0.36, 0.3, 0.36], [0, 0, 0], "7a9a30")
 	position = from

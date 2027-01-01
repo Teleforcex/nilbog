@@ -1,0 +1,8 @@
+[
+ {"name": "Junk", "color": "8c8c8c", "strength": 0.6, "extras": 0, "weight": 30, "melt": 4},
+ {"name": "Common", "color": "f0ece0", "strength": 1.0, "extras": 0, "weight": 40, "melt": 8},
+ {"name": "Uncommon", "color": "58c850", "strength": 1.2, "extras": 1, "weight": 20, "melt": 15},
+ {"name": "Rare", "color": "4c90ff", "strength": 1.45, "extras": 2, "weight": 8, "melt": 30},
+ {"name": "Epic", "color": "b45cff", "strength": 1.75, "extras": 3, "weight": 2, "melt": 60},
+ {"name": "Legendary", "color": "ff9a28", "strength": 2.1, "extras": 3, "weight": 0.4, "melt": 120}
+]

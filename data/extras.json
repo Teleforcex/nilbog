@@ -1,0 +1,15 @@
+{
+ "health": 5,
+ "mend": 0.3,
+ "walk": 0.25,
+ "pan_damage": 0.07,
+ "rock_damage": 0.07,
+ "rock_haste": 0.05,
+ "hex": 0.08,
+ "trap_damage": 0.05,
+ "cheaper": 0.05,
+ "night_scrap": 6,
+ "prep": 5,
+ "dash": 0.1,
+ "ambush": 0.12
+}

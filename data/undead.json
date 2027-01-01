@@ -1,0 +1,8 @@
+{
+ "volunteer": {"name": "Bone volunteer", "health": 14, "speed": 2.3, "power": 0.8, "morale": 1.0, "hat": "straw", "size": 0.95},
+ "fighter": {"name": "Bone fighter", "health": 22, "speed": 2.3, "power": 1.0, "morale": 1.0, "hat": "helm", "size": 1.0},
+ "rogue": {"name": "Bone rogue", "health": 14, "speed": 3.5, "power": 1.3, "morale": 0.8, "hat": "hood", "size": 0.95},
+ "wizard": {"name": "Bone wizard", "health": 14, "speed": 2.1, "power": 0.8, "morale": 3.0, "hat": "point", "size": 1.0},
+ "cleric": {"name": "Bone cleric", "health": 20, "speed": 2.2, "power": 0.7, "morale": 1.0, "heals": 1.5, "hat": "mitre", "size": 1.0},
+ "knight": {"name": "Bone knight", "health": 42, "speed": 1.9, "power": 1.4, "morale": 1.2, "hat": "plume", "size": 1.2}
+}

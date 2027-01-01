@@ -22,7 +22,7 @@ func _run() -> void:
 	main.run.paths = {"hex": 8}
 	for i in night - 1:
 		main.run.rooms[main.rooms.keys()[i % 4]] = 1 + i / 4
-		main.run.gear[main.gear[main.nights[i].gear].slot] = main.nights[i].gear
+		main.own(main.nights[i].gear, int(main.tuning.prize_rarity[i]))
 	if a.size() > 5:   # which house
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(a[5])
@@ -122,6 +122,56 @@ func _run() -> void:
 			main.nilbog.position = Vector3(7, 0, 2)
 			for i in 30:
 				main.camera.fov = 9 if a[1] == "beard" else 15
+				await process_frame
+		if a[1] == "bag":
+			main.murphy.queue_free()
+			main.murphy = null
+			main.run.bag = []
+			main.run.worn = {}
+			main._dress()
+			for it in [["helmet", 4], ["pauldrons", 3], ["boots", 2], ["hum", 5], ["mask", 2], ["beads", 1], ["cape", 3], ["gauntlets", 4]]:
+				main.own(it[0], it[1])
+			for i in 15:
+				main.own(main.gear.keys()[(i * 7) % 26], [0, 1, 2, 1, 3, 0, 2, 4, 1, 5, 0, 1, 2, 3, 1][i])
+			main.run.raised = {"volunteer": 5, "fighter": 5, "rogue": 4, "wizard": 2, "cleric": 1, "knight": 3}
+			main.phase = "skill"
+			main.open_bag(main.title)
+			for i in 12:
+				await process_frame
+			var bag: Bag = main.ui.get_children().filter(func(n: Node) -> bool: return n is Bag)[0]
+			bag._show(main.spare()[9], false)
+		if a[1] in ["undead", "bonearmour"]:
+			main.murphy.queue_free()
+			main.murphy = null
+			main.nilbog.steer = Vector2.ZERO
+			main._clear()
+			main.phase = "raid"
+			main._parties = [[["fighter", "rookie"]]]
+			main._party_wait = 999.0
+			main.bones = 99
+			main.settings.zoom = main.NEAR
+			main.nilbog.position = Vector3(7, 0, 3)
+			main.nilbog.facing = Vector3(0.6, 0, 1).normalized()
+			if a[1] == "bonearmour":
+				for id: String in main.gear:
+					if main.gear[id].from == "bone":
+						main.wear(main.own(id, 4))
+			var k := 0
+			for kind: String in main.undead:
+				var m := Minion.new()
+				m.house = main.house
+				m.heroes = main.heroes
+				m.tuning = main.tuning
+				m.kind = main.undead[kind]
+				m.position = Vector3(5.6 + k % 3 * 1.0, 0, 4.4 + k / 3 * 1.1)
+				m.rotation.y = 0.5
+				main.things.add_child(m)
+				k += 1
+			main._add_trap("bonespikes", Vector2i(8, 4))
+			main._add_trap("boneshooter", Vector2i(9, 4), Vector2i(-1, 0))
+			for i in 30:
+				if a[1] == "bonearmour":
+					main.camera.fov = 13
 				await process_frame
 		if a[1] in ["near", "far"]:
 			main.settings.zoom = main.NEAR if a[1] == "near" else main.FAR

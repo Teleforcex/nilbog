@@ -118,3 +118,18 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: the pan gets better the more it is used. Six ranks, from Rusty Great Panaxe to Mythical Panaxe (2400 blows, 40% harder).
 - merlin: a bigger start: 100 scrap instead of 70, 3 mushrooms and a golden egg.
 - The bot now plays its nights in different houses, some of them dug by chance.
+
+### The paper doll: 0.9.0
+- merlin: an inventory like a paper doll, with slots, rarity colours and set bonuses. Only the panaxe and the throwing rock stay fixed.
+  Eight places, 30 things to wear, six rarities, six sets with bonuses at 2 and 3 pieces. The bag shows what gets better or worse
+  before he changes. Spare things melt for scrap between nights. Key I, also in the middle of a raid.
+- merlin: bone armour, earned by raising 5 of every kind of undead. Minions now have six kinds, after whoever the bones belonged to.
+  Five pieces; worn together, minions hit harder, cost fewer bones, and two more may stand.
+- merlin: bone spikes and a bone shooter. They cost scrap and bones. Nineteen traps, fifteen recipes.
+- Cheaper upgrades pay back only what was paid for them, so nobody gets rich by swapping gloves.
+- merlin chose the voices of Henrietta (bf_emma) and the King (bm_george). Nilbog should be rougher, like a dwarf, and foolish:
+  five new samples, Kokoro with a growl and a wobble added by our own script.
+- Two whole games by the bot showed that the Mythical Panaxe (2400 blows) could not be reached: now 900. The bone armour came in
+  the last night: a fallen minion can now be raised again. Later nights are tougher, because good gear made them easy.
+- Volunteers come from night 6 on instead of only in the last, so that the bone armour can be had before the King.
+- merlin likes Nilbog voice 8 (bm_lewis, with the growl); three smoother versions, 8A to 8C, wait for the choice.

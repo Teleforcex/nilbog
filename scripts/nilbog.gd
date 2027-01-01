@@ -80,6 +80,11 @@ func hurt(amount: float) -> void:
 		doll.die()
 		knocked_out.emit()
 
+## Straight back on his feet, half mended.
+func rise() -> void:
+	_out = 0.05
+	health = full * 0.5
+
 func swing() -> void:
 	_want = 0.2
 

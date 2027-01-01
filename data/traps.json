@@ -278,5 +278,41 @@
    "They're not mine. They just hate him.",
    "Don't RUN! They love it when you run!"
   ]
+ },
+ "bonespikes": {
+  "name": "Bone spikes",
+  "night": 3,
+  "cost": 20,
+  "bones": 3,
+  "damage": 15,
+  "morale": 7,
+  "sting": {
+   "rate": 2.5,
+   "seconds": 4.0
+  },
+  "reset": 5.0,
+  "tip": "Costs scrap and bones. They bleed for a while afterwards.",
+  "proud": [
+   "Their OWN ribs! Well. Their friends' ribs.",
+   "Recycling!"
+  ]
+ },
+ "boneshooter": {
+  "name": "Bone shooter",
+  "night": 5,
+  "cost": 30,
+  "bones": 4,
+  "wall": true,
+  "range": 6.0,
+  "flies": "bone",
+  "speed": 15.0,
+  "damage": 9,
+  "morale": 4,
+  "reset": 1.8,
+  "tip": "Hangs on a wall. Costs scrap and bones. Shoots far and fast.",
+  "proud": [
+   "That was a SHIN!",
+   "He's been shot by his uncle!"
+  ]
  }
 }

@@ -121,4 +121,17 @@ Cut first if time runs short: survival mode, necromancer hat, beetles and spider
 - A second way in counts only if it is really different and not much longer. Heroes then split up between the two.
 
 ## The pan
-Every hero it lands on counts: Rusty (0), Iron (60), Steel (200), Runed (500), Legendary (1200), Mythical (2400, about the last night). Damage +0 to +40%.
+Every hero it lands on counts: Rusty (0), Iron (40), Steel (110), Runed (250), Legendary (500), Mythical (900: a whole game with the pan comes to about 1100). Damage +0 to +40%.
+
+## What he wears (0.9.0)
+Head, face, neck, body, back, hands, ring, feet. The panaxe and the rock cannot be changed; they get better with use and levels.
+- Rarity: junk, common, uncommon, rare, epic, legendary. Each makes the main bonus bigger; from uncommon on there are 1 to 3 more by chance.
+  Legendary things also have the power of their set. Later nights and luck bring rarer things. Every hero drops his own kind.
+- Sets (2 pieces / 3 pieces): Knight health / knock back; Rogue speed / cheaper upgrades; Wizard hexes / bigger cloud;
+  Cleric healing / up again once a night; Volunteer scrap / trap damage.
+- Bone armour: raise 5 each of volunteers, fighters, rogues, wizards, clerics and knights. 2 pieces: minions hit 50% harder;
+  3: two bones cheaper; 5: two more at once.
+
+## The undead
+Bones remember whose they were. Rogues are quick, knights tough, wizards frighten, clerics mend Nilbog when he stands near.
+He raises the kind he still needs most. A minion that falls, or lies down in the morning, leaves his bones to be raised again.

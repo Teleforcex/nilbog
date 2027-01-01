@@ -1,8 +1,8 @@
 [
  {"name": "Rusty Great Panaxe", "hits": 0, "damage": 0.0, "color": "b0623a"},
- {"name": "Iron Great Panaxe", "hits": 60, "damage": 0.06, "color": "8c8e94"},
- {"name": "Steel Great Panaxe", "hits": 200, "damage": 0.12, "color": "c4ccd6"},
- {"name": "Runed Great Panaxe", "hits": 500, "damage": 0.2, "color": "5c8cc0", "glow": 0.1},
- {"name": "Legendary Great Panaxe", "hits": 1200, "damage": 0.28, "color": "f0a024", "glow": 0.16},
- {"name": "Mythical Panaxe", "hits": 2400, "damage": 0.4, "color": "b850ff", "glow": 0.4}
+ {"name": "Iron Great Panaxe", "hits": 40, "damage": 0.06, "color": "8c8e94"},
+ {"name": "Steel Great Panaxe", "hits": 110, "damage": 0.12, "color": "c4ccd6"},
+ {"name": "Runed Great Panaxe", "hits": 250, "damage": 0.2, "color": "5c8cc0", "glow": 0.1},
+ {"name": "Legendary Great Panaxe", "hits": 500, "damage": 0.28, "color": "f0a024", "glow": 0.16},
+ {"name": "Mythical Panaxe", "hits": 900, "damage": 0.4, "color": "b850ff", "glow": 0.4}
 ]

@@ -27,6 +27,9 @@ PAGE = ROOT / "build/web/timeline"
 SCENES = [
     ("title", 1, 0, 0, "The title"),
     ("map2", 1, 0, 0, "Nilbog draws his own house"),
+    ("bag", 5, 1, 0, "Nilbog's things: rarities, sets, and what would change"),
+    ("bonearmour", 6, 1, 0, "The bone armour, earned by raising five of every kind"),
+    ("undead", 6, 1, 0, "Undead of every kind, bone spikes and a bone shooter"),
     ("pan5", 2, 1, 0, "The Mythical Panaxe"),
     ("n5", 5, 40, 0, "Night 5, played by the bot"),
     ("gas", 4, 1, 0, "Traps"),

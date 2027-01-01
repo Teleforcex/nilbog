@@ -63,5 +63,15 @@
   "name": "Honey porridge",
   "boost": 1.5,
   "says": "There's honey in it. And what makes honey. Well. Wasps."
+ },
+ "spikes+bonespikes": {
+  "name": "Knife, fork and shin",
+  "boost": 1.3,
+  "says": "The full SET of cutlery!"
+ },
+ "thrower+boneshooter": {
+  "name": "The dinner party",
+  "boost": 1.3,
+  "says": "EVERYTHING on the table flies!"
  }
 }

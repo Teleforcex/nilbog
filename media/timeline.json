@@ -368,5 +368,85 @@
     "The king"
    ]
   ]
+ },
+ {
+  "when": "2027-01-01 13:26",
+  "version": "0.9.0",
+  "title": "The paper doll",
+  "text": "Gear with rarities and set bonuses, six kinds of undead, a bone armour to earn, and two traps made of bones.",
+  "pictures": [
+   [
+    "2027-01-01/0.9.0-1326-title.jpg",
+    "The title"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-map2.jpg",
+    "Nilbog draws his own house"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-bag.jpg",
+    "Nilbog's things: rarities, sets, and what would change"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-bonearmour.jpg",
+    "The bone armour, earned by raising five of every kind"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-undead.jpg",
+    "Undead of every kind, bone spikes and a bone shooter"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-pan5.jpg",
+    "The Mythical Panaxe"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-n5.jpg",
+    "Night 5, played by the bot"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-gas.jpg",
+    "Traps"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-walls.jpg",
+    "Traps on the walls, and a spoon that throws over them"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-snoop.jpg",
+    "Heroes look around in the rooms"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-hoard3.jpg",
+    "The hoard has grown, and the eggs pile up"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-bones.jpg",
+    "Bone minions"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-combine.jpg",
+    "Two traps on one square"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-sack.jpg",
+    "Nilbog hides in the sack, a cousin guards the hall"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-stats.jpg",
+    "What he is made of"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-helpers.jpg",
+    "Helpers, paid in golden eggs"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-rooms.jpg",
+    "The rooms Nilbog dug"
+   ],
+   [
+    "2027-01-01/0.9.0-1326-king.jpg",
+    "The king"
+   ]
+  ]
  }
 ]

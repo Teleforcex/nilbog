@@ -143,12 +143,13 @@ func cloud(at: Vector3) -> bool:
 	var me: Vector3 = game.nilbog.position
 	if at.distance_to(me) > game.tuning.cloud_reach:
 		at = me + (at - me).normalized() * float(game.tuning.cloud_reach)
-	cloud_wait = game.tuning.cloud_every
+	cloud_wait = float(game.tuning.cloud_every) * (1.0 - minf(0.7, game.more("cloud_rest")))
+	var wide: float = float(game.tuning.cloud_size) * (1.0 + game.more("cloud"))
 	game.sound.play("splosh", 0.6)
-	_gas(at, {"left": 5.0, "size": float(game.tuning.cloud_size), "linger": 1.0, "spell": true, "fire": false}, Color(0.16, 0.3, 0.04, 0.5))
+	_gas(at, {"left": 5.0, "size": wide, "linger": 1.0, "spell": true, "fire": false}, Color(0.16, 0.3, 0.04, 0.5))
 	if has("hex", 5):
 		for h: Hero in game.heroes:
-			if h.position.distance_to(at) < game.tuning.cloud_size:
+			if h.position.distance_to(at) < wide:
 				h.scare(2.5)
 	return true
 

@@ -8,12 +8,13 @@ var data: Dictionary
 var cell := Vector2i.ZERO
 var face := Vector2i.ZERO   # a trap on a wall looks this way
 var ups: Array = []
+var paid := 0             # what the improvements cost him
 var state := "set"        # set, disarmed, broken
 var wait := 0.0
 var haste := 1.0          # rooms, skills and Sprouts make this bigger
 var fuse := -1.0          # a chest bites when this runs out
 signal bitten
-const HIDES := ["feathers", "cauldron", "floor", "chili", "thrower"]   # gone until they are set again
+const HIDES := ["feathers", "cauldron", "floor", "chili", "thrower", "boneshooter"]   # gone until they are set again
 var twin: Trap            # the second trap on the same square; it goes off together with this one
 var boost := 1.0          # a good recipe hurts more
 var _sub := false
@@ -75,6 +76,7 @@ func parts() -> Array:
 
 func add_up(id: String) -> void:
 	ups.append(id)
+	paid += 20 * ups.size()
 	var color: String = {"quick": "58c0f0", "brutal": "f05040", "hidden": "8868c0", "chaining": "f0c040"}[id]
 	_part("sphere", [0.15, 0.15, 0.15], [-0.4 + 0.2 * (ups.size() - 1), 0.1, 0.42], color, _marks)
 
@@ -98,7 +100,10 @@ func mend() -> void:
 	wait = 0.0
 
 func worth() -> int:
-	return parts().reduce(func(n: int, d: Dictionary) -> int: return n + int(d.cost), 0) + 10 * ups.size() * (ups.size() + 1)   # the second one cost twice as much
+	return parts().reduce(func(n: int, d: Dictionary) -> int: return n + int(d.cost), 0) + paid
+
+func bones() -> int:
+	return parts().reduce(func(n: int, d: Dictionary) -> int: return n + int(d.get("bones", 0)), 0)
 
 func _physics_process(delta: float) -> void:
 	if twin:

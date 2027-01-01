@@ -346,6 +346,45 @@ def thrower():
     return [moves, still]
 
 
+def bonespikes():
+    """Ribs and shins, sharpened, in a ring of skulls. "moves" comes out of the floor."""
+    still, moves = Node("still"), Node("moves")
+    tone = lambda q: mix("a89468", "f0e6cc", q.z * 2.5)  # noqa: E731
+    still.add(p.puddle(0.42, 0.4, lambda t: 0.02 * t, 3, 16, 0.25, 0, 0), "rust", "2e1a10")
+    for k in range(3):
+        a = k * math.tau / 3 + 0.5
+        x, y = 0.36 * math.cos(a), 0.36 * math.sin(a)
+        still.add(blob(0.11, 0.1, 0.1, 2, 0.05), "hide", "d8caa4", place((x, y, 0.08)))
+        for s in (-1, 1):
+            still.add(blob(0.03, 0.03, 0.03, 1), "wet", "120804", place((x * 1.2 - s * 0.035 * math.sin(a), y * 1.2 + s * 0.035 * math.cos(a), 0.1)))
+    for k in range(11):
+        a, r = k * 2.4, 0.07 + 0.024 * k
+        x, y, h = r * math.cos(a), r * math.sin(a), 0.5 - 0.02 * k
+        moves.add(tube([(x, y, 0), (x * 1.15, y * 1.15, h * 0.55), (x * 1.5, y * 1.5, h)], [0.034, 0.026, 0.003], 7), "hide", tone)
+    return [moves, still]
+
+
+def boneshooter():
+    """A ribcage for a bow, strung with somebody's braces. "moves" is the shin bone on it."""
+    still, moves = Node("still"), Node("moves")
+    board(still)
+    tone = lambda q: mix("a89468", "efe4c8", q.z * 1.1)  # noqa: E731
+    still.add(tube([(0, 0.02, 0.8), (0, -0.2, 0.79), (0, -0.44, 0.8)], [0.05, 0.04, 0.045], 8), "hide", tone)
+    for k, (y, w) in enumerate(((-0.12, 0.26), (-0.24, 0.33), (-0.36, 0.38))):
+        for s in (-1, 1):
+            still.add(tube([(0, y, 0.8), (s * w * 0.6, y - 0.05, 0.86), (s * w, y + 0.06, 0.95 + 0.03 * k)], [0.026, 0.022, 0.006], 6), "hide", tone)
+    still.add(tube([(-0.38, -0.3, 1.0), (0, 0.0, 0.87), (0.38, -0.3, 1.0)], 0.01, 4), "cloth", "a03828")
+    still.add(blob(0.14, 0.13, 0.13, 3, 0.05), "hide", "e0d2ac", place((0, -0.02, 1.16)))
+    for s in (-1, 1):
+        still.add(blob(0.04, 0.03, 0.045, 2), "wet", "120804", place((s * 0.05, -0.135, 1.17)))
+        still.add(blob(0.015, 0.01, 0.015, 1), "wet", "ff7030", place((s * 0.05, -0.16, 1.17)))
+    moves.add(tube([(0, -0.04, 0.88), (0, -0.26, 0.88), (0, -0.47, 0.88)], [0.03, 0.022, 0.03], 7), "hide", "f4ecd4")
+    for y in (-0.05, -0.48):
+        for s in (-1, 1):
+            moves.add(blob(0.038, 0.036, 0.036, 1), "hide", "f4ecd4", place((s * 0.028, y, 0.88)))
+    return [moves, still]
+
+
 def pipe():
     """Plumbing. "moves" is what hangs out of it."""
     still, moves = Node("still"), Node("moves")
@@ -528,6 +567,8 @@ p.PROPS = {
     "log": (log, (0.48, 3.0, 3.3)),
     "bones": (bones, (0.4, 0.85, 1.1)),
     "thrower": (thrower, (0.58, 1.0, 1.2)),
+    "bonespikes": (bonespikes, (0.52, 0.3, 0.6)),
+    "boneshooter": (boneshooter, (0.56, 1.0, 1.35)),
     "pipe": (pipe, (0.56, 1.0, 1.3)),
     "glove": (glove, (1.0, 1.0, 1.2)),
     "spoon": (spoon, (0.57, 0.55, 0.75)),
@@ -538,7 +579,7 @@ p.PROPS = {
     "workshop": (workshop, (1.85, 0.55, 1.0)),
     "nursery": (nursery, (1.85, 0.5, 1.1)),
 }
-TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log", "thrower", "pipe", "glove", "spoon", "wasps")
+TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log", "thrower", "pipe", "glove", "spoon", "wasps", "bonespikes", "boneshooter")
 ROOMS = ("kitchen", "farm", "workshop", "nursery")
 p.names_of = lambda prop: ["one", "two"] if prop in ROOMS else ["moves", "still"] if prop in TRAPS else ["moves", "left", "right"] if prop in ("ant", "bones") else [prop]
 

@@ -1,206 +1,32 @@
 {
- "helmet": {
-  "name": "Brannick's dented helmet",
-  "slot": "head",
-  "gives": {
-   "health": 5
-  },
-  "from": "fighter",
-  "hides": [
-   "_pot",
-   "_hood",
-   "_goggles",
-   "_skull",
-   "_antlers",
-   "king_crown"
-  ]
- },
- "slippers": {
-  "name": "Quiet slippers",
-  "slot": "feet",
-  "gives": {
-   "walk": 0.5
-  },
-  "from": "rogue",
-  "hides": []
- },
- "pointy": {
-  "name": "A hat with a point",
-  "slot": "head",
-  "gives": {
-   "prep": 10
-  },
-  "from": "wizard",
-  "hides": [
-   "_pot",
-   "_hood",
-   "_goggles",
-   "_skull",
-   "_antlers",
-   "king_crown"
-  ]
- },
- "apron": {
-  "name": "A forgiving apron",
-  "slot": "body",
-  "gives": {
-   "mend": 0.6
-  },
-  "from": "cleric",
-  "hides": [
-   "_plate",
-   "_jerkin",
-   "_ribs",
-   "_apron"
-  ]
- },
- "trousers": {
-  "name": "Somebody's good trousers, worn as a scarf",
-  "slot": "neck",
-  "gives": {
-   "health": 8
-  },
-  "from": "volunteer",
-  "hides": []
- },
- "pauldrons": {
-  "name": "Royal shoulders",
-  "slot": "body",
-  "gives": {
-   "health": 12
-  },
-  "from": "knight",
-  "hides": [
-   "_plate",
-   "_jerkin",
-   "_ribs",
-   "_apron"
-  ]
- },
- "boots": {
-  "name": "Veteran's boots",
-  "slot": "feet",
-  "gives": {
-   "walk": 0.6,
-   "dash": 0.2
-  },
-  "from": "knight",
-  "hides": [
-   "_legs"
-  ]
- },
- "bucket": {
-  "name": "The siege bucket",
-  "slot": "head",
-  "gives": {
-   "health": 14
-  },
-  "from": "volunteer",
-  "hides": [
-   "_pot",
-   "_hood",
-   "_goggles",
-   "_skull",
-   "_antlers",
-   "king_crown"
-  ]
- },
- "crown": {
-  "name": "A crown, slightly paint",
-  "slot": "head",
-  "gives": {
-   "health": 1
-  },
-  "from": "king",
-  "hides": [
-   "_pot",
-   "_hood",
-   "_goggles",
-   "_skull",
-   "_antlers",
-   "king_crown"
-  ]
- },
- "shield": {
-  "name": "A shield, for the back",
-  "slot": "back",
-  "gives": {
-   "health": 7
-  },
-  "hides": [
-   "_pack",
-   "_cape"
-  ],
-  "from": "fighter"
- },
- "hood": {
-  "name": "A hood nobody saw",
-  "slot": "head",
-  "gives": {
-   "walk": 0.3,
-   "rock_haste": 0.1
-  },
-  "hides": [
-   "_pot",
-   "_hood",
-   "_goggles",
-   "_skull",
-   "_antlers",
-   "king_crown"
-  ],
-  "from": "rogue"
- },
- "beard": {
-  "name": "The wizard's beard (it came off)",
-  "slot": "face",
-  "gives": {
-   "hex": 0.3
-  },
-  "hides": [],
-  "from": "wizard"
- },
- "mitre": {
-  "name": "A very holy hat",
-  "slot": "head",
-  "gives": {
-   "mend": 0.5
-  },
-  "hides": [
-   "_pot",
-   "_hood",
-   "_goggles",
-   "_skull",
-   "_antlers",
-   "king_crown"
-  ],
-  "from": "cleric"
- },
- "cape": {
-  "name": "A royal cape, barely bled on",
-  "slot": "back",
-  "gives": {
-   "trap_damage": 0.1
-  },
-  "hides": [
-   "_pack",
-   "_cape"
-  ],
-  "from": "knight"
- },
- "straw": {
-  "name": "A straw hat with a bite out",
-  "slot": "head",
-  "gives": {
-   "night_scrap": 15
-  },
-  "hides": [
-   "_pot",
-   "_hood",
-   "_goggles",
-   "_skull",
-   "_antlers",
-   "king_crown"
-  ],
-  "from": "volunteer"
- }
+ "helmet": {"name": "Brannick's dented helmet", "slot": "head", "gives": {"health": 5}, "from": "fighter", "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "set": "knight"},
+ "slippers": {"name": "Quiet slippers", "slot": "feet", "gives": {"walk": 0.5}, "from": "rogue", "hides": [], "set": "rogue"},
+ "pointy": {"name": "A hat with a point", "slot": "head", "gives": {"prep": 10}, "from": "wizard", "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "set": "wizard"},
+ "apron": {"name": "A forgiving apron", "slot": "body", "gives": {"mend": 0.6}, "from": "cleric", "hides": ["_plate", "_jerkin", "_ribs", "_apron"], "set": "cleric"},
+ "trousers": {"name": "Somebody's good trousers, worn as a scarf", "slot": "neck", "gives": {"health": 8}, "from": "volunteer", "hides": [], "set": "volunteer"},
+ "pauldrons": {"name": "Royal shoulders", "slot": "body", "gives": {"health": 12}, "from": "knight", "hides": ["_plate", "_jerkin", "_ribs", "_apron"], "set": "knight"},
+ "boots": {"name": "Veteran's boots", "slot": "feet", "gives": {"walk": 0.7}, "from": "knight", "hides": ["_legs"], "set": "knight"},
+ "bucket": {"name": "The siege bucket", "slot": "head", "gives": {"health": 14}, "from": "volunteer", "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "set": "volunteer"},
+ "crown": {"name": "A crown, slightly paint", "slot": "head", "gives": {"health": 1}, "from": "king", "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"]},
+ "shield": {"name": "A shield, for the back", "slot": "back", "gives": {"health": 7}, "hides": ["_pack", "_cape"], "from": "fighter", "set": "knight"},
+ "hood": {"name": "A hood nobody saw", "slot": "head", "gives": {"rock_haste": 0.12}, "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "from": "rogue", "set": "rogue"},
+ "beard": {"name": "The wizard's beard (it came off)", "slot": "face", "gives": {"hex": 0.3}, "hides": [], "from": "wizard", "set": "wizard"},
+ "mitre": {"name": "A very holy hat", "slot": "head", "gives": {"mend": 0.5}, "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "from": "cleric", "set": "cleric"},
+ "cape": {"name": "A royal cape, barely bled on", "slot": "back", "gives": {"trap_damage": 0.1}, "hides": ["_pack", "_cape"], "from": "knight", "set": "knight"},
+ "straw": {"name": "A straw hat with a bite out", "slot": "head", "gives": {"night_scrap": 15}, "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "from": "volunteer", "set": "volunteer"},
+ "gauntlets": {"name": "Gauntlets, both left", "slot": "hands", "gives": {"pan_damage": 0.12}, "from": "fighter", "hides": [], "set": "knight"},
+ "signet": {"name": "A signet ring, still warm", "slot": "ring", "gives": {"health": 7}, "from": "knight", "hides": [], "set": "knight"},
+ "gloves": {"name": "Gloves that were never here", "slot": "hands", "gives": {"rock_damage": 0.12}, "from": "rogue", "hides": [], "set": "rogue"},
+ "mask": {"name": "A mask with good intentions", "slot": "face", "gives": {"walk": 0.35}, "from": "rogue", "hides": [], "set": "rogue"},
+ "mittens": {"name": "Scorched mittens", "slot": "hands", "gives": {"hex": 0.18}, "from": "wizard", "hides": [], "set": "wizard"},
+ "hum": {"name": "A ring that hums", "slot": "ring", "gives": {"trap_damage": 0.08}, "from": "wizard", "hides": [], "set": "wizard"},
+ "beads": {"name": "Beads for counting mistakes", "slot": "neck", "gives": {"mend": 0.45}, "from": "cleric", "hides": [], "set": "cleric"},
+ "band": {"name": "Somebody's wedding ring", "slot": "ring", "gives": {"health": 8}, "from": "cleric", "hides": [], "set": "cleric"},
+ "garden": {"name": "Gardening gloves", "slot": "hands", "gives": {"trap_damage": 0.08}, "from": "volunteer", "hides": [], "set": "volunteer"},
+ "socks": {"name": "Odd socks", "slot": "feet", "gives": {"walk": 0.5}, "from": "volunteer", "hides": [], "set": "volunteer"},
+ "boneskull": {"name": "The Bone Crown", "slot": "head", "gives": {"hex": 0.12}, "from": "bone", "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "set": "bone"},
+ "boneribs": {"name": "Somebody else's ribs", "slot": "body", "gives": {"health": 14}, "from": "bone", "hides": ["_plate", "_jerkin", "_ribs", "_apron"], "set": "bone"},
+ "bonehands": {"name": "Bone knuckles", "slot": "hands", "gives": {"pan_damage": 0.13}, "from": "bone", "hides": [], "set": "bone"},
+ "bonelegs": {"name": "Shins on his shins", "slot": "feet", "gives": {"walk": 0.5}, "from": "bone", "hides": ["_legs"], "set": "bone"},
+ "bonespine": {"name": "A spare spine", "slot": "back", "gives": {"mend": 0.5}, "from": "bone", "hides": ["_pack", "_cape"], "set": "bone"}
 }

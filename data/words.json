@@ -47,12 +47,27 @@
   "health": "health",
   "walk": "speed",
   "prep": "seconds to set traps",
-  "mend": "healing",
+  "mend": "healing a second",
   "dash": "dash",
-  "rock_haste": "faster throws",
-  "hex": "stronger hexes",
+  "rock_haste": "throwing speed",
+  "rock_damage": "rock damage",
+  "pan_damage": "pan damage",
+  "pan_push": "metres of knock back",
+  "hex": "hex strength",
   "trap_damage": "trap damage",
   "night_scrap": "scrap a night",
+  "cheaper": "off trap upgrades",
+  "ambush": "ambush damage",
+  "cloud": "bigger stink cloud",
+  "cloud_rest": "shorter wait for the stink cloud",
+  "chain": "longer trap chains",
+  "thorns": "damage back to whoever hits him",
+  "luck": "better luck with gear",
+  "leech": "health for every blow of the pan",
+  "revive": "gets straight back up, once a night",
+  "minion_power": "minion damage",
+  "minion_cheap": "bones off every minion",
+  "minions": "more minions at once",
   "cousins": "cousin",
   "ants": "ant",
   "reset": "faster traps"
@@ -92,5 +107,9 @@
  "snooped": [
   "That is NOT your egg, dear.",
   "Somebody is in the back rooms, dear. With his hands full."
+ ],
+ "bonearmour": [
+  "Five of EVERY kind! They made me a PRESENT!",
+  "It's a suit. It's made of PEOPLE. It FITS!"
  ]
 }

@@ -42,7 +42,7 @@ func _run() -> void:
 	elif a[1] == "wardrobe":
 		for id in ["pointy", "helmet", "beard", "shield", "trousers", "pauldrons", "slippers"]:
 			main.own(id)
-		main.wardrobe(main.title)
+		main.open_bag(main.title)
 	elif a[1] == "loot":
 		for id in ["pointy", "beard", "pauldrons"]:
 			main.own(id)

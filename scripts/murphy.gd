@@ -3,7 +3,7 @@ extends Node
 ## Murphy, a bot made for playtesting this game. She plays through the same doors a person does: place, improve, swing, dash, taunt, choose.
 ## Start her with  -- --watch  or, in a browser,  ?watch
 
-const PATTERN := ["glue", "shrooms", "feathers", "floor", "spikes", "chest", "marbles", "chili", "glue", "cauldron", "boot", "goose", "log", "spikes"]
+const PATTERN := ["glue", "shrooms", "feathers", "floor", "spikes", "chest", "marbles", "chili", "glue", "cauldron", "boot", "goose", "log", "spikes", "bonespikes"]
 
 var game: Node
 var story: Array = []      # one line for each night she played: [night, won, seconds, hoard, beaten, chain]
@@ -125,6 +125,8 @@ func _build() -> bool:
 				return game.place("sprout", c)
 	while not _plan.is_empty() and not game.fits(_plan[0][0], _plan[0][1], _plan[0][2]):
 		_plan.pop_front()
+	while not _plan.is_empty() and _plan[0][0] != "sprout" and game.bones < int(game.traps_data[_plan[0][0]].get("bones", 0)):
+		_plan.pop_front()   # no bones yet: on with something else
 	if _plan.is_empty() or not game.can_pay(_plan[0][0]):
 		return false
 	var next: Array = _plan.pop_front()
@@ -139,6 +141,11 @@ func _bag_it() -> bool:
 	return near > 2.2 and near < 6.0 and game._ambush_wait <= 0.0 and not game.nilbog.lurking
 
 func _shop() -> bool:
+	if not game.spare().is_empty():
+		game.wear_best()
+		for it: Dictionary in game.spare():   # what is left over goes in the pot
+			if Items.melts_for(it) > 0:
+				game.melt(it)
 	if game.stat_left() > 0:
 		game.share_stats()
 		return true

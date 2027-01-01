@@ -8,6 +8,9 @@ signal fell(at: Vector3)
 var house: House
 var heroes: Array[Hero]
 var tuning: Dictionary
+var kind: Dictionary        # whose bones they were
+var whose := ""             # fighter, rogue...
+var nilbog: Nilbog
 var health := 1.0
 var _wait := 0.0
 var _time := randf() * 9.0
@@ -19,13 +22,14 @@ var _body: Node3D
 var _legs: Array[Node3D] = []
 
 func _ready() -> void:
-	health = tuning.minion_health
+	health = kind.health
 	var looks := Shapes.prop("bones")
 	add_child(looks)
 	_body = looks.find_child("moves", true, false)
 	for n in ["left", "right"]:
 		_legs.append(looks.find_child(n, true, false))
-	scale = Vector3(1, 0.05, 1)
+	_hat()
+	scale = Vector3(kind.size, 0.05, kind.size)
 
 func _physics_process(delta: float) -> void:
 	_time += delta
@@ -34,8 +38,10 @@ func _physics_process(delta: float) -> void:
 	_swing = maxf(0.0, _swing - delta * 4.0)
 	if _rise < 1.0:   # climbing out of the floor
 		_rise += delta * 1.6
-		scale.y = clampf(_rise, 0.05, 1.0)
+		scale.y = clampf(_rise, 0.05, 1.0) * float(kind.size)
 		return
+	if kind.has("heals") and nilbog and nilbog.up() and nilbog.position.distance_to(position) < 3.5:
+		nilbog.health = minf(nilbog.full, nilbog.health + float(kind.heals) * delta)
 	var foe: Hero = null
 	var near: float = tuning.minion_reach
 	for h in heroes:
@@ -68,12 +74,24 @@ func _physics_process(delta: float) -> void:
 	if not _way.is_empty():
 		walks = true
 		_turn(_way[0] - position, delta)
-		position = position.move_toward(_way[0], 2.3 * delta)
+		position = position.move_toward(_way[0], float(kind.speed) * delta)
 		if position.distance_to(_way[0]) < 0.05:
 			_way.remove_at(0)
 	for i in 2:
 		_legs[i].rotation.x = sin(_time * 11.0 + i * PI) * 0.6 if walks else 0.0
 	_body.rotation = Vector3(0.5 * _swing, 0, sin(_time * 11.0) * 0.06 if walks else 0.0)
+
+## What he still has on: that is how one knows who it was. His face looks along +z here.
+func _hat() -> void:
+	var bits: Array = {
+		"straw": [["cylinder", [0.5, 0.03, 0.5], 0.93, "b08a3c"], ["sphere", [0.27, 0.2, 0.27], 0.95, "b08a3c"]],
+		"helm": [["sphere", [0.34, 0.28, 0.34], 0.93, "8890a0"], ["cylinder", [0.38, 0.04, 0.38], 0.89, "5c5048"]],
+		"hood": [["sphere", [0.35, 0.36, 0.3], 0.92, "5a3878", -0.07], ["cone", [0.2, 0.24, 0.2], 1.1, "5a3878", -0.09]],
+		"point": [["cylinder", [0.56, 0.03, 0.56], 0.94, "243a90"], ["cone", [0.3, 0.5, 0.3], 1.18, "243a90"]],
+		"mitre": [["cylinder", [0.28, 0.24, 0.28], 1.03, "ece4d0"], ["box", [0.05, 0.18, 0.3], 1.05, "d8a030"]],
+		"plume": [["sphere", [0.36, 0.34, 0.36], 0.92, "b8c0cc"], ["sphere", [0.08, 0.34, 0.3], 1.16, "b02020"]]}[kind.hat]
+	for b: Array in bits:
+		_body.add_child(Shapes.part({"shape": b[0], "size": b[1], "at": [0, b[2], b[4] if b.size() > 4 else 0], "color": b[3]}))
 
 func _turn(way: Vector3, delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, atan2(way.x, way.z), minf(1.0, delta * 12.0))

@@ -1,0 +1,8 @@
+{
+ "knight": {"name": "Knight", "at": {"2": {"health": 15}, "3": {"pan_push": 0.8}}, "power": {"thorns": 3}, "from": ["fighter", "knight"]},
+ "rogue": {"name": "Rogue", "at": {"2": {"walk": 0.5}, "3": {"cheaper": 0.25}}, "power": {"luck": 0.5}, "from": ["rogue"]},
+ "wizard": {"name": "Wizard", "at": {"2": {"hex": 0.2}, "3": {"cloud": 0.35}}, "power": {"cloud_rest": 0.4}, "from": ["wizard"]},
+ "cleric": {"name": "Cleric", "at": {"2": {"mend": 1.0}, "3": {"revive": 1}}, "power": {"leech": 0.4}, "from": ["cleric"]},
+ "volunteer": {"name": "Volunteer", "at": {"2": {"night_scrap": 20}, "3": {"trap_damage": 0.2}}, "power": {"chain": 0.4}, "from": ["volunteer"]},
+ "bone": {"name": "Bone", "at": {"2": {"minion_power": 0.5}, "3": {"minion_cheap": 2}, "5": {"minions": 2}}, "power": {}, "from": []}
+}

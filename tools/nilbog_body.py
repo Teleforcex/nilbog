@@ -184,14 +184,15 @@ class Tailor:
     def solid(self, name, bone, material, kind, at, size, turn=(0, 0, 0), rough=0.0, smooth=True, **how):
         bm = bmesh.new()
         if kind == "ball":
-            u, v = (5, 4) if max(size) < 0.1 else (8, 6) if max(size) < 0.35 else (14, 9)
+            u, v = (4, 3) if max(size) < 0.1 else (6, 4) if max(size) < 0.26 else (8, 5) if max(size) < 0.35 else (12, 8)
             bmesh.ops.create_uvsphere(bm, u_segments=u, v_segments=v, radius=1)
         elif kind == "half":
-            bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=1)
+            bmesh.ops.create_uvsphere(bm, u_segments=8 if max(size) < 0.3 else 14, v_segments=6 if max(size) < 0.3 else 8, radius=1)
             bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.01], context="VERTS")
         elif kind == "cube":
             bmesh.ops.create_cube(bm, size=2)
-            bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.25, segments=1 if max(size) < 0.6 else 2, affect="EDGES")
+            if max(size) > 0.2:
+                bmesh.ops.bevel(bm, geom=bm.edges[:], offset=0.25, segments=1 if max(size) < 0.6 else 2, affect="EDGES")
         elif kind == "cone":
             bmesh.ops.create_cone(bm, segments=how.get("n", 12 if max(size) > 0.5 else 7), radius1=1, radius2=how.get("r2", 0.0), depth=2, cap_ends=how.get("caps", True))
         elif kind == "ring":
@@ -755,4 +756,104 @@ def dress(body, arm, surface, hearts):
             t.solid("lock", "head", fur, "cone", (a * 0.75, max(y, -3.3) - 0.05 * row, z - n / 2), (0.2, 0.17, n / 2), (math.pi + 0.15, a * 0.15, 0), n=7)
     t.solid("string", "head", dark, "ring", (0, -1.5, 9.9), (1.42, 1.5, 0.5), (0.25, 0, 0), r=0.03)
     done.append(t.join("gear_beard"))
+
+    # Hands, a ring, and what the sets still lacked
+    leather = surface("leather", blotches("leather", (0.3, 0.16, 0.07), (0.16, 0.08, 0.03), 30, seed=20), rough=0.8)
+    moss = surface("moss", blotches("moss", (0.2, 0.3, 0.09), (0.4, 0.26, 0.1), 26, seed=21), rough=0.95)
+
+    def gloves(name, material, off, cuff, wide):
+        for s, side in sides:
+            t.shell(name, material, lambda c, s=s: c.x * s > 3.25 and c.z < 7.1, [((0, 0, 7.1), up)], lambda c: off)
+            t.solid("cuff", "hand_" + side, cuff, "ring", (s * 4.08, -0.5, 7.02), (wide, wide, 1.2), (0.25, s * 0.9, 0), r=0.2, rough=0.03)
+
+    gloves("gauntlets", steel, 0.1, gilt, 0.62)
+    for s, side in sides:
+        for bone, at in (("hand_", (4.62, -1.22, 6.9)), ("index_1_", (5.0, -1.5, 6.5)), ("pinky_1_", (5.4, -0.9, 6.45))):
+            t.solid("knuckle", bone + side, gilt, "half", (s * at[0], at[1], at[2]), (0.24, 0.24, 0.2), (0.5, s * 0.5, 0))
+    done.append(t.join("gear_gauntlets"))
+    gloves("gloves", plum, 0.06, dark, 0.5)
+    done.append(t.join("gear_gloves"))
+    gloves("mittens", blue, 0.15, fur, 0.62)
+    done.append(t.join("gear_mittens"))
+    gloves("garden", moss, 0.1, leather, 0.6)
+    done.append(t.join("gear_garden"))
+
+    def ring(name, band, stone, size):
+        """On the forefinger of his left hand, and far too big."""
+        t.solid("band", "index_1_L", band, "ring", (4.86, -1.29, 6.24), (0.27, 0.27, 1.5), (0.5, 0.55, 0), r=0.24, n=16)
+        if stone:
+            t.solid("stone", "index_1_L", stone, "ball", (4.98, -1.58, 6.42), (size, size, size * 0.8), (0.5, 0.5, 0))
+        done.append(t.join(name))
+
+    ring("gear_signet", gilt, red, 0.22)
+    ring("gear_hum", iron, blue, 0.3)
+    ring("gear_band", gold, None, 0)
+
+    eyes = bpy.data.objects["Eyes"]
+    look = sum((v.co.z for v in eyes.data.vertices), 0.0) / len(eyes.data.vertices)
+    for s in (-1, 1):
+        mid = [v.co for v in eyes.data.vertices if v.co.x * s > 0]
+        mid = sum(mid, Vector()) / len(mid)
+        t.solid("hole", "head", dark, "ring", mid + Vector((s * 0.05, -0.16, 0)), (0.42, 0.3, 1.0), (math.pi / 2, 0, s * 0.3), r=0.3)
+        t.solid("knot", "head", dark, "cone", (s * 0.25, 1.0, look - 0.5), (0.16, 0.08, 0.55), (-0.4, s * 0.3, 0))
+    t.solid("string", "head", dark, "ring", (0, -1.0, look), (1.62, 1.75, 1.4), (0.1, 0, 0), r=0.06)
+    done.append(t.join("gear_mask"))
+
+    for k in range(16):
+        a = k * math.tau / 16
+        t.solid("bead", "spine4", leather if k % 4 else gold, "ball", (1.3 * math.sin(a), -0.5 - 1.35 * math.cos(a), 8.75 - 0.5 * math.cos(a)), (0.2, 0.2, 0.2))
+    t.solid("bar", "spine3", gold, "cube", (0, -2.35, 7.6), (0.1, 0.07, 0.5), (0.2, 0, 0))
+    t.solid("bar", "spine3", gold, "cube", (0, -2.4, 7.75), (0.32, 0.07, 0.1), (0.2, 0, 0))
+    done.append(t.join("gear_beads"))
+
+    for s, side in sides:  # one of each
+        cloth_ = red if s > 0 else straw
+        t.shell("sock", cloth_, lambda c, s=s: c.z < 2.5 and 0 < c.x * s < 3.4, [((0, 0, 2.5), up)], lambda c: 0.1)
+        t.solid("top", "lowerleg_" + side, fur if s > 0 else moss, "ring", (s * 1.42, 0.15, 2.3), (0.72, 0.72, 1.0), r=0.17, rough=0.05)
+    done.append(t.join("gear_socks"))
+
+    # Bone armour: what five of every kind of undead owe him
+    at, rx, ry = hat(crown - 0.75, 0.08)
+    t.solid("skull", "head", bones, "half", at, (rx, ry, 1.25), (0.1, 0, 0), rough=0.03)
+    t.solid("rim", "head", bones, "ring", at, (rx * 1.02, ry * 1.02, 1.0), (0.1, 0, 0), r=0.12, rough=0.03)
+    for k in range(7):  # a crown of finger bones
+        a = (k - 3) * 0.42
+        foot = at + Vector((math.sin(a) * rx * 0.95, -math.cos(a) * ry * 0.95, 0.35))
+        t.solid("finger", "head", ivory, "cone", foot + Vector((math.sin(a) * 0.15, -0.1, 0.45)), (0.13, 0.13, 0.55 - 0.06 * abs(k - 3)), (0.25, a * 0.35, 0), r2=0.35)
+        t.solid("joint", "head", bones, "ball", foot, (0.16, 0.16, 0.14))
+    for s in (-1, 1):
+        t.solid("socket", "head", green, "ball", at + Vector((s * 0.4, -ry * 0.97, 0.18)), (0.15, 0.1, 0.13))
+    done.append(t.join("gear_boneskull"))
+
+    t.torso(dark, bones, 0.1)
+    t.pin(0, 7.5, ivory, (0.16, 0.12, 0.85), 0.2, "cube", (-0.1, 0, 0))
+    for j, z in enumerate((8.3, 7.85, 7.4, 6.95, 6.5)):
+        for s in (-1, 1):
+            for k in range(6):
+                t.pin(s * (0.25 + k * 0.24), z - 0.02 * k * k, ivory, (0.19, 0.12, 0.12 - 0.01 * j), 0.17, turn=(0, s * (0.1 + k * 0.12), 0))
+    shoulders(bones, ivory, ivory, 0.86, 3)
+    done.append(t.join("gear_boneribs"))
+
+    for s, side in sides:
+        t.limb("greave", "lowerleg_" + side, 0.15, 0.85, bones, 0.14, ivory, None, 1.0)
+        t.solid("knee", "lowerleg_" + side, ivory, "ball", (s * 1.46, -0.75, 2.75), (0.42, 0.36, 0.4), rough=0.03)
+        t.solid("socket", "lowerleg_" + side, dark, "ball", (s * 1.34, -1.05, 2.78), (0.1, 0.1, 0.11))
+        t.solid("socket", "lowerleg_" + side, dark, "ball", (s * 1.58, -1.05, 2.78), (0.1, 0.1, 0.11))
+    done.append(t.join("gear_bonelegs"))
+
+    gloves("bonehands", bones, 0.07, ivory, 0.6)
+    for s, side in sides:
+        for bone, at in (("index_2_", (5.14, -1.62, 6.0)), ("pinky_2_", (5.42, -0.95, 5.85)), ("thumb_2_", (3.9, -1.5, 6.1))):
+            t.solid("claw", bone + side, ivory, "cone", (s * at[0], at[1], at[2] - 0.2), (0.13, 0.13, 0.42), (math.pi - 0.3, 0, 0))
+    done.append(t.join("gear_bonehands"))
+
+    for k in range(8):  # somebody's spine, down his back
+        z = 8.9 - k * 0.42
+        y = t.width(0, -0.2, max(z, 5.9))[3] - 0.2 + 0.18
+        t.solid("joint", "spine3", bones, "cube", (0, y, z), (0.24, 0.2, 0.15), rough=0.03)
+        t.solid("thorn", "spine3", ivory, "cone", (0, y + 0.4, z + 0.05), (0.11, 0.11, 0.4 - 0.025 * k), (-1.9, 0, 0))
+        if k < 5:
+            for s in (-1, 1):
+                t.solid("wing", "spine3", ivory, "cone", (s * 0.62, y + 0.1, z + 0.1), (0.09, 0.09, 0.55 - 0.05 * k), (-0.3, s * 1.25, 0))
+    done.append(t.join("gear_bonespine"))
     return done

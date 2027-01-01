@@ -43,7 +43,7 @@ func _run() -> void:
 		for i in from - 1:
 			main.run.rooms[dug[i % 4]] = 1 + i / 4
 		for i in from - 1:
-			main.run.gear[main.gear[main.nights[i].gear].slot] = main.nights[i].gear
+			main.own(main.nights[i].gear, int(main.tuning.prize_rarity[i]))
 		main.start_night()
 	var ticks := 0
 	var told := 0
@@ -55,7 +55,7 @@ func _run() -> void:
 			var s: Array = main.murphy.story[told]
 			told += 1
 			total += s[2]
-			print("  n%d %s %3d s  hoard %d  pants %d  chain x%.1f  traps %d  scrap %d  pan %d" % [s[0], "won " if s[1] else "LOST", s[2], s[3], s[4], s[5], main.traps.size(), main.scrap, main.run.pan])
+			print("  n%d %s %3d s  hoard %d  pants %d  chain x%.1f  traps %d  scrap %d  pan %d  bag %s  undead %s%s" % [s[0], "won " if s[1] else "LOST", s[2], s[3], s[4], s[5], main.traps.size(), main.scrap, main.run.pan, "".join(main.run.bag.map(func(it: Dictionary) -> String: return "jcurel"[int(it.r)])), main.run.raised.values(), " ARMOUR" if main.run.bone_armour else ""])
 			if s[0] == to and (s[1] or told > 1 and main.murphy.story[told - 2][0] == to):
 				break
 	print("campaign %s %s, level %d, nights %d to %d: %d played, %.1f minutes" % [a[0], main.murphy.path, main.powers.earned() + 1, from, to, told, total / 60.0])

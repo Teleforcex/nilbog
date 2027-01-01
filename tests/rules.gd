@@ -1,6 +1,6 @@
 extends SceneTree
 ## The rules one by one. godot --headless --path . --fixed-fps 60 -s tests/rules.gd   Exit 0 = passed.
-## In four parts that can run side by side: -s tests/rules.gd -- 2
+## In five parts that can run side by side: -s tests/rules.gd -- 2
 
 var failed := 0
 var checked := 0
@@ -52,15 +52,15 @@ func _run() -> void:
 	await process_frame
 	main.auto = false   # he hits back only where that is the question
 	var only := OS.get_cmdline_user_args()
-	for part: Callable in [_one, _two, _three, _four]:
-		if only.is_empty() or part == [_one, _two, _three, _four][int(only[0]) - 1]:
+	for part: Callable in [_one, _two, _three, _four, _five]:
+		if only.is_empty() or part == [_one, _two, _three, _four, _five][int(only[0]) - 1]:
 			await part.call()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
 	print("rules: %d checks, %d failed" % [checked, failed])
 	quit(1 if failed or checked < 40 else 0)
 
 func _one() -> void:
-	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 17, "nine nights, three paths, seventeen traps")
+	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 19, "nine nights, three paths, nineteen traps")
 	check(bad_data(main.nights).is_empty(), str(bad_data(main.nights)))
 	var broken: Array = main.nights.duplicate(true)
 	broken[2].parties[0][0][0] = "plumber"
@@ -192,14 +192,13 @@ func _one() -> void:
 	check(not main.powers.cloud(Vector3.ZERO) and not main.powers.possess(), "no spells before they are learned")
 	main.run.paths = {"pan": 4}
 	main.run.rooms = {"kitchen": 2}
-	main.run.gear = {"head": "helmet"}
-	main._dress()
+	main.own("helmet")
 	check(main.nilbog.full == 40 + 12 + 20 + 5, "health adds up, %s" % main.nilbog.full)
 	quiet(0)
 	main.place("glue", spot)
 	main.improve(main.traps[spot], "brutal")
 	main._finish(true)
-	check(main.phase == "won" and main.run.gear.get("head") == "helmet", "winning brings a helmet")
+	check(main.phase == "won" and main.worn_in("head").get("id") == "helmet", "winning brings a helmet")
 	main._dig()
 	main.dig("farm")
 	check(main.phase == "skill", "then a level")
@@ -291,7 +290,7 @@ func _one() -> void:
 	main._finish(true)
 	main.run = main.new_run()
 	main._load()
-	check(main.run.step == "dig" and main.run.gear.has("head"), "a won night is saved at once")
+	check(main.run.step == "dig" and main.run.worn.has("head"), "a won night is saved at once")
 	main.title()
 	main.go_on()
 	check(main.phase == "dig", "going on leads to the choice that was open")
@@ -716,7 +715,7 @@ func _two() -> void:
 	main.far_set = false
 	check(main.bar().has("spikes") and not main.bar().has("thrower") and main.bar().size() <= 13, "the bar shows the floor")
 	main.switch_set()
-	check(main.bar() == ["thrower", "pipe", "glove", "spoon", "wasps"], "or the walls and throwers")
+	check(main.bar() == ["thrower", "pipe", "glove", "spoon", "wasps", "bonespikes", "boneshooter"], "or the walls and bones")
 	main.choose("spikes")
 	check(not main.far_set, "and follows what he takes")
 	main.choose("")
@@ -727,10 +726,10 @@ func _two() -> void:
 		h = main.enter("fighter", "rookie")
 		h.slain = true
 		main._on_beaten(h)
-	check(main.bones == 6, "two bones of everyone struck down, %d" % main.bones)
+	check(main.bones == 9, "three bones of everyone struck down, %d" % main.bones)
 	main.nilbog.position = Vector3(3, 0, 4)
 	main.nilbog.facing = Vector3.RIGHT
-	check(main.raise_bones() and main.bones == 0 and main.minions == 1 and not main.can_raise(), "six for a minion")
+	check(main.raise_bones() and main.bones == 4 and main.minions == 1 and not main.can_raise(), "five for a minion")
 	main.nilbog.position = Vector3(19, 0, 1)
 	h = main.enter("fighter", "rookie")
 	h.position = Vector3(2, 0, 6)
@@ -919,30 +918,31 @@ func _three() -> void:
 	main.nilbog.hurt(5.0)
 	check(not main.nilbog.lurking, "and so does a fireball")
 	# What heroes drop
-	main.run.wardrobe = []
-	main.run.gear = {}
+	main.run.bag = []
+	main.run.worn = {}
 	main.lay_gear("pointy", main.nilbog.position + Vector3(3, 0, 0))
 	main._pick_gear()
-	check(main.run.wardrobe.is_empty(), "too far away to pick up")
+	check(main.run.bag.is_empty(), "too far away to pick up")
 	main.nilbog.position = main._found[0].position
 	main._pick_gear()
-	check(main.run.wardrobe == ["pointy"] and main.run.gear.get("head") == "pointy" and main._found.is_empty(), "picked up and put on")
+	check(main.run.bag.size() == 1 and main.worn_in("head").get("id") == "pointy" and main._found.is_empty(), "picked up and put on")
 	check("gear_pointy" in main.nilbog.doll.worn(), "and there it is, on his head")
 	check(main.more("prep") == 10.0, "and it does something")
 	main.own("hood")
-	check(main.run.gear.head == "pointy" and main.run.wardrobe.size() == 2, "a second hat goes in the wardrobe")
+	check(main.worn_in("head").id == "pointy" and main.spare().size() == 1, "a second hat goes in the bag")
 	main.run.paths = {"hex": 8}
 	main._dress()
 	check("hex3_skull" not in main.nilbog.doll.worn() and "hex5_ribs" in main.nilbog.doll.worn(), "a stolen hat instead of the skull, the rest stays")
 	var missing := []
 	for id in main.gear:
-		main.run.gear = {main.gear[id].slot: id}
-		main._dress()
+		main.run.bag = []
+		main.run.worn = {}
+		main.own(id)
 		if ("king_crown" if id == "crown" else "gear_" + id) not in main.nilbog.doll.worn() or "boxers" not in main.nilbog.doll.worn():
 			missing.append(id)
 	check(missing.is_empty(), "every piece can be seen on him %s" % [missing])
-	main.run.gear = {}
-	main.run.wardrobe = []
+	main.run.bag = []
+	main.run.worn = {}
 	main.run.paths = {}
 	main._dress()
 	# Every hero has his own look, and loses it
@@ -1080,7 +1080,8 @@ func _four() -> void:
 		main.run = main.new_run()
 		main.run.map = p.to_map()
 		main.run.rooms = {"kitchen": 1, "farm": 1, "workshop": 1, "nursery": 2}
-		main.run.wardrobe = range(12)
+		for id: String in main.gear.keys().slice(0, 12):
+			main.own(id)
 		main._clear()
 		var h: House = main.house
 		var spots: Array = [main.nilbog.position, h._eggs.position] + h.looks_at.values()
@@ -1148,7 +1149,7 @@ func _four() -> void:
 	for i in range(1, main.pans.size()):
 		check(main.pans[i].hits > main.pans[i - 1].hits and main.pans[i].damage > main.pans[i - 1].damage, "%s is better" % main.pans[i].name)
 	var hurt := []
-	for uses in [0, 2400]:
+	for uses in [0, 900]:
 		quiet(0)
 		main.run.pan = uses
 		var h: Hero = main.enter("knight", "rookie")
@@ -1159,7 +1160,167 @@ func _four() -> void:
 		check(main.run.pan == uses + 1, "a blow that lands counts")
 	check(is_equal_approx(hurt[1] / hurt[0], 1.4), "the mythical one hits 40% harder")
 	main._on_swung(Vector3(3, 0, 5), Vector3.LEFT)
-	check(main.run.pan == 2401, "thin air does not")
-	main.run.pan = 59
+	check(main.run.pan == 901, "thin air does not")
+	main.run.pan = 39
 	main._use_pan(1)
-	check(main.pan_rank() == 1, "sixty blows take the rust off")
+	check(main.pan_rank() == 1, "forty blows take the rust off")
+
+## What he wears: rarity, sets, the bag; then the undead, their armour, and traps made of bones.
+func _five() -> void:
+	quiet(0)
+	main._clear()
+	var poorest := Items.gives({"n": 1, "id": "pauldrons", "r": 0, "plus": {}})
+	for r in range(1, 6):
+		var it := Items.make(1, "pauldrons", r)
+		check(Items.gives(it).health > poorest.health, "%s is better than the one before" % Items.ranks[r].name)
+		poorest = Items.gives(it)
+		check(it.plus.size() == [0, 0, 1, 2, 3, 3][r], "and does %d more things" % it.plus.size())
+	check(Items.gives(Items.make(1, "pauldrons", 5)).get("thorns") == 3.0, "a legendary one has a power")
+	var seen := {}
+	var late := [0, 0]
+	for i in 4000:
+		seen[Items.roll(0, 0.0, 0.1)] = true
+		late[0] += int(Items.roll(0, 0.0, 0.1) >= 3)
+		late[1] += int(Items.roll(8, 0.0, 0.1) >= 3)
+	check(seen.size() == 6 and late[1] > late[0] * 2, "all six turn up, and good ones more often later: %s" % [late])
+	for id: String in main.gear:
+		check(ResourceLoader.exists("res://textures/gear/%s.png" % id) and Items.SLOTS.has(main.gear[id].slot), "%s has a picture and a place" % id)
+	for s: String in Items.sets:
+		var places := {}
+		for id: String in main.gear:
+			if main.gear[id].get("set", "") == s:
+				places[main.gear[id].slot] = true
+		check(places.size() >= 3, "three pieces of the %s set can be worn together" % s)
+	# Sets
+	main.run.bag = []
+	main.run.worn = {}
+	var helmet: Dictionary = main.own("helmet")
+	var alone: float = main.more("health")
+	main.own("boots")
+	check(is_equal_approx(main.more("health"), alone + 15.0) and main.more("pan_push") == 0.0, "two knightly things: more health")
+	main.own("gauntlets")
+	check(is_equal_approx(main.more("pan_push"), 0.8), "three: he hits them further")
+	main.take_off("hands")
+	check(main.more("pan_push") == 0.0 and main.spare().size() == 1, "off it comes, and the bonus with it")
+	main.own("slippers")
+	main.own("gloves")
+	main.own("mask")
+	check(Items.count(main.worn).get("rogue") == 2, "sets can be mixed")
+	# Cheaper upgrades pay back only what was paid
+	main.wear(main.run.bag.filter(func(it: Dictionary) -> bool: return it.id == "slippers")[0])
+	check(is_equal_approx(main.more("cheaper"), 0.25), "three roguish things")
+	main.phase = "prep"
+	main.scrap = 200
+	main.place("spikes", Vector2i(3, 3))
+	main.improve(main.traps[Vector2i(3, 3)], "quick")
+	main.improve(main.traps[Vector2i(3, 3)], "brutal")
+	check(main.scrap == 200 - 20 - 15 - 30, "upgrades are a quarter cheaper, %d" % main.scrap)
+	main.sell(Vector2i(3, 3))
+	check(main.scrap == 200, "and nobody gets rich by selling them, %d" % main.scrap)
+	# The bag
+	main.phase = "skill"
+	main.run.scrap = 10
+	var junk: Dictionary = main.own("bucket", 0)
+	var fine: Dictionary = main.own("pointy", 4)
+	check(junk in main.spare() and main.poor().has(junk) and not main.poor().has(fine), "only the poor things are melted together")
+	main.melt_poor()
+	check(junk not in main.run.bag and fine in main.run.bag and helmet in main.run.bag and main.run.scrap > 10, "what he wears is never melted")
+	main.wear_best()
+	check(main.worn_in("head") == fine, "the rarest hat goes on")
+	var bag_open := [true]
+	main.open_bag(func() -> void: bag_open[0] = false)
+	var bag: Bag = main.ui.get_children().filter(func(n: Node) -> bool: return n is Bag)[0]
+	bag._show(helmet, false)
+	check("Put it on" in bag._about.get_parsed_text() and "Dwarf" not in bag._about.get_parsed_text(), "the bag says what would change")
+	var rare: Dictionary = main.own("cape", 3)
+	main.take_off("back")
+	bag.refresh()
+	bag._melt(rare)
+	check(rare in main.run.bag, "a rare thing is not gone with one click")
+	bag._melt(rare)
+	check(rare not in main.run.bag, "with two it is")
+	bag.left.emit()
+	check(not bag_open[0], "and out again")
+	main._save()
+	var before: Array = main.run.bag.map(func(it: Dictionary) -> String: return it.id)
+	var on: int = main.worn.size()
+	main.run = main.new_run()
+	main._load()
+	main._dress()
+	check(main.run.bag.map(func(it: Dictionary) -> String: return it.id) == before and main.worn.size() == on, "all of it is saved")
+	# An older save
+	var old: Dictionary = main.new_run()
+	old.erase("bag")
+	old.erase("worn")
+	old.merge({"wardrobe": ["helmet", "boots"], "gear": {"head": "helmet"}})
+	main.run = old
+	main._save()
+	main._load()
+	check(main.run.bag.size() == 2 and main.worn_in("head").id == "helmet" and not main.run.has("wardrobe"), "an older game keeps its clothes")
+	# Powers
+	quiet(3)
+	main.own("apron", 5)
+	main.own("mitre")
+	main.own("beads")
+	main.nilbog.health = 5.0
+	main.nilbog.hurt(50.0)
+	await ticks(8)
+	check(main.nilbog.up() and main.nilbog.health > 10.0, "three clerical things: straight back up")
+	main.nilbog.hurt(500.0)
+	await ticks(8)
+	check(not main.nilbog.up(), "but only once a night")
+	# The undead
+	quiet(3)
+	main.nilbog.rise()
+	await ticks(8)
+	main.bones = 999
+	main.run.graves = {"knight": 1, "rogue": 1}
+	check(main.next_undead() in ["knight", "rogue"], "whoever lies there")
+	main.raise_bones()
+	main.raise_bones()
+	check(main.run.graves.values().all(func(n: int) -> bool: return n == 0), "no bones of his are left over")
+	for m in main.things.get_children():
+		if m is Minion:
+			m.health = 0.0
+			m._rise = 1.0
+			break
+	await ticks(4)
+	check(main.run.graves.values().reduce(func(a: int, b: int) -> int: return a + b, 0) == 1, "a fallen minion can be raised again")
+	check(main.run.raised.get("knight") == 1 and main.run.raised.get("rogue") == 1 and main.things.get_children().filter(func(n: Node) -> bool: return n is Minion).size() == 1, "a knight and a rogue, back on their feet")
+	for kind: String in main.undead:
+		check(main.heroes_data.has(kind) and main.undead[kind].health > 0, "a bone %s" % kind)
+		main.run.raised[kind] = 5
+	main.run.raised.cleric = 4
+	main.run.graves = {"fighter": 9, "cleric": 1}
+	check(main.next_undead() == "cleric" and not main.run.bone_armour, "the one he still needs comes first")
+	main.raise_bones()
+	check(main.run.bone_armour and main.run.bag.filter(func(it: Dictionary) -> bool: return main.gear[it.id].from == "bone").size() == 5, "five of each: the bone armour")
+	main.wear_best()
+	check(Items.count(main.worn).get("bone") == 5 and main.minion_price() == int(main.tuning.minion_bones) - 2 and main.minions_most() == 6, "all five on: cheaper minions, and more of them")
+	check(not main.spare().any(func(it: Dictionary) -> bool: return Items.melts_for(it) > 0 and main.gear[it.id].from == "bone"), "nobody melts that")
+	var who: Hero = main.enter("knight", "rookie")
+	var lay: int = int(main.run.graves.get("knight", 0))
+	who.hurt(9999.0, 0.0, true)
+	await ticks(3)
+	check(int(main.run.graves.get("knight", 0)) == lay + 1, "a knight struck down leaves a knight's bones")
+	# Traps made of bones
+	quiet(6)
+	main.scrap = 100
+	main.bones = 2
+	check(not main.place("bonespikes", Vector2i(3, 3)), "no bones, no bone trap")
+	main.bones = 9
+	check(main.place("bonespikes", Vector2i(3, 3)) and main.bones == 6 and main.scrap == 80, "scrap and bones")
+	check(main.place("boneshooter", Vector2i(0, 4), Vector2i(1, 0)) and main.bones == 2, "the shooter hangs on a wall")
+	who = main.enter("knight", "rookie")
+	who.position = Vector3(3, 0, 4)
+	who.stun(3.0)
+	var full: float = who.health
+	await ticks(50)
+	check(who.health < full, "it shoots")
+	main.sell(Vector2i(3, 3))
+	check(main.bones == 5, "bones come back too, %d" % main.bones)
+	check(main.bar().size() <= 13 and main.traps_data.size() == 19, "nineteen traps")
+	main.nilbog.position = Vector3(19, 0, 1)
+	for set_ in 2:
+		check(main.bar().size() + 1 <= 14, "the bar fits on the screen")
+		main.switch_set()
