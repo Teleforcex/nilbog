@@ -104,7 +104,7 @@ func _physics_process(delta: float) -> void:
 				game.start_night()
 		"dig":
 			var open: Array = game.rooms.keys().filter(func(id: String) -> bool: return not game.run.rooms.has(id))
-			game.dig("farm" if "farm" in open else (open if not open.is_empty() else game.rooms.keys()).pick_random())
+			game.dig("farm" if "farm" in open else "workshop" if "workshop" in open else (open if not open.is_empty() else game.rooms.keys()).pick_random())
 		"skill":
 			_wait = 1.0
 			if game.powers.open() > 0:
@@ -119,6 +119,10 @@ func _physics_process(delta: float) -> void:
 			game.title()
 
 func _build() -> bool:
+	if "spores" in game.offers() and game.can_pay("spores") and game.patches.size() < 2:
+		var c: Vector2i = game.house.cell(_way[_way.size() - 6 - 9 * game.patches.size()]) + Vector2i(1, 0)
+		if game.is_free(c):
+			return game.place("spores", c)
 	if "sprout" in game.offers() and game.can_pay("sprout"):
 		for i in [6, 12, 17, 24]:
 			var c: Vector2i = game.house.cell(_way[mini(i, _way.size() - 4)])
@@ -126,7 +130,7 @@ func _build() -> bool:
 				return game.place("sprout", c)
 	while not _plan.is_empty() and not game.fits(_plan[0][0], _plan[0][1], _plan[0][2]):
 		_plan.pop_front()
-	while not _plan.is_empty() and _plan[0][0] != "sprout" and game.bones < int(game.traps_data[_plan[0][0]].get("bones", 0)):
+	while not _plan.is_empty() and _plan[0][0] != "sprout" and int(game.traps_data[_plan[0][0]].get("bones", 0)) > 0 and game.bones < int(game.traps_data[_plan[0][0]].get("bones", 0)):
 		_plan.pop_front()   # no bones yet: on with something else
 	if _plan.is_empty() or not game.can_pay(_plan[0][0]):
 		return false
@@ -148,7 +152,7 @@ func _shop() -> bool:
 			if game.forge.three(r).size() >= 3 and not game.forge.blend(r).is_empty():
 				return true
 		for it: Dictionary in game.spare():   # what is left over goes in the pot
-			if Items.melts_for(it) > 0:
+			if not Items.melts_for(it).is_empty():
 				game.melt(it)
 	if game.stat_left() > 0:
 		game.share_stats()
@@ -159,7 +163,13 @@ func _shop() -> bool:
 	if game.kobolds() > 0 and game.run.trip.is_empty():
 		game.send("mine" if int(game.run.night) < 4 else "camp")
 		return true
-	if int(game.run.scrap) > 260 and game.forge.pan_left() and game.forge.beat_pan():
+	for what in ["pan", "rocks"]:
+		if game.forge.beat(what):
+			return true
+	for m in ["moonsilver", "steel"]:
+		if game.forge.smelt(m):
+			return true
+	if game._purse() > 220 and game.forge.smelt("iron"):
 		return true
 	return int(game.run.scrap) > 320 and game.swap_scrap()
 

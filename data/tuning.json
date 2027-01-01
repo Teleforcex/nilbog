@@ -35,7 +35,7 @@
  "sprout_cost": 3,
  "revive_reach": 4.5,
  "bolt_speed": 6,
- "tougher_each_night": 0.33,
+ "tougher_each_night": 0.48,
  "pan_heavy": 2.4,
  "rock_damage": 1.5,
  "rock_morale": 0.6,
@@ -55,8 +55,7 @@
  "chain_xp": 2,
  "kill_xp": 10,
  "room_xp": 4,
- "forget_cost": 15,
- "tough": 1.5,
+ "tough": 1.7,
  "gear_chance": 0.1,
  "room_gear": 4,
  "boom_damage": 28,
@@ -132,11 +131,53 @@
   "web": 0.45,
   "web_seconds": 1.6
  },
- "forge_pan_scrap": 35,
- "forge_pan_hits": 30,
- "forge_make_scrap": 60,
- "forge_make_bones": 3,
- "forge_temper_scrap": 15,
  "nest_seconds": 7.0,
- "nest_bones": 3
+ "nest_bones": 3,
+ "smelt": {
+  "iron": {
+   "scrap": 25
+  },
+  "steel": {
+   "iron": 3
+  },
+  "moonsilver": {
+   "steel": 3
+  }
+ },
+ "forge_make": {
+  "iron": 4,
+  "steel": 3,
+  "moonsilver": 2
+ },
+ "forge_least": {
+  "iron": 1,
+  "steel": 3,
+  "moonsilver": 4
+ },
+ "forge_temper": {
+  "iron": 2,
+  "steel": 1,
+  "moonsilver": 1
+ },
+ "spores_cost": 2,
+ "spores_hold": 60,
+ "digs_each_night": 2,
+ "digger_eggs": 2,
+ "robbed_scrap": 0.3,
+ "troll": {
+  "name": "Troll",
+  "prop": "troll",
+  "health": 150,
+  "speed": 1.9,
+  "power": 3.4,
+  "morale": 4.0,
+  "size": 1.0,
+  "far": 1.75,
+  "every": 2.6,
+  "draws": 0.75,
+  "regrows": 1.6,
+  "smash": 1.5,
+  "stun": 0.6,
+  "stays": true
+ }
 }

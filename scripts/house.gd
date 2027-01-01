@@ -208,21 +208,9 @@ func _grow_spores(rooms: Dictionary) -> void:
 	if int(rooms.farm) > 1:
 		spores.append(standing(loot_at + Vector3(-1, 0, -3)))
 	for s in spores:
-		var ring := Node3D.new()
+		var ring := Spore.ring()
 		ring.position = s
 		_rooms.add_child(ring)
-		for i in 9:
-			var a := i * 2.4
-			var r := 0.42 + 0.12 * (i % 3)
-			var big := 0.7 + 0.16 * (i * 5 % 4)
-			ring.add_child(Shapes.part({"shape": "cylinder", "size": [0.035, 0.16 * big, 0.035], "at": [cos(a) * r, 0.08 * big, sin(a) * r], "color": "c8dcc0"}))
-			ring.add_child(Shapes.part({"shape": "sphere", "size": [0.17 * big, 0.1 * big, 0.17 * big], "at": [cos(a) * r, 0.17 * big, sin(a) * r], "color": "58e890", "glow": 1.6}))
-		var light := OmniLight3D.new()
-		light.position.y = 0.6
-		light.light_color = Color("70ffa0")
-		light.light_energy = 1.1
-		light.omni_range = 2.2
-		ring.add_child(light)
 		var dust := CPUParticles3D.new()
 		dust.amount = 14
 		dust.lifetime = 2.2

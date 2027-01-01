@@ -78,7 +78,7 @@ func open(screen: Screen, p: Plan, room_names: Dictionary, maps: Array, squares:
 		for m: Dictionary in presets:
 			some.add_child(ui.button([m.name, func() -> void: use(Plan.from_map(m))]))
 		some.add_child(ui.button(["Dig it for me", by_chance]))
-		some.add_child(ui.button(["Fill it all in", func() -> void:
+		some.add_child(ui.button(["Clear", func() -> void:
 			var p2 := plan.copy()
 			p2.dug.clear()
 			use(p2)]))

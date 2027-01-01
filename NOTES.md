@@ -1,6 +1,9 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
+0.14.0 on `main`: one price per thing (`price()`, `pay()`, `wealth()`), metals and ranks (`scripts/forge.gd`, `data/pans.json`, `data/rocks.json`, `rank_gives()`),
+laid spores (`scripts/spore.gd`, `patches`), losing (`_robbed()`), digs (`digs_left()`), the small map (`scripts/chart.gd`), the troll (`tuning.troll`, `_add_helper()`).
+In the code the third path is still called `hex`; only what the player reads says Magic.
 0.13.0 on `main`: trap groups (`"group"` in `data/traps.json`, `bar()` and `pick_group()`, `Screen.tools()`, pictures by `tools/trap_icons.py`),
 the camera (`turn_by()`, `Shapes.yaw` for whatever faces it), halls and door three wide (`Plan.DOORS`, `Plan.STEP`, `Mapper.wide`).
 0.12.0 on `main`: the forge (`scripts/forge.gd`), kobolds and their trips (`scripts/kobold.gd`, `data/trips.json`, `party_back()`), the grub and
@@ -15,9 +18,11 @@ Voices: Henrietta = bf_emma, King = bm_george; Nilbog = 8C (bm_lewis, treated in
 
 ## Next
 What merlin asked for and is not built yet, in the order planned (2027-01-01):
-1. Resources (merlin agreed 2027-01-01): five, each with an icon and one job. Scrap: traps. Metal: gear. Bones: minions.
-   Mushrooms: healing and Sprouts. Golden eggs: helpers. The forge melts much scrap into iron, then steel, then moonsilver;
-   better gear needs better metal.
+1. merlin's list of 2027-01-01, what 0.14.0 does not have yet:
+   - Draw house: more space, a larger entry way, the front door can be moved, maybe wider passages still.
+   - Henrietta more lifelike. Nilbog's arms do not sit right.
+   - Nilbog creation: more colours, more head and body shapes.
+   - Character sheet: stats with what the equipment adds; character and inventory side by side.
 2. The first mission: Nilbog and Henrietta run through a village they have just robbed, arguing whether it is a good
    neighbourhood. Teaches walking, dashing, hitting and the first trap; ends at the hole that becomes their house.
 3. The whole story as a page with voices, that first mission included.

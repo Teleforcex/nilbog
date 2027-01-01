@@ -18,10 +18,10 @@ from html import escape
 from pathlib import Path
 
 NEEDED = ["traps", "recipes", "upgrades", "heroes", "levels", "nights", "undead", "market", "rooms", "paths", "stats",
-          "pans", "gear", "rarity", "sets", "extras", "tuning", "words", "damage", "trips", "face"]
+          "pans", "rocks", "gear", "rarity", "sets", "extras", "tuning", "words", "damage", "trips", "face"]
 # What words.json has no name for yet
 MORE_WORDS = {"mushrooms": "mushrooms after a night won", "ant_speed": "ant speed", "slow_seconds": "seconds that slowing lasts",
-              "pan_morale": "pan damage to nerve", "menders": "trap mender", "spiders": "cellar spider"}
+              "pan_morale": "pan damage to nerve", "menders": "trap mender", "spiders": "cellar spider", "trolls": "troll"}
 # Shown as a percentage: items.gd has the list, these are missing there
 MORE_PARTS = {"pan_morale"}
 COUNTED = ("cousins", "ants", "menders", "grubs", "kobolds")   # words.json names one of them
@@ -32,9 +32,9 @@ ACTIONS = {
     "forward": "Walk up the screen", "back": "Walk down the screen", "left": "Walk left", "right": "Walk right",
     "dash": "Dash. Nothing hurts him while he does", "begin": "Let them in early", "pause": "Pause",
     "accept": "Press the button that is lit on a card", "trap#": "Take a trap in hand: Hold, Hurt, Shoot, Shove or Brew. Again: the next of its kind", "trap_sprout": "Take a Sprout in hand",
-    "cloud": "Stink cloud, once he knows how (Hex)", "sack": "Hide in the sack. Move to get out",
-    "raise": "Raise a bone minion", "things": "What he wears, and the bag", "sheet": "Who he is: levels, stats, powers", "possess": "Henrietta, possessed (Hex)",
-    "next_trap": "Next trap", "turn_left": "Turn the camera left", "turn_right": "Turn the camera right", "zoom_in": "Closer",
+    "cloud": "Stink cloud, once he knows how (Magic)", "sack": "Hide in the sack. Move to get out",
+    "raise": "Raise a bone minion", "things": "What he wears, and the bag", "sheet": "Who he is: levels, stats, powers", "possess": "Henrietta, possessed (Magic)",
+    "next_trap": "Next trap", "turn_left": "Turn the camera left", "turn_right": "Turn the camera right", "chart": "The small map, on or off", "zoom_in": "Closer",
     "zoom_out": "Further away", "zoom_step": "Closer or further, in steps", "trap_menu": "Open the menu of a trap; pick up a Sprout",
     "act": "Lay the trap in hand (hold to lay a row), or click a trap for its menu", "cancel": "Put back what is in hand"}
 
@@ -240,7 +240,7 @@ class Guide:
         for k, d in self.traps.items():
             wall, far = "wall" in d, "range" in d
             where = "Wall" if wall else "Floor"
-            cost = "%s scrap" % num(d.get("cost", 0)) + (", %s" % count(d["bones"], "bone") if "bones" in d else "")
+            cost = count(d["bones"], "bone") if "bones" in d else "%s scrap" % num(d.get("cost", 0))
             cards.append(self.card(
                 "trap", k, name_of(d, k), cost, self.picture("trap-" + k, name_of(d, k)),
                 [("Reach", "%s squares" % num(d["range"]) if far else "underfoot"), ("Health", num(d.get("damage", 0))), ("Nerve", num(d.get("morale", 0))),
@@ -438,22 +438,29 @@ class Guide:
                                   "{spore_mends:g} times as fast beside the green glowing spores, whoever is there",
                                   "Spores grow at the door of the farm. A bigger farm grows more by the hoard, and heals half as fast again"))
             cards.append(self.card("room", k, name_of(d, k), "", self.picture("room-" + k, name_of(d, k)), body=body))
-        self.section("rooms", "Rooms", ["After every night he wins, Nilbog digs one room. When he has them all he makes one bigger, and it gives that much again.",
+        self.section("rooms", "Rooms", ["After every night he wins, Nilbog digs twice: new rooms, or the same one bigger, and it gives that much again. For %s golden eggs cousins dig once more." % num(t["digger_eggs"]),
                                         "Curious heroes look into open rooms, and not with empty pockets. Beat them and it comes back."], cards)
+
+    def bars(self, r):
+        return ", ".join("%s %s" % (num(n), m) for m, n in r["melt"].items())
 
     def page_forge(self):
         t, cards = self.tuning, []
         ranks = [r["name"].lower() for r in self.rarity]
-        cards.append(self.card("forge", "make", "Make armour", t.say("{forge_make_scrap:g} scrap")[0], body=t.say(
-            "Costs {forge_make_bones:g} bones as well. You choose where it goes; what comes out is a surprise",
-            "At least %s with a small workshop, %s with two levels, %s with three" % tuple(ranks[1:4]))))
+        metals = ["iron", "steel", "moonsilver"]
+        cards.append(self.card("forge", "metals", "Melt metal", body=[
+            [Html("%s %s make one bar of %s, with a workshop lvl %d" % (num(n), what, m, i + 1)) for i, m in enumerate(metals) for what, n in t["smelt"][m].items()]]))
+        cards.append(self.card("forge", "make", "Make armour", body=[
+            "You choose the metal and where it goes; what comes out is a surprise.",
+            ["%s bars of %s: at least %s" % (num(t["forge_make"][m]), m, ranks[t["forge_least"][m]]) for m in metals]]))
         cards.append(self.card("forge", "blend", "Three into one", body=[
             "Three things of one rarity become one of the next: three %s make one %s, and so on up to %s." % (ranks[1], ranks[2], ranks[-1]),
             "What comes out is one of the three. It takes the worst you have, and never what he is wearing."]))
         cards.append(self.card("forge", "temper", "Improve what he wears", body=[
             "Up to three times each. Every time, all it gives becomes 12% stronger.", "Rarer things cost more, and so does every next time."]))
-        cards.append(self.card("forge", "panaxe", "Beat the panaxe", body=t.say("As good as {forge_pan_hits:g} blows in a fight. {forge_pan_scrap:g} scrap and 2 bones for the rusty one, more for a better one")))
-        cards.append(self.card("forge", "melting", "Melt", body=["Anything but bone armour turns back into scrap: " + ", ".join("%s %s" % (r["name"].lower(), num(r["melt"])) for r in self.rarity) + "."]))
+        for key, title, of in (("panaxe", "The panaxe", self.pans), ("rocks", "The rocks", self.rocks)):
+            cards.append(self.card("forge", key, title, body=["Straight to the next rank, without the blows it still lacks.", ["%s: %s %s" % (r["name"], num(r["price"]), r["metal"]) for r in of[1:]]]))
+        cards.append(self.card("forge", "melting", "Melt down gear", body=["Anything but bone armour turns into metal: " + ", ".join("%s %s" % (r["name"].lower(), self.bars(r)) for r in self.rarity) + "."]))
         self.section("forge", "The forge", ["It stands in the workshop. Dig that room, and it is open between two nights."], cards)
         cards = []
         for k, d in self.trips.items():
@@ -483,13 +490,15 @@ class Guide:
                 "<td>+%s</td>" % (pct(v * n / (n + half)) if g in self.parts else num(round(v * n / (n + half), 1))) for n in (5, 10, 20, 40))) for g, v in d.get("gives", {}).items())
             made.append(self.card("stat", k, name_of(d, k), d.get("text", ""), body=[Html('<table><thead><tr><th>Points</th><th>5</th><th>10</th><th>20</th><th>40</th></tr></thead><tbody>%s</tbody></table>' % rows)]))
         for i, d in enumerate(self.pans):
-            pans.append(self.card("pan", i, name_of(d, i), "", self.picture("pan-%d" % i, name_of(d, i)), [("Heroes hit", num(d.get("hits", 0))), ("Damage", "+" + pct(d.get("damage", 0)))], color="#" + d.get("color", "e6b45c"), kind="rank"))
+            pans.append(self.card("pan", i, name_of(d, i), "", self.picture("pan-%d" % i, name_of(d, i)), [("Heroes hit", num(d.get("hits", 0))), ("Damage", "+" + pct(d.get("damage", 0)))], [d["does"].capitalize() + "."] if "does" in d else [], color="#" + d.get("color", "e6b45c"), kind="rank"))
+        stones = [self.card("rocks", i, d["name"], "", facts=[("Heroes hit", num(d["hits"])), ("Damage", "+" + pct(d["damage"]))], body=["They " + d["does"] + "."] if "does" in d else [], color="#" + d["color"], kind="rank") for i, d in enumerate(self.rocks)]
         intro = ["He fights by himself: the pan up close, rocks from afar. Point at a hero and he goes first."]
         intro += t.say("Every level is one point for a path%s. Beating heroes teaches him, and so does every trap that goes off in a chain." % (" and %s for what he is made of" % num(t["stat_points"]) if "stat_points" in t else ""))
-        forget = t.say("Changed your mind? Forgetting it all costs {forget_cost:g} scrap for each point.")
+        forget = ["Changed your mind? He can forget it all between two nights, for free."]
         self.section("nilbog", "Nilbog", intro + forget,
                      "<h3 class=\"group\">Three paths</h3>", ways, "<h3 class=\"group\">What he is made of</h3><p class=\"intro\">Each point gives a little less than the one before.</p>", made,
-                     "<h3 class=\"group\">The pan</h3><p class=\"intro\">It gets better with use. Every hero it lands on counts.</p>", pans)
+                     "<h3 class=\"group\">The pan</h3><p class=\"intro\">It gets better with use, or in the forge. Every rank keeps what the ones before it do.</p>", pans,
+                     "<h3 class=\"group\">The rocks</h3><p class=\"intro\">The same: with use, or in the forge.</p>", stones)
 
     # --- clothes ---
 
@@ -503,7 +512,7 @@ class Guide:
             return [100 * a / (sum(all_) or 1) for a in all_]
         first, last = odds(1), odds(len(self.nights))
         rows = "".join('<tr><th style="color:#%s">%s</th><td>×%s</td><td>%s</td><td>%.1f%%</td><td>%.1f%%</td><td>%s</td></tr>' % (
-            escape(r.get("color", "ffffff")), escape(name_of(r, i)), num(r.get("strength", 1)), num(r.get("extras", 0)), first[i], last[i], num(r.get("melt", 0))) for i, r in enumerate(self.rarity))
+            escape(r.get("color", "ffffff")), escape(name_of(r, i)), num(r.get("strength", 1)), num(r.get("extras", 0)), first[i], last[i], self.bars(r)) for i, r in enumerate(self.rarity))
         ranks = '<div class="tables"><div><h3>How rare</h3><table class="tight"><thead><tr><th></th><th>Strength</th><th>Extras</th><th>Night 1</th><th>Night %d</th><th>Melts for</th></tr></thead><tbody>%s</tbody></table></div>' % (len(self.nights), rows)
         extra = ", ".join(lv for lv in self.lines(self.extras))
         ranks += "<div><h3>Extras</h3><p>Better things do something more besides, by luck. At strength 1, about: %s.</p></div></div>" % escape(extra)
@@ -550,16 +559,20 @@ class Guide:
             return [Html(escape(before) + self.link("room", *room[key]).html + escape(after))] if key in room else []
 
         add("scrap", "Scrap", "What everything is made of.",
-            ["Traps, improvements and mending"] + t.say("Forgetting what he has learned", "Golden eggs, at {egg_scrap:g} scrap each"),
+            ["Traps, improvements and mending"] + t.say("Iron, in the forge: {smelt[iron][scrap]} scrap a bar", "Golden eggs, at {egg_scrap:g} scrap each"),
             t.say("{start_scrap:g} to start with") + ["Beaten heroes drop it, and the ants carry it home. What still lies about after a won night is his too"]
             + t.say("Trap chains: {chain_scrap:g} for every further trap a hero walks into", "Every won night: {night_scrap:g}, and {night_scrap_more:g} more for each night before it")
-            + given("workshop", "The ", ", a little all the time") + ["Melting down clothes, between nights"]
+            + given("workshop", "The ", ", a little all the time") + ["A lost night costs %s of it, half the eggs, and the best thing in the bag until he wins again" % pct(t["robbed_scrap"])]
             + (["Carry on after a lost night and you keep %s of it" % pct(t["poorer_scrap"])] if "poorer_scrap" in t else []))
+        add("metal", "Metal", "Iron, steel and moonsilver, in that order.",
+            [Html('<a href="#forge">The forge</a>: gear, the panaxe and the rocks')],
+            ["Scrap, melted in the forge. Iron makes steel, and steel makes moonsilver", "Gear nobody wears"])
         add("mushrooms", "Mushrooms", "They glow. Nobody has asked why.",
-            [Html(x) for x in t.say("%s, for {sprout_cost:g} each" % self.link("helper", "sprout", "Sprouts").html)],
+            [Html(x) for x in t.say("%s, for {sprout_cost:g} each" % self.link("helper", "sprout", "Sprouts").html)]
+            + t.say("Healing spores, once there is a farm: {spores_cost:g} for a patch that gives back {spores_hold:g} hit points"),
             t.say("{start_mushrooms:g} to start with") + given("mushrooms", "The ", ", after every night won") + ["Picking up a Sprout gives back all but one"])
         add("eggs", "Golden eggs", "Henrietta lays them. She'd rather not discuss it.",
-            [Html('<a href="#helpers">Helpers</a>, and nothing else. They do look nice on the hoard')],
+            [Html('<a href="#helpers">Helpers</a>, diggers too, and nothing else. They do look nice on the hoard')],
             t.say("{start_eggs:g} to start with") + ["One for every night won, and another if nothing of the hoard is missing"]
             + t.say("One for every {egg_every:g} heroes beaten in the same night", "{egg_scrap:g} scrap, if she's in the mood. She always is"))
         add("bones", "Bones", "Previous owners no longer need them.",

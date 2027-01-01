@@ -1,0 +1,8 @@
+[
+ {"name": "Pebbles", "hits": 0, "damage": 0.0, "size": 1.0, "color": "8a7c6c"},
+ {"name": "Fist stones", "hits": 30, "damage": 0.25, "size": 1.35, "color": "7c7872", "metal": "iron", "price": 3, "gives": {"push": 0.35}, "does": "knock a hero back a step"},
+ {"name": "Sharp flints", "hits": 90, "damage": 0.5, "size": 1.35, "color": "4a5260", "metal": "steel", "price": 2, "gives": {"through": 1}, "does": "go through the first hero and into the next"},
+ {"name": "Iron balls", "hits": 200, "damage": 0.8, "size": 1.5, "color": "8c8e94", "metal": "steel", "price": 5, "gives": {"stun": 0.5}, "does": "daze whoever they hit"},
+ {"name": "Hot coals", "hits": 400, "damage": 1.1, "size": 1.5, "color": "ff7a30", "glow": 1.2, "metal": "moonsilver", "price": 2, "gives": {"burn": 1}, "does": "set him on fire"},
+ {"name": "Moon rocks", "hits": 700, "damage": 1.5, "size": 1.7, "color": "b890ff", "glow": 1.4, "metal": "moonsilver", "price": 4, "gives": {"burst": 1.7}, "does": "burst, and hurt everyone close by"}
+]

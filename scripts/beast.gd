@@ -2,8 +2,8 @@ class_name Beast
 extends Doll
 ## A creature from models/props with a body, a head and two sets of legs (or arms). Does what a Doll does.
 
-const NECK := {"kobold": Vector3(0, 0.5, 0), "grub": Vector3(0, 0.15, 0.25), "bones": Vector3(0, 0.7, 0), "golem": Vector3(0, 1.4, 0), "fire": Vector3(0, 1.05, 0), "ice": Vector3(0, 1.05, 0), "wolf": Vector3(0, 0.7, 0.3), "bear": Vector3(0, 0.7, 0.3), "ghost": Vector3(0, 1.1, 0), "spider": Vector3(0, 0.28, 0.1)}
-const HIP := {"kobold": 0.28, "grub": 0.1, "bones": 0.33, "golem": 1.2, "fire": 0.92, "ice": 0.92, "wolf": 0.62, "bear": 0.62, "ghost": 1.0, "spider": 0.28}
+const NECK := {"troll": Vector3(0, 1.45, -0.05), "kobold": Vector3(0, 0.5, 0), "grub": Vector3(0, 0.15, 0.25), "bones": Vector3(0, 0.7, 0), "golem": Vector3(0, 1.4, 0), "fire": Vector3(0, 1.05, 0), "ice": Vector3(0, 1.05, 0), "wolf": Vector3(0, 0.7, 0.3), "bear": Vector3(0, 0.7, 0.3), "ghost": Vector3(0, 1.1, 0), "spider": Vector3(0, 0.28, 0.1)}
+const HIP := {"troll": 1.34, "kobold": 0.28, "grub": 0.1, "bones": 0.33, "golem": 1.2, "fire": 0.92, "ice": 0.92, "wolf": 0.62, "bear": 0.62, "ghost": 1.0, "spider": 0.28}
 var kind := ""
 var _parts := {}
 var _when := 9.0
@@ -125,6 +125,12 @@ func _process(delta: float) -> void:
 			_turned("head", neck, 0.3 * maxf(0.0, _pose), 0.2 * sin(_time * 0.8))
 			_body.rotation = Vector3(0.3 * maxf(0.0, _pose), 0, sin(_time * 5.0) * 0.07 * float(moving))
 			_body.position.y = absf(sin(_time * 5.0)) * 0.05 * float(moving)
+		"troll":   # the tree goes up, he thinks about it, and then it comes down
+			_turned("right", hip, 2.3 * minf(0.0, _pose) - 0.25 * maxf(0.0, _pose) - sin(_time * 4.5) * 0.2 * float(moving))
+			_turned("left", hip, 0.5 * _pose + sin(_time * 4.5) * 0.4 * float(moving))
+			_turned("head", neck, 0.25 * maxf(0.0, _pose), 0.25 * sin(_time * 0.7))
+			_body.rotation = Vector3(0.38 * maxf(0.0, _pose) - 0.12 * maxf(0.0, -_pose), -0.25 * _pose, sin(_time * 4.5) * 0.09 * float(moving))
+			_body.position.y = absf(sin(_time * 4.5)) * 0.05 * float(moving)
 		"ghost", "fire", "ice":   # both arms up, then down on him
 			for n in ["left", "right"]:
 				_turned(n, hip, 0.9 * _pose + 0.1 * sin(_time * 2.0 + (1.0 if n == "left" else 0.0)))

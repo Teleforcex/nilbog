@@ -22,6 +22,11 @@ func _run() -> void:
 		await _prop("room-" + id, id)
 	for it in [["scrap", "scrap"], ["bones", "bones"], ["mushrooms", "shrooms"], ["sprout", "sprout"], ["henrietta", "henrietta"]]:
 		await _prop("thing-" + it[0], it[1])
+	var bed := Spore.ring()
+	_view.add_child(bed)
+	_frame(_box(bed), 0.2)
+	await _shoot("thing-spores")
+	bed.free()
 	var market: Dictionary = _read("market")
 	for id: String in market:
 		if id == "kobold" or id == "grub":

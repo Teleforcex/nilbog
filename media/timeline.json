@@ -908,5 +908,137 @@
     "The king"
    ]
   ]
+ },
+ {
+  "when": "2027-01-01 16:21",
+  "version": "0.14.0",
+  "title": "One job each",
+  "text": "Every resource has a picture and one job, and the forge melts iron, steel and moonsilver. The panaxe and the rocks have five better ranks each. Healing spores to lay, a troll for hire, a small map, two digs a night. Heroes are tougher, and a lost night costs something.",
+  "pictures": [
+   [
+    "2027-01-01/0.14.0-1621-title.jpg",
+    "The title"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-map2.jpg",
+    "Nilbog draws his own house"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-turned.jpg",
+    "The same hall with the camera turned"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-puddle.jpg",
+    "Nilbog looks in a puddle: everybody makes his own"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-forge.jpg",
+    "The forge in the workshop"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-sheet.jpg",
+    "C: levels, stats and powers on one screen"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-den.jpg",
+    "Kobolds, the nest, a false hoard and a mimic"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-blast.jpg",
+    "A bomb goes off"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-throwers.jpg",
+    "Elf, ranger, axe and knife throwers, a bomb tosser and a dwarf"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-casters.jpg",
+    "Sorcerer, summoner, necromancer, druid and beast caller"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-beasts.jpg",
+    "Wolf, bear and ghost, against two cellar spiders"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-elements.jpg",
+    "A golem, fire and ice. Trap buttons show their kind of damage"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-swings.jpg",
+    "Blows with weight: drawn back, landing, following through"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-spores.jpg",
+    "Healing spores in front of the farm, a cousin with a club, and a mender"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-walltraps.jpg",
+    "Spear gun and dart pipe"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-bag.jpg",
+    "Nilbog's things: rarities, sets, and what would change"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-bonearmour.jpg",
+    "The bone armour, earned by raising five of every kind"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-undead.jpg",
+    "Undead of every kind, bone spikes and a bone shooter"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-pan5.jpg",
+    "The Mythical Panaxe"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-n5.jpg",
+    "Night 5, played by the bot"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-gas.jpg",
+    "Traps"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-walls.jpg",
+    "Traps on the walls, and a spoon that throws over them"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-snoop.jpg",
+    "Heroes look around in the rooms"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-hoard3.jpg",
+    "The hoard has grown, and the eggs pile up"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-bones.jpg",
+    "Bone minions"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-combine.jpg",
+    "Two traps on one square"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-sack.jpg",
+    "Nilbog hides in the sack, a cousin guards the hall"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-stats.jpg",
+    "What he is made of"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-helpers.jpg",
+    "Helpers, paid in golden eggs"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-rooms.jpg",
+    "The rooms Nilbog dug"
+   ],
+   [
+    "2027-01-01/0.14.0-1621-king.jpg",
+    "The king"
+   ]
+  ]
  }
 ]

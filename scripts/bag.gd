@@ -115,12 +115,12 @@ func refresh() -> void:
 	for i in maxi(0, 24 - spare.size()):
 		_grid.add_child(_tile({}, 66, false))
 	var poor: Array = game.poor()
-	_melt_all.text = "Melt junk and common (+%d scrap)" % poor.reduce(func(sum: int, it: Dictionary) -> int: return sum + Items.melts_for(it), 0)
+	_melt_all.text = "Melt junk and common (%s)" % game.melt_text(poor)
 	_melt_all.disabled = poor.is_empty() or not game.can_melt()
 	_hint()
 
 func _hint() -> void:
-	_about.text = "[color=#b8a684]Point at something to see what it does.\nClick: put it on, or take it off.\nRight click: melt it for scrap%s.\n\n%s[/color]" % ["" if game.can_melt() else " (only between nights)", "  ".join(Items.ranks.map(func(r: Dictionary) -> String: return "[color=#%s]%s[/color]" % [r.color, r.name]))]
+	_about.text = "[color=#b8a684]Point at something to see what it does.\nClick: put it on, or take it off.\nRight click: melt it for metal%s.\n\n%s[/color]" % ["" if game.can_melt() else " (only between nights)", "  ".join(Items.ranks.map(func(r: Dictionary) -> String: return "[color=#%s]%s[/color]" % [r.color, r.name]))]
 
 func _wrapped(text: String, size_: int, color: String) -> Label:
 	var l := _label(text, size_, color)
@@ -170,11 +170,11 @@ func _tile(it: Dictionary, size_: int, on_him: bool) -> Button:
 	return b
 
 func _melt(it: Dictionary) -> void:
-	if not game.can_melt() or Items.melts_for(it) == 0:
+	if not game.can_melt() or Items.melts_for(it).is_empty():
 		return
 	if int(it.r) >= 3 and _sure != int(it.n):   # a good one: once more, to be sure
 		_sure = int(it.n)
-		_about.text = "[color=#ff7a5c]Melt the %s %s for %d scrap? Right click once more.[/color]" % [Items.rank(it).to_lower(), Items.all[it.id].name, Items.melts_for(it)]
+		_about.text = "[color=#ff7a5c]Melt the %s %s (%s)? Right click once more.[/color]" % [Items.rank(it).to_lower(), Items.all[it.id].name, game.melt_text([it])]
 		return
 	game.melt(it)
 	refresh()
@@ -216,6 +216,6 @@ func _show(it: Dictionary, on_him: bool) -> void:
 		if absf(d) > 0.004:
 			change.append("[color=#%s]%s[/color]" % ["90e070" if d > 0.0 else "ff7a5c", Items.line(k, d) if k != "revive" else ("gains: " if d > 0.0 else "loses: ") + Items._text[k]])
 	out += ("Take it off:  " if on_him else "Put it on:  ") + (",  ".join(change) if change else "nothing changes")
-	if not on_him and Items.melts_for(it) > 0:
-		out += "\n[color=#b8a684]Melts for %d scrap[/color]" % Items.melts_for(it)
+	if not on_him and not Items.melts_for(it).is_empty():
+		out += "\n[color=#b8a684]Melts for: %s[/color]" % game.melt_text([it])
 	_about.text = out

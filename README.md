@@ -2,7 +2,7 @@
 
 An entry for Asmongold's AI Game Jam, January 2027: https://joinaigamejam.com/
 
-Status: 0.13.0, a tower defence with an RPG in it. All nine nights can be played in the new look; no person has played them to the end yet. (0.1 and 0.2 were a different game about a lost-property desk; they stay in the history.)
+Status: 0.14.0, a tower defence with an RPG in it. All nine nights can be played in the new look; no person has played them to the end yet. (0.1 and 0.2 were a different game about a lost-property desk; they stay in the history.)
 
 Run it: open the folder in Godot 4.8 and press F5.
 Test it: `bash tests/all.sh` (the rules in seven parts, and the bot plays all nine nights, side by side)

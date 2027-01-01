@@ -269,7 +269,54 @@ def grub():
     return [body, left, right, head]
 
 
+def troll():
+    """Nobody hired him for his conversation. Belly first, moss on his back, a tree in his hand, somebody's curtain round his waist."""
+    body, left, right, head = Node("moves"), Node("left"), Node("right"), Node("head")
+    skin = lambda q: mix("3c4a34", "8c9a74", q.z * 0.55 + 0.15 * math.sin(q.x * 17 + q.z * 13) - 0.25 * q.y)  # noqa: E731
+    body.add(blob(0.84, 0.7, 0.78, 4, 0.06, 1), "hide", skin, place((0, -0.04, 0.92)))  # belly
+    body.add(blob(0.96, 0.56, 0.56, 4, 0.08, 2), "hide", skin, place((0, 0.1, 1.3)))  # shoulders
+    body.add(blob(0.36, 0.05, 0.04, 2), "hide", "2c3626", place((0, -0.385, 0.82)))  # navel, and the fold over it
+    for _ in range(46):  # moss down his back
+        a, z = random.uniform(-1.1, 1.1), random.uniform(0.85, 1.55)
+        at = (0.4 * math.sin(a), 0.1 + 0.26 * math.cos(a), z)
+        body.add(tube([at, (at[0] * 1.12, at[1] + 0.06, z - random.uniform(0.03, 0.12))], [0.03, 0.001], 4), "hide", random.choice(["4c6a24", "6a8a34", "3a4c1c"]))
+    for x, y, z in ((0.2, -0.33, 1.05), (-0.24, -0.3, 0.98), (-0.1, -0.2, 1.42), (0.33, -0.16, 1.38)):
+        body.add(blob(0.07, 0.05, 0.07, 2), "hide", "a4a878", place((x, y, z)))
+    body.add(lathe([(0.3, 0.42), (0.4, 0.5), (0.41, 0.72), (0.36, 0.78)], 18, 0.06), "cloth", lambda q: "b03830" if int(math.floor(math.atan2(q.y, q.x) * 3.2)) % 2 else "e0d0a8")  # striped curtain
+    body.add(tube([(0.41 * math.cos(a), 0.36 * math.sin(a) - 0.02, 0.75) for a in [math.tau * i / 20 for i in range(21)]], 0.022, 6), "cloth", "c89a40")
+    for s in (-1, 1):
+        body.add(tube([(s * 0.2, 0.02, 0.6), (s * 0.24, -0.06, 0.34), (s * 0.23, 0.0, 0.08)], [(0.17, 0.17), (0.13, 0.14), (0.12, 0.13)], 10), "hide", skin)
+        body.add(blob(0.27, 0.42, 0.15, 3, 0.05), "hide", skin, place((s * 0.24, -0.1, 0.075)))
+        for t in range(3):
+            body.add(blob(0.085, 0.1, 0.08, 2), "hide", "a4a878", place((s * 0.24 + (t - 1) * 0.085, -0.29, 0.045)))
+    for s, nd in ((-1, left), (1, right)):
+        nd.add(blob(0.36, 0.36, 0.36, 3, 0.06), "hide", skin, place((s * 0.47, 0.06, 1.34)))
+        nd.add(tube([(s * 0.48, 0.05, 1.32), (s * 0.63, 0.0, 1.0), (s * 0.6, -0.17, 0.72)], [(0.14, 0.15), (0.115, 0.12), (0.125, 0.13)], 10), "hide", skin)
+        nd.add(blob(0.27, 0.27, 0.25, 3, 0.06), "hide", skin, place((s * 0.6, -0.22, 0.62)))
+        for t in range(4):
+            nd.add(tube([(s * 0.6 + (t - 1.5) * 0.06, -0.33, 0.66), (s * 0.6 + (t - 1.5) * 0.058, -0.37, 0.58), (s * 0.6 + (t - 1.5) * 0.05, -0.29, 0.52)], 0.032, 6), "hide", "a4a878")
+    bark = lambda q: mix("3a2414", "7a5634", 0.5 + 0.5 * math.sin(q.x * 40 + q.y * 9))  # noqa: E731
+    right.add(tube([(0.62, 0.1, 0.5), (0.6, -0.22, 0.6), (0.57, -0.6, 0.76), (0.55, -0.9, 0.9)], [0.05, 0.07, 0.11, 0.14], 9), "wood", bark)
+    right.add(blob(0.3, 0.16, 0.3, 2, 0.05), "wood", "b08a58", place((0.545, -0.93, 0.915)))
+    for a, y, z in ((0.4, -0.66, 0.8), (2.4, -0.78, 0.84), (4.2, -0.52, 0.72)):
+        right.add(tube([(0.57, y, z), (0.57 + 0.22 * math.cos(a), y - 0.06, z + 0.22 * math.sin(a))], [0.035, 0.012], 5), "wood", bark)
+    head.add(blob(0.44, 0.44, 0.4, 4, 0.05, 3), "hide", skin, place((0, -0.24, 1.56)))
+    head.add(blob(0.4, 0.2, 0.19, 3, 0.05), "hide", skin, place((0, -0.37, 1.42)))  # jaw
+    head.add(tube([(-0.12, -0.462, 1.425), (-0.04, -0.478, 1.405), (0.05, -0.478, 1.405), (0.12, -0.46, 1.43)], 0.012, 5), "hide", "1c2016")
+    head.add(tube([(0, -0.42, 1.62), (0, -0.55, 1.55), (0, -0.6, 1.46)], [(0.05, 0.05), (0.075, 0.07), (0.095, 0.08)], 9), "hide", lambda q: mix(skin(q), "a85a48", 0.45))  # the nose
+    head.add(blob(0.05, 0.05, 0.05, 2), "hide", "a4a878", place((0.05, -0.66, 1.49)))
+    head.add(tube([(-0.17, -0.41, 1.66), (0, -0.445, 1.64), (0.17, -0.41, 1.66)], 0.042, 7), "hide", skin)  # one brow does for both
+    for s in (-1, 1):
+        head.add(blob(0.06, 0.04, 0.05, 2), "ember", "ffc030", place((s * 0.095, -0.425, 1.595)))
+        head.add(tube([(s * 0.19, -0.2, 1.58), (s * 0.32, -0.16, 1.62), (s * 0.42, -0.1, 1.56)], [(0.05, 0.08), (0.03, 0.07), 0.004], 7), "hide", skin)
+    for k in range(7):  # three hairs and some friends
+        x = (k - 3) * 0.03
+        head.add(tube([(x, -0.2, 1.74), (x * 1.8, -0.17, 1.84), (x * 3.0, -0.1, 1.86)], [0.012, 0.008, 0.001], 4), "hide", "241c10")
+    return [body, left, right, head]
+
+
 p.PROPS = {
+    "troll": (troll, (1.5, 1.45, 1.95)),
     "kobold": (kobold, (0.55, 0.8, 1.0)),
     "grub": (grub, (0.65, 0.25, 0.4)),
     "golem": (golem, (0.95, 1.5, 1.85)),
@@ -283,7 +330,7 @@ p.PROPS = {
 p.names_of = lambda _: ["moves", "left", "right", "head"]
 _check = p.check
 # A head is meant to be up in the air, a ghost altogether, and it is meant to be pale.
-p.check = lambda prop, folder: [w for w in _check(prop, folder) if not (w.startswith("head floats") or (prop in ("ghost", "golem", "fire", "ice", "kobold", "grub")) and ("floats" in w or "grey" in w))]
+p.check = lambda prop, folder: [w for w in _check(prop, folder) if not (w.startswith("head floats") or (prop in ("ghost", "golem", "fire", "ice", "kobold", "grub", "troll")) and ("floats" in w or "grey" in w))]
 
 if __name__ == "__main__":
     try:

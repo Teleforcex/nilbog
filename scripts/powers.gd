@@ -104,6 +104,8 @@ func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
 	r.house = game.house
 	r.not_him = not_him
 	r.pot = pot
+	r.looks = game.rocks[game.rock_rank()]
+	r.through = int(game.rank_gives("rocks", "through")) if not_him == null else 0
 	r.broke.connect(func(at: Vector3) -> void:
 		if pot:
 			_burst(at)
@@ -117,7 +119,23 @@ func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
 		game.sound.play("hit", 1.25)
 		game.bleed(at, to, 0.6)
 		h.flinch(0.14)
-		h.hurt(float(t.rock_damage) * (1.0 + game.more("rock_damage")), t.rock_morale)
+		var harm: float = float(t.rock_damage) * (1.0 + game.more("rock_damage") + float(game.rocks[game.rock_rank()].damage))
+		var push: float = game.rank_gives("rocks", "push")
+		var daze: float = game.rank_gives("rocks", "stun")
+		var burst: float = game.rank_gives("rocks", "burst")
+		if push > 0.0:
+			h.shove(push)
+		if daze > 0.0:
+			h.stun(daze)
+		if game.rank_gives("rocks", "burn") > 0.0:
+			h.ail(float(t.burn), 2.0, "fire")
+		if burst > 0.0:
+			game.spray(at + Vector3.UP * 0.6, Vector3.UP, Color("b890ff"), 18, true)
+			for other: Hero in game.heroes.duplicate():
+				if other != h and other.is_up() and other.position.distance_to(at) < burst:
+					other.hurt(harm * 0.6, t.rock_morale, false, "spirit")
+		h.hurt(harm, t.rock_morale)
+		game.use_weapon("rocks", 1)
 		if has("rock", 3) and not_him == null:
 			for other: Hero in game.heroes:
 				if other != h and other.is_up() and other.position.distance_to(at) < 4.0 and game.house.sees(at, other.position):

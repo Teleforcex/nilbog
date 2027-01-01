@@ -9,7 +9,7 @@ var over := ""          # the trap on the bar that the mouse is on
 
 var speech := Label.new()
 var prompt := Label.new()
-var till := Label.new()
+var till := PanelContainer.new()      # the row on top: the night, what he owns, who is coming
 var _tools := HBoxContainer.new()
 var _shade := ColorRect.new()
 var _title := Label.new()
@@ -57,14 +57,15 @@ func _ready() -> void:
 	version.hide()
 	_hud(prompt, 23)
 	prompt.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	prompt.offset_bottom = -88
-	_hud(till, 23)
-	till.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	till.offset_top = 8
-	till.offset_bottom = -680
+	prompt.offset_bottom = -96
+	prompt.offset_left = 300     # beside the bar with his hit points
+	prompt.offset_right = -12
+	prompt.add_theme_font_size_override("font_size", 21)
 	var strip := StyleBoxFlat.new()
 	strip.bg_color = Color(0.04, 0.03, 0.04, 0.6)
-	till.add_theme_stylebox_override("normal", strip)
+	till.add_theme_stylebox_override("panel", strip)
+	till.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(till)
 	till.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	till.offset_bottom = 42
 	_tools.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -117,7 +118,7 @@ func _ready() -> void:
 	_pan.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_pan.offset_left = 22
 	_pan.offset_right = 420
-	_pan.offset_top = -184
+	_pan.offset_top = -208
 	_pan.offset_bottom = -158
 	_shade.color = Color(0.03, 0.02, 0.03, 0.8)
 	add_child(_shade)
@@ -187,11 +188,58 @@ func life(now: float, full: float, on: bool) -> void:
 	_life.value = now
 	_life_text.text = "Nilbog  %d / %d" % [ceili(now), roundi(full)] if now > 0.0 else "Nilbog is having a lie-down"
 
-## The pan's name, and how many blows it still wants for the next one.
-func weapon(rank: Dictionary, hits: int, next: int, on: bool) -> void:
+## The pan and the rocks, and how many blows they still want for the next rank: [[all ranks, which one, blows], ...].
+func weapon(of: Array, on: bool) -> void:
 	_pan.visible = on
-	_pan.text = rank.name + ("   %d / %d" % [hits, next] if next > 0 else "")
-	_pan.add_theme_color_override("font_color", Color(rank.color).lightened(0.35))
+	_pan.text = "\n".join(of.map(func(w: Array) -> String: return w[0][w[1]].name + ("   %d / %d" % [w[2], int(w[0][w[1] + 1].hits)] if w[1] + 1 < w[0].size() else "")))
+	_pan.add_theme_color_override("font_color", Color(of[0][0][of[0][1]].color).lightened(0.35))
+
+const THINGS := {"hoard": "The hoard: do not let them have it", "scrap": "Scrap: buys traps", "iron": "Iron: gear. Melted from scrap", "steel": "Steel: better gear. Melted from iron", "moonsilver": "Moonsilver: the best gear. Melted from steel",
+	"bones": "Bones: raise minions, and make bone traps", "mushrooms": "Mushrooms: healing spores and Sprouts", "eggs": "Golden eggs: hire helpers"}
+
+## A row of small pictures with numbers: [[what, how many], ...]. Pointed at, each says what it is for.
+func wealth(list: Array) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 22)
+	for w: Array in list:
+		var one := HBoxContainer.new()
+		one.add_theme_constant_override("separation", 5)
+		one.tooltip_text = THINGS[w[0]]
+		var pic := TextureRect.new()
+		pic.texture = load("res://textures/things/%s.png" % w[0])
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(28, 28)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		one.add_child(pic)
+		one.add_child(_number(str(w[1])))
+		row.add_child(one)
+	return row
+
+func _number(text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 23)
+	l.add_theme_color_override("font_color", Color("fff2d8"))
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 7)
+	return l
+
+var _purse_now := []
+
+func purse(first: String, list: Array, last: String) -> void:
+	if [first, list, last] == _purse_now:
+		return
+	_purse_now = [first, list, last]
+	for c in till.get_children():
+		till.remove_child(c)
+		c.queue_free()
+	var row := wealth(list)
+	till.add_child(row)
+	row.add_child(_number(first))
+	row.move_child(row.get_child(-1), 0)
+	row.add_child(_number(last))
 
 func _picture(name: String, edge: int, pad: int, tint := Color.WHITE) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()
@@ -331,7 +379,7 @@ var _tools_now := []
 var _open_at := 0       # a card takes no answer before this moment
 const GROUP := {"hold": ["Hold", "6fb0d8"], "hurt": ["Hurt", "e0604c"], "shoot": ["Shoot", "e0b050"], "shove": ["Shove & scare", "b48ce0"], "brew": ["Brew", "7cc860"]}
 
-## Everything he can lay, as pictures in groups: [[group, [{id, name, cost, bones, can, on, kind, wall}]]].
+## Everything he can lay, as pictures in groups: [[group, [{id, cost, pay, can, on, kind, wall}]]].
 func tools(list: Array) -> void:
 	if list == _tools_now:
 		return
@@ -390,6 +438,8 @@ func _group(g: Array, n: int) -> PanelContainer:
 		cost.size = Vector2(43, 18)
 		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tile.add_child(cost)
+		if t.pay != "scrap":
+			_pic(tile, "res://textures/things/%s.png" % t.pay, Vector2(2, 38), 15)
 		if t.wall:   # it hangs: a strip of wall above it
 			var w := ColorRect.new()
 			w.color = Color("b08a60")
@@ -414,7 +464,7 @@ func _show_tile(tile: Panel, t: Dictionary, color: Color) -> void:
 	tile.add_theme_stylebox_override("panel", _style("5a3a1c" if t.on else "241912", "ffe08a" if t.on else color.darkened(0.45).to_html(false), 2, 3 if t.on else 1))
 	tile.get_child(0).modulate = Color.WHITE if t.can else Color(0.42, 0.4, 0.4)
 	var cost: Label = tile.get_child(2)
-	cost.text = str(t.cost) + ("+%db" % t.bones if t.bones else "")
+	cost.text = str(t.cost) if t.pay == "scrap" else "   %d" % t.cost
 	cost.add_theme_color_override("font_color", Color("f2dca8") if t.can else Color("d06a50"))
 
 func _input(event: InputEvent) -> void:

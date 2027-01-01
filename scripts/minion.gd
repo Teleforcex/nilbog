@@ -22,10 +22,12 @@ var _blow := 0.0
 var _hits := false
 var _side := 1.0
 var _beast: Beast
+var post := Vector3.ZERO
 var _body: Node3D
 var _legs: Array[Node3D] = []
 
 func _ready() -> void:
+	post = position
 	health = kind.health
 	if kind.has("prop"):   # not bones: a beast of ours
 		_beast = Beast.new()
@@ -60,6 +62,8 @@ func _physics_process(delta: float) -> void:
 		_rise += delta * 1.6
 		scale.y = clampf(_rise, 0.05, 1.0) * float(kind.size)
 		return
+	if kind.has("regrows"):
+		health = minf(float(kind.health), health + float(kind.regrows) * delta)
 	if kind.has("heals") and nilbog and nilbog.up() and nilbog.position.distance_to(position) < 3.5:
 		nilbog.health = minf(nilbog.full, nilbog.health + float(kind.heals) * delta)
 	var foe: Hero = null
@@ -78,23 +82,27 @@ func _physics_process(delta: float) -> void:
 	if _hits:
 		_hits = false
 		_side = -_side
-		if foe and near < 1.3:
+		if foe and near < float(kind.get("far", 1.3)):
 			struck.emit(foe)
 	var walks := false
 	if foe:
-		if near < 0.95:
+		if near < float(kind.get("far", 1.3)) - 0.35:
 			_way.clear()
 			_turn(foe.position - position, delta)
 			if _wait <= 0.0:
-				_wait = 1.1
-				_blow = 0.4
+				_wait = float(kind.get("every", 1.1))
+				_blow = float(kind.get("draws", 0.4))
 				if _beast:
-					_beast.attack("bite", 0.3, 0.6)
+					_beast.attack("bite", _blow - 0.1, 0.6)
 		elif _look <= 0.0:
 			_look = 0.4
 			_way = house.path(position, foe.position)
 			if _way.size() > 1:
 				_way.remove_at(0)
+	elif kind.has("stays") and _way.is_empty() and position.distance_to(post) > 0.6:   # back to where he stands
+		_way = house.path(position, post)
+		if _way.size() > 1:
+			_way.remove_at(0)
 	if not _way.is_empty():
 		walks = true
 		_turn(_way[0] - position, delta)

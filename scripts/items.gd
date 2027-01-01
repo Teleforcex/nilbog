@@ -96,5 +96,5 @@ static func line(k: String, n: float) -> String:
 static func lines(what: Dictionary) -> Array:
 	return what.keys().filter(func(k: String) -> bool: return absf(what[k]) > 0.004).map(func(k: String) -> String: return line(k, what[k]))
 
-static func melts_for(it: Dictionary) -> int:
-	return 0 if all[it.id].from == "bone" else int(ranks[int(it.r)].melt)
+static func melts_for(it: Dictionary) -> Dictionary:
+	return {} if all[it.id].from == "bone" else ranks[int(it.r)].melt

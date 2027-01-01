@@ -243,7 +243,7 @@ func _run() -> void:
 			main.murphy = null
 			main.nilbog.steer = Vector2.ZERO
 			main.run.traps = []
-			main.run.hired = {"spider": 2} if a[1] == "beasts" else {}
+			main.run.hired = {"spider": 2, "troll": 1} if a[1] == "beasts" else {}
 			main._clear()
 			main.phase = "raid"
 			main._parties = [[["fighter", "rookie"]]]
@@ -257,7 +257,7 @@ func _run() -> void:
 				"beasts": ["wolf", "bear", "ghost"], "elements": ["golem", "fire", "ice"]}[a[1]]
 			if a[1] == "beasts":
 				for k in main.helpers.size():
-					main.helpers[k].position = Vector3(4.6, 0, 5.1) + Vector3(1.9, 0, -1.9) * k
+					main.helpers[k].position = Vector3(8.2, 0, 2.2) if k == 2 else Vector3(4.6, 0, 5.1) + Vector3(1.9, 0, -1.9) * k
 			var all := []
 			for k in ids.size():
 				var who: Hero = main.enter(ids[k], "adventurer")

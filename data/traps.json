@@ -125,7 +125,8 @@
    "Soup's ON! It's on HIM!",
    "That soup has been waiting since Sunday."
   ],
-  "group": "hurt"
+  "group": "hurt",
+  "kind": "fire"
  },
  "chili": {
   "name": "Chili barrel",
@@ -274,7 +275,8 @@
    "Incoming SOUP!",
    "Here comes the aeroplane!"
   ],
-  "group": "shoot"
+  "group": "shoot",
+  "kind": "fire"
  },
  "wasps": {
   "name": "Wasps",
@@ -302,8 +304,8 @@
  "bonespikes": {
   "name": "Bone spikes",
   "night": 3,
-  "cost": 20,
-  "bones": 3,
+  "cost": 0,
+  "bones": 5,
   "damage": 15,
   "morale": 7,
   "sting": {
@@ -311,7 +313,7 @@
    "seconds": 4.0
   },
   "reset": 5.0,
-  "tip": "Costs scrap and bones. They bleed for a while afterwards.",
+  "tip": "Made of bones. They bleed for a while afterwards.",
   "proud": [
    "Their OWN ribs! Well. Their friends' ribs.",
    "Recycling!"
@@ -321,8 +323,8 @@
  "boneshooter": {
   "name": "Bone shooter",
   "night": 5,
-  "cost": 30,
-  "bones": 4,
+  "cost": 0,
+  "bones": 8,
   "wall": true,
   "range": 6.0,
   "flies": "bone",
@@ -330,13 +332,14 @@
   "damage": 9,
   "morale": 4,
   "reset": 1.8,
-  "tip": "Hangs on a wall. Costs scrap and bones. Shoots very fast.",
+  "tip": "Hangs on a wall. Made of bones. Shoots very fast, and his uncle goes right through armour.",
   "proud": [
    "That was a SHIN!",
    "He's been shot by his uncle!"
   ],
   "small": true,
-  "group": "shoot"
+  "group": "shoot",
+  "kind": "spirit"
  },
  "spear": {
   "name": "Spear gun",

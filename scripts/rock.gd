@@ -12,10 +12,13 @@ var heroes: Array[Hero] = []
 var house: House
 var not_him: Hero        # it has just bounced off him
 var pot := false
+var through := 0         # goes on through so many heroes
+var looks := {}          # size, colour and glow of what he throws now
 var _looks: MeshInstance3D
 
 func _ready() -> void:
-	_looks = Shapes.part({"shape": "sphere", "size": [0.42, 0.36, 0.42] if pot else [0.24, 0.19, 0.21], "at": [0, 0.8, 0], "color": "3a3634" if pot else "8a7c6c"})
+	var big := float(looks.get("size", 1.0))
+	_looks = Shapes.part({"shape": "sphere", "size": [0.42, 0.36, 0.42] if pot else [0.24 * big, 0.19 * big, 0.21 * big], "at": [0, 0.8, 0], "color": "3a3634" if pot else looks.get("color", "8a7c6c"), "glow": 0.0 if pot else looks.get("glow", 0.0)})
 	add_child(_looks)
 
 func _physics_process(delta: float) -> void:
@@ -28,6 +31,10 @@ func _physics_process(delta: float) -> void:
 		to.y = 0
 		if h != not_him and h.is_up() and to.length() < 0.5:
 			hit.emit(h, way)
+			if through > 0 and not pot:
+				through -= 1
+				not_him = h
+				return
 			queue_free()
 			return
 	var c := house.cell(position)

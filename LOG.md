@@ -178,3 +178,15 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - Found on the way: in a wide hall the other side of the same hall counted as another way in. It no longer does.
 - Decided with merlin for later: five resources with one job each, and three metals from the forge (iron, steel, moonsilver).
 - Checked by machine only. Not yet played by a person.
+
+### One job each: 0.14.0
+- Agreed with merlin: every resource has an icon and one job. Scrap buys traps. Iron, steel and moonsilver make gear. Bones raise minions and make bone traps, which cost no scrap any more. Mushrooms are for healing spores and Sprouts. Golden eggs hire helpers.
+- The forge melts scrap into iron, iron into steel (workshop level 2) and steel into moonsilver (level 3). Melted gear becomes metal, not scrap.
+- merlin: panaxe and rocks must feel better with each rank. Five ranks each, by use or in the forge, and every one does something new: further, longer, dazing, healing, a wave of spirit; knocking back, going through, dazing, burning, bursting.
+- merlin: healing spores he can lay himself, in the Brew group.
+- merlin: harder, and losing has to hurt. Heroes are tougher, more so every night. A lost night costs scrap, half the eggs and the best thing in the bag, which comes back with the next win. Every piece of the hoard that leaves the house costs scrap too.
+- merlin: rooms grow faster. Two digs after every night won, any room, and a third for two golden eggs.
+- merlin: a small map that turns with the camera (M), a troll for hire, and Hex is now called Magic.
+- merlin: pointing at a trap says what its kind of harm does. Soup is fire now, and the bone shooter is spirit.
+- merlin: main menu on the pause screen and between nights, and Clear on the map table.
+- Checked by machine only. Not yet played by a person.

@@ -106,5 +106,15 @@
   "gives": {
    "kobolds": 1
   }
+ },
+ "troll": {
+  "name": "A troll",
+  "text": "stands before the hoard with a tree. His wounds close by themselves",
+  "eggs": 6,
+  "most": 1,
+  "stays": true,
+  "gives": {
+   "trolls": 1
+  }
  }
 }
