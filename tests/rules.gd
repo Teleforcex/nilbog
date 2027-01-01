@@ -1,0 +1,208 @@
+extends SceneTree
+## The rules one by one. godot --headless --path . --fixed-fps 60 -s tests/rules.gd   Exit 0 = passed.
+
+var failed := 0
+var checked := 0
+var main: Node
+
+func check(ok: bool, what: String) -> void:
+	checked += 1
+	if not ok:
+		failed += 1
+		printerr("FAIL: " + what)
+
+func ticks(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+func _initialize() -> void:
+	_run()
+
+## Empty hall, raid on, nobody due for a while, Nilbog out of the way.
+func quiet(night: int) -> void:
+	main.run = main.new_run()
+	main.run.night = night
+	main.run.scrap = 1000
+	main.run.mushrooms = 9
+	main.start_night()
+	main.start_prep()
+	main.start_raid()
+	main._parties = [[["fighter", "rookie"]]]
+	main._party_wait = 9999.0
+	main._file.clear()
+	main.nilbog.position = Vector3(19, 0, 1)
+
+func bad_data(nights: Array) -> Array:
+	var bad := []
+	for n in nights:
+		if not main.gear.has(n.gear):
+			bad.append(n.title + " gear")
+		for p in n.parties + [[[n.featured.class, n.featured.level]]]:
+			for h in p:
+				if not main.heroes_data.has(h[0]) or not main.levels.has(h[1]):
+					bad.append("%s %s" % [n.title, h])
+	return bad
+
+func _run() -> void:
+	seed(11)
+	main = load("res://main.tscn").instantiate()
+	main.save_path = "user://test-rules.json"
+	root.add_child(main)
+	await process_frame
+	check(main.nights.size() == 9 and main.skills.size() == 12 and main.traps_data.size() == 6, "nine nights, twelve skills, six traps")
+	check(bad_data(main.nights).is_empty(), str(bad_data(main.nights)))
+	var broken: Array = main.nights.duplicate(true)
+	broken[2].parties[0][0][0] = "plumber"
+	check(bad_data(broken).size() == 1, "a planted wrong hero is found")
+	for s in main.skills.values() + main.gear.values() + main.rooms.values():
+		for k in s.gives:
+			check(k in ["health", "mend", "walk", "dash", "prep", "reset", "pan_push", "pan_damage", "pan_morale", "taunt", "toss", "slow_seconds", "hero_scrap", "chain", "mushrooms", "workshop", "night_scrap", "ants", "ant_speed"], "%s does something: %s" % [s.name, k])
+	var way: PackedVector3Array = main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)
+	check(way.size() > 25, "the hall is long")
+
+	# Traps
+	quiet(8)
+	var spot: Vector2i = main.house.cell(way[6])
+	check(not main.place("spikes", Vector2i(5, 1)) and not main.place("spikes", main.house.loot_cells[0]), "no trap in a wall or on the hoard")
+	check(main.place("glue", spot) and not main.place("spikes", spot), "one trap to a square")
+	check(main.scrap == 985, "it costs")
+	var h: Hero = main.enter("fighter", "rookie")
+	while not h.is_slow() and main.heroes.size() > 0:
+		await physics_frame
+	check(h.is_slow() and h.chain("x", 1, main.tuning, 9.0) > 1.0, "porridge slows, a second trap chains")
+	var was: Vector3 = h.position
+	h.shove(2.0)
+	await ticks(20)
+	check(h.position.distance_to(was) > 1.0, "a shove moves him back")
+	var t: Trap = main.traps[spot]
+	check(main.improve(t, "quick") and main.improve(t, "hidden") and not main.improve(t, "brutal"), "two improvements, not three")
+	t.spoil("broken")
+	check(not t.ready_to_go() and main.mend(t) and t.ready_to_go() and t.ups.size() == 2, "mending keeps the improvements")
+	main.sell(spot)
+	check(not main.traps.has(spot), "sold")
+	quiet(0)
+	check(not main.place("cauldron", spot), "no soup on the first night")
+
+	# Rogue disarms; Nilbog sets it again; a Sprout does too
+	quiet(1)
+	main.place("spikes", spot)
+	t = main.traps[spot]
+	main.heroes_data.rogue.disarm = 9.0
+	h = main.enter("rogue", "rookie")
+	while t.state == "set" and main.heroes.size() > 0:
+		await physics_frame
+	check(t.state == "disarmed" and h.health == h.health_full, "a rogue disarms and is not hurt")
+	h.hurt(999, 0)
+	main.nilbog.position = t.position
+	await ticks(60)
+	check(t.state == "set", "Nilbog sets it again")
+	main.nilbog.position = Vector3(19, 0, 1)
+	await ticks(400)
+	t.spoil("disarmed")
+	main.place("sprout", spot + Vector2i(0, 1) if main.is_free(spot + Vector2i(0, 1)) else spot + Vector2i(-1, 0))
+	await ticks(200)
+	check(main.sprouts.size() == 1 and t.state == "set", "a Sprout sets it again")
+
+	# Wizard
+	quiet(2)
+	main.place("spikes", main.house.cell(way[9]))
+	h = main.enter("wizard", "adventurer")
+	h.set_meta("zap", 0.0)
+	main.nilbog.position = way[6]
+	var full: float = main.nilbog.health
+	for i in 600:
+		await physics_frame
+		if main.nilbog.health < full and main.traps.values()[0].state == "broken":
+			break
+	check(main.nilbog.health < full, "a wizard's bolt hits a goblin who stands still")
+	check(main.traps.values()[0].state == "broken", "and he breaks a trap")
+
+	# Cleric
+	quiet(3)
+	var c: Hero = main.enter("cleric", "rookie")
+	h = main.enter("fighter", "rookie")
+	h.hurt(999, 0)
+	check(h.is_up() and h.risen and main.beaten_count == 1, "a cleric puts him back on his feet")
+	h.hurt(999, 0)
+	check(not h.is_up() and main.beaten_count == 1, "but only once, and his pants count once")
+	c.hurt(0, 999)
+	check(not c.is_up(), "nerve breaks a hero too")
+
+	# Loot and Henrietta
+	quiet(5)
+	h = main.enter("fighter", "rookie")
+	main._on_loot(h)
+	check(main.loot == 5 and h.loot == 1, "he takes some")
+	h.hurt(999, 0)
+	check(main.loot == 6, "beaten, he drops it")
+	h = main.enter("knight", "rookie")
+	main._on_loot(h)
+	check(h.henrietta and not main.at_home(), "a knight takes Henrietta")
+	h.hurt(999, 999)
+	check(main.at_home(), "beaten, he lets her go")
+	h = main.enter("knight", "rookie")
+	main._on_loot(h)
+	h.position = main.house.at(main.house.door_cell)
+	h.go(main.house.at(main.house.door_cell))
+	await ticks(10)
+	check(main.phase == "lost" and main._taken, "carried out, the night is lost")
+	check(is_instance_valid(main.house.henrietta) and not main.house.henrietta.is_queued_for_deletion(), "and she is still there for another try")
+	main.start_night()
+	await ticks(3)
+	check(main.phase == "card" and main.at_home(), "trying again brings her home")
+
+	# The king
+	quiet(8)
+	h = main.enter("king", "rookie")
+	var lost := []
+	h.undressed.connect(func(what: String, _line: String) -> void: lost.append(what))
+	h.hurt(h.health_full * 0.34, 0)
+	check(lost == ["crown"] and h.is_up(), "first the crown")
+	h.hurt(h.health_full * 0.34, 0)
+	h.hurt(h.health_full * 0.34, 0)
+	check(lost == ["crown", "robe", "pants"] and not h.is_up(), "then the robe, then the pants")
+
+	# Skills, rooms, clothes, saving
+	quiet(4)
+	check(not main.taunt() and not main.toss(), "no taunt before it is learned")
+	main.run.skills = ["taunt", "toss", "tough"]
+	main.run.rooms = {"kitchen": 2}
+	main.run.gear = {"head": "helmet"}
+	main._dress()
+	check(main.nilbog.full == 30 + 12 + 20 + 5, "health adds up, %s" % main.nilbog.full)
+	h = main.enter("fighter", "rookie")
+	h.position = main.nilbog.position + Vector3(-2, 0, 0)
+	check(main.taunt() and h.morale < h.morale_full, "a taunt stings")
+	check(main.toss() and not main.at_home(), "Henrietta flies")
+	await ticks(60)
+	check(main.at_home() and h.health < h.health_full, "and lands on him")
+	quiet(0)
+	main.place("glue", spot)
+	main.improve(main.traps[spot], "brutal")
+	main._finish(true)
+	check(main.phase == "won" and main.run.gear.get("head") == "helmet", "winning brings a helmet")
+	main._dig()
+	main.dig("farm")
+	check(main.phase == "skill", "then a skill")
+	main.learn("tough")
+	check(main.run.night == 1 and main.traps.has(spot) and main.traps[spot].ups == ["brutal"], "the trap is still there the next night")
+	var before := JSON.stringify(main.run)
+	main.run = main.new_run()
+	main._load()
+	check(JSON.parse_string(before) == JSON.parse_string(JSON.stringify(main.run)), "saving and loading keeps the game")
+	main.start_night()
+	check(main.traps.has(spot) and main.traps[spot].ups == ["brutal"], "and the trap, from the file")
+	FileAccess.open(main.save_path, FileAccess.WRITE).store_string("{ half a fi")
+	main.run = main.new_run()
+	main._load()
+	check(main.run.night == 0, "a damaged file means a new game, not a crash")
+	quiet(2)
+	main._finish(false)
+	main._poorer()
+	check(main.phase == "skill" and main.run.poorer == 1 and main.run.rooms.is_empty(), "carrying on poorer: a skill, no room")
+	main.choose("glue")
+	main.title()
+	check(Engine.time_scale == 1.0 and main.heroes.is_empty() and main.chosen == "", "the title is tidy")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
+	print("rules: %d checks, %d failed" % [checked, failed])
+	quit(1 if failed or checked < 60 else 0)

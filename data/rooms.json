@@ -1,0 +1,33 @@
+{
+ "kitchen": {
+  "name": "Kitchen",
+  "text": "Nilbog gets tougher and mends faster",
+  "gives": {
+   "health": 10,
+   "mend": 0.5
+  }
+ },
+ "farm": {
+  "name": "Fungus farm",
+  "text": "4 mushrooms after every night, for Sprouts",
+  "gives": {
+   "mushrooms": 4
+  }
+ },
+ "workshop": {
+  "name": "Workshop",
+  "text": "Makes scrap all the time, more after a raid",
+  "gives": {
+   "workshop": 1,
+   "night_scrap": 12
+  }
+ },
+ "nursery": {
+  "name": "Nursery",
+  "text": "Two more ants, and they hurry",
+  "gives": {
+   "ants": 2,
+   "ant_speed": 0.5
+  }
+ }
+}

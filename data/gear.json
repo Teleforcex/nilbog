@@ -1,0 +1,75 @@
+{
+ "helmet": {
+  "name": "Brannick's dented helmet",
+  "slot": "head",
+  "gives": {
+   "health": 5
+  },
+  "color": "9aa4ae"
+ },
+ "slippers": {
+  "name": "Quiet slippers",
+  "slot": "feet",
+  "gives": {
+   "walk": 0.5
+  },
+  "color": "584c78"
+ },
+ "pointy": {
+  "name": "A hat with a point",
+  "slot": "head",
+  "gives": {
+   "prep": 10
+  },
+  "color": "4a5cb0"
+ },
+ "apron": {
+  "name": "A forgiving apron",
+  "slot": "body",
+  "gives": {
+   "mend": 0.6
+  },
+  "color": "ece4d0"
+ },
+ "trousers": {
+  "name": "Somebody's good trousers",
+  "slot": "legs",
+  "gives": {
+   "health": 8
+  },
+  "color": "3c5c9c"
+ },
+ "pauldrons": {
+  "name": "Royal shoulders",
+  "slot": "body",
+  "gives": {
+   "health": 12
+  },
+  "color": "c8a440"
+ },
+ "boots": {
+  "name": "Veteran's boots",
+  "slot": "feet",
+  "gives": {
+   "walk": 0.6,
+   "dash": 0.2
+  },
+  "color": "6a3a20"
+ },
+ "bucket": {
+  "name": "The siege bucket",
+  "slot": "head",
+  "gives": {
+   "health": 14
+  },
+  "color": "6c7076"
+ },
+ "crown": {
+  "name": "A crown, slightly paint",
+  "slot": "head",
+  "gives": {
+   "health": 1
+  },
+  "color": "e8b830"
+ }
+}

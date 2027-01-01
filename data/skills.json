@@ -1,0 +1,86 @@
+{
+ "dash": {
+  "name": "Longer dash",
+  "text": "Half as far again",
+  "gives": {
+   "dash": 0.5
+  }
+ },
+ "clang": {
+  "name": "Clang!",
+  "text": "The pan knocks them further back",
+  "gives": {
+   "pan_push": 1.5
+  }
+ },
+ "nimble": {
+  "name": "Nimble fingers",
+  "text": "All traps reset a quarter faster",
+  "gives": {
+   "reset": 0.25
+  }
+ },
+ "taunt": {
+  "name": "Taunt",
+  "text": "F: everyone near stops to be offended",
+  "gives": {
+   "taunt": 1
+  }
+ },
+ "toss": {
+  "name": "Chicken Toss",
+  "text": "C: Henrietta, airborne. She's aware of it",
+  "gives": {
+   "toss": 1
+  }
+ },
+ "tough": {
+  "name": "Thick skin",
+  "text": "12 more health",
+  "gives": {
+   "health": 12
+  }
+ },
+ "early": {
+  "name": "Early riser",
+  "text": "25 more seconds to prepare",
+  "gives": {
+   "prep": 25
+  }
+ },
+ "heavy": {
+  "name": "Heavier pan",
+  "text": "The pan hurts half as much again",
+  "gives": {
+   "pan_damage": 0.5
+  }
+ },
+ "rude": {
+  "name": "Rude gestures",
+  "text": "The pan hurts their feelings twice as much",
+  "gives": {
+   "pan_morale": 1.0
+  }
+ },
+ "sticky": {
+  "name": "Wednesday's porridge",
+  "text": "Porridge holds them 2 seconds longer",
+  "gives": {
+   "slow_seconds": 2
+  }
+ },
+ "thrift": {
+  "name": "Waste not",
+  "text": "5 more scrap from every hero",
+  "gives": {
+   "hero_scrap": 5
+  }
+ },
+ "chains": {
+  "name": "Showman",
+  "text": "Chains may grow half as big again",
+  "gives": {
+   "chain": 1.0
+  }
+ }
+}

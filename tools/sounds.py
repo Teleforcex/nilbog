@@ -96,6 +96,14 @@ save(
     tone(110, 1.0, 2, (1, 0.7, 0.5, 0.6)) * (1 + 0.5 * np.sin(t(1.0) * 40)),
     0.4,
 )
+h = np.zeros(int(R * 0.45))
+for start in (0, 0.2):
+    k = t(0.2)
+    at(h, env(np.sign(np.sin(2 * np.pi * np.cumsum(330 + 60 * np.sin(k * 25)) / R)) * (0.6 + 0.4 * np.sin(k * 190)), a=0.01, d=6), start)
+save("honk", low(h, 4), 0.4)
+save("clang", sum(a * tone(f, 0.7, 7, (1,)) for f, a in ((510, 1), (823, 0.7), (1377, 0.5), (2210, 0.3))), 0.5)
+save("zap", sweep(1800, 300, 0.25, 9) * (1 + 0.6 * np.sin(t(0.25) * 260)), 0.35)
+save("splosh", env(low(rng.standard_normal(int(R * 0.5)), 14), a=0.02, d=7), 0.55)
 # Voices: short grumbled syllables. The game changes the pitch for each customer.
 for i, (f, v) in enumerate(
     (

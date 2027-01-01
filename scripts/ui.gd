@@ -153,17 +153,21 @@ func slider(text: String, value: float, changed: Callable) -> Control:
 
 ## Tool buttons along the bottom: [key, name, cost, can pay, chosen].
 func tools(list: Array) -> void:
+	while _tools.get_child_count() > list.size():
+		var old := _tools.get_child(-1)
+		_tools.remove_child(old)
+		old.queue_free()
 	while _tools.get_child_count() < list.size():
 		var l := Label.new()
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.add_theme_font_size_override("font_size", 17)
+		l.add_theme_font_size_override("font_size", 15)
 		l.add_theme_color_override("font_color", Color("241a10"))
 		_tools.add_child(l)
 	_tools.visible = not list.is_empty()
 	for i in list.size():
 		var t: Array = list[i]
 		var l: Label = _tools.get_child(i)
-		l.text = "%s  %s\n%d scrap" % [t[0], t[1], t[2]]
+		l.text = "%s  %s\n%s" % [t[0], t[1], t[2]]
 		l.modulate.a = 1.0 if t[3] else 0.5
 		l.add_theme_stylebox_override("normal", _style("f8e7a8" if t[4] else "e9dcb8", "f2a020" if t[4] else "8a7448", 7, 4 if t[4] else 2))
 

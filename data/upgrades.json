@@ -1,0 +1,18 @@
+{
+ "quick": {
+  "name": "Self-resetting",
+  "text": "Twice as fast, and sets itself again when disarmed"
+ },
+ "brutal": {
+  "name": "Brutal",
+  "text": "Half as much again"
+ },
+ "hidden": {
+  "name": "Hidden",
+  "text": "Rogues mostly miss it"
+ },
+ "chaining": {
+  "name": "Chaining",
+  "text": "Counts double in a chain"
+ }
+}

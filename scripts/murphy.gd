@@ -1,16 +1,18 @@
 class_name Murphy
 extends Node
-## The bot. She plays through the same doors a person does: place, swing, dash, walk.
+## The bot. She plays through the same doors a person does: place, improve, swing, dash, taunt, choose.
 ## Start her with  -- --watch  or, in a browser,  ?watch
 
-const ORDER := ["glue", "feathers", "spikes"]
+const PATTERN := ["glue", "feathers", "spikes", "marbles", "glue", "cauldron", "goose", "spikes"]
 
 var game: Node
-var wins := 0
-var nights := 0
-var _plan: Array = []    # [kind, square], in the order she wants them
+var story: Array = []      # one line for each night she played: [night, won, seconds, hoard, beaten, chain]
+var finished := 0          # whole games
+var _plan: Array = []      # [kind, square], in the order she wants them
 var _wait := 0.0
 var _seen := ""
+var _seconds := 0.0
+var _way: PackedVector3Array
 
 static func wanted() -> bool:
 	if OS.has_feature("web"):
@@ -19,49 +21,84 @@ static func wanted() -> bool:
 
 func _new_plan() -> void:
 	_plan.clear()
-	var way: PackedVector3Array = game.house.path(game.house.at(game.house.door_cell), game.house.loot_at)
-	var start := randi_range(6, 9)
-	for i in ORDER.size():
-		_plan.append([ORDER[i], game.house.cell(way[start + i])])
-	for group in [start + 11, start + 20, start + 5]:
-		for i in ORDER.size():
-			if group + i < way.size() - 2:
-				_plan.append([ORDER[i], game.house.cell(way[group + i])])
+	_way = game.house.path(game.house.at(game.house.door_cell), game.house.loot_at)
+	var kinds: Array = PATTERN.filter(func(k: String) -> bool: return k in game.unlocked())
+	for start in [8, 20, 31]:
+		for i in kinds.size():
+			if start + i < _way.size() - 3:
+				_plan.append([kinds[i], game.house.cell(_way[start + i])])
 
 func _physics_process(delta: float) -> void:
 	_wait -= delta
+	if game.phase in ["prep", "raid"]:
+		_seconds += delta
 	if game.phase != _seen:
 		_seen = game.phase
-		_wait = {"title": 3.0, "card": 6.0, "prep": 1.5, "won": 9.0, "lost": 9.0}.get(_seen, 0.5)
+		_wait = {"title": 3.0, "card": 8.0, "prep": 1.0, "won": 9.0, "lost": 7.0, "dig": 3.0, "skill": 3.0, "end": 20.0}.get(_seen, 0.4)
 		if _seen == "card":
 			_new_plan()
-		elif _seen in ["won", "lost"]:
-			nights += 1
-			wins += int(_seen == "won")
+			_seconds = 0.0
+		elif _seen in ["won", "lost", "end"]:
+			story.append([int(game.run.night) + 1, _seen != "lost", int(_seconds), game.loot, game.beaten_count, game.best_chain])
 	if game.phase in ["prep", "raid"]:
 		_walk()
 	if _wait > 0.0:
 		return
 	match game.phase:
-		"title", "won", "lost":
-			game.start_night()
+		"title":
+			game.new_game()
 		"card":
 			game.start_prep()
 		"prep":
-			_wait = 1.6
-			if not _build():
+			_wait = 0.9
+			if not _build() and not _improve():
 				game.start_raid()
 		"raid":
-			_wait = 0.6
+			_wait = 0.5
+			if not game.taunt():
+				game.toss()
 			_build()
+		"won":
+			game._dig()
+		"lost":
+			# Once more; then on, poorer.
+			if story.size() > 1 and story[-2][0] == story[-1][0] and int(game.run.night) < game.nights.size() - 1:
+				game._poorer()
+			else:
+				game.start_night()
+		"dig":
+			var open: Array = game.rooms.keys().filter(func(id: String) -> bool: return not game.run.rooms.has(id))
+			game.dig((open if not open.is_empty() else game.rooms.keys()).pick_random())
+		"skill":
+			game.learn(game.skills.keys().filter(func(id: String) -> bool: return id not in game.run.skills).pick_random())
+		"end":
+			finished += 1
+			game.run = game.new_run()
+			game.title()
 
 func _build() -> bool:
-	while not _plan.is_empty() and game.traps.has(_plan[0][1]):
+	if "sprout" in game.offers() and game.can_pay("sprout"):
+		for c in [Vector2i(7, 5), Vector2i(11, 4), Vector2i(15, 5), Vector2i(3, 3)]:
+			if game.is_free(c):
+				return game.place("sprout", c)
+	while not _plan.is_empty() and not game.is_free(_plan[0][1]):
 		_plan.pop_front()
-	if _plan.is_empty() or game.scrap < int(game.traps_data[_plan[0][0]].cost):
+	if _plan.is_empty() or not game.can_pay(_plan[0][0]):
 		return false
 	var next: Array = _plan.pop_front()
 	return game.place(next[0], next[1])
+
+func _improve() -> bool:
+	for t: Trap in game.traps.values():
+		if t.state != "set":
+			return game.mend(t)
+	if not _plan.is_empty():
+		return false
+	for t: Trap in game.traps.values():
+		for id in (["quick", "chaining"] if t.kind in ["glue", "marbles"] else ["brutal", "quick"]):
+			if game.improve(t, id):
+				return true
+	return false
 
 func _walk() -> void:
 	var me: Nilbog = game.nilbog
@@ -69,19 +106,26 @@ func _walk() -> void:
 	var goal: Vector3 = game.house.loot_at + Vector3(-1, 0, -3)
 	var foe: Hero = null
 	for h: Hero in game.heroes:
-		# Thieves on their way out come first, then whoever is nearest.
-		if h.state != "beaten" and (foe == null or h.loot > foe.loot or h.loot == foe.loot and me.position.distance_to(h.position) < me.position.distance_to(foe.position)):
+		if h.is_up() and (foe == null or _worry(h) > _worry(foe)):
 			foe = h
-	if foe and me.health > 9.0:
+	if foe and (me.health > me.full * 0.3 or foe.henrietta):
 		goal = foe.position
 		if me.position.distance_to(goal) < 1.35:
 			me.facing = (goal - me.position).normalized()
 			me.swing()
 			return
-	if me.position.distance_to(goal) < 0.6:
+	elif not foe:
+		for t: Trap in game.traps.values():
+			if t.state == "disarmed":
+				goal = t.position
+	if me.position.distance_to(goal) < 0.3:
 		return
 	var way: PackedVector3Array = game.house.path(me.position, goal)
 	var to: Vector3 = (way[1] if way.size() > 1 else goal) - me.position
 	me.steer = Vector2(to.x, to.z).normalized()
-	if foe and foe.loot > 0 and me.position.distance_to(goal) > 5.0:
+	if foe and foe.carrying() and me.position.distance_to(goal) > 4.0:
 		me.dash()
+
+## Who matters most: whoever has Henrietta, then thieves, then clerics, then the nearest.
+func _worry(h: Hero) -> float:
+	return 100.0 * float(h.henrietta) + 50.0 * float(h.loot > 0) + 5.0 * float(h.data.has("revive")) - h.position.distance_to(game.nilbog.position)

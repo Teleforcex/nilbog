@@ -11,6 +11,10 @@ var health := 1.0
 var steer: Variant = null   # Murphy's hand on the stick
 var facing := Vector3.LEFT
 var doll := Doll.new()
+var full := 30.0        # these five change with skills, rooms and clothes
+var mends := 0.8
+var walk := 4.6
+var dash_more := 1.0
 var _out := 0.0
 var _dash := 0.0
 var _dash_wait := 0.0
@@ -26,7 +30,7 @@ func setup(t: Dictionary) -> void:
 	col.position.y = 0.55
 	add_child(col)
 	add_child(doll)
-	doll.build({"height": 1.05, "color": "7a9c44", "skin": "86ac4c", "hat": "goblin", "tool": "pan"})
+	doll.build({"height": 1.05, "color": "7a9c44", "skin": "86ac4c", "hat": "goblin", "tool": "pan", "boxers": "hearts"})
 
 func up() -> bool:
 	return _out <= 0.0
@@ -47,7 +51,7 @@ func swing() -> void:
 
 func dash() -> void:
 	if active and up() and _dash_wait <= 0.0:
-		_dash = tuning.dash_seconds
+		_dash = tuning.dash_seconds * dash_more
 		_dash_wait = tuning.dash_every
 
 func _physics_process(delta: float) -> void:
@@ -60,17 +64,17 @@ func _physics_process(delta: float) -> void:
 		doll.rotation.x = -PI / 2
 		doll.moving = false
 		if up():
-			health = tuning.nilbog_health
+			health = full
 			doll.rotation.x = 0.0
 		return
-	health = minf(tuning.nilbog_health, health + tuning.nilbog_mends_per_second * delta)
+	health = minf(full, health + mends * delta)
 	var move := Input.get_vector("left", "right", "forward", "back") if active else Vector2.ZERO
 	if steer != null and active:
 		move = steer
 	var way := Vector3(move.x, 0, move.y)
 	if way.length() > 0.1:
 		facing = way.normalized()
-	velocity = facing * float(tuning.dash_speed) if _dash > 0.0 else way * float(tuning.walk_speed)
+	velocity = facing * float(tuning.dash_speed) if _dash > 0.0 else way * walk
 	move_and_slide()
 	position.y = 0.0
 	doll.moving = velocity.length() > 0.3

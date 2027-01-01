@@ -2,7 +2,7 @@ class_name Sound
 extends Node
 ## Plays the made sounds; customers talk in grumbles at their own pitch.
 
-const NAMES := ["pick", "drop", "throw", "thud", "hop", "bell", "coin", "good", "bad", "paper", "curse", "voice0", "voice1", "voice2", "voice3"]
+const NAMES := ["pick", "drop", "throw", "thud", "hop", "bell", "coin", "good", "bad", "paper", "curse", "honk", "clang", "zap", "splosh", "voice0", "voice1", "voice2", "voice3"]
 var _streams := {}
 var _players: Array[AudioStreamPlayer] = []
 var _music := AudioStreamPlayer.new()

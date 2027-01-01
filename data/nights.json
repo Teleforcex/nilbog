@@ -1,10 +1,962 @@
-[{
+[
+ {
   "title": "A Man with a Map",
   "card": "Nilbog is a goblin, and proud enough to be one twice.\n\nHe has a house, a hoard, a frying pan, one pair of heart boxers, and Henrietta, a chicken, who knows better.\n\nTonight somebody is standing outside with a map.",
-  "say": [["henrietta", "Somebody's at the door, dear. He's reading."], ["nilbog", "Nobody READS at my door."], ["henrietta", "Put something sharp in the hall. Porridge first, then the pillow."]],
+  "say": [
+   [
+    "henrietta",
+    "Somebody's at the door, dear. He's reading."
+   ],
+   [
+    "nilbog",
+    "Nobody READS at my door."
+   ],
+   [
+    "henrietta",
+    "Put something sharp in the hall. Porridge first, then the pillow."
+   ]
+  ],
   "every": 22,
-  "parties": [[["fighter", "rookie"]], [["fighter", "rookie"], ["fighter", "rookie"]], [["fighter", "rookie"], ["fighter", "rookie"]]],
-  "featured": {"class": "fighter", "level": "adventurer", "name": "Brannick the Fairly Bold", "line": "This map cost me FORTY CROWNS, goblin!"},
+  "parties": [
+   [
+    [
+     "fighter",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ]
+   ]
+  ],
+  "featured": {
+   "class": "fighter",
+   "level": "adventurer",
+   "name": "Brannick the Fairly Bold",
+   "line": "This map cost me FORTY CROWNS, goblin!"
+  },
   "won": "Brannick leaves without his pants. He leaves the map, too.\n\nIt's a good map. It shows the house, the hall, the hoard, and a small drawing of Henrietta with a ring round her.\n\n\"That's odd,\" says Henrietta, who doesn't think it's odd at all.",
-  "lost": "The hoard is gone. There's a clean square on the floor where it was.\n\nNilbog has never seen that bit of floor before. He doesn't like it."
-}]
+  "lost": "The hoard is gone. There's a clean square on the floor where it was.\n\nNilbog has never seen that bit of floor before. He doesn't like it.",
+  "gear": "helmet"
+ },
+ {
+  "title": "Unlocked, If You're Me",
+  "every": 22,
+  "gear": "slippers",
+  "card": "The map is pinned over the fireplace, upside down. Nilbog prefers it that way.\n\n\"There's wax on the corner,\" says Henrietta. \"A seal. A royal one.\"\n\n\"Ha! So we're FAMOUS.\"\n\n\"In a way, dear.\"\n\nOutside, somebody is picking a lock that isn't locked.",
+  "say": [
+   [
+    "henrietta",
+    "Rogues, tonight. They unpick things. Walk over a trap to set it again."
+   ],
+   [
+    "nilbog",
+    "I've found my marbles!"
+   ],
+   [
+    "henrietta",
+    "Put them AFTER the forks, dear. Then he gets the forks twice."
+   ]
+  ],
+  "parties": [
+   [
+    [
+     "rogue",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "rookie"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ]
+   ]
+  ],
+  "featured": {
+   "class": "rogue",
+   "level": "adventurer",
+   "name": "Silent Petra",
+   "line": "You didn't hear me come in. ...Did you?"
+  },
+  "won": "Petra leaves her slippers, which were very quiet, and a receipt.\n\nIt reads: ONE MAP, GENUINE. FORTY CROWNS. NO REFUNDS. And there's that seal again.\n\n\"No refunds,\" says Nilbog. \"I like him, whoever he is.\"\n\n\"You won't,\" says Henrietta.",
+  "lost": "She took the lot, and she locked the door after her.\n\nIt was a nice touch. It was very insulting."
+ },
+ {
+  "title": "Standing Well Back",
+  "every": 23,
+  "gear": "pointy",
+  "card": "There is a goose in the kitchen. Nobody brought it. Nobody is willing to ask.\n\nIt looked at the hall. It looked at the map. It nodded, once.\n\n\"I think we have an arrangement,\" says Nilbog.\n\nSomething outside goes *fzzt*.",
+  "say": [
+   [
+    "henrietta",
+    "A wizard. He'll keep his distance and throw things. Dash, dear."
+   ],
+   [
+    "nilbog",
+    "I'll throw something BACK."
+   ],
+   [
+    "henrietta",
+    "If he breaks a trap, choose it before the next raid and mend it."
+   ]
+  ],
+  "parties": [
+   [
+    [
+     "wizard",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "rookie"
+    ],
+    [
+     "wizard",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "wizard",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "rookie"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ],
+    [
+     "wizard",
+     "rookie"
+    ]
+   ]
+  ],
+  "featured": {
+   "class": "wizard",
+   "level": "adventurer",
+   "name": "Oswin the Foreseeing",
+   "line": "I have foreseen this fight, and I do very well in it."
+  },
+  "won": "\"I foresaw a goblin,\" Oswin says, on his way out, in his stockings. \"I foresaw a chicken. She was GLOWING. I didn't foresee the porridge.\"\n\n\"Glowing?\" says Nilbog.\n\n\"It's the candlelight,\" says Henrietta, and sits down on something round and golden.",
+  "lost": "\"As foreseen,\" says the wizard, with both arms full.\n\nHenrietta says nothing at all. It's the kind of nothing you can hear."
+ },
+ {
+  "title": "Blessings, Hand It Over",
+  "every": 23,
+  "gear": "apron",
+  "card": "It's raining. There's a knock. An actual knock.\n\n\"Good evening,\" says a voice. \"I'm here to rob you, and I do want you to know I feel dreadful about it.\"\n\n\"This one has MANNERS,\" whispers Nilbog.\n\n\"Those are the ones to watch,\" says Henrietta.",
+  "say": [
+   [
+    "henrietta",
+    "A cleric puts the others back on their feet. See to her first."
+   ],
+   [
+    "nilbog",
+    "That's CHEATING."
+   ],
+   [
+    "henrietta",
+    "So is the goose, dear."
+   ]
+  ],
+  "parties": [
+   [
+    [
+     "cleric",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "rookie"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "cleric",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "wizard",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "cleric",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "wizard",
+     "rookie"
+    ]
+   ]
+  ],
+  "featured": {
+   "class": "cleric",
+   "level": "adventurer",
+   "name": "Sister Maud",
+   "line": "I paid for this map out of the ROOF FUND, goblin."
+  },
+  "won": "Sister Maud sits on the step and has a cup of tea, because it's raining, and because Henrietta insists.\n\n\"It was the king,\" she says. \"King Aldric. He sells them from a cart behind the palace. Every one of them ends at your house.\"\n\nShe looks at Henrietta for a while.\n\n\"He's drawn a ring round you, love. On every single one.\"",
+  "lost": "She leaves a note. SORRY. It's underlined.\n\nShe also leaves the smallest spoon. It's somehow worse."
+ },
+ {
+  "title": "The Cheated",
+  "every": 23,
+  "gear": "trousers",
+  "card": "Forty people have bought the same treasure map.\n\nThis evening they met in a pub, and compared.\n\n\"They should be angry with the KING,\" says Nilbog.\n\n\"They are, dear. But you're nearer.\"",
+  "say": [
+   [
+    "nilbog",
+    "I've hung up the soup."
+   ],
+   [
+    "henrietta",
+    "The soup is a cauldron on a rope."
+   ],
+   [
+    "nilbog",
+    "It's BOTH."
+   ]
+  ],
+  "parties": [
+   [
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "cleric",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "wizard",
+     "rookie"
+    ],
+    [
+     "wizard",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "cleric",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "wizard",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ],
+    [
+     "cleric",
+     "rookie"
+    ]
+   ]
+  ],
+  "featured": {
+   "class": "fighter",
+   "level": "veteran",
+   "name": "Brannick, Who Has Had Enough",
+   "line": "I want my forty crowns, my helmet and my DIGNITY!"
+  },
+  "won": "\"It isn't even you I'm cross with,\" says Brannick, holding a cushion in front of himself.\n\n\"Then go and shout at HIM.\"\n\nBrannick thinks about it. You can hear him thinking about it.\n\n\"We might,\" he says. \"We just might.\" And he leaves his good trousers, which Nilbog puts on.\n\nFrom somewhere underneath, the heart boxers feel very far away.",
+  "lost": "They shared it out fairly, on the lawn, with a list.\n\nIt's hard to hate people with a list. Nilbog manages."
+ },
+ {
+  "title": "By Royal Order",
+  "every": 24,
+  "gear": "pauldrons",
+  "card": "Trumpets, at this hour.\n\n\"BY ORDER OF KING ALDRIC THE RADIANT,\" shouts a man with a scroll, \"THIS HOUSE IS TO HAND OVER ONE (1) CHICKEN.\"\n\nNilbog looks at the hoard. He looks at the scroll. He looks at Henrietta.\n\n\"He's spelled 'treasure' wrong,\" says Nilbog slowly.\n\n\"No, dear,\" says Henrietta. \"He hasn't.\"",
+  "say": [
+   [
+    "henrietta",
+    "The gold ones want me. If one picks me up, stop him. I'd consider it a favour."
+   ],
+   [
+    "nilbog",
+    "Nobody touches my CHICKEN. Or my spoons."
+   ]
+  ],
+  "parties": [
+   [
+    [
+     "knight",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "knight",
+     "rookie"
+    ],
+    [
+     "cleric",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "wizard",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "knight",
+     "rookie"
+    ],
+    [
+     "knight",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ],
+    [
+     "knight",
+     "rookie"
+    ]
+   ]
+  ],
+  "featured": {
+   "class": "knight",
+   "level": "adventurer",
+   "name": "Sir Osric of the Cheque",
+   "line": "I haven't been paid since spring. Give me the bird."
+  },
+  "won": "\"Is it true?\" Nilbog asks, when it's quiet. \"About the eggs?\"\n\nHenrietta moves over. There are eleven of them, and they light the ceiling.\n\n\"I did mention it,\" she says. \"Most mornings.\"\n\n\"I thought you meant EGGS eggs.\"",
+  "lost": "The house is quiet. There's one feather on the hoard.\n\nNilbog doesn't count the spoons that night. He doesn't count anything."
+ },
+ {
+  "title": "Banners",
+  "every": 24,
+  "gear": "boots",
+  "card": "You can see them from the chimney: banners, all the way down the hill, every one with a crown on it.\n\n\"He's hired veterans,\" says Henrietta. \"He can't afford veterans.\"\n\n\"What's he paying them with?\"\n\n\"Me,\" says Henrietta.",
+  "say": [
+   [
+    "nilbog",
+    "If they get you, what happens?"
+   ],
+   [
+    "henrietta",
+    "A cage, I expect. A nice one. It's the nice ones you don't get out of."
+   ],
+   [
+    "nilbog",
+    "...More forks."
+   ]
+  ],
+  "parties": [
+   [
+    [
+     "fighter",
+     "veteran"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "wizard",
+     "adventurer"
+    ],
+    [
+     "wizard",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "veteran"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "veteran"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "wizard",
+     "adventurer"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "knight",
+     "adventurer"
+    ]
+   ]
+  ],
+  "featured": {
+   "class": "rogue",
+   "level": "veteran",
+   "name": "Petra, Not So Silent",
+   "line": "He owes me for the slippers, the map, AND the lock!"
+  },
+  "won": "Petra stops in the doorway with one boot on.\n\n\"He told us you'd stolen her,\" she says. \"The chicken. He said you keep her in a cage.\"\n\nHenrietta, who is on top of a heap of gold with a cushion and a small biscuit, looks at her.\n\n\"Right,\" says Petra. \"I'm going to go and have a word with some people.\"",
+  "lost": "They went down the hill singing, and it was the tune Nilbog hums when he does the dusting."
+ },
+ {
+  "title": "The Siege",
+  "every": 25,
+  "gear": "bucket",
+  "card": "There's a battering ram on the lawn. The door isn't locked. Nobody has told them.\n\n\"I've been thinking,\" says Nilbog. \"If I gave him the spoons. ALL the spoons.\"\n\nIt's the most anybody has ever offered for her.\n\n\"Put the kettle on, dear,\" says Henrietta, not quite steadily. \"And then the soup.\"",
+  "say": [
+   [
+    "henrietta",
+    "All of them at once, or near enough. Chains, dear. Long ones."
+   ],
+   [
+    "nilbog",
+    "I was BORN for long ones."
+   ]
+  ],
+  "parties": [
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "veteran"
+    ],
+    [
+     "rogue",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "wizard",
+     "adventurer"
+    ],
+    [
+     "wizard",
+     "adventurer"
+    ],
+    [
+     "wizard",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "veteran"
+    ],
+    [
+     "fighter",
+     "veteran"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "knight",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "wizard",
+     "veteran"
+    ],
+    [
+     "fighter",
+     "veteran"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "veteran"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "wizard",
+     "adventurer"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ],
+    [
+     "knight",
+     "adventurer"
+    ]
+   ]
+  ],
+  "featured": {
+   "class": "knight",
+   "level": "veteran",
+   "name": "Sir Osric, Still Unpaid",
+   "line": "One bird! One bird and I get my BACK PAY!"
+  },
+  "won": "In the morning the lawn is all trousers.\n\nAt the bottom of the hill there's one tent left: a big one, gold, with a patch on it. A light goes on inside. Somebody can be heard telling somebody that if you want a thing done properly.\n\n\"He's coming himself,\" says Henrietta.\n\n\"Good,\" says Nilbog. He's wearing a bucket. He has never looked more serious.",
+  "lost": "They used the ram on the way OUT. It was just to have used it."
+ },
+ {
+  "title": "The Radiant",
+  "every": 15,
+  "gear": "crown",
+  "card": "\"Goblin!\" calls a voice, all honey. \"Let's be reasonable! You have a house full of rubbish and ONE nice thing!\"\n\nNilbog looks round at the hoard: the teapot with no lid, the eleven left boots, the good spoon.\n\nHe looks at Henrietta.\n\n\"He's wrong, you know,\" says Nilbog. \"It was never rubbish.\" And then, quickly, before he can stop himself: \"But he's right about the one.\"",
+  "say": [
+   [
+    "henrietta",
+    "...Well. Now I've something in my eye."
+   ],
+   [
+    "nilbog",
+    "It's feathers. It's always feathers."
+   ],
+   [
+    "henrietta",
+    "He'll send the volunteers first. He always does."
+   ]
+  ],
+  "parties": [
+   [
+    [
+     "volunteer",
+     "rookie"
+    ],
+    [
+     "volunteer",
+     "rookie"
+    ],
+    [
+     "volunteer",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "volunteer",
+     "adventurer"
+    ],
+    [
+     "volunteer",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "veteran"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "volunteer",
+     "adventurer"
+    ],
+    [
+     "volunteer",
+     "adventurer"
+    ],
+    [
+     "volunteer",
+     "adventurer"
+    ],
+    [
+     "volunteer",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "wizard",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "veteran"
+    ],
+    [
+     "knight",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "volunteer",
+     "adventurer"
+    ],
+    [
+     "volunteer",
+     "adventurer"
+    ],
+    [
+     "volunteer",
+     "adventurer"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ],
+    [
+     "knight",
+     "adventurer"
+    ]
+   ]
+  ],
+  "featured": {
+   "class": "king",
+   "level": "rookie",
+   "name": "King Aldric the Radiant",
+   "line": "Nobody EVER does it properly! Stand aside, I'm being RADIANT!"
+  },
+  "won": "",
+  "lost": "He tucks her under his arm like an umbrella, and he's gone.\n\nNilbog sits down on the hoard. There's a warm place where she was.\n\nThen he picks up the pan."
+ }
+]

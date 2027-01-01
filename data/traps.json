@@ -1,5 +1,88 @@
 {
-  "spikes": {"name": "Fork drawer", "cost": 20, "damage": 13, "morale": 4, "reset": 4.0, "tip": "Hurts. Hurts more if they're stuck.", "proud": "Cutlery! Finally useful!"},
-  "glue": {"name": "Old porridge", "cost": 15, "damage": 0, "morale": 3, "slow": 0.3, "slow_seconds": 3.5, "reset": 6.0, "tip": "Slows them. Sets up everything else.", "proud": "Tuesday's porridge. TUESDAY'S."},
-  "feathers": {"name": "Pillow on a string", "cost": 15, "damage": 1, "morale": 9, "stuck_morale": 24, "reset": 6.0, "tip": "Embarrassing. Dreadful on top of porridge.", "proud": "He's a CHICKEN now! No offence, Henrietta."}
+ "spikes": {
+  "name": "Fork drawer",
+  "night": 1,
+  "cost": 20,
+  "damage": 13,
+  "morale": 4,
+  "reset": 4.0,
+  "tip": "Hurts. Hurts more if they're stuck.",
+  "proud": [
+   "Cutlery! Finally useful!",
+   "Forks. Not even the good forks."
+  ]
+ },
+ "glue": {
+  "name": "Old porridge",
+  "night": 1,
+  "cost": 15,
+  "damage": 0,
+  "morale": 3,
+  "slow": 0.3,
+  "slow_seconds": 3.5,
+  "reset": 6.0,
+  "tip": "Slows them. Sets up everything else.",
+  "proud": [
+   "Tuesday's porridge. TUESDAY'S.",
+   "Breakfast is the most important trap of the day."
+  ]
+ },
+ "feathers": {
+  "name": "Pillow on a string",
+  "night": 1,
+  "cost": 15,
+  "damage": 1,
+  "morale": 9,
+  "stuck_morale": 24,
+  "reset": 6.0,
+  "tip": "Embarrassing. Dreadful on top of porridge.",
+  "proud": [
+   "He's a CHICKEN now! No offence, Henrietta.",
+   "I sleep on nothing now. WORTH it."
+  ]
+ },
+ "marbles": {
+  "name": "Bag of marbles",
+  "night": 2,
+  "cost": 20,
+  "damage": 5,
+  "morale": 6,
+  "shove": 3,
+  "stun": 0.7,
+  "reset": 7.0,
+  "tip": "Sends them back down the hall, over whatever you put there.",
+  "proud": [
+   "I have LOST my marbles! Look at them go!",
+   "Back you go! Meet the forks again!"
+  ]
+ },
+ "goose": {
+  "name": "Angry goose",
+  "night": 3,
+  "cost": 30,
+  "damage": 7,
+  "morale": 16,
+  "area": 1.7,
+  "reset": 8.0,
+  "tip": "Everyone near it regrets it.",
+  "proud": [
+   "I don't own the goose. The goose AGREED.",
+   "HONK, as they say."
+  ]
+ },
+ "cauldron": {
+  "name": "Sunday soup",
+  "night": 5,
+  "cost": 40,
+  "damage": 24,
+  "morale": 8,
+  "area": 1.2,
+  "shove": 2,
+  "reset": 9.0,
+  "tip": "A cauldron on a rope. Nothing hits harder.",
+  "proud": [
+   "Soup's ON! It's on HIM!",
+   "That soup has been waiting since Sunday."
+  ]
+ }
 }
