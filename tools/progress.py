@@ -28,7 +28,10 @@ SCENES = [
     ("title", 1, 0, 0, "The title"),
     ("n5", 5, 40, 0, "Night 5, played by the bot"),
     ("gas", 4, 1, 0, "Traps"),
-    ("traps", 9, 1, 0, "The newest traps, going off"),
+    ("combine", 8, 1, 0, "Two traps on one square"),
+    ("sack", 5, 1, 0, "Nilbog hides in the sack, a cousin guards the hall"),
+    ("stats", 5, 1, 0, "What he is made of"),
+    ("helpers", 5, 1, 0, "Helpers, paid in golden eggs"),
     ("rooms", 9, 3, 11, "The rooms Nilbog dug"),
     ("king", 9, 1, 0, "The king"),
 ]

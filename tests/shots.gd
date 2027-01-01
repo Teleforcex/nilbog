@@ -27,6 +27,17 @@ func _run() -> void:
 		main.start_night()
 	if a[1] == "dig":
 		main._dig()
+	elif a[1] in ["stats", "helpers", "level"]:
+		main.run.xp = 2600.0
+		main.run.eggs = 9
+		main.run.stats = {"beef": 5, "hide": 4}
+		main._dress()
+		if a[1] == "stats":
+			main.open_stats(main.title)
+		elif a[1] == "helpers":
+			main.open_market(main.title)
+		else:
+			main.level_up()
 	elif a[1] not in ["title", "card"]:
 		main.murphy = Murphy.new()
 		main.murphy.game = main
@@ -65,6 +76,52 @@ func _run() -> void:
 			main._spring(main._add_trap("shrooms", Vector2i(3, 4)), who)
 			for i in 22:
 				await process_frame
+		if a[1] in ["sack", "cousins"]:
+			main.run.hired = {"cousin": 2}
+			main.murphy.queue_free()
+			main.murphy = null
+			main.nilbog.steer = Vector2.ZERO
+			main._clear()
+			main.phase = "raid"
+			main.nilbog.active = true
+			main._parties = [[["fighter", "rookie"]]]
+			main._party_wait = 999.0
+			var spot: Vector3 = main.cousins[0].post
+			main.nilbog.position = spot + Vector3(-1.5, 0, 1.2)
+			main.nilbog.health = main.nilbog.full * 0.7
+			if a[1] == "sack":
+				main.nilbog.health = main.nilbog.full
+				main.nilbog.wish = Vector3.ZERO
+				main.hide_him()
+			for k in 3:
+				var who: Hero = main.enter(["fighter", "rogue", "wizard"][k], "adventurer")
+				who.position = spot + Vector3(0.9 + k * 0.5, 0, -0.6 - k * 1.1)
+				who.stun(3.0)
+			for i in 10:
+				await process_frame
+		if a[1] in ["near", "far"]:
+			main.settings.zoom = main.NEAR if a[1] == "near" else main.FAR
+			for i in 25:
+				await process_frame
+		if a[1] == "combine":
+			main.murphy.queue_free()
+			main.murphy = null
+			main.nilbog.steer = Vector2.ZERO
+			main.run.traps = []
+			main._clear()
+			main.phase = "prep"
+			main.scrap = 400
+			main.nilbog.position = Vector3(3, 0, 2)
+			var k := 0
+			for pair in [["floor", "spikes"], ["glue", "shrooms"], ["chest", "goose"], ["glue", "feathers"]]:
+				var t: Trap = main._add_trap(pair[0], Vector2i(1 + k, 3))
+				main._join(t, pair[1])
+				k += 1
+			main._add_trap("chili", Vector2i(8, 3))
+			main.choose("shrooms")
+			for i in 15:
+				await process_frame
+			main.trap_menu(main.traps[Vector2i(8, 3)])
 		if a[1] == "traps":   # the five newest: waiting, and going off
 			main.murphy.set_physics_process(false)
 			main.murphy.set_process(false)

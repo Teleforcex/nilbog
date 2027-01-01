@@ -33,6 +33,9 @@ var rage := 0.0            # so long he swings twice as fast
 var throws := 1.0          # how fast he throws
 var _want_rock := 0.0
 var _rock_wait := 0.0
+var lurking := false       # in the sack: heroes take him for loot
+var _sack: Node3D
+var _life: Node3D
 var wish := Vector3.ZERO   # where he is being sent
 
 func setup(t: Dictionary) -> void:
@@ -46,14 +49,32 @@ func setup(t: Dictionary) -> void:
 	add_child(col)
 	add_child(doll)
 	doll.build({"figure": "goblin", "height": 1.02, "tool": "pan"})
+	_sack = Shapes.prop("sack")
+	_sack.scale = Vector3.ONE * 2.0
+	_sack.hide()
+	add_child(_sack)
+	_life = Shapes.part({"shape": "box", "size": [0.9, 0.08, 0.02], "at": [0, 1.75, 0], "color": "50c040", "glow": 0.6})
+	_life.rotation.y = PI / 4
+	_life.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_life)
 
 func up() -> bool:
 	return _out <= 0.0
+
+## Can a hero see him?
+func seen() -> bool:
+	return up() and not lurking
+
+func lurk(on: bool) -> void:
+	lurking = on
+	_sack.visible = on
+	doll.visible = not on
 
 func hurt(amount: float) -> void:
 	if not up() or _dash > 0.0:
 		return
 	health -= amount
+	lurk(false)
 	if health <= 0.0:
 		_out = tuning.knocked_out_seconds
 		doll.die()
@@ -120,6 +141,7 @@ func _physics_process(delta: float) -> void:
 	_dash -= delta
 	_dash_wait -= delta
 	if not up():
+		_life.hide()
 		_out -= delta
 		doll.moving = false
 		if up():
@@ -133,6 +155,15 @@ func _physics_process(delta: float) -> void:
 	if steer != null and active:
 		way = Vector3(steer.x, 0, steer.y)
 	wish = way
+	_life.visible = health < full - 0.5 and not lurking
+	_life.scale.x = 0.9 * clampf(health / full, 0.02, 1.0)
+	if lurking:
+		_sack.rotation.z = sin(Time.get_ticks_msec() * 0.02) * 0.02   # he giggles
+		if way.length() > 0.1 or not active:
+			lurk(false)
+		else:
+			_want = 0.0
+			_want_rock = 0.0
 	_fight(delta)
 	if way.length() > 0.1 and _blow < 0:
 		facing = way.normalized()

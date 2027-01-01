@@ -52,6 +52,18 @@
   "rock_haste": "faster throws",
   "hex": "stronger hexes",
   "trap_damage": "trap damage",
-  "night_scrap": "scrap a night"
- }
+  "night_scrap": "scrap a night",
+  "cousins": "cousin",
+  "ants": "ant",
+  "reset": "faster traps"
+ },
+ "ambush": [
+  "SURPRISE! It's ME!",
+  "I'm the trap! It was ME all along!",
+  "Best trap in the house. HANDMADE."
+ ],
+ "market": [
+  "\"Some people at the door would like to work for you, dear,\" says Henrietta. \"I'll see to the money. Don't ask with what.\"",
+  "GOLD eggs. She's been paying people in GOLD EGGS. She says she mentioned it."
+ ]
 }

@@ -196,5 +196,49 @@
     "The king"
    ]
   ]
+ },
+ {
+  "when": "2027-01-01 11:56",
+  "version": "0.6.0",
+  "title": "Hit points, eggs and recipes",
+  "text": "Nilbog has hit points and stats, hides in a sack as the toughest trap, and pays helpers in golden eggs. Two traps on one square make a recipe. The camera zooms.",
+  "pictures": [
+   [
+    "2027-01-01/0.6.0-1156-title.jpg",
+    "The title"
+   ],
+   [
+    "2027-01-01/0.6.0-1156-n5.jpg",
+    "Night 5, played by the bot"
+   ],
+   [
+    "2027-01-01/0.6.0-1156-gas.jpg",
+    "Traps"
+   ],
+   [
+    "2027-01-01/0.6.0-1156-combine.jpg",
+    "Two traps on one square"
+   ],
+   [
+    "2027-01-01/0.6.0-1156-sack.jpg",
+    "Nilbog hides in the sack, a cousin guards the hall"
+   ],
+   [
+    "2027-01-01/0.6.0-1156-stats.jpg",
+    "What he is made of"
+   ],
+   [
+    "2027-01-01/0.6.0-1156-helpers.jpg",
+    "Helpers, paid in golden eggs"
+   ],
+   [
+    "2027-01-01/0.6.0-1156-rooms.jpg",
+    "The rooms Nilbog dug"
+   ],
+   [
+    "2027-01-01/0.6.0-1156-king.jpg",
+    "The king"
+   ]
+  ]
  }
 ]

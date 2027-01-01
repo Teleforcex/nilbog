@@ -21,6 +21,8 @@ var _serif := FontVariation.new()   # old letters for titles; the other font has
 var _boss := ProgressBar.new()
 var _boss_name := Label.new()
 var _centre := CenterContainer.new()
+var _life := ProgressBar.new()
+var _life_text := Label.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -70,6 +72,24 @@ func _ready() -> void:
 	_boss.add_theme_stylebox_override("background", _style("180808", "8a6430", 1, 2))
 	_boss.add_theme_stylebox_override("fill", _style("a01414", "d04a28", 1, 1))
 	boss("", 0.0)
+	add_child(_life)
+	_life.show_percentage = false
+	_life.step = 0.0
+	_life.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_life.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_life.offset_left = 20
+	_life.offset_right = 290
+	_life.offset_top = -156
+	_life.offset_bottom = -128
+	_life.add_theme_stylebox_override("background", _style("180808", "8a6430", 1, 2))
+	_life.add_theme_stylebox_override("fill", _style("b01818", "e05038", 1, 1))
+	_life.add_child(_life_text)
+	_life_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_life_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_life_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_life_text.add_theme_font_size_override("font_size", 18)
+	_life_text.add_theme_constant_override("outline_size", 6)
+	_life_text.add_theme_color_override("font_outline_color", Color.BLACK)
 	_shade.color = Color(0.03, 0.02, 0.03, 0.8)
 	add_child(_shade)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -131,6 +151,12 @@ func boss(who: String, part: float) -> void:
 	speech.offset_top = 108 if who != "" else 56
 	_boss_name.text = who
 	_boss.value = part
+
+func life(now: float, full: float, on: bool) -> void:
+	_life.visible = on
+	_life.max_value = full
+	_life.value = now
+	_life_text.text = "Nilbog  %d / %d" % [ceili(now), roundi(full)] if now > 0.0 else "Nilbog is having a lie-down"
 
 func _picture(name: String, edge: int, pad: int, tint := Color.WHITE) -> StyleBoxTexture:
 	var s := StyleBoxTexture.new()

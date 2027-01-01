@@ -1,0 +1,6 @@
+{
+ "beef": {"name": "Beef", "text": "The pan hits harder and pushes further", "gives": {"pan_damage": 1.2, "pan_morale": 0.8, "pan_push": 1.0, "ambush": 1.0}},
+ "nimble": {"name": "Nimble", "text": "Rocks hit harder and fly faster, feet too", "gives": {"rock_damage": 1.2, "rock_haste": 0.5, "walk": 1.0}},
+ "nasty": {"name": "Nasty", "text": "Traps and hexes hurt more", "gives": {"trap_damage": 0.7, "hex": 1.2, "ambush": 0.8}},
+ "hide": {"name": "Thick hide", "text": "More hit points, and they come back sooner", "gives": {"health": 90, "mend": 2.5}}
+}

@@ -59,6 +59,8 @@ func _physics_process(delta: float) -> void:
 				game.start_raid()
 		"raid":
 			_wait = 0.5
+			if _bag_it():
+				game.hide_him()
 			var foe: Hero = game.nearest(game.tuning.cloud_reach)
 			if foe:
 				game.powers.cloud(foe.position)
@@ -83,6 +85,8 @@ func _physics_process(delta: float) -> void:
 			_wait = 1.0
 			if game.powers.open() > 0:
 				game.grow(path if game.powers.points(path) < 8 else _second)
+			elif _shop():
+				_wait = 0.3
 			else:
 				game._after.call()
 		"end":
@@ -102,6 +106,23 @@ func _build() -> bool:
 	var next: Array = _plan.pop_front()
 	return game.place(next[0], next[1])
 
+## Somebody is on his way, but not here yet.
+func _bag_it() -> bool:
+	var near := 99.0
+	for h: Hero in game.heroes:
+		if h.is_up() and not h.carrying():
+			near = minf(near, h.position.distance_to(game.nilbog.position))
+	return near > 2.2 and near < 6.0 and game._ambush_wait <= 0.0 and not game.nilbog.lurking
+
+func _shop() -> bool:
+	if game.stat_left() > 0:
+		game.share_stats()
+		return true
+	for id in ["cousin", "smith", "cook", "ant", "breakfast", "grease"]:
+		if game.hire(id):
+			return true
+	return int(game.run.scrap) > 320 and game.swap_scrap()
+
 func _improve() -> bool:
 	for t: Trap in game.traps.values():
 		if t.state != "set":
@@ -112,11 +133,19 @@ func _improve() -> bool:
 		for id in (["quick", "chaining"] if t.kind in ["glue", "marbles"] else ["brutal", "quick"]):
 			if game.improve(t, id):
 				return true
+	for t: Trap in game.traps.values():   # then she cooks: known pairs only
+		if t.twin == null and game.scrap > 90:
+			for id: String in game.recipes:
+				var two := id.split("+")
+				if t.kind in two and game.combine(t, two[1] if t.kind == two[0] else two[0]):
+					return true
 	return false
 
 func _walk() -> void:
 	var me: Nilbog = game.nilbog
 	me.steer = Vector2.ZERO
+	if me.lurking:
+		return
 	var goal: Vector3 = game.house.loot_at + Vector3(-1, 0, -3)
 	var foe: Hero = null
 	for h: Hero in game.heroes:

@@ -13,6 +13,9 @@ var haste := 1.0          # rooms, skills and Sprouts make this bigger
 var fuse := -1.0          # a chest bites when this runs out
 signal bitten
 const HIDES := ["feathers", "cauldron", "floor", "chili"]   # gone until they are set again
+var twin: Trap            # the second trap on the same square; it goes off together with this one
+var boost := 1.0          # a good recipe hurts more
+var _sub := false
 var _touch := 0.0
 var _swing := 9.0         # seconds since the log came down
 var _lid := 0.0
@@ -40,18 +43,47 @@ func setup(k: String, d: Dictionary, at: Vector2i) -> void:
 func _part(shape: String, size: Array, at: Array, color: String, parent: Node3D = _moves, tilt := 0.0) -> void:
 	parent.add_child(Shapes.part({"shape": shape, "size": size, "at": at, "color": color, "tilt": tilt}))
 
+## Two in one. The other keeps nothing of its own: state, waiting and improvements are this one's.
+func join(k: String, d: Dictionary, more := 1.0) -> void:
+	twin = Trap.new()
+	twin._sub = true
+	add_child(twin)
+	twin.setup(k, d, cell)
+	boost = more
+	for it: Array in [[self, -0.16], [twin, 0.18]]:
+		if it[0].kind in ["feathers", "cauldron", "log"]:
+			continue
+		it[0]._shift(Vector3(it[1], 0, -it[1]))
+
+func _shift(by: Vector3) -> void:
+	var box := Node3D.new()
+	box.position = by
+	box.scale = Vector3.ONE * 0.72
+	add_child(box)
+	_still.reparent(box, false)
+	_moves.reparent(box, false)
+
+func kinds() -> Array:
+	return [kind] if twin == null else [kind, twin.kind]
+
+func parts() -> Array:
+	return [data] if twin == null else [data, twin.data]
+
 func add_up(id: String) -> void:
 	ups.append(id)
 	var color: String = {"quick": "58c0f0", "brutal": "f05040", "hidden": "8868c0", "chaining": "f0c040"}[id]
 	_part("sphere", [0.15, 0.15, 0.15], [-0.4 + 0.2 * (ups.size() - 1), 0.1, 0.42], color, _marks)
 
 func ready_to_go() -> bool:
-	return state == "set" and wait <= 0.0 and visible   # not while it is being carried
+	return state == "set" and wait <= 0.0 and (visible or _sub)   # not while it is being carried
 
 func sprung() -> void:
-	wait = data.reset
 	_swing = 0.0
-	fuse = data.get("fuse", -1.0)
+	for d: Dictionary in parts():
+		wait = maxf(wait, d.reset)
+		fuse = maxf(fuse, d.get("fuse", -1.0))
+	if twin:
+		twin.sprung()
 
 func spoil(how: String) -> void:
 	state = how
@@ -62,18 +94,21 @@ func mend() -> void:
 	wait = 0.0
 
 func worth() -> int:
-	return int(data.cost) + 20 * ups.size()
+	return parts().reduce(func(n: int, d: Dictionary) -> int: return n + int(d.cost), 0) + 20 * ups.size()
 
 func _physics_process(delta: float) -> void:
+	if twin:
+		twin.state = state
+		twin.wait = wait
 	if fuse > 0.0:
 		fuse -= delta
-		if fuse <= 0.0:
+		if fuse <= 0.0 and not _sub:
 			bitten.emit()
 	wait -= delta * haste * (2.0 if "quick" in ups else 1.0)
-	if state == "disarmed" and "quick" in ups:
+	if state == "disarmed" and "quick" in ups and not _sub:
 		touch(delta * 0.12)
 	_moves.visible = state != "broken"
-	_flag.visible = state != "set"
+	_flag.visible = state != "set" and not _sub
 	_flag.rotation.y += delta * 2.0
 	match kind:
 		"log":   # waits under the roof, comes down, swings out

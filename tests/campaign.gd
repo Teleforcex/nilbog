@@ -27,6 +27,10 @@ func _run() -> void:
 		for i in points:
 			main.run.xp += Powers.need(i)
 		main.run.paths[main.murphy.path] = mini(points, 8)
+		main.share_stats()
+		main.run.eggs = 4 * (from - 1)
+		while main.murphy._shop():
+			pass
 		var dug: Array = main.rooms.keys()
 		dug.shuffle()
 		for i in from - 1:

@@ -277,10 +277,10 @@ func _physics_process(delta: float) -> void:
 		elif _aim > 0.0:
 			doll.moving = false
 			_aim -= delta
-			if _aim <= 0.0 and nilbog.up() and position.distance_to(nilbog.position) < 1.5:
+			if _aim <= 0.0 and nilbog.seen() and position.distance_to(nilbog.position) < 1.5:
 				hit_nilbog.emit(data.hit * sqrt(level.power))
 			return
-		if nilbog and nilbog.up() and _fear <= 0.0:
+		if nilbog and nilbog.seen() and _fear <= 0.0:
 			var away := position.distance_to(nilbog.position)
 			if data.has("cast") and away < data.reach and _cast_wait <= 0.0 and house.sees(position, nilbog.position):
 				_cast_wait = data.cast

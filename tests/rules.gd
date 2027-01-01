@@ -184,7 +184,7 @@ func _run() -> void:
 	main.run.rooms = {"kitchen": 2}
 	main.run.gear = {"head": "helmet"}
 	main._dress()
-	check(main.nilbog.full == 30 + 12 + 20 + 5, "health adds up, %s" % main.nilbog.full)
+	check(main.nilbog.full == 40 + 12 + 20 + 5, "health adds up, %s" % main.nilbog.full)
 	quiet(0)
 	main.place("glue", spot)
 	main.improve(main.traps[spot], "brutal")
@@ -531,6 +531,175 @@ func _run() -> void:
 	await ticks(2)
 	check(main.powers._clouds.size() == 1 and main.powers._clouds[0].fire and l[0].health < felt - 25.0, "fire and poison: BOOM")
 	check(main.unlocked().size() <= 12 and range(main.unlocked().size()).all(func(i: int) -> bool: return InputMap.has_action("trap%d" % (i + 1))), "a key for every trap")
+	# Closer and further away
+	quiet(7)
+	var turn_wheel := func(button: int) -> void:
+		var e := InputEventMouseButton.new()
+		e.button_index = button
+		e.pressed = true
+		main._unhandled_input(e)
+	var in_hand: String = main.chosen
+	turn_wheel.call(MOUSE_BUTTON_WHEEL_UP)
+	check(main.settings.zoom < 1.0 and main.chosen == in_hand, "the wheel zooms in and leaves the trap in his hand alone")
+	for i in 40:
+		turn_wheel.call(MOUSE_BUTTON_WHEEL_UP)
+	check(is_equal_approx(main.settings.zoom, main.NEAR), "not into his nose")
+	for i in 40:
+		turn_wheel.call(MOUSE_BUTTON_WHEEL_DOWN)
+	check(is_equal_approx(main.settings.zoom, main.FAR), "nor off the hill")
+	main._save()
+	main.settings.zoom = 1.0
+	main._load()
+	check(is_equal_approx(main.settings.zoom, main.FAR), "zoom is remembered")
+	main.settings.zoom = 1.0
+	# Two traps on one square
+	quiet(7)
+	main.run.recipes = []
+	main.nilbog.position = Vector3(19, 0, 1)
+	main.scrap = 500
+	var pit: Trap = main._add_trap("floor", Vector2i(3, 4))
+	check(not main.combine(pit, "floor"), "not with itself")
+
+	main.choose("")
+	main.choose("spikes")
+	main.trap_menu(pit)
+	check(main.ui.menu_open() and "Combine with fork drawer" in main.ui._menu.get_child(0).get_child(1).text and "NEW" in main.ui._menu.get_child(0).get_child(1).text, "the menu offers it")
+	main._close_menu()
+	var gained: float = main.run.xp
+	check(main.combine(pit, "spikes") and main.scrap == 480 and main.name_of(pit) == "Pit of forks", "a pit of forks")
+	check(main.run.recipes == ["spikes+floor"] and main.run.xp > gained, "a recipe learned")
+	check(not main.combine(pit, "glue") and pit.worth() == 45, "two is enough, and nothing is lost")
+	h = main.enter("fighter", "veteran")
+	h.position = Vector3(3, 0, 4)
+	h.stun(0.1)
+	main._spring(pit, h)
+	check(h.health_full - h.health > 30.0 and h._stun > 2.0, "he falls in the forks, %.1f" % (h.health_full - h.health))
+	check(pit.wait >= 8.0, "the slower one sets the pace")
+	var stew: Trap = main._add_trap("chili", Vector2i(6, 3))
+	main.combine(stew, "shrooms")
+	h = main.enter("fighter", "veteran")
+	h.position = Vector3(6, 0, 3)
+	h.stun(9.0)
+	main._spring(stew, h)
+	felt = h.health
+	await ticks(2)
+	check(h.health < felt - 20.0, "the Forbidden Stew goes off by itself")
+	var box: Trap = main._add_trap("chest", Vector2i(3, 2))
+	main.combine(box, "goose")
+	h = main.enter("fighter", "veteran")
+	h.position = Vector3(3, 0, 2)
+	main._spring(box, h)
+	await ticks(30)
+	check(h.health == h.health_full, "first he looks into the chest")
+	await ticks(80)
+	check(h.health < h.health_full - 20.0, "then the goose")
+	var plain_two: Trap = main._add_trap("feathers", Vector2i(2, 3))
+	check(main.combine(plain_two, "spikes") and main.name_of(plain_two) == "Pillow on a string and fork drawer" and plain_two.boost == 1.0, "any two go together")
+	# moving one on top of another
+	var one: Trap = main._add_trap("glue", Vector2i(4, 1))
+	var other: Trap = main._add_trap("feathers", Vector2i(3, 1))
+	var scrap_then: int = main.scrap
+	main.pick_up(other)
+	check(not main._put_down(Vector2i(4, 1)) and main.ui.menu_open() and one.twin == null, "a trap put on top of another asks first")
+	check(main.merge(one) and main.name_of(one) == "Tar and feathers" and main.scrap == scrap_then and not main.traps.has(Vector2i(3, 1)), "and then they are one")
+	main._close_menu()
+	check(main.why_not(one, "goose") != "" and main.why_not(main.traps[Vector2i(3, 4)], "floor") != "", "it says why not")
+	main._keep()
+	main._save()
+	main.run = main.new_run()
+	main._load()
+	main._clear()
+	check(main.traps[Vector2i(4, 1)].twin != null and main.name_of(main.traps[Vector2i(4, 1)]) == "Tar and feathers" and main.run.recipes.size() == 4, "saved together")
+	for id: String in main.recipes:
+		var two := id.split("+")
+		check(main.recipe_id(two[1], two[0]) == id and main.traps_data.has(two[0]) and main.traps_data.has(two[1]), "recipe %s can be made" % id)
+	# What he is made of
+	quiet(0)
+	check(main.stat_left() == 0 and not main.raise_stat("beef"), "no points at level 1")
+	for i in 20:
+		main.run.xp += Powers.need(i)
+	check(main.stat_left() == 40, "two points with every level")
+	var plain: float = main.nilbog.full
+	var steps := []
+	for i in 30:
+		var full_was: float = main.nilbog.full
+		main.raise_stat("hide")
+		steps.append(main.nilbog.full - full_was)
+	check(steps[0] > 3.0 and steps[29] > 0.0 and steps[29] < steps[0] / 3.0, "every point of hide helps, a little less each time")
+	check(main.nilbog.full > plain + 45.0, "and it is a lot together, %d to %d" % [plain, main.nilbog.full])
+	main.share_stats()
+	check(main.stat_left() == 0 and main.more("pan_damage") > 0.2, "the rest is shared out")
+	check(not main.raise_stat("luck") and not main.raise_stat("beef"), "no more than there are")
+	var kept: Dictionary = main.run.stats.duplicate()
+	main._save()
+	main.run = main.new_run()
+	main._load()
+	check(main.run.stats.keys().all(func(k: String) -> bool: return int(main.run.stats[k]) == int(kept[k])) and main.run.stats.size() == kept.size(), "stats are saved")
+	# Golden eggs
+	quiet(0)
+	check(not main.hire("ant"), "nothing without eggs")
+	main.beaten_count = int(main.tuning.egg_every) - 1
+	h = main.enter("fighter", "rookie")
+	h.hurt(999, 999)
+	check(main.eggs == 1, "Henrietta lays one for every %d heroes" % main.tuning.egg_every)
+	main.run.eggs = 30
+	check(main.hire("cousin") and main.hire("cousin") and main.hire("cousin") and not main.hire("cousin"), "three cousins and no more")
+	check(int(main.run.eggs) == 18, "paid for")
+	check(main.hire("breakfast") and not main.hire("breakfast"), "one breakfast")
+	main.run.scrap = 130
+	check(main.swap_scrap() and int(main.run.scrap) == 10 and not main.swap_scrap(), "scrap for an egg")
+	plain = main.nilbog.full
+	main.start_night()
+	main.start_prep()
+	main.start_raid()
+	main._parties = [[["fighter", "rookie"]]]
+	main._party_wait = 9999.0
+	main._file.clear()
+	check(main.cousins.size() == 3 and main.cousins[0].doll.worn().has("boxers"), "three cousins stand in the hall, decently")
+	main.nilbog.position = Vector3(19, 0, 1)
+	var guard: Cousin = main.cousins[0]
+	h = main.enter("fighter", "rookie")
+	h.position = guard.post + Vector3(0.4, 0, 0)
+	h.stun(30.0)
+	await ticks(150)
+	check(h.health < h.health_full and guard.health < float(main.tuning.cousin_health), "a cousin hits, and gets hit")
+	h.health = 9999.0
+	h.morale = 9999.0
+	await ticks(900)
+	check(main.cousins.any(func(c: Cousin) -> bool: return not c.up()), "too much for him: he lies down")
+	main._finish(true)
+	check(main.run.tonight.is_empty() and main.nilbog.full < plain, "breakfast is for one night")
+	check(int(main.run.hired.cousin) == 3, "cousins stay")
+	# The best trap in the house
+	quiet(0)
+	main.nilbog.position = Vector3(3, 0, 4)
+	check(main.hide_him() and main.nilbog.lurking and not main.nilbog.seen(), "into the sack")
+	h = main.enter("fighter", "veteran")
+	h.position = Vector3(5.2, 0, 4)
+	h.stun(0.5)
+	second = main.enter("fighter", "veteran")
+	second.position = Vector3(9, 0, 4)
+	second.stun(30.0)
+	await ticks(20)
+	check(main.nilbog.lurking and h.health == h.health_full, "he waits, and does not fight meanwhile")
+	h.position = Vector3(4.2, 0, 4)
+	await ticks(3)
+	check(not main.nilbog.lurking and h.health < h.health_full - 20.0 and second.health == second.health_full, "SURPRISE")
+	check(not main.hide_him(), "not again at once")
+	main._ambush_wait = 0.0
+	main.nilbog.steer = Vector2.ZERO
+	h.stun(30.0)
+	h.position = Vector3(9, 0, 1)
+	check(main.hide_him(), "but later")
+	main.nilbog.steer = Vector2.RIGHT
+	await ticks(3)
+	check(not main.nilbog.lurking and main.nilbog.doll.visible, "walking gets him out")
+	main.nilbog.steer = null
+	main._ambush_wait = 0.0
+	await ticks(2)
+	main.hide_him()
+	main.nilbog.hurt(5.0)
+	check(not main.nilbog.lurking, "and so does a fireball")
 	# What heroes drop
 	main.run.wardrobe = []
 	main.run.gear = {}

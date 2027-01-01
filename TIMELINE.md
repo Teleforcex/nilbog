@@ -3,6 +3,29 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## Hit points, eggs and recipes
+*2027-01-01 11:56, 0.6.0*
+
+Nilbog has hit points and stats, hides in a sack as the toughest trap, and pays helpers in golden eggs. Two traps on one square make a recipe. The camera zooms.
+
+![The title](media/2027-01-01/0.6.0-1156-title.jpg)
+
+![Night 5, played by the bot](media/2027-01-01/0.6.0-1156-n5.jpg)
+
+![Traps](media/2027-01-01/0.6.0-1156-gas.jpg)
+
+![Two traps on one square](media/2027-01-01/0.6.0-1156-combine.jpg)
+
+![Nilbog hides in the sack, a cousin guards the hall](media/2027-01-01/0.6.0-1156-sack.jpg)
+
+![What he is made of](media/2027-01-01/0.6.0-1156-stats.jpg)
+
+![Helpers, paid in golden eggs](media/2027-01-01/0.6.0-1156-helpers.jpg)
+
+![The rooms Nilbog dug](media/2027-01-01/0.6.0-1156-rooms.jpg)
+
+![The king](media/2027-01-01/0.6.0-1156-king.jpg)
+
 ## Twelve traps
 *2027-01-01 11:46, 0.5.1*
 

@@ -95,3 +95,7 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
   (7, everybody stops to look, then it bites), swinging log (8, clears a row). Fire sets off every poison cloud it touches, his own
   stink cloud too. Twelve traps: keys 1 to 0, - and =, G for a Sprout, or the mouse wheel.
 - merlin: nothing personal and nothing about other projects in this repo; Murphy is this game's playtest bot and described as such.
+- merlin: hit points, stats, Nilbog as the toughest trap, golden eggs to pay for boosts and workers. A bar with his hit points; Beef,
+  Nimble, Nasty and Thick hide; the sack (X); Henrietta's Helpers, with cousins who fight in the hall.
+- merlin: traps on top of one another open a combine menu. Any two go together, ten pairs are recipes with a name.
+- merlin: zoom. Mouse wheel, Page Up and Down, or Z; it is remembered. The wheel no longer picks traps: keys or Tab do.

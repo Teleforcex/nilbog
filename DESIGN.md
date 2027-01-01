@@ -62,6 +62,29 @@ night's end, changed in the wardrobe. Levels give points for three paths, Pan, R
 
 Together about 36 minutes of preparing and raiding, without cards and menus. The bot is quick and never hesitates.
 
+## Hit points and stats
+Nilbog has 40 hit points and a bar. At 0 he has a lie-down for four seconds, then goes on. Two points with every level, in four stats;
+each point gives a little less than the one before. They come on top of Pan, Rock and Hex.
+| Stat | Better at |
+|---|---|
+| Beef | pan, push, ambush |
+| Nimble | rocks, walking |
+| Nasty | traps, hexes, ambush |
+| Thick hide | hit points, mending |
+
+## Nilbog himself is the toughest trap
+X: he hides in a sack and heroes take him for loot. Whoever comes close sets him off: 24 harm around him, stunned and thrown back.
+He counts as a link in a chain. Moving gets him out; so does being hit. Again after nine seconds.
+
+## Golden eggs
+One for every night won, one more if the whole hoard is still there, one for every ten heroes beaten, or 120 scrap for one.
+They stay: a cousin with a small pan (4, at most 3), an ant (1), a cook (3), a smith (4).
+For one night: big breakfast (1), goose grease (2), a false rumour (1).
+
+## Two traps on one square
+A trap on top of another opens a menu. Any two different ones go off together; what holds comes first, what throws comes last.
+Ten pairs are recipes: they hurt more, have a name, and give experience the first time (data/recipes.json).
+
 ## Left out so far
 Wood and stone, rats, beetles, spiders, survival mode, the necromancer hat.
 
