@@ -38,7 +38,7 @@
  "revive_reach": 4.5,
  "bolt_speed": 6,
  "king_stage_pause": 2.2,
- "tougher_each_night": 0.15,
+ "tougher_each_night": 0.24,
  "pan_heavy": 2.4,
  "rock_damage": 1.5,
  "rock_morale": 0.6,
@@ -79,5 +79,19 @@
  "ambush_size": 1.9,
  "ambush_reach": 1.5,
  "ambush_every": 9,
- "recipe_xp": 12
+ "recipe_xp": 12,
+ "bones_each": 2,
+ "minion_bones": 6,
+ "minions_most": 4,
+ "minion_health": 20,
+ "minion_reach": 6.0,
+ "minion_damage": 2.6,
+ "minion_morale": 3.0,
+ "hoard_steps": [
+  3,
+  7,
+  12
+ ],
+ "curious": 0.45,
+ "snoop_seconds": 3.0
 }

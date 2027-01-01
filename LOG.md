@@ -99,3 +99,12 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
   Nimble, Nasty and Thick hide; the sack (X); Henrietta's Helpers, with cousins who fight in the hall.
 - merlin: traps on top of one another open a combine menu. Any two go together, ten pairs are recipes with a name.
 - merlin: zoom. Mouse wheel, Page Up and Down, or Z; it is remembered. The wheel no longer picks traps: keys or Tab do.
+- merlin: ranged and wall traps, because space is short. Five of them, with their own side of the bar (R), three new recipes.
+- merlin: review the trap upgrades. Found: the second one cost 40 scrap and gave back 20 when sold; fixed. The rest is a proposal.
+- merlin: the hoard room grows, golden eggs pile up, bones make bone minions.
+- merlin: heroes must not be predictable; open the rooms. They wander, look into rooms, steal from them, and traps can go in there.
+- merlin: rooms say their level: "Kitchen lvl 2".
+- merlin: a knotted, braided, red dwarf's beard with Henrietta's feathers.
+- Ten voice samples made on our own computer with Kokoro (Apache 2.0), for merlin to choose from. Not in the game yet.
+- The rules now run in three parts side by side. That showed a fault: a rogue could hardly ever unhook a wall trap. Fixed.
+- Later nights are tougher: the bot won every night with the whole hoard.

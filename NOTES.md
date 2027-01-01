@@ -1,9 +1,10 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
-0.6.0 on `main`: twelve traps and ten recipes, hit points and stats, the sack, golden eggs and helpers, zoom. merlin playtests the
-Windows build; no person has played it to the end yet.
+0.7.0 on `main`: seventeen traps (five on walls or throwing), open rooms, wandering heroes, bone minions, a growing hoard, the beard.
+merlin playtests the Windows build; no person has played it to the end yet.
 Before each commit of a worked day: `python3 tools/progress.py "Title" "What changed."` (pictures and timeline).
+Waiting for merlin's yes: one plan for resources (coffee), rooms won from each kind of hero, inventory, trap upgrades, bombs, alchemy; and which voices.
 
 ## Next
 1. Difficulty: the bot wins every night with the whole hoard. Wait for what merlin finds.

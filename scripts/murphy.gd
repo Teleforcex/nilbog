@@ -26,10 +26,22 @@ func _new_plan() -> void:
 	_plan.clear()
 	_way = game.house.path(game.house.at(game.house.door_cell), game.house.loot_at)
 	var kinds: Array = PATTERN.filter(func(k: String) -> bool: return k in game.unlocked())
+	for id: String in game.house.looks_at:   # somebody always goes and has a look
+		var gate: int = game.house.ROOMS[id][1]
+		_plan.append(["glue", Vector2i(gate, 0), Vector2i.ZERO])
+		_plan.append(["spikes", Vector2i(gate, -1), Vector2i.ZERO])
+	var far: Array = game.unlocked().filter(func(k: String) -> bool: return game.traps_data[k].has("range"))
 	for start in [8, 20, 31]:
 		for i in kinds.size():
 			if start + i < _way.size() - 3:
-				_plan.append([kinds[i], game.house.cell(_way[start + i])])
+				_plan.append([kinds[i], game.house.cell(_way[start + i]), Vector2i.ZERO])
+			if i % 2 and not far.is_empty() and start + i < _way.size() - 3:
+				var k: String = far[(i / 2 + start) % far.size()]
+				var hook: Array = [Vector2i.ZERO, Vector2i.ZERO] if not game.on_wall(k) else game.house.wall_near(_way[start + i], 2.4)
+				if k == "spoon":
+					hook = [game.house.cell(_way[start + i]) + Vector2i(1, 0), Vector2i.ZERO]
+				if hook:
+					_plan.append([k, hook[0], hook[1]])
 
 func _physics_process(delta: float) -> void:
 	_wait -= delta
@@ -59,6 +71,8 @@ func _physics_process(delta: float) -> void:
 				game.start_raid()
 		"raid":
 			_wait = 0.5
+			if game.can_raise() and game.nearest(6.0):
+				game.raise_bones()
 			if _bag_it():
 				game.hide_him()
 			var foe: Hero = game.nearest(game.tuning.cloud_reach)
@@ -99,12 +113,12 @@ func _build() -> bool:
 		for c in [Vector2i(7, 5), Vector2i(11, 4), Vector2i(15, 5), Vector2i(3, 3)]:
 			if game.is_free(c):
 				return game.place("sprout", c)
-	while not _plan.is_empty() and not game.is_free(_plan[0][1]):
+	while not _plan.is_empty() and not game.fits(_plan[0][0], _plan[0][1], _plan[0][2]):
 		_plan.pop_front()
 	if _plan.is_empty() or not game.can_pay(_plan[0][0]):
 		return false
 	var next: Array = _plan.pop_front()
-	return game.place(next[0], next[1])
+	return game.place(next[0], next[1], next[2])
 
 ## Somebody is on his way, but not here yet.
 func _bag_it() -> bool:

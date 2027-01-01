@@ -64,7 +64,7 @@ func height(x: float, z: float) -> float:
 	return wall * (1.35 + 0.5 * _noise.get_noise_2d(x * 1.3 + 50, z * 1.3) + 0.25 * rough) + 0.02 * rough
 
 func _ground() -> void:
-	var size := _house.grid.region.size
+	var size := _house.hall_size()
 	var nx := int((size.x + 2 * EDGE) / STEP)
 	var nz := int((size.y + 2 * EDGE) / STEP)
 	var points := PackedVector3Array()
@@ -127,7 +127,7 @@ func _props() -> void:
 	_rock = ArrayMesh.new()
 	_rock.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	var rubble := {}
-	var size := _house.grid.region.size
+	var size := _house.hall_size()
 	for z in size.y:
 		for x in size.x:
 			if _solid(x, z) > 0.0:
@@ -208,7 +208,7 @@ func _torch(where: Vector3) -> void:
 	fire.material_override = glow()
 	add_child(fire)
 	var l := OmniLight3D.new()
-	var inward := Vector3(_house.grid.region.size.x / 2.0, 0, _house.grid.region.size.y / 2.0) - where
+	var inward := Vector3(_house.hall_size().x / 2.0, 0, _house.hall_size().y / 2.0) - where
 	inward.y = 0
 	l.position = where + Vector3.UP * 1.15 + inward.normalized() * 0.35
 	l.light_color = Color("ffa562")

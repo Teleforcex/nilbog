@@ -65,5 +65,32 @@
  "market": [
   "\"Some people at the door would like to work for you, dear,\" says Henrietta. \"I'll see to the money. Don't ask with what.\"",
   "GOLD eggs. She's been paying people in GOLD EGGS. She says she mentioned it."
+ ],
+ "bones": [
+  "Up you get! You work for ME now.",
+  "He came for treasure. He's STAYING for treasure.",
+  "Waste not, want not."
+ ],
+ "snoop": {
+  "kitchen": [
+   "Ooh, is that soup?",
+   "Just a biscuit. For strength."
+  ],
+  "farm": [
+   "A mushroom! A GLOWING mushroom!",
+   "Mother said never to pick these."
+  ],
+  "workshop": [
+   "Somebody has been making things. Terrible things.",
+   "Finders keepers."
+  ],
+  "nursery": [
+   "Are those... GOLD?",
+   "Nobody will miss ONE egg."
+  ]
+ },
+ "snooped": [
+  "That is NOT your egg, dear.",
+  "Somebody is in the back rooms, dear. With his hands full."
  ]
 }

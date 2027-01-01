@@ -81,6 +81,27 @@ One for every night won, one more if the whole hoard is still there, one for eve
 They stay: a cousin with a small pan (4, at most 3), an ant (1), a cook (3), a smith (4).
 For one night: big breakfast (1), goose grease (2), a false rumour (1).
 
+## Traps on the walls, and throwers
+R changes the bar between what they step on and what reaches out for them. Wall traps need a wall with floor in front.
+| Trap | Night | What it does |
+|---|---|---|
+| Fork thrower (wall) | 2 | a fork every few seconds at whoever it sees |
+| Porridge pipe (wall) | 4 | slows a small crowd |
+| Glove on a spring (wall) | 5 | punches them back |
+| Big spoon (floor) | 6 | lobs soup over walls, not at its own feet |
+| Wasps (wall) | 7 | follow one hero and keep stinging |
+A rogue who walks past a wall trap may unhook it.
+
+## Where heroes go
+Nobody takes the same way twice: each wanders a little, and nearly half of them look into a dug room first. They eat in the kitchen
+(and heal), pocket a mushroom, scrap or a golden egg elsewhere. Beat the thief and it comes back. Rooms have floor for traps.
+
+## Bones
+Two from every hero struck down for good. B raises a bone minion for six; at most four; they fall apart by morning.
+
+## The hoard
+Nights won, things worn, helpers and eggs make it grow: three times he digs deeper behind it. Every egg lies in a pile.
+
 ## Two traps on one square
 A trap on top of another opens a menu. Any two different ones go off together; what holds comes first, what throws comes last.
 Ten pairs are recipes: they hurt more, have a name, and give experience the first time (data/recipes.json).

@@ -294,6 +294,120 @@ def log():
     return [moves, still]
 
 
+def bones():
+    """A goblin's idea of a skeleton: big skull, a bone for a club. It faces -y; the legs swing at the hip."""
+    body, left, right = Node("moves"), Node("left"), Node("right")
+    tone = lambda q: mix("a89468", "efe4c8", q.z * 1.2)  # noqa: E731
+    body.add(blob(0.3, 0.28, 0.27, 3, 0.05), "hide", tone, place((0, -0.03, 0.83)))
+    body.add(box(0.17, 0.14, 0.09, 0.02, 2, 0.01), "hide", "d8caa4", place((0, -0.1, 0.69)))
+    for s in (-1, 1):
+        body.add(blob(0.085, 0.05, 0.095, 2), "wet", "120804", place((s * 0.068, -0.155, 0.84)))
+        body.add(blob(0.03, 0.02, 0.03, 1), "wet", "50e070", place((s * 0.068, -0.178, 0.84)))
+        for k in range(2):
+            body.add(box(0.022, 0.014, 0.05, 0.003), "hide", "f4ecd4", place((s * (0.02 + k * 0.035), -0.172, 0.7)))
+    body.add(blob(0.035, 0.03, 0.05, 1), "wet", "120804", place((0, -0.165, 0.775)))
+    body.add(tube([(0, 0.02, 0.34), (0, 0.045, 0.45), (0, 0.04, 0.56), (0, 0, 0.7)], [0.032, 0.026, 0.026, 0.024], 7), "hide", tone)
+    for k in range(3):
+        w, z = 0.13 - 0.018 * (2 - k), 0.44 + k * 0.065
+        body.add(tube([(w * math.cos(a), 0.01 + 0.085 * math.sin(a), z - 0.02 * math.cos(a * 2)) for a in [math.tau * i / 14 for i in range(14)]], 0.013, 5, True), "hide", tone)
+    body.add(blob(0.21, 0.13, 0.09, 2, 0.08), "hide", "cbbb92", place((0, 0.02, 0.34)))
+    for s in (-1, 1):
+        body.add(tube([(s * 0.13, 0.01, 0.59), (s * 0.2, -0.02, 0.47), (s * 0.19, -0.16, 0.42)], [0.022, 0.017, 0.015], 6), "hide", tone)
+        body.add(blob(0.055, 0.06, 0.05, 1), "hide", "d8caa4", place((s * 0.19, -0.18, 0.42)))
+    body.add(tube([(0.19, -0.19, 0.34), (0.2, -0.22, 0.52), (0.21, -0.25, 0.72)], [0.02, 0.022, 0.026], 7), "hide", "f0e6cc")
+    for s in (-1, 1):
+        body.add(blob(0.065, 0.055, 0.07, 1), "hide", "f0e6cc", place((0.21 + s * 0.025, -0.255, 0.745)))
+    for s, nd in ((-1, left), (1, right)):
+        nd.add(tube([(s * 0.075, 0.01, 0.33), (s * 0.085, -0.03, 0.18), (s * 0.08, 0.02, 0.03)], [0.024, 0.021, 0.018], 6), "hide", tone)
+        nd.add(box(0.07, 0.15, 0.035, 0.01, 2, 0.006), "hide", "cbbb92", place((s * 0.08, -0.03, 0.02)))
+    return [body, left, right]
+
+
+def board(still, high=1.1):
+    """What a wall trap hangs on: two planks leaning on the earth. The wall is at +y."""
+    for s in (-1, 1):
+        still.add(box(0.14, 0.05, high, 0.01, 4, 0.012, s), "wood", WOOD, place((s * 0.1, 0.06, high / 2), (-3, s * 2, 0)))
+    still.add(box(0.42, 0.06, 0.09, 0.01, 2, 0.01), "wood", DARK, place((0, 0.02, high * 0.8), (0, 4, 0)))
+    still.add(box(0.1, 0.5, 0.1, 0.01, 2, 0.01), "wood", DARK, place((0, 0.28, 0.7)))
+
+
+def thrower():
+    """A crossbow for cutlery. "moves" is the fork on it."""
+    still, moves = Node("still"), Node("moves")
+    board(still)
+    still.add(box(0.09, 0.5, 0.08, 0.012, 3, 0.008), "wood", "7a5030", place((0, -0.2, 0.8)))
+    still.add(tube([(-0.36, -0.16, 0.84), (-0.2, -0.33, 0.84), (0, -0.38, 0.84), (0.2, -0.33, 0.84), (0.36, -0.16, 0.84)], [0.014, 0.024, 0.03, 0.024, 0.014], 7), "iron", "7c6c5c")
+    still.add(tube([(-0.36, -0.16, 0.84), (0, -0.02, 0.86), (0.36, -0.16, 0.84)], 0.007, 4), "cloth", "c0b080")
+    still.add(lathe([(0, 0), (0.07, 0), (0.07, 0.05), (0, 0.05)], 10), "rust", "6e5a48", place((0.07, -0.05, 0.78), (0, 90, 0)))
+    moves.add(box(0.035, 0.36, 0.02, 0.005), "iron", "b8ac98", place((0, -0.2, 0.86)))
+    moves.add(box(0.15, 0.035, 0.02, 0.005), "iron", "b8ac98", place((0, -0.39, 0.86)))
+    for x in (-0.06, -0.02, 0.02, 0.06):
+        moves.add(tube([(x, -0.39, 0.86), (x, -0.56, 0.87)], [0.01, 0.004], 5), "iron", "d0c6b4")
+    return [moves, still]
+
+
+def pipe():
+    """Plumbing. "moves" is what hangs out of it."""
+    still, moves = Node("still"), Node("moves")
+    board(still)
+    still.add(tube([(0, 0.3, 1.0), (0, 0.02, 1.0), (0, -0.16, 0.98), (0, -0.26, 0.9), (0, -0.33, 0.8)], [0.1, 0.1, 0.1, 0.1, 0.1], 14), "rust", "7a5c44")
+    still.add(tube([(0, -0.3, 0.84), (0, -0.345, 0.775)], [0.135, 0.135], 14), "rust", "8a6a4a")
+    still.add(tube([(0, -0.02, 1.0), (0, -0.07, 1.0)], [0.135, 0.135], 14), "rust", "8a6a4a")
+    still.add(lathe([(0, 0), (0.09, 0.01), (0.1, 0.03), (0.02, 0.04), (0.02, 0.09), (0, 0.09)], 8), "iron", "a03020", place((0, -0.1, 1.09)))
+    moves.add(blob(0.2, 0.2, 0.16, 2, 0.1), "wet", "d0c090", place((0, -0.36, 0.74)))
+    moves.add(tube([(0.02, -0.37, 0.72), (0.03, -0.38, 0.5), (0.03, -0.38, 0.42)], [0.05, 0.022, 0.03], 7), "wet", "d0c090")
+    for x, y, r in ((0.03, -0.4, 0.13), (-0.12, -0.3, 0.07)):
+        still.add(p.puddle(r, r * 0.8, lambda t: 0.02 * t, 3, 12, 0.3, x, y), "wet", "c8b888")
+    return [moves, still]
+
+
+def glove():
+    """A boxing glove. "moves" is the glove and its spring, most of it still inside the wall."""
+    still, moves = Node("still"), Node("moves")
+    board(still)
+    still.add(box(0.34, 0.2, 0.34, 0.02, 3, 0.012), "wood", DARK, place((0, 0.02, 0.82)))
+    still.add(box(0.38, 0.03, 0.38, 0.01), "rust", "6e5a48", place((0, -0.09, 0.82)))
+    coil = [(0.09 * math.cos(k * 0.7), 0.95 - k * 0.0112, 0.82 + 0.09 * math.sin(k * 0.7)) for k in range(96)]
+    moves.add(tube(coil, 0.012, 5), "iron", "9a8c78")
+    moves.add(tube([(0, -0.1, 0.82), (0, -0.2, 0.82)], [0.1, 0.11], 12), "cloth", "e0d4b8")
+    moves.add(blob(0.33, 0.32, 0.31, 3), "hide", "b01c18", place((0, -0.34, 0.83)))
+    moves.add(blob(0.13, 0.22, 0.13, 2), "hide", "a01814", place((-0.16, -0.29, 0.87), (0, 0, 20)))
+    return [moves, still]
+
+
+def spoon():
+    """A catapult on the floor. "moves" is the spoon, hinged near the ground."""
+    still, moves = Node("still"), Node("moves")
+    for s in (-1, 1):
+        still.add(box(0.08, 0.84, 0.09, 0.012, 4, 0.01, s), "wood", DARK, place((s * 0.22, 0, 0.06)))
+        still.add(box(0.07, 0.07, 0.5, 0.01, 3, 0.01), "wood", WOOD, place((s * 0.22, -0.1, 0.32), (0, s * -4, 0)))
+    still.add(box(0.54, 0.08, 0.08, 0.01, 2, 0.008), "wood", DARK, place((0, 0.34, 0.07)))
+    still.add(box(0.54, 0.07, 0.07, 0.01, 2, 0.008), "wood", "7a5030", place((0, -0.1, 0.56)))
+    p.rope(still, [(-0.22, -0.1, 0.3), (0, -0.1, 0.3), (0.22, -0.1, 0.3)], 0.045)
+    moves.add(tube([(0, -0.1, 0.3), (0, 0.1, 0.34), (0, 0.3, 0.4)], [0.035, 0.03, 0.028], 7), "wood", "9a7448")
+    moves.add(lathe([(0, 0), (0.1, 0.015), (0.15, 0.06), (0.165, 0.12), (0.15, 0.12), (0.13, 0.07), (0, 0.03)], 14), "wood", "9a7448", place((0, 0.4, 0.38)))
+    moves.add(blob(0.24, 0.24, 0.1, 2), "wet", "7a9a30", place((0, 0.4, 0.47)))
+    return [moves, still]
+
+
+def wasps():
+    """A paper nest on a hook. "moves" is the nest and who lives there."""
+    still, moves = Node("still"), Node("moves")
+    board(still, 1.3)
+    still.add(tube([(0, 0.05, 1.2), (0, -0.2, 1.26), (0, -0.26, 1.2)], [0.02, 0.018, 0.014], 6), "iron", IRON)
+    ring = [(0, 0), (0.07, 0.01), (0.13, 0.06), (0.165, 0.14), (0.175, 0.22), (0.155, 0.32), (0.11, 0.4), (0.05, 0.45), (0, 0.46)]
+    moves.add(lathe(ring, 16, 0.02), "hide", "b09a70", place((0, -0.26, 0.72)))
+    for k, r in enumerate((0.145, 0.18, 0.182, 0.15, 0.1)):
+        moves.add(tube([(r * math.cos(a), -0.26 + r * math.sin(a), 0.8 + k * 0.075) for a in [math.tau * i / 14 for i in range(14)]], 0.012, 5, True), "hide", "8a744c")
+    moves.add(blob(0.07, 0.03, 0.07, 2), "wet", "140a04", place((0.02, -0.435, 0.86)))
+    for k in range(7):
+        a = k * 2.3
+        at = (0.25 * math.cos(a), -0.3 - 0.12 * abs(math.sin(a)), 0.78 + 0.06 * k)
+        moves.add(blob(0.035, 0.065, 0.035, 2), "wet", "e0a818" if k % 2 else "c88c10", place(at, (0, 0, k * 50)))
+        moves.add(box(0.1, 0.02, 0.004, 0.001), "cloth", "d8d4c8", place((at[0], at[1], at[2] + 0.025), (0, 0, k * 50)))
+    return [moves, still]
+
+
 def bed(nd, x, y, wide, deep):
     for s in (-1, 1):
         nd.add(tube([(x - wide / 2, y + s * deep / 2, 0.07), (x + wide / 2, y + s * deep / 2, 0.08)], 0.07, 8), "wood", DARK)
@@ -390,15 +504,14 @@ def nursery():
 
 
 def gate():
-    """Across the way into a room: nobody has any business there."""
+    """The way into a room, with a sign over it."""
     nd = Node("gate")
     for s in (-1, 1):
         nd.add(box(0.15, 0.15, 1.45, 0.015, 4, 0.02, s), "wood", DARK, place((s * 0.48, 0, 0.72), (0, s * 2, 0)))
     nd.add(box(1.35, 0.17, 0.15, 0.015, 4, 0.02), "wood", DARK, place((0, 0, 1.46), (0, 3, 0)))
-    for k in range(5):
-        nd.add(box(0.15, 0.035, 0.6 + 0.08 * math.sin(k * 2.2), 0.008, 2, 0.012, k), "wood", WOOD, place((-0.33 + k * 0.165, -0.02, 0.35), (0, random.uniform(-3, 3), 0)))
-    for z in (0.2, 0.5):
-        nd.add(box(0.84, 0.03, 0.07, 0.006, 2, 0.006), "rust", "6e5a48", place((0, -0.05, z), (0, 1, 0)))
+    for s in (-1, 1):  # no door any more: people come in
+        nd.add(box(0.5, 0.05, 0.09, 0.01, 2, 0.01), "wood", WOOD, place((s * 0.3, 0, 1.22), (0, s * 48, 0)))
+    nd.add(box(0.46, 0.03, 0.2, 0.01, 2, 0.01), "wood", "7a5030", place((0.02, -0.1, 1.5), (0, -5, 0)))
     return [nd]
 
 
@@ -413,15 +526,21 @@ p.PROPS = {
     "boot": (bootjaw, (0.48, 0.3, 0.5)),
     "chest": (chest, (0.48, 0.45, 0.6)),
     "log": (log, (0.48, 3.0, 3.3)),
+    "bones": (bones, (0.4, 0.85, 1.1)),
+    "thrower": (thrower, (0.58, 1.0, 1.2)),
+    "pipe": (pipe, (0.56, 1.0, 1.3)),
+    "glove": (glove, (1.0, 1.0, 1.2)),
+    "spoon": (spoon, (0.57, 0.55, 0.75)),
+    "wasps": (wasps, (0.56, 1.2, 1.45)),
     "gate": (gate, (0.8, 1.4, 1.65)),
     "kitchen": (kitchen, (1.85, 1.0, 1.4)),
     "farm": (farm, (1.85, 0.6, 1.4)),
     "workshop": (workshop, (1.85, 0.55, 1.0)),
     "nursery": (nursery, (1.85, 0.5, 1.1)),
 }
-TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log")
+TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log", "thrower", "pipe", "glove", "spoon", "wasps")
 ROOMS = ("kitchen", "farm", "workshop", "nursery")
-p.names_of = lambda prop: ["one", "two"] if prop in ROOMS else ["moves", "still"] if prop in TRAPS else ["moves", "left", "right"] if prop == "ant" else [prop]
+p.names_of = lambda prop: ["one", "two"] if prop in ROOMS else ["moves", "still"] if prop in TRAPS else ["moves", "left", "right"] if prop in ("ant", "bones") else [prop]
 
 if __name__ == "__main__":
     try:

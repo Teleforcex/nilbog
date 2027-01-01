@@ -240,5 +240,65 @@
     "The king"
    ]
   ]
+ },
+ {
+  "when": "2027-01-01 12:25",
+  "version": "0.7.0",
+  "title": "Walls, open rooms, bones and a beard",
+  "text": "Traps hang on walls and throw. Heroes wander, and look into the rooms. Bone minions, a growing hoard, a pile of golden eggs, and a braided red beard.",
+  "pictures": [
+   [
+    "2027-01-01/0.7.0-1225-title.jpg",
+    "The title"
+   ],
+   [
+    "2027-01-01/0.7.0-1225-n5.jpg",
+    "Night 5, played by the bot"
+   ],
+   [
+    "2027-01-01/0.7.0-1225-gas.jpg",
+    "Traps"
+   ],
+   [
+    "2027-01-01/0.7.0-1225-walls.jpg",
+    "Traps on the walls, and a spoon that throws over them"
+   ],
+   [
+    "2027-01-01/0.7.0-1225-snoop.jpg",
+    "Heroes look around in the rooms"
+   ],
+   [
+    "2027-01-01/0.7.0-1225-hoard3.jpg",
+    "The hoard has grown, and the eggs pile up"
+   ],
+   [
+    "2027-01-01/0.7.0-1225-bones.jpg",
+    "Bone minions"
+   ],
+   [
+    "2027-01-01/0.7.0-1225-combine.jpg",
+    "Two traps on one square"
+   ],
+   [
+    "2027-01-01/0.7.0-1225-sack.jpg",
+    "Nilbog hides in the sack, a cousin guards the hall"
+   ],
+   [
+    "2027-01-01/0.7.0-1225-stats.jpg",
+    "What he is made of"
+   ],
+   [
+    "2027-01-01/0.7.0-1225-helpers.jpg",
+    "Helpers, paid in golden eggs"
+   ],
+   [
+    "2027-01-01/0.7.0-1225-rooms.jpg",
+    "The rooms Nilbog dug"
+   ],
+   [
+    "2027-01-01/0.7.0-1225-king.jpg",
+    "The king"
+   ]
+  ]
  }
 ]

@@ -18,7 +18,7 @@ func setup(number: int) -> void:
 	position = post
 	add_child(doll)
 	doll.build({"figure": "goblin", "height": 0.86, "tool": "pan"})
-	doll.outfit([["gear_straw"], ["gear_bucket"], ["gear_hood", "gear_apron"]][number % 3])
+	doll.outfit([["gear_straw"], ["gear_bucket"], ["gear_hood", "gear_apron"]][number % 3] + ["no_beard"])
 
 func up() -> bool:
 	return _out <= 0.0

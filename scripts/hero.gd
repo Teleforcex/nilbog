@@ -7,6 +7,7 @@ signal reached_loot(who: Hero)
 signal gone(who: Hero)
 signal beaten(who: Hero)
 signal hit_nilbog(damage: float)
+signal snooped(who: Hero, room: String)
 signal cast(who: Hero)
 signal undressed(what: String, line: String)
 
@@ -26,6 +27,7 @@ var _ail := 0.0
 var _ail_rate := 0.0
 var risen := false          # a cleric has put him back on his feet once
 var counted := false        # his pants are in the tally
+var look_for := 3.0
 var nilbog: Nilbog
 var house: House
 var slain := false          # struck down for good: no fleeing, no getting up
@@ -33,6 +35,10 @@ var doll: Doll
 var _aim := -1.0            # a blow is on its way
 var _way: PackedVector3Array = []
 var _step := 1
+var _stops: Array = []        # [place, room or ""] he wants to see before the hoard
+var _snoop := 0.0           # having a look around
+var snooping := ""
+var pocket := {}            # what he took from a room: {"what", "many"}
 var _slow := 1.0
 var _slow_left := 0.0
 var _stun := 0.0
@@ -82,6 +88,31 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 
 func _bar_width() -> float:
 	return 0.7
+
+## On his way in he wanders: a little to the left, a little to the right, and now and then into a room.
+func plan(rooms: Dictionary, curious: float) -> void:
+	_stops.clear()
+	if data.has("king"):
+		return
+	var base := house.path(position, house.loot_at)
+	var i := randi_range(3, 7)
+	while i < base.size() - 5:
+		var c := house.cell(base[i]) + Vector2i(randi_range(-2, 2), randi_range(-2, 2))
+		if house.can_place(c) and house.room_at(c) == "" and house.sees(base[i], house.at(c)):
+			_stops.append([house.at(c), ""])
+		i += randi_range(5, 9)
+	if not rooms.is_empty() and randf() < curious:
+		var id: String = rooms.keys().pick_random()
+		var at: Vector3 = rooms[id]
+		var best := 0   # on the way, where it is nearest
+		for k in _stops.size() + 1:
+			if k < _stops.size() and _stops[k][0].distance_to(at) < (_stops[best][0].distance_to(at) if best < _stops.size() else INF):
+				best = k
+		_stops.insert(mini(best + 1, _stops.size()), [at, id])
+	_onward()
+
+func _onward() -> void:
+	go(house.loot_at if _stops.is_empty() else _stops[0][0])
 
 func go(to: Vector3) -> void:
 	_way = house.path(position, to)
@@ -158,6 +189,8 @@ func ail(rate: float, seconds: float) -> void:
 func scare(seconds: float) -> void:
 	if state == "in" and not data.has("king"):
 		_fear = seconds * (0.6 if data.has("sturdy") else 1.0)
+		_snoop = 0.0
+		snooping = ""
 		_aim = -1.0
 		go(house.at(house.door_cell))
 
@@ -220,6 +253,7 @@ func rise() -> void:
 	_bars[0].show()
 	_bars[1].visible = not data.has("king")
 	_stun = 1.0
+	_stops.clear()
 	go(house.loot_at)
 
 func grab(n: int, bird: Node3D = null) -> void:
@@ -258,7 +292,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if _rethink:
 		_rethink = false
-		go(house.loot_at if state == "in" and _fear <= 0.0 else house.at(house.door_cell))
+		_snoop = 0.0
+		snooping = ""
+		if state == "in" and _fear <= 0.0:
+			_onward()
+		else:
+			go(house.at(house.door_cell))
 	var speed: float = data.speed
 	if not is_up():
 		speed = maxf(speed, 1.6) * 2.4
@@ -297,6 +336,15 @@ func _physics_process(delta: float) -> void:
 					_aim = 0.42   # you can see it coming: step away or hit him first
 					doll.swing()
 				return
+	if _snoop > 0.0 and is_up() and _fear <= 0.0:
+		_snoop -= delta
+		doll.moving = false
+		_face(Vector3.FORWARD, delta)
+		if _snoop <= 0.0:
+			snooped.emit(self, snooping)
+			snooping = ""
+			_onward()
+		return
 	if _way.is_empty():
 		return
 	doll.moving = true
@@ -309,7 +357,14 @@ func _physics_process(delta: float) -> void:
 			_step = _way.size() - 1
 			if _fear > 0.0:
 				return   # at the door, until he dares again
-			if state == "in":
+			if state == "in" and not _stops.is_empty():
+				var stop: Array = _stops.pop_front()
+				if stop[1] != "":
+					snooping = stop[1]
+					_snoop = look_for
+				else:
+					_onward()
+			elif state == "in":
 				reached_loot.emit(self)
 			else:
 				set_physics_process(false)

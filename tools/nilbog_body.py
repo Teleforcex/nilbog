@@ -272,6 +272,60 @@ def blotches(name, base, spots, n, size=128, seed=1):
     return image
 
 
+def beard(t, surface, gold, dark):
+    """Red, knotted and braided like a dwarf's, with Henrietta's feathers stuck in it."""
+    hair = surface("beard", color=(0.24, 0.018, 0.006, 1), rough=0.9)
+    light = surface("beard2", color=(0.36, 0.035, 0.01, 1), rough=0.85)
+    blue = surface("feather", color=(0.1, 0.17, 0.36, 1), rough=0.6)
+    pale = surface("quill", color=(0.72, 0.74, 0.78, 1), rough=0.6)
+
+    def braid(top, end, knots, size):
+        """Two strands over and under each other, and a gold ring at the end."""
+        for k in range(knots):
+            p = top.lerp(end, k / (knots - 1))
+            p.y -= 0.16 * math.sin(math.pi * k / (knots - 1))
+            r = size * (1 - 0.4 * k / (knots - 1))
+            s = 1 if k % 2 else -1
+            t.solid("knot", "head", light if k % 3 == 1 else hair, "ball", p + Vector((s * r * 0.42, 0, 0)), (r * 0.98, r * 0.9, r * 1.4), (0, s * 0.6, 0), rough=0.05)
+        down = (end - top).normalized()
+        last = size * 0.62
+        t.solid("band", "head", gold, "ring", end + down * last * 0.5, (last * 0.95, last * 0.95, last * 1.3), (0.15, 0, 0), r=0.3)
+        t.solid("tuft", "head", hair, "cone", end + down * last * 1.7, (last * 0.95, last * 0.85, last * 1.3), (math.pi, 0, 0), n=7, rough=0.06)
+
+    def feather(at, lean, turn, size):
+        """Long and flat, pale along the quill, pointing down and out."""
+        way = Vector((math.sin(lean), -0.25, -math.cos(lean))).normalized()
+        t.solid("vane", "head", blue, "ball", at + way * size * 0.75, (size * 0.24, 0.035, size * 0.72), (-0.25, -lean, turn), rough=0.03)
+        t.solid("quill", "head", pale, "ball", at + way * size * 0.62, (0.03, 0.05, size * 0.78), (-0.25, -lean, turn))
+        t.solid("tip", "head", pale, "ball", at + way * size * 1.3, (size * 0.13, 0.042, size * 0.17), (-0.25, -lean, turn))
+
+    # Along the jaw, ear to ear, thick at the chin
+    for row in range(2):
+        for k in range(11):
+            a = (k - 5) / 5
+            z = 8.95 + 0.75 * abs(a) ** 1.6 - 0.3 * row
+            x = a * 1.3
+            y = max(t.front(x * 0.85, z) or -2.3, -3.25) - 0.05
+            n = (0.95 - 0.35 * abs(a)) * (1 - 0.15 * row)
+            t.solid("lock", "head", light if (k + row) % 3 == 0 else hair, "ball", (x, y + 0.45 * abs(a) ** 2, z - n * 0.45), (0.36, 0.3, n * 0.72), (0.12, a * 0.25, 0), rough=0.05)
+    # Moustache, over the teeth but not in front of them
+    for s in (-1, 1):
+        for k in range(4):
+            x = s * (0.28 + 0.28 * k)
+            z = 9.28 - 0.05 * k * k
+            y = (t.front(x, z) or -3.0) - 0.1
+            t.solid("tash", "head", hair if k % 2 else light, "ball", (x, y, z), (0.33 - 0.03 * k, 0.2, 0.17 - 0.01 * k), (0, s * (0.25 + 0.2 * k), 0), rough=0.04)
+    chin = (t.front(0, 8.5) or -2.9) - 0.25
+    chin = min(chin, -2.9)
+    braid(Vector((0, chin, 8.2)), Vector((0.05, chin - 0.75, 5.9)), 8, 0.4)
+    for s in (-1, 1):
+        braid(Vector((s * 0.72, chin + 0.15, 8.4)), Vector((s * 1.05, chin - 0.3, 6.75)), 6, 0.29)
+        feather(Vector((s * 0.95, chin - 0.3, 7.75)), s * 0.75, s * 0.2, 0.85)
+    feather(Vector((0.2, chin - 0.8, 6.9)), 0.45, 0.1, 0.8)
+    feather(Vector((-0.25, chin - 0.75, 7.6)), -0.35, -0.1, 0.9)
+    return t.join("beard")
+
+
 def dress(body, arm, surface, hearts):
     t = Tailor(body, arm, surface)
     done = []
@@ -304,6 +358,7 @@ def dress(body, arm, surface, hearts):
         y = t.front(s * 0.62, 8.95) or -2.9
         t.solid("tusk", "head", ivory, "cone", (s * 0.62, y - 0.1, 9.05), (0.11, 0.11, 0.36), (0.25, s * 0.25, 0))
     done.append(t.join("teeth"))
+    done.append(beard(t, surface, gold, dark))
     # Scars: one on the forehead, one stitched across the belly
     pink = surface("scar", color=(0.42, 0.2, 0.16, 1), rough=0.6)
     for bone, (ax, az), (bx, bz), n in (("head", (-0.75, 12.3), (-0.2, 11.4), 9), ("spine2", (0.2, 7.0), (1.15, 6.3), 10)):

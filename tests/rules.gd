@@ -1,5 +1,6 @@
 extends SceneTree
 ## The rules one by one. godot --headless --path . --fixed-fps 60 -s tests/rules.gd   Exit 0 = passed.
+## In three parts that can run side by side: -s tests/rules.gd -- 2
 
 var failed := 0
 var checked := 0
@@ -46,11 +47,20 @@ func bad_data(nights: Array) -> Array:
 func _run() -> void:
 	seed(11)
 	main = load("res://main.tscn").instantiate()
-	main.save_path = "user://test-rules.json"
+	main.save_path = "user://test-rules-%d.json" % OS.get_process_id()   # two runs may not share one
 	root.add_child(main)
 	await process_frame
 	main.auto = false   # he hits back only where that is the question
-	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 12, "nine nights, three paths, twelve traps")
+	var only := OS.get_cmdline_user_args()
+	for part: Callable in [_one, _two, _three]:
+		if only.is_empty() or part == [_one, _two, _three][int(only[0]) - 1]:
+			await part.call()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
+	print("rules: %d checks, %d failed" % [checked, failed])
+	quit(1 if failed or checked < 50 else 0)
+
+func _one() -> void:
+	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 17, "nine nights, three paths, seventeen traps")
 	check(bad_data(main.nights).is_empty(), str(bad_data(main.nights)))
 	var broken: Array = main.nights.duplicate(true)
 	broken[2].parties[0][0][0] = "plumber"
@@ -428,7 +438,7 @@ func _run() -> void:
 	await ticks(50)
 	check(main.house.path(h.position, main.house.loot_at).size() > steps_before, "dread sends him back")
 	await ticks(150)
-	check(h._fear <= 0.0 and h._way[-1].distance_to(main.house.loot_at) < 1.5, "and then he dares again")
+	check(h._fear <= 0.0 and h.state == "in" and main.house.path(h.position, main.house.loot_at).size() < 60 and h._way[-1].distance_to(main.house.at(main.house.door_cell)) > 1.5, "and then he dares again")
 	# He wears his levels
 	main.run.paths = {}
 	check(main.outfit().is_empty(), "nothing but his boxers")
@@ -531,6 +541,12 @@ func _run() -> void:
 	await ticks(2)
 	check(main.powers._clouds.size() == 1 and main.powers._clouds[0].fire and l[0].health < felt - 25.0, "fire and poison: BOOM")
 	check(main.unlocked().size() <= 12 and range(main.unlocked().size()).all(func(i: int) -> bool: return InputMap.has_action("trap%d" % (i + 1))), "a key for every trap")
+
+func _two() -> void:
+	var way: PackedVector3Array = main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)
+	var h: Hero
+	var felt := 0.0
+	main.new_game()
 	# Closer and further away
 	quiet(7)
 	var turn_wheel := func(button: int) -> void:
@@ -613,6 +629,208 @@ func _run() -> void:
 	for id: String in main.recipes:
 		var two := id.split("+")
 		check(main.recipe_id(two[1], two[0]) == id and main.traps_data.has(two[0]) and main.traps_data.has(two[1]), "recipe %s can be made" % id)
+	# On the walls, and over them
+	quiet(8)
+	main.run.recipes = []
+	main.nilbog.position = Vector3(19, 0, 1)
+	main.scrap = 900
+	var wall := Vector2i(5, 3)
+	check(not main.place("thrower", Vector2i(3, 3)), "a fork thrower does not stand on the floor")
+	check(not main.place("spikes", wall), "nor forks on a wall")
+	check(not main.fits("thrower", Vector2i(4, 0), Vector2i(0, 1)), "nothing hangs where a room's gate goes")
+	check(not main.fits("thrower", wall, Vector2i(0, 1)), "nor between two walls")
+	check(main.place("thrower", wall, Vector2i(1, 0)) and main.traps[wall].face == Vector2i(1, 0) and main.house.cell(main.traps[wall].position) == Vector2i(6, 3), "on the side he points at")
+	var gun: Trap = main.traps[wall]
+	h = main.enter("fighter", "veteran")
+	h.position = Vector3(3, 0, 3)
+	h.stun(60.0)
+	await ticks(40)
+	check(h.health == h.health_full and gun.wait <= 0.0, "it does not shoot through the wall")
+	h.position = Vector3(8, 0, 3)
+	await ticks(60)
+	check(h.health < h.health_full and gun.wait > 0.0, "it shoots who it sees")
+	felt = h.health
+	h.position = Vector3(8, 0, 3)
+	await ticks(200)
+	check(h.health < felt, "again and again")
+	main.sell(wall)
+	var tap: Trap = main._add_trap("pipe", wall, Vector2i(1, 0))
+	await ticks(60)
+	check(h.is_slow() and tap.wait > 0.0, "porridge from the wall slows him")
+	main.sell(wall)
+	h.health = h.health_full
+	h.morale = h.morale_full
+	main._add_trap("glove", wall, Vector2i(1, 0))
+	await ticks(20)
+	check(h.health == h.health_full, "too far for the glove")
+	h.position = Vector3(6.4, 0, 3)
+	await ticks(3)
+	check(h.health < h.health_full, "POW")
+	main.sell(wall)
+	h.position = Vector3(8, 0, 3)
+	h.stun(60.0)
+	h.health = h.health_full
+	h.morale = h.morale_full
+	main._add_trap("wasps", wall, Vector2i(1, 0))
+	await ticks(90)
+	check(h._ail > 0.0 and h.health < h.health_full, "wasps keep at him")
+	main.sell(wall)
+	h._ail = 0.0
+	h.health = h.health_full
+	h.morale = h.morale_full
+	var big: Trap = main._add_trap("spoon", Vector2i(3, 4))
+	await ticks(130)
+	check(h.health < h.health_full, "the spoon throws over the wall")
+	h.health = h.health_full
+	h.position = Vector3(3, 0, 4)
+	big.wait = 0.0
+	await ticks(40)
+	check(h.health == h.health_full and big.wait <= 0.0, "but not at its own feet, and standing on it does nothing")
+	main.place("thrower", wall, Vector2i(1, 0))
+	gun = main.traps[wall]
+	check(main.why_not(gun, "glue") != "" and not main.combine(gun, "glue") and main.why_not(big, "glue") != "", "a wall trap does not go with porridge, nor a spoon with anything")
+	check(main.combine(gun, "pipe") and main.name_of(gun) == "The full breakfast", "two on one hook")
+	main.pick_up(gun)
+	check(not main._put_down(Vector2i(3, 5)) and main._put_down(Vector2i(9, 3), Vector2i(-1, 0)) and main.traps.has(Vector2i(9, 3)) and not main.traps.has(wall), "moved to another wall")
+	main._keep()
+	main._save()
+	main.run = main.new_run()
+	main._load()
+	main._clear()
+	check(main.traps[Vector2i(9, 3)].face == Vector2i(-1, 0) and main.traps[Vector2i(9, 3)].twin != null, "and saved with its side")
+	quiet(8)
+	gun = main._add_trap("thrower", wall, Vector2i(1, 0))
+	h = main.enter("rogue", "veteran")
+	h.position = gun.position
+	h.stun(60.0)
+	h.health = 9999.0
+	h.health_full = 9999.0
+	for i in 1200:
+		h.health = 9999.0
+		h.morale = 9999.0
+		h.position = gun.position
+		if gun.state == "disarmed":
+			break
+		await ticks(1)
+	check(gun.state == "disarmed", "a rogue can unhook it")
+	main.far_set = false
+	check(main.bar().has("spikes") and not main.bar().has("thrower") and main.bar().size() <= 13, "the bar shows the floor")
+	main.switch_set()
+	check(main.bar() == ["thrower", "pipe", "glove", "spoon", "wasps"], "or the walls and throwers")
+	main.choose("spikes")
+	check(not main.far_set, "and follows what he takes")
+	main.choose("")
+	# Bones, and a hoard that grows
+	quiet(0)
+	check(not main.can_raise(), "no minion without bones")
+	for i in 3:
+		h = main.enter("fighter", "rookie")
+		h.slain = true
+		main._on_beaten(h)
+	check(main.bones == 6, "two bones of everyone struck down, %d" % main.bones)
+	main.nilbog.position = Vector3(3, 0, 4)
+	main.nilbog.facing = Vector3.RIGHT
+	check(main.raise_bones() and main.bones == 0 and main.minions == 1 and not main.can_raise(), "six for a minion")
+	main.nilbog.position = Vector3(19, 0, 1)
+	h = main.enter("fighter", "rookie")
+	h.position = Vector3(2, 0, 6)
+	h.stun(60.0)
+	h.morale = 9999.0
+	await ticks(240)
+	check(h.health < h.health_full, "it walks over and hits him")
+	h.health = 9999.0
+	await ticks(1500)
+	check(main.minions == 0, "and falls apart in the end")
+	main.heroes.erase(h)
+	h.queue_free()
+	main.nilbog.health = main.nilbog.full
+	await ticks(300)   # should he have had to lie down
+	main.bones = 99
+	main.nilbog.position = Vector3(3, 0, 3)
+	for i in 6:
+		main.raise_bones()
+	check(main.minions == int(main.tuning.minions_most), "four at most")
+	main._finish(true)
+	check(int(main.run.bones) == main.bones, "bones are kept")
+	quiet(0)
+	check(main.minions == 0 and main.house.hoard_size == 0, "minions are gone by morning; a small hoard")
+	main.eggs = 14
+	main.house.show_eggs(14)
+	check(main.house._eggs.get_child_count() == 14, "every egg lies in the pile")
+	main.run.night = 8
+	main._show_riches()
+	check(main.house.hoard_size == 3 and main.house._cave.dug.has(Vector2i(23, 6)), "a big hoard digs deeper, %d" % main.riches())
+	check(not main.house.can_hang(Vector2i(21, 6), Vector2i(-1, 0)), "nothing hangs where it grows")
+	var gone_far: Trap = main._add_trap("spikes", Vector2i(3, 3))
+	main.scrap = 60
+	main.improve(gone_far, "quick")
+	main.improve(gone_far, "brutal")
+	check(main.scrap == 0 and gone_far.worth() == 80, "both improvements come back in full")
+	# Nobody walks the same way twice, and the rooms are open
+	quiet(8)
+	main.nilbog.position = Vector3(19, 0, 1)
+	var hall: House = main.house
+	var ways := {}
+	for i in 12:
+		h = main.enter("fighter", "rookie")
+		ways[str(h._stops)] = true
+		main.heroes.erase(h)
+		h.queue_free()
+	check(ways.size() >= 10, "twelve heroes, %d different ways" % ways.size())
+	quiet(8)
+	hall.show_rooms({"kitchen": 1, "nursery": 1, "farm": 1, "workshop": 1}, main.rooms)
+	main.nilbog.position = Vector3(19, 0, 1)
+	check(hall._rooms.get_children().any(func(n: Node) -> bool: return n is Label3D and n.text == "Kitchen lvl 1"), "a room says what it is, and its level")
+	check(hall.looks_at.size() == 4 and hall.tile(Vector2i(2, -1)) == "." and hall.tile(Vector2i(2, -3)) == "F", "four rooms with floor and furniture")
+	check(hall.path(hall.at(hall.door_cell), hall.looks_at.nursery).size() > 10, "one can walk in")
+	main.scrap = 200
+	check(main.place("spikes", Vector2i(2, -2)) and not main.place("spikes", Vector2i(2, -3)), "traps go on the floor of a room, not in the furniture")
+	check(main.place("thrower", Vector2i(5, -1), Vector2i(-1, 0)), "and on its walls")
+	main._clear()
+	hall.show_rooms({"kitchen": 1, "nursery": 1, "farm": 1, "workshop": 1}, main.rooms)
+	main.eggs = 3
+	for id: String in ["nursery", "kitchen"]:
+		h = main.enter("fighter", "rookie")
+		h._stops = [[hall.looks_at[id], id]]
+		h.position = hall.looks_at[id] + Vector3(1, 0, 0)
+		h.health = h.health_full * 0.5
+		h._onward()
+		await ticks(90)
+		check(h.snooping == id, "he has a look around the %s" % id)
+		await ticks(200)
+		if id == "nursery":
+			check(main.eggs == 2 and h.pocket.many == 1, "an egg goes into his pocket")
+			h.hurt(999, 999)
+			check(main.eggs == 3 and h.pocket.is_empty(), "and out again")
+		else:
+			check(h.health > h.health_full * 0.7, "soup does him good")
+			check(h._stops.is_empty() and h.state == "in", "then on to the hoard")
+	h.queue_free()
+	main.heroes.erase(h)
+	h = main.enter("fighter", "rookie")
+	h._stops = [[hall.looks_at.kitchen, "kitchen"]]
+	h.position = hall.looks_at.kitchen
+	h._onward()
+	await ticks(10)
+	h.scare(1.0)
+	await ticks(5)
+	check(h.snooping == "" and h.pocket.is_empty(), "frightened out of it")
+	main.nilbog.position = Vector3(4, 0, 1)
+	main.nilbog.active = true
+	main.nilbog.steer = Vector2.UP if main.nilbog.turn == 0.0 else Vector2(0, -1)
+	await ticks(90)
+	check(main.nilbog.position.z < -0.5, "Nilbog can go in as well, %s" % main.nilbog.position)
+	main.nilbog.steer = null
+	main.run.rooms = {}
+	quiet(8)
+	check(hall.looks_at.is_empty() and hall.tile(Vector2i(4, 0)) == "#" and hall.grid.is_point_solid(Vector2i(4, 0)), "no room, no way in")
+
+func _three() -> void:
+	var way: PackedVector3Array = main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)
+	var spot: Vector2i = main.house.cell(main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)[6])
+	var h: Hero
+	var second: Hero
+	main.new_game()
 	# What he is made of
 	quiet(0)
 	check(main.stat_left() == 0 and not main.raise_stat("beef"), "no points at level 1")
@@ -786,6 +1004,3 @@ func _run() -> void:
 	main.choose("glue")
 	main.title()
 	check(Engine.time_scale == 1.0 and main.heroes.is_empty() and main.chosen == "", "the title is tidy")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
-	print("rules: %d checks, %d failed" % [checked, failed])
-	quit(1 if failed or checked < 60 else 0)

@@ -1,0 +1,68 @@
+class_name Shot
+extends Node3D
+## Something a trap throws at one hero. Forks, porridge and wasps follow him; soup comes down where he was going.
+
+signal landed(at: Vector3, who: Hero)
+
+var looks := "fork"
+var speed := 10.0
+var who: Hero
+var lob := false
+var from := Vector3.ZERO
+var to := Vector3.ZERO
+var _time := 0.0
+var _flight := 1.0
+var _body := Node3D.new()
+
+func _ready() -> void:
+	add_child(_body)
+	match looks:
+		"fork":
+			for x in [-0.05, 0.0, 0.05]:
+				_bit("box", [0.018, 0.018, 0.16], [x, 0, 0.16], "d8d0c0")
+			_bit("box", [0.13, 0.02, 0.03], [0, 0, 0.08], "d8d0c0")
+			_bit("box", [0.03, 0.02, 0.26], [0, 0, -0.06], "b0a890")
+		"porridge":
+			_bit("sphere", [0.26, 0.2, 0.34], [0, 0, 0], "d8c8a0")
+			_bit("sphere", [0.12, 0.1, 0.14], [0.08, 0.05, -0.2], "d8c8a0")
+		"wasps":
+			for i in 6:
+				_bit("sphere", [0.07, 0.07, 0.1], [cos(i * 2.1) * 0.2, sin(i * 1.7) * 0.16, sin(i * 2.9) * 0.2], "f0b820" if i % 2 else "2a1a08")
+		"soup":
+			_bit("sphere", [0.36, 0.3, 0.36], [0, 0, 0], "7a9a30")
+	position = from
+	if lob:
+		_flight = maxf(0.5, from.distance_to(who.position) / speed)
+		to = who.position
+	else:
+		to = who.position + Vector3.UP * 0.8
+
+func _bit(shape: String, size: Array, at: Array, color: String) -> void:
+	_body.add_child(Shapes.part({"shape": shape, "size": size, "at": at, "color": color}))
+
+func _physics_process(delta: float) -> void:
+	_time += delta
+	if lob:
+		var t := minf(1.0, _time / _flight)
+		position = from.lerp(to, t) + Vector3.UP * sin(t * PI) * 2.6
+		_body.rotation.x += delta * 6.0
+		if t >= 1.0:
+			landed.emit(to, null)
+			queue_free()
+		return
+	if is_instance_valid(who) and who.is_up():
+		to = who.position + Vector3.UP * 0.8
+	elif looks == "wasps" or not is_instance_valid(who):
+		queue_free()   # nobody left to be angry at
+		return
+	var way := to - position
+	if looks == "wasps":
+		_body.rotation.y += delta * 9.0
+	elif way.length() > 0.05 and absf(way.normalized().y) < 0.99:
+		look_at(global_position - way)
+	position = position.move_toward(to, speed * delta)
+	if position.distance_to(to) < 0.15:
+		landed.emit(Vector3(to.x, 0, to.z), who)
+		queue_free()
+	elif _time > 4.0:
+		queue_free()

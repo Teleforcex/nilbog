@@ -99,6 +99,20 @@ func _run() -> void:
 				who.stun(3.0)
 			for i in 10:
 				await process_frame
+		if a[1] == "beard":
+			main.settings.zoom = main.NEAR
+			main._clear()
+			main.phase = "raid"
+			main._parties = [[["fighter", "rookie"]]]
+			main._party_wait = 999.0
+			main.murphy.queue_free()
+			main.murphy = null
+			main.nilbog.steer = Vector2.ZERO
+			main.nilbog.facing = Vector3(1, 0, 1).normalized()
+			main.nilbog.position = Vector3(7, 0, 2)
+			for i in 30:
+				main.camera.fov = 9
+				await process_frame
 		if a[1] in ["near", "far"]:
 			main.settings.zoom = main.NEAR if a[1] == "near" else main.FAR
 			for i in 25:
@@ -122,6 +136,69 @@ func _run() -> void:
 			for i in 15:
 				await process_frame
 			main.trap_menu(main.traps[Vector2i(8, 3)])
+		if a[1] in ["walls", "walls2"]:
+			main.murphy.queue_free()
+			main.murphy = null
+			main.nilbog.steer = Vector2.ZERO
+			main.run.traps = []
+			main._clear()
+			main.phase = "raid"
+			main._parties = [[["fighter", "rookie"]]]
+			main._party_wait = 999.0
+			main.nilbog.position = Vector3(8, 0, 5)
+			main.scrap = 300
+			main._add_trap("thrower", Vector2i(5, 3), Vector2i(1, 0))
+			main._add_trap("pipe", Vector2i(5, 4), Vector2i(1, 0))
+			main._add_trap("wasps", Vector2i(7, 0), Vector2i(0, 1))
+			main._add_trap("glove", Vector2i(9, 4), Vector2i(-1, 0))
+			main._add_trap("spoon", Vector2i(7, 6))
+			for k in 3:
+				var who: Hero = main.enter(["fighter", "rogue", "wizard"][k], "adventurer")
+				who.position = Vector3(6.6 + k * 0.7, 0, 3.2 + k * 0.4)
+				who.stun(9.0)
+				who.health = 200.0
+			for i in (3 if a[1] == "walls" else 9):
+				await process_frame
+		if a[1] == "snoop":
+			main.nilbog.steer = Vector2.ZERO
+			main.murphy.queue_free()
+			main.murphy = null
+			for k in 3:
+				var id: String = ["kitchen", "farm", "kitchen"][k]
+				var who: Hero = main.enter(["fighter", "rogue", "cleric"][k], "adventurer")
+				who._stops = [[main.house.looks_at[id], id]]
+				who.position = main.house.looks_at[id] + Vector3(0.6 * k, 0, 0.3 * k)
+				who._onward()
+				who.look_for = 20.0
+			main.nilbog.position = Vector3(5.5, 0, 1.6)
+			for i in 30:
+				await process_frame
+		if a[1] in ["hoard1", "hoard3", "bones"]:
+			main.murphy.queue_free()
+			main.murphy = null
+			main.nilbog.steer = Vector2.ZERO
+			main.run.traps = []
+			main._clear()
+			main.phase = "raid"
+			main._parties = [[["fighter", "rookie"]]]
+			main._party_wait = 999.0
+			main.eggs = 9 if a[1] == "hoard1" else 34
+			main.house.show_eggs(main.eggs)
+			main.house.grow_hoard(1 if a[1] == "hoard1" else 3)
+			main.nilbog.position = Vector3(18.6, 0, 5)
+			if a[1] == "bones":
+				main.bones = 24
+				for k in 3:
+					main.nilbog.position = Vector3(6 + k * 0.9, 0, 6.5 - k)
+					main.nilbog.facing = Vector3.RIGHT
+					main.raise_bones()
+				for k in 2:
+					var who: Hero = main.enter(["fighter", "cleric"][k], "adventurer")
+					who.position = Vector3(7.6, 0, 3.6 + k * 1.2)
+					who.stun(9.0)
+				main.nilbog.position = Vector3(6.4, 0, 6.5)
+			for i in 30:
+				await process_frame
 		if a[1] == "traps":   # the five newest: waiting, and going off
 			main.murphy.set_physics_process(false)
 			main.murphy.set_process(false)

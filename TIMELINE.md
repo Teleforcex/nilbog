@@ -3,6 +3,37 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## Walls, open rooms, bones and a beard
+*2027-01-01 12:25, 0.7.0*
+
+Traps hang on walls and throw. Heroes wander, and look into the rooms. Bone minions, a growing hoard, a pile of golden eggs, and a braided red beard.
+
+![The title](media/2027-01-01/0.7.0-1225-title.jpg)
+
+![Night 5, played by the bot](media/2027-01-01/0.7.0-1225-n5.jpg)
+
+![Traps](media/2027-01-01/0.7.0-1225-gas.jpg)
+
+![Traps on the walls, and a spoon that throws over them](media/2027-01-01/0.7.0-1225-walls.jpg)
+
+![Heroes look around in the rooms](media/2027-01-01/0.7.0-1225-snoop.jpg)
+
+![The hoard has grown, and the eggs pile up](media/2027-01-01/0.7.0-1225-hoard3.jpg)
+
+![Bone minions](media/2027-01-01/0.7.0-1225-bones.jpg)
+
+![Two traps on one square](media/2027-01-01/0.7.0-1225-combine.jpg)
+
+![Nilbog hides in the sack, a cousin guards the hall](media/2027-01-01/0.7.0-1225-sack.jpg)
+
+![What he is made of](media/2027-01-01/0.7.0-1225-stats.jpg)
+
+![Helpers, paid in golden eggs](media/2027-01-01/0.7.0-1225-helpers.jpg)
+
+![The rooms Nilbog dug](media/2027-01-01/0.7.0-1225-rooms.jpg)
+
+![The king](media/2027-01-01/0.7.0-1225-king.jpg)
+
 ## Hit points, eggs and recipes
 *2027-01-01 11:56, 0.6.0*
 

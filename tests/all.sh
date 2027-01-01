@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# All tests, side by side: the rules one by one, and Murphy playing all nine nights.
+# All tests, side by side: the rules in three parts, and Murphy playing all nine nights.
 #   bash tests/all.sh [seed ...]     default seed: 1      Exit 0 = passed.
 cd "$(dirname "$0")/.." || exit 2
 [ $# -gt 0 ] || set -- 1
@@ -18,7 +18,7 @@ run() {
 # Short pieces, four at a time: more would only slow each other down.
 n=0
 start() { run "$@" & n=$((n + 1)); [ $((n % 4)) -ne 0 ] || wait; }
-start rules -s tests/rules.gd
+for part in 1 2 3; do start "rules$part" -s tests/rules.gd -- $part; done
 for s in "$@"; do
   for leg in "9 9" "8 8" "7 7" "6 6" "5 5" "4 4" "1 3"; do start "campaign$s-${leg% *}" -s tests/campaign.gd -- "$s" $leg; done
 done

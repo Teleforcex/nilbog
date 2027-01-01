@@ -183,5 +183,100 @@
    "Everybody OUT! And then IN again, over the forks!",
    "It's a log. It swings. I'm a GENIUS."
   ]
+ },
+ "thrower": {
+  "name": "Fork thrower",
+  "night": 2,
+  "cost": 30,
+  "wall": true,
+  "range": 5.0,
+  "flies": "fork",
+  "speed": 13.0,
+  "small": true,
+  "damage": 6,
+  "morale": 2,
+  "reset": 2.4,
+  "tip": "Hangs on a wall. Throws a fork at whoever comes near.",
+  "proud": [
+   "Now with DELIVERY!",
+   "The good forks. I take it back, these are the good forks."
+  ]
+ },
+ "pipe": {
+  "name": "Porridge pipe",
+  "night": 4,
+  "cost": 30,
+  "wall": true,
+  "range": 4.0,
+  "flies": "porridge",
+  "speed": 8.0,
+  "damage": 1,
+  "morale": 3,
+  "area": 0.9,
+  "slow": 0.45,
+  "slow_seconds": 2.2,
+  "reset": 6.0,
+  "tip": "Hangs on a wall. Spits porridge: slows a small crowd.",
+  "proud": [
+   "Porridge on TAP!",
+   "It's the plumbing. It's always been the plumbing."
+  ]
+ },
+ "glove": {
+  "name": "Glove on a spring",
+  "night": 5,
+  "cost": 35,
+  "wall": true,
+  "range": 1.7,
+  "damage": 10,
+  "morale": 8,
+  "shove": 2,
+  "stun": 0.5,
+  "reset": 7.0,
+  "tip": "Hangs on a wall. Punches them back the way they came.",
+  "proud": [
+   "BOING!",
+   "Left hook. From the LEFT WALL. That's where it's from."
+  ]
+ },
+ "spoon": {
+  "name": "Big spoon",
+  "night": 6,
+  "cost": 45,
+  "range": 7.0,
+  "near": 2.0,
+  "flies": "soup",
+  "lob": true,
+  "speed": 7.0,
+  "damage": 13,
+  "morale": 6,
+  "area": 1.3,
+  "reset": 5.5,
+  "tip": "Stands on the floor. Lobs soup right over the walls, but not at its own feet.",
+  "proud": [
+   "Incoming SOUP!",
+   "Here comes the aeroplane!"
+  ]
+ },
+ "wasps": {
+  "name": "Wasps",
+  "night": 7,
+  "cost": 40,
+  "wall": true,
+  "range": 4.5,
+  "flies": "wasps",
+  "speed": 4.5,
+  "damage": 3,
+  "morale": 12,
+  "sting": {
+   "rate": 5.0,
+   "seconds": 4.5
+  },
+  "reset": 9.0,
+  "tip": "Hang on a wall. They follow one hero and keep at it.",
+  "proud": [
+   "They're not mine. They just hate him.",
+   "Don't RUN! They love it when you run!"
+  ]
  }
 }

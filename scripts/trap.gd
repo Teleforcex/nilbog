@@ -6,13 +6,14 @@ extends Node3D
 var kind := ""
 var data: Dictionary
 var cell := Vector2i.ZERO
+var face := Vector2i.ZERO   # a trap on a wall looks this way
 var ups: Array = []
 var state := "set"        # set, disarmed, broken
 var wait := 0.0
 var haste := 1.0          # rooms, skills and Sprouts make this bigger
 var fuse := -1.0          # a chest bites when this runs out
 signal bitten
-const HIDES := ["feathers", "cauldron", "floor", "chili"]   # gone until they are set again
+const HIDES := ["feathers", "cauldron", "floor", "chili", "thrower"]   # gone until they are set again
 var twin: Trap            # the second trap on the same square; it goes off together with this one
 var boost := 1.0          # a good recipe hurts more
 var _sub := false
@@ -52,6 +53,9 @@ func join(k: String, d: Dictionary, more := 1.0) -> void:
 	boost = more
 	for it: Array in [[self, -0.16], [twin, 0.18]]:
 		if it[0].kind in ["feathers", "cauldron", "log"]:
+			continue
+		if data.has("wall"):   # side by side
+			it[0]._shift(Vector3(it[1] * 1.6, 0, 0))
 			continue
 		it[0]._shift(Vector3(it[1], 0, -it[1]))
 
@@ -94,7 +98,7 @@ func mend() -> void:
 	wait = 0.0
 
 func worth() -> int:
-	return parts().reduce(func(n: int, d: Dictionary) -> int: return n + int(d.cost), 0) + 20 * ups.size()
+	return parts().reduce(func(n: int, d: Dictionary) -> int: return n + int(d.cost), 0) + 10 * ups.size() * (ups.size() + 1)   # the second one cost twice as much
 
 func _physics_process(delta: float) -> void:
 	if twin:
@@ -120,6 +124,15 @@ func _physics_process(delta: float) -> void:
 		"chest":   # open wide, then shut
 			_lid = lerpf(_lid, 1.15 if fuse > 0.0 else 0.0 if state == "set" else 0.5, minf(1.0, delta * (5.0 if fuse > 0.0 else 22.0)))
 			_about(Vector3(0, 0.33, -0.235), -_lid, 0.0)
+		"glove":   # the spring comes out of the wall
+			_swing += delta
+			_moves.position.z = lerpf(_moves.position.z, 0.95 if _swing < 0.22 else 0.0, minf(1.0, delta * (30.0 if _swing < 0.22 else 3.0)))
+		"spoon":   # wound back, then over
+			_swing += delta
+			_lid = lerpf(_lid, 1.5 if _swing < 0.4 else 0.0, minf(1.0, delta * (26.0 if _swing < 0.4 else 1.5)))
+			_about(Vector3(0, 0.3, 0.1), _lid, 0.0)
+		"wasps":
+			_moves.rotation.z = sin(Time.get_ticks_msec() * 0.006) * (0.05 if ready_to_go() else 0.25)
 		"boot":   # jaws up
 			_moves.scale = _moves.scale.lerp(Vector3.ONE if ready_to_go() else Vector3(0.8, 3.0, 0.45), minf(1.0, delta * (4.0 if ready_to_go() else 25.0)))
 		_:

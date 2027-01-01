@@ -1,12 +1,67 @@
 {
- "glue+shrooms": {"name": "Mushroom porridge", "boost": 1.3, "says": "Breakfast and REGRET."},
- "shrooms+chili": {"name": "The Forbidden Stew", "boost": 1.2, "says": "You never mix those two! ...I mixed those two."},
- "spikes+floor": {"name": "Pit of forks", "boost": 1.8, "says": "It's a hole. With CUTLERY."},
- "glue+feathers": {"name": "Tar and feathers", "boost": 1.4, "says": "A classic. My gran did that one."},
- "marbles+log": {"name": "Bowling alley", "boost": 1.5, "says": "STRIKE!"},
- "goose+chest": {"name": "Goose in a box", "boost": 1.6, "says": "Who put the goose... I put the goose in there."},
- "chili+chest": {"name": "Dragon chest", "boost": 1.4, "says": "Mildred had the chili."},
- "cauldron+chili": {"name": "Very hot soup", "boost": 1.4, "says": "Blow on it first. Oh. Too late."},
- "floor+boot": {"name": "The shoe cellar", "boost": 1.5, "says": "I keep my boots down there. They keep HIM down there."},
- "goose+floor": {"name": "Goose cellar", "boost": 1.5, "says": "That's where the goose sleeps. SLEPT."}
+ "glue+shrooms": {
+  "name": "Mushroom porridge",
+  "boost": 1.3,
+  "says": "Breakfast and REGRET."
+ },
+ "shrooms+chili": {
+  "name": "The Forbidden Stew",
+  "boost": 1.2,
+  "says": "You never mix those two! ...I mixed those two."
+ },
+ "spikes+floor": {
+  "name": "Pit of forks",
+  "boost": 1.8,
+  "says": "It's a hole. With CUTLERY."
+ },
+ "glue+feathers": {
+  "name": "Tar and feathers",
+  "boost": 1.4,
+  "says": "A classic. My gran did that one."
+ },
+ "marbles+log": {
+  "name": "Bowling alley",
+  "boost": 1.5,
+  "says": "STRIKE!"
+ },
+ "goose+chest": {
+  "name": "Goose in a box",
+  "boost": 1.6,
+  "says": "Who put the goose... I put the goose in there."
+ },
+ "chili+chest": {
+  "name": "Dragon chest",
+  "boost": 1.4,
+  "says": "Mildred had the chili."
+ },
+ "cauldron+chili": {
+  "name": "Very hot soup",
+  "boost": 1.4,
+  "says": "Blow on it first. Oh. Too late."
+ },
+ "floor+boot": {
+  "name": "The shoe cellar",
+  "boost": 1.5,
+  "says": "I keep my boots down there. They keep HIM down there."
+ },
+ "goose+floor": {
+  "name": "Goose cellar",
+  "boost": 1.5,
+  "says": "That's where the goose sleeps. SLEPT."
+ },
+ "thrower+pipe": {
+  "name": "The full breakfast",
+  "boost": 1.4,
+  "says": "Porridge AND a fork. We're not ANIMALS."
+ },
+ "glove+wasps": {
+  "name": "Sting and swing",
+  "boost": 1.5,
+  "says": "First the buzz. Then the BOING."
+ },
+ "pipe+wasps": {
+  "name": "Honey porridge",
+  "boost": 1.5,
+  "says": "There's honey in it. And what makes honey. Well. Wasps."
+ }
 }

@@ -263,6 +263,8 @@ func outfit(pieces: Array) -> void:
 		for path in ["pan", "rock", "hex", "king", "gear"]:
 			if m.name.begins_with(path):
 				m.visible = String(m.name) in pieces
+		if m.name == "beard":   # his own; not under a false one, and his cousins have none
+			m.visible = not ("gear_beard" in pieces or "no_beard" in pieces)
 
 func worn() -> Array:
 	return _meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).map(func(m: MeshInstance3D) -> String: return m.name)

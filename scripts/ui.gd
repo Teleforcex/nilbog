@@ -294,10 +294,10 @@ func tools(list: Array) -> void:
 	while _tools.get_child_count() < list.size():
 		var l := Label.new()
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.add_theme_font_size_override("font_size", 14)
+		l.add_theme_font_size_override("font_size", 13)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.custom_minimum_size = Vector2(90, 72)
+		l.custom_minimum_size = Vector2(84, 72)
 		l.add_theme_color_override("font_color", Color("e8d2a0"))
 		l.mouse_filter = Control.MOUSE_FILTER_STOP
 		var i := _tools.get_child_count()
