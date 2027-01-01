@@ -65,3 +65,4 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
   too short, about 20 minutes for the bot; levels and loot come first, then balance.
 - merlin tried the room: attacks still felt off. Now the pan swings by itself when a hero is close (can be switched off),
   he keeps walking while he swings, hits no longer stop his feet, and the left button throws rocks.
+- Traps, hoard and Henrietta sculpted by Claude Code in Blender, all by script (`tools/props.py`), nothing from others.

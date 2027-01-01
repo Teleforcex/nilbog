@@ -49,7 +49,7 @@ func build(map: Dictionary) -> void:
 var flying := false
 
 func nest() -> Vector3:
-	return loot_at + Vector3.UP * 0.55
+	return loot_at + Vector3.UP * 0.4
 
 ## She has been let go: she walks home by herself.
 func bring_back() -> void:
@@ -166,22 +166,22 @@ func _stop(where: Vector3, size: Vector3) -> void:
 	add_child(body)
 
 func _hoard() -> void:
-	var colors := ["d8a830", "b08a50", "8a5ab0", "c05040", "50a090", "e0c870"]
+	var hoard: Node3D = Shapes.prop("hoard")
+	add_child(hoard)
 	for i in 6:
-		var heap := Node3D.new()
+		var heap: Node3D = hoard.find_child("heap%d" % i, true, false)
 		var a := i * TAU / 6
-		heap.position = loot_at + Vector3(cos(a) * 0.62, 0, sin(a) * 0.62)
-		add_child(heap)
-		for k in 7:
-			heap.add_child(Shapes.part({"shape": ["box", "sphere", "cylinder"][k % 3], "size": [randf_range(0.18, 0.4), randf_range(0.15, 0.35), randf_range(0.18, 0.4)],
-				"at": [randf_range(-0.25, 0.25), 0.1 + k * 0.07, randf_range(-0.25, 0.25)], "tilt": randf_range(-40, 40), "color": colors[(i + k) % 6], "glow": 0.15}))
+		heap.position = loot_at + Vector3(cos(a), 0, sin(a)) * 0.66
 		_pile.append(heap)
-	henrietta.position = loot_at + Vector3.UP * 0.55
+	var shine := OmniLight3D.new()   # what everybody came for
+	shine.position = loot_at + Vector3.UP * 2.0
+	shine.light_color = Color("ffd070")
+	shine.light_energy = 0.4
+	shine.omni_range = 3.5
+	add_child(shine)
+	henrietta.position = nest()
 	add_child(henrietta)
-	for p in [["sphere", [0.8, 0.22, 0.8], [0, 0, 0], "b08840"], ["sphere", [0.5, 0.46, 0.62], [0, 0.28, 0], "fbf6ea"], ["sphere", [0.27, 0.3, 0.27], [0, 0.62, 0.22], "fbf6ea"],
-		["cone", [0.1, 0.12, 0.1], [0, 0.6, 0.38], "f0a020"], ["box", [0.05, 0.14, 0.18], [0, 0.8, 0.2], "d83030"], ["sphere", [0.05, 0.06, 0.05], [0.09, 0.66, 0.32], "141010"],
-		["sphere", [0.05, 0.06, 0.05], [-0.09, 0.66, 0.32], "141010"], ["sphere", [0.16, 0.2, 0.16], [0.34, 0.1, 0.2], "ffd040"]]:
-		henrietta.add_child(Shapes.part({"shape": p[0], "size": p[1], "at": p[2], "color": p[3], "glow": 0.5 if p[3] == "ffd040" else 0.0}))
+	henrietta.add_child(Shapes.prop("henrietta"))
 
 func show_loot(left: int, full: int) -> void:
 	for i in _pile.size():

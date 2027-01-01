@@ -107,7 +107,7 @@ func _ready() -> void:
 	nilbog.turn = TURN
 	_lamp.light_color = Color("ffc890")
 	_lamp.omni_range = 4.5
-	_lamp.light_energy = 0.9
+	_lamp.light_energy = 1.3
 	_lamp.position.y = 2.0
 	nilbog.add_child(_lamp)
 	ui.pause_asked.connect(_pause)

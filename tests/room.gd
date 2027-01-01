@@ -1,5 +1,5 @@
 extends SceneTree
-## Pictures of the trial room: -s tests/room.gd -- <folder> <scene> [--room]   scenes: wide, fight, slam, traps, menu
+## Pictures of the trial room: -s tests/room.gd -- <folder> <scene> [--room]   scenes: wide, fight, slam, traps, menu, props
 var main: Node
 
 func _initialize() -> void:
@@ -27,6 +27,14 @@ func _run() -> void:
 	elif a[1] == "traps":
 		main.scrap = 90
 		main.choose("spikes")
+	elif a[1] == "props":   # all six, and the hoard
+		main.run.night = 8
+		main.nilbog.position = Vector3(11, 0, 9)
+		var i := 0
+		for k in main.traps_data:
+			main._add_trap(k, Vector2i(9 + (i % 3) * 2, 8 + (i / 3) * 2))
+			i += 1
+		await ticks(30)
 	elif a[1] == "menu":
 		main.scrap = 90
 		await ticks(20)

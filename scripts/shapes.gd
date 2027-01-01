@@ -62,3 +62,23 @@ static func part(p: Dictionary) -> MeshInstance3D:
 	node.rotation.z = deg_to_rad(p.get("tilt", 0.0))
 	node.position = Vector3(p.at[0], p.at[1], p.at[2])
 	return node
+
+static var _tuned := {}
+
+## A sculpted thing from models/props. There is nothing for metal to mirror down here,
+## so it gets less shine, more colour and a bright edge.
+static func prop(name: String) -> Node3D:
+	var scene: PackedScene = load("res://models/props/%s.glb" % name)
+	var n: Node3D = scene.instantiate()
+	if not _tuned.has(name):
+		_tuned[name] = true
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			for i in m.mesh.get_surface_count():
+				var mat := m.mesh.surface_get_material(i) as StandardMaterial3D
+				if mat:
+					mat.albedo_color *= 1.9 if mat.metallic > 0.2 else 1.35
+					mat.metallic *= 0.35
+					mat.rim_enabled = true
+					mat.rim = 0.6
+					mat.rim_tint = 0.5
+	return n
