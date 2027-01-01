@@ -381,27 +381,30 @@ def dress(body, arm, surface, hearts):
         t.pin(0, z + 0.15, material, (0.25, 0.2, 0.3), 0.24, "ring", (math.pi / 2, 0, 0), r=0.25)
 
     # Pan: everything made of kitchen iron
-    bm = bmesh.new()
-    uv = bm.loops.layers.uv.new("UV")
-    cols, rows, grid = 9, 12, []
-    for j in range(rows):
-        z = 7.0 - j * 3.9 / (rows - 1)
-        row = []
-        last = -1.0
-        for i in range(cols):
-            x = (i / (cols - 1) * 2 - 1) * (0.85 if j < 2 else 1.1)
-            y = t.front(x, max(z, 5.2))
-            last = y if y is not None and y > -3.6 else last
-            hem = 0.12 * math.sin(i * 2.4) if j == rows - 1 else 0
-            row.append(bm.verts.new((x, last - 0.24, z + hem)))
-        grid.append(row)
-    for j in range(rows - 1):
-        for i in range(cols - 1):
-            f = bm.faces.new((grid[j][i], grid[j + 1][i], grid[j + 1][i + 1], grid[j][i + 1]))
-            for loop, (a, b) in zip(f.loops, ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)), strict=True):
-                loop[uv].uv = (a / (cols - 1), 1 - b / (rows - 1))
-    apron = surface("apron", blotches("apron", (0.42, 0.36, 0.26), (0.2, 0.01, 0.01), 16), rough=0.95)
-    t.piece("apron", bm, apron, "skin")
+    def hang(material, high=7.0, top=0.85, low=1.1, off=0.24):
+        """A cloth down his front."""
+        bm = bmesh.new()
+        uv = bm.loops.layers.uv.new("UV")
+        cols, rows, grid = 9, 12, []
+        for j in range(rows):
+            z = high - j * (high - 3.1) / (rows - 1)
+            row = []
+            last = -1.0
+            for i in range(cols):
+                x = (i / (cols - 1) * 2 - 1) * (top if z > 6.3 else low)
+                y = t.front(x, max(z, 5.2))
+                last = y if y is not None and y > -3.6 else last
+                hem = 0.12 * math.sin(i * 2.4) if j == rows - 1 else 0
+                row.append(bm.verts.new((x, last - off, z + hem)))
+            grid.append(row)
+        for j in range(rows - 1):
+            for i in range(cols - 1):
+                f = bm.faces.new((grid[j][i], grid[j + 1][i], grid[j + 1][i + 1], grid[j][i + 1]))
+                for loop, (a, b) in zip(f.loops, ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)), strict=True):
+                    loop[uv].uv = (a / (cols - 1), 1 - b / (rows - 1))
+        t.piece("apron", bm, material, "skin")
+
+    hang(surface("apron", blotches("apron", (0.42, 0.36, 0.26), (0.2, 0.01, 0.01), 16), rough=0.95))
     done.append(t.join("pan1_apron"))
     arms(rust, iron, iron)
     done.append(t.join("pan1_arms"))
@@ -516,7 +519,7 @@ def dress(body, arm, surface, hearts):
         for k in range(4):
             t.solid("fang", "head", ivory, "cone", (s * 0.3, f - 0.6 + k * 0.22, at.z - 0.03), (0.06, 0.06, 0.15 - 0.02 * k), (math.pi, 0, 0))
     done.append(t.join("hex3_skull"))
-    for name, material, trim, torn in (("hex5_cape", linen, dark, 0.9), ("king_cape", red, fur, 0.0)):
+    for name, material, trim, torn in (("hex5_cape", linen, dark, 0.9), ("king_cape", red, fur, 0.0), ("gear_cape", red, gold, 0.25)):
         bm = bmesh.new()
         n, m, grid = 17, 10, []
         for j in range(m):
@@ -588,4 +591,113 @@ def dress(body, arm, surface, hearts):
     legs(gilt, gold, None, gilt)
     buckles(gold, 5.75)
     done.append(t.join("king_legs"))
+
+    # What he takes off the heroes. Made for people: nothing quite fits.
+    steel = surface("stolen", blotches("stolen", (0.36, 0.38, 0.41), (0.2, 0.11, 0.06), 24, seed=14), metal=0.4, rough=0.4)
+    white = surface("vest", blotches("vest", (0.78, 0.73, 0.62), (0.5, 0.4, 0.28), 14, seed=15), rough=0.95)
+    blue = surface("starry", blotches("starry", (0.05, 0.08, 0.3), (0.7, 0.55, 0.15), 9, seed=16), rough=0.95)
+    plum = surface("plum", blotches("plum", (0.13, 0.07, 0.2), (0.07, 0.04, 0.11), 24, seed=17), rough=0.95)
+    straw = surface("straw", blotches("straw", (0.62, 0.44, 0.15), (0.4, 0.26, 0.08), 70, seed=18), rough=0.95)
+    denim = surface("denim", blotches("denim", (0.07, 0.14, 0.33), (0.04, 0.08, 0.2), 30, seed=19), rough=0.95)
+
+    at, rx, ry = hat(crown - 0.85, 0.1)
+    t.solid("bowl", "head", steel, "half", at, (rx, ry, 1.2), (0.1, 0.05, 0), rough=0.03)
+    t.solid("rim", "head", iron, "ring", at, (rx * 1.02, ry * 1.02, 1.0), (0.1, 0.05, 0), r=0.07)
+    t.solid("crest", "head", iron, "cube", at + Vector((0, 0, 1.15)), (0.06, ry * 0.8, 0.14), (0.1, 0.05, 0))
+    t.solid("nose", "head", steel, "cube", at + Vector((0, -ry - 0.05, -0.3)), (0.13, 0.06, 0.55), (0.1, 0, 0))
+    for s in (-1, 1):
+        t.solid("cheek", "head", steel, "cube", at + Vector((s * rx * 0.98, -0.45, -0.45)), (0.06, 0.34, 0.5), (0, s * 0.12, 0))
+    done.append(t.join("gear_helmet"))
+
+    t.shell(
+        "hood",
+        plum,
+        lambda c: c.z > 9.1 and abs(c.x) < 1.35 and c.y > -2.3 - 0.45 * max(0.0, c.z - 12.0),
+        [((1.35, 0, 0), x1), ((-1.35, 0, 0), x1), ((0, -2.3, 0), Vector((0, 1, 0)))],
+        lambda c: 0.17,
+    )
+    t.solid("tip", "head", plum, "cone", (0, 0.2, crown - 0.5), (0.55, 0.55, 0.9), (-2.0, 0, 0), rough=0.04)
+    t.solid("collar", "spine4", plum, "ring", (0, -0.35, 9.0), (1.25, 1.15, 1.0), (0.45, 0, 0), r=0.24, rough=0.04)
+    done.append(t.join("gear_hood"))
+
+    at, rx, ry = hat(crown - 0.7, 0.05)
+    t.solid("brim", "head", blue, "ball", at, (rx * 1.9, ry * 1.8, 0.1), (0.12, 0.08, 0), rough=0.03)
+    p, size, lean = at.copy(), rx * 1.02, 0.1
+    for k in range(4):  # it has been sat on
+        d = Vector((0.25 * math.sin(lean * 2), math.sin(lean), math.cos(lean)))
+        t.solid("cone", "head", blue, "cone", p + d * 0.42, (size, size, 0.46), (-lean, 0.12 * k, 0), r2=0.68)
+        p, size, lean = p + d * 0.8, size * 0.7, lean + 0.42
+    t.solid("band", "head", gold, "ring", at + Vector((0, 0, 0.14)), (rx * 1.02, ry * 1.02, 0.8), (0.12, 0.08, 0), r=0.07)
+    done.append(t.join("gear_pointy"))
+
+    t.solid("low", "head", white, "cone", at + Vector((0, 0, 0.45)), (rx, ry, 0.5), (0.1, -0.1, 0), r2=1.15, n=16)
+    t.solid("high", "head", white, "cone", at + Vector((-0.06, 0, 1.45)), (rx * 1.15, ry * 0.85, 0.55), (0.1, -0.1, 0), r2=0.12, n=16)
+    t.solid("band", "head", gold, "ring", at, (rx * 1.02, ry * 1.02, 1.0), (0.1, -0.1, 0), r=0.09)
+    t.solid("bar", "head", gold, "cube", at + Vector((0, -ry * 1.08, 0.9)), (0.09, 0.07, 0.62), (-0.1, -0.1, 0))
+    t.solid("bar", "head", gold, "cube", at + Vector((0, -ry * 1.1, 1.05)), (0.36, 0.07, 0.09), (-0.1, -0.1, 0))
+    done.append(t.join("gear_mitre"))
+
+    t.solid("brim", "head", straw, "ball", at, (rx * 2.1, ry * 1.9, 0.1), (0.1, 0.12, 0), rough=0.04)
+    t.solid("top", "head", straw, "half", at, (rx * 1.02, ry * 1.02, 0.95), (0.1, 0.12, 0), rough=0.03)
+    t.solid("band", "head", red, "ring", at + Vector((0, 0, 0.14)), (rx * 1.02, ry * 1.02, 0.9), (0.1, 0.12, 0), r=0.08)
+    done.append(t.join("gear_straw"))
+
+    t.solid("bucket", "head", steel, "cone", at + Vector((0, 0, 0.55)), (rx * 1.15, ry * 1.1, 0.85), (0.08, 0.12, 0), r2=0.78, n=18, rough=0.015)
+    for z, w in ((-0.25, 1.17), (0.55, 1.05), (1.38, 0.9)):
+        t.solid("hoop", "head", iron, "ring", at + Vector((z * 0.12, -z * 0.08, z)), (rx * w, ry * w * 0.96, 0.9), (0.08, 0.12, 0), r=0.06)
+    t.solid("handle", "head", iron, "ring", at + Vector((0, -0.1, -0.2)), (rx * 1.25, 0.9, 1.2), (math.pi / 2 + 0.5, 0, 0), r=0.04)
+    done.append(t.join("gear_bucket"))
+
+    def shoes(name, material, high, off):
+        t.shell(name, material, lambda c: c.z < high and abs(c.x) < 3.4, [((0, 0, high), up)], lambda c: off)
+
+    shoes("slippers", plum, 0.62, 0.13)
+    for s, side in sides:
+        t.solid("pom", "foot_" + side, fur, "ball", (s * 1.5, -2.5, 0.75), (0.34, 0.34, 0.3), rough=0.16)
+        t.solid("curl", "toe_" + side, plum, "cone", (s * 1.6, -3.75, 0.45), (0.3, 0.3, 0.45), (0.9, 0, 0), rough=0.03)
+    done.append(t.join("gear_slippers"))
+    shoes("boots", hide, 1.9, 0.14)
+    for s, side in sides:
+        t.limb("cuff", "lowerleg_" + side, 0.35, 0.55, cloth, 0.24, wide=1.0)
+        hit = t.tree.ray_cast(Vector((s * 1.4, -12, 1.1)), Vector((0, 1, 0)))[0]
+        if hit:
+            t.solid("buckle", "lowerleg_" + side, gold, "ring", hit + Vector((0, -0.18, 0)), (0.2, 0.2, 0.3), (math.pi / 2, 0, 0), r=0.24)
+    done.append(t.join("gear_boots"))
+
+    hang(white, 8.0, 0.7, 1.25, 0.22)
+    t.pin(0, 7.2, red, (0.09, 0.05, 0.42), 0.3, "cube")
+    t.pin(0, 7.3, red, (0.34, 0.05, 0.09), 0.3, "cube")
+    t.torso(white, gold, 0.1, 5.75, 6.15)
+    done.append(t.join("gear_apron"))
+    shoulders(gilt, red, None, 0.98, 4)
+    t.torso(red, gold, 0.1)
+    t.pin(0, 7.6, gilt, (0.4, 0.14, 0.4), 0.16)
+    done.append(t.join("gear_pauldrons"))
+
+    # Somebody's good trousers: a scarf, obviously
+    t.solid("waist", "spine4", denim, "ring", (0, -0.35, 9.0), (1.25, 1.1, 1.0), (0.45, 0, 0), r=0.27, rough=0.05)
+    for s, n in ((-1, 2.0), (1, 2.5)):
+        t.solid("leg", "spine3", denim, "cone", (s * 0.55, 2.0, 8.6 - n / 2), (0.3, 0.16, n / 2), (-0.12, s * 0.1, 0), r2=1.35, rough=0.03)
+        t.solid("patch", "spine3", red, "cube", (s * 0.55, 2.25, 8.5 - n / 2), (0.18, 0.04, 0.18), (-0.12, 0.3, 0))
+    done.append(t.join("gear_trousers"))
+
+    turn = (-math.pi / 2 - 0.12, 0, 0)
+    at = Vector((0, 2.45, 7.7))
+    t.solid("board", "spine3", red, "ball", at, (1.5, 1.5, 0.2), turn)
+    t.solid("rim", "spine3", steel, "ring", at, (1.45, 1.45, 1.4), turn, r=0.07)
+    t.solid("boss", "spine3", steel, "ball", at + Vector((0, 0.2, 0)), (0.42, 0.42, 0.22), turn)
+    for k in range(10):
+        a = k * math.tau / 10
+        t.solid("nail", "spine3", steel, "ball", at + Vector((1.2 * math.cos(a), 0.14, 1.2 * math.sin(a))), (0.09, 0.09, 0.09))
+    done.append(t.join("gear_shield"))
+
+    for row in range(3):  # the beard was a fake
+        for k in range(9):
+            a = (k - 4) / 4
+            z = 9.35 - 0.16 * row
+            y = (t.front(a * 0.7, z) or -2.4) - 0.06
+            n = 2.3 * (1 - 0.4 * abs(a)) * (1 - 0.2 * row)
+            t.solid("lock", "head", fur, "cone", (a * 0.75, max(y, -3.3) - 0.05 * row, z - n / 2), (0.2, 0.17, n / 2), (math.pi + 0.15, a * 0.15, 0), n=7)
+    t.solid("string", "head", dark, "ring", (0, -1.5, 9.9), (1.42, 1.5, 0.5), (0.25, 0, 0), r=0.03)
+    done.append(t.join("gear_beard"))
     return done

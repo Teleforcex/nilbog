@@ -39,6 +39,24 @@ func _run() -> void:
 		main.run.xp = 900.0
 		main.run.paths = {"hex": 3, "pan": 1}
 		main.level_up()
+	elif a[1] == "wardrobe":
+		for id in ["pointy", "helmet", "beard", "shield", "trousers", "pauldrons", "slippers"]:
+			main.own(id)
+		main.wardrobe(main.title)
+	elif a[1] == "loot":
+		for id in ["pointy", "beard", "pauldrons"]:
+			main.own(id)
+		main.start_raid()
+		main._party_wait = 999.0
+		main._file.clear()
+		var k := 0
+		for cls in ["rogue", "wizard", "cleric", "knight", "volunteer"]:
+			var who: Hero = main.enter(cls, "rookie")
+			who.position = Vector3(6.2 + 0.95 * k, 0, 6.4 + (k % 2) * 1.1)
+			who.set_physics_process(false)
+			k += 1
+		main.lay_gear("mitre", Vector3(6, 0, 9))
+		await ticks(20)
 	elif a[1] == "hex":
 		main.run.paths = {"hex": 8, "pan": 3}
 		main._dress()

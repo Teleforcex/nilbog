@@ -1,5 +1,5 @@
 """Makes models/*.glb from CC0 files (see CREDITS.md).
-blender -b --factory-startup -Y <file.blend> --python tools/models.py -- goblin|fighter <texture folder> <out.glb>"""
+blender -b --factory-startup -Y <file.blend> --python tools/models.py -- goblin|men|women <texture folder> <out.glb>"""
 
 import math
 import os
@@ -128,34 +128,57 @@ if kind == "goblin":
         }
     )
 else:
-    arm = bpy.data.objects["human_male"]
-    p = "human_male_"
+    import people
 
-    def tex(name):
-        return bpy.data.images.load(os.path.join(textures, "tex_%s.png" % name))
+    p = "human_male_" if kind == "men" else "human_female_"
+    arm = bpy.data.objects[p[:-1]]
+    arm.hide_set(False)
+    bpy.context.view_layer.objects.active = arm
+    if bpy.context.mode != "OBJECT":
+        bpy.ops.object.mode_set(mode="OBJECT")
+    WEAR = {
+        "men": "head_default head_3 head_4 head_5 head_6 hair_2 hair_4 heavy_armor heavy_boots heavy_gloves heavy_helmet "
+        "light_armor_2 light_armor_4 light_boots light_boots_2 light_gloves light_helmet",
+        "women": "head_default head_2 hair_2 hair_3 medium_armor medium_boots medium_gloves medium_helmet light_armor_3 light_boots light_gloves_3",
+    }
+
+    def tex(part):
+        """The picture of a part; both sexes share most of them."""
+        part = {"body_default": "body_1", "feet_default": "feet_1", "hands_default": "hands_1", "head_default": "head_1"}.get(part, part)
+        for sex in (p, "human_male_", "human_female_"):
+            f = os.path.join(textures, "tex_%s%s.png" % (sex, part))
+            if os.path.exists(f):
+                image = bpy.data.images.load(f)
+                if max(image.size) > 512:
+                    image.scale(512, 512)
+                return image
+        raise SystemExit("no picture for " + part)
 
     keep = {
-        p + "body_default": surface("body", tex("human_male_body_1")),
-        p + "feet_default": surface("feet", tex("human_male_feet_1")),
-        p + "hands_default": surface("hands", tex("human_male_hands_1")),
-        p + "head_default": surface("head", tex("human_male_head_1")),
-        p + "hair_3": surface("hair", tex("human_male_hair_3")),
-    }
-    for part in ("armor", "boots", "gloves", "helmet"):
-        keep[p + "heavy_" + part] = surface(
-            "steel_" + part, tex("human_female_heavy_" + part), metal=0.55, rough=0.45
+        p + n: surface(
+            ("steel_" if "heavy" in n else "") + n, tex(n), metal=0.5 if "heavy" in n else 0.0, rough=0.45 if "heavy" in n else 0.85
         )
-    keep_actions(
-        {
-            p + "idle_combat_main_hand_melee": "idle",
-            p + "run": "run",
-            p + "cast_main_hand_melee": "strike",
-            p + "cast_main_hand_melee_2": "strike2",
-            p + "channel_main_hand_melee": "ready",
-            p + "death": "die",
-            p + "power_up": "cheer",
-        }
-    )
+        for n in ("body_default feet_default hands_default " + WEAR[kind]).split()
+    }
+    for n in keep:
+        o = bpy.data.objects[n]
+        o.hide_set(False)
+        rig(o, arm)
+    for o in people.dress(p, arm, surface, hearts()):
+        keep[o.name] = None
+    acts = {
+        "idle_combat_main_hand_melee": "idle",
+        "run": "run",
+        "cast_main_hand_melee": "strike",
+        "cast_main_hand_melee_2": "strike2",
+        "cast_unarmed_magic": "cast",
+        "death": "die",
+    }
+    have = {a.name for a in bpy.data.actions}
+    missing = [a for a in acts if p + a not in have]
+    if missing:
+        raise SystemExit("no action " + str(missing))
+    keep_actions({p + a: n for a, n in acts.items()})
 
 for o in list(bpy.data.objects):
     if o.name in keep:
@@ -185,15 +208,18 @@ if os.environ.get("LOOK"):  # front, side and back, as plain pictures
     scene.display.shading.show_cavity = True
     scene.render.resolution_x, scene.render.resolution_y = 520, 640
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
-    cam.data.type, cam.data.ortho_scale = "ORTHO", 17
+    big = 1.0 if kind == "goblin" else 0.34
+    cam.data.type, cam.data.ortho_scale = "ORTHO", 17 * big
     scene.collection.objects.link(cam)
     scene.camera = cam
     shown = os.environ["LOOK"].split(",")
     for o in list(bpy.data.objects):
-        o.hide_render = any(o.name.startswith(k) for k in ("pan", "rock", "hex", "king")) and not any(o.name.startswith(k) for k in shown if k)
+        plain = kind == "goblin" and not any(o.name.startswith(k) for k in ("pan", "rock", "hex", "king", "gear"))
+        o.hide_render = not plain and not any(o.name.endswith(k) if kind != "goblin" else o.name.startswith(k) for k in shown)
     for name, at in (("front", (3, -30, 9)), ("side", (30, -4, 9)), ("back", (-12, 28, 12))):
+        at = tuple(x * big for x in at)
         cam.location = at
-        cam.rotation_euler = (Vector((0, 0, 7)) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
+        cam.rotation_euler = (Vector((0, 0, 7 * big)) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = os.environ["LOOK_TO"] + "-" + name + ".png"
         bpy.ops.render.render(write_still=True)
     sys.exit()

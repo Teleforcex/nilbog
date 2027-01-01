@@ -11,6 +11,6 @@ the files in `models/`.
 
 | What | By | From | Changed |
 |---|---|---|---|
-| Goblin body, skeleton, animations (`models/goblin.glb`) | cdmir and tinyworlds | https://opengameart.org/content/goblin-1 | greener skin, heart-print loincloth, frying pan |
-| Armoured man, skeleton, animations (`models/fighter.glb`) | System G6 | https://opengameart.org/content/modular-rpg-characters | dirtier steel, sword |
+| Goblin body, skeleton, animations (`models/goblin.glb`) | cdmir and tinyworlds | https://opengameart.org/content/goblin-1 | new proportions, heart boxers, armour and stolen gear, all by script (`tools/nilbog_body.py`) |
+| Heroes: bodies, clothes, skeletons, animations (`models/men.glb`, `models/women.glb`) | System G6 | https://opengameart.org/content/modular-rpg-characters | dyed; hats, beards, shield, capes, royal robe and underwear by script (`tools/people.py`) |
 | Dirt and rock pictures (`textures/`) | Poly Haven | https://polyhaven.com/a/brown_mud_dry and https://polyhaven.com/a/rock_face_03 | blended in the cave shader |

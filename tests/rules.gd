@@ -441,6 +441,60 @@ func _run() -> void:
 		var hats := on.filter(func(p: String) -> bool: return p.get_slice("_", 1) in ["pot", "hood", "skull"])
 		check(hats.size() == 1 and hats[0].begins_with(path), "one hat, for %s" % path)
 		check(on.filter(func(p: String) -> bool: return p.ends_with("_legs")) == [path + "8_legs"], "a whole suit at 8 points, for %s" % path)
+	# The pan is long: it must never go through the floor
+	quiet(0)
+	var fig: Figure = main.nilbog.doll
+	var lowest := 9.0
+	for what in ["idle", "run", "left", "right", "heavy", "die"]:
+		fig.moving = what == "run"
+		if what not in ["idle", "run"]:
+			fig.play(what, 1.5)
+		for k in 50:
+			await process_frame
+			var b: Transform3D = fig._pan.global_transform
+			for p in 16:   # the rim, the edge of the axe and the end of the pole
+				var a := p * TAU / 16
+				lowest = minf(lowest, (b * Vector3(cos(a) * 0.37, 0.92 + sin(a) * 0.37, 0)).y)
+			lowest = minf(lowest, (b * Vector3.ZERO).y)
+	fig.play("")
+	fig.moving = false
+	check(lowest > -0.01 and lowest < 0.6, "the pan stays above the floor, lowest %.2f" % lowest)
+	# What heroes drop
+	main.run.wardrobe = []
+	main.run.gear = {}
+	main.lay_gear("pointy", main.nilbog.position + Vector3(3, 0, 0))
+	main._pick_gear()
+	check(main.run.wardrobe.is_empty(), "too far away to pick up")
+	main.nilbog.position = main._found[0].position
+	main._pick_gear()
+	check(main.run.wardrobe == ["pointy"] and main.run.gear.get("head") == "pointy" and main._found.is_empty(), "picked up and put on")
+	check("gear_pointy" in main.nilbog.doll.worn(), "and there it is, on his head")
+	check(main.more("prep") == 10.0, "and it does something")
+	main.own("hood")
+	check(main.run.gear.head == "pointy" and main.run.wardrobe.size() == 2, "a second hat goes in the wardrobe")
+	main.run.paths = {"hex": 8}
+	main._dress()
+	check("hex3_skull" not in main.nilbog.doll.worn() and "hex5_ribs" in main.nilbog.doll.worn(), "a stolen hat instead of the skull, the rest stays")
+	var missing := []
+	for id in main.gear:
+		main.run.gear = {main.gear[id].slot: id}
+		main._dress()
+		if ("king_crown" if id == "crown" else "gear_" + id) not in main.nilbog.doll.worn() or "boxers" not in main.nilbog.doll.worn():
+			missing.append(id)
+	check(missing.is_empty(), "every piece can be seen on him %s" % [missing])
+	main.run.gear = {}
+	main.run.wardrobe = []
+	main.run.paths = {}
+	main._dress()
+	# Every hero has his own look, and loses it
+	for cls in main.heroes_data:
+		var who: Hero = main.enter(cls, "rookie")
+		var on := who.doll._meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).size() as int
+		check(on == Figure.WEARS[cls].on.size(), "%s wears everything" % cls)
+		for stage in ["crown", "robe", "pants"] if cls == "king" else ["pants"]:
+			check(who.doll.take_off(stage, main.things), "%s loses %s" % [cls, stage])
+		var left: Array = who.doll._meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).map(func(m: MeshInstance3D) -> String: return who.doll._piece(m))
+		check(("boxers" if cls == "king" else "undies") in left and not left.any(func(n: String) -> bool: return "armor" in n), "%s in underwear" % cls)
 	# The traps
 	quiet(0)
 	main.trap_menu(main._add_trap("glue", spot))

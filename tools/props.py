@@ -1899,6 +1899,42 @@ def henrietta():
     return [hen]
 
 
+def greatpan():
+    """Nilbog's frying pan, on a pole. The handle starts at 0 and goes up; the pan looks along -Y."""
+    nd = Node("pan")
+    high, r = 0.92, 0.235
+
+    def iron(p):
+        return mix("3c3e44", "6a4630", 2.2 * wob(p, 9) - 0.25)
+
+    nd.add(tube([(0, 0, 0), (0, 0, 0.2), (0.006, 0, 0.45), (0, 0, high - r + 0.03)], [0.026, 0.023, 0.022, 0.026], 9), "wood", "6b4526", uv=3)
+    for k in range(13):  # leather where the hands go
+        z = 0.1 + k * 0.022 + (0.16 if k > 6 else 0)
+        nd.add(lathe([(0.024, 0), (0.033, 0.006), (0.033, 0.014), (0.024, 0.02)], 9), "hide", "4a2c18", place((0, 0, z), (random.uniform(-9, 9), random.uniform(-9, 9), 0)))
+    nd.add(lathe([(0, -0.012), (0.03, -0.008), (0.042, 0.016), (0.03, 0.045), (0.024, 0.05)], 10), "iron", "54565c")
+    bowl = lathe([(0, 0.0), (r * 0.78, 0.0), (r * 0.93, 0.02), (r, 0.075), (r * 1.05, 0.08), (r * 1.05, 0.094), (r * 0.97, 0.092), (r * 0.88, 0.035), (r * 0.74, 0.02), (0, 0.018)], 26, 0.012, 3)
+    nd.add(bowl, "iron", iron, place((0, 0.045, high), (90, 0, 0)))
+    for s in (-1, 1):  # straps that hold the pan to the pole
+        nd.add(box(0.034, 0.012, 0.3, 0.004, 1, 0.002), "rust", "7a6a58", place((0, s * 0.028, high - r + 0.02)))
+        for k in range(3):
+            nd.add(blob(0.011, 0.008, 0.011, 1), "iron", "8a8c92", place((0, s * 0.036, high - r - 0.08 + k * 0.08)))
+    # The edge of an axe on one side, a spike on the other
+    bm = bmesh.new()
+    rings = []
+    n = 14
+    for k in range(n + 1):
+        a = math.radians(-58 + 116 * k / n)
+        out = r + 0.03 + 0.11 * math.cos(math.radians(-90 + 180 * k / n)) ** 0.7 + 0.006 * math.sin(k * 2.7)
+        x, z = math.cos(a), math.sin(a)
+        mid = (r + 0.02 + out) / 2
+        rings.append([(x * r * 0.97, -0.016, z * r * 0.97), (x * mid, -0.012, z * mid), (x * out, 0, z * out), (x * mid, 0.012, z * mid), (x * r * 0.97, 0.016, z * r * 0.97)])
+    bm = stitch(bm, rings) or bm
+    nd.add(bm, "iron", lambda p: mix("45474c", "85888e", max(0.0, min(1.0, (Vector((p.x, 0, p.z - high)).length - r - 0.06) * 18))), place((0, 0, high)))
+    nd.add(lathe([(0, 0), (0.045, 0), (0.03, 0.05), (0, 0.15)], 7), "iron", "9a9ca2", place((-r * 0.98, 0, high), (0, -90, 0)))
+    nd.add(blob(0.05, 0.004, 0.035, 2, 0.3), "wet", "5a0d08", place((0.08, -0.0, high + 0.07)))
+    return [nd]
+
+
 GOLD, BRASS, SILVER, COPPER = "d09a2c", "a87b34", "a9a69c", "9a5a34"
 
 
@@ -2256,13 +2292,14 @@ PROPS = {
     "goose": (goose, (0.47, 0.7, 1.1)),
     "cauldron": (cauldron, (0.46, 3.2, 3.6)),
     "henrietta": (henrietta, (0.46, 0.9, 1.05)),
+    "pan": (greatpan, (0.46, 1.1, 1.25)),
     "hoard": (hoard, (0.42, 0.4, 0.58)),
 }
 
 
 def names_of(prop):
-    if prop == "henrietta":
-        return ["henrietta"]
+    if prop in ("henrietta", "pan"):
+        return [prop]
     return [f"heap{i}" for i in range(6)] if prop == "hoard" else ["moves", "still"]
 
 

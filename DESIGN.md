@@ -11,7 +11,7 @@ December 31, which the organizers cleared (RULING.md). It replaces the desk game
 ## A night
 Story card, 60 seconds to prepare, raid. Parties come in single file on a timer, or sooner once the last is cleared;
 then the featured hero. Heroes are beaten when health or nerve runs out: they drop their pants and flee. The night is
-lost when all the loot is out of the door, or Henrietta is. Won: dig a room, then pick one of three skills. Lost: try
+lost when all the loot is out of the door, or Henrietta is. Won: dig a room, then spend level points. Lost: try
 again, or carry on with half the scrap and no new room. What stands in the hall stays for the next night.
 
 ## Traps
@@ -38,7 +38,8 @@ and scrap. Two improvements each, of four (self-resetting, brutal, hidden, chain
 
 ## House and helpers
 Kitchen (health), mushroom farm (mushrooms for Sprouts), workshop (scrap), nursery (ants). Ants haul dropped scrap.
-A Sprout sets disarmed traps again and hides from heroes. Nine things to wear, one for each night. Twelve skills.
+A Sprout sets disarmed traps again and hides from heroes. Fifteen things to wear, dropped by heroes or won at
+night's end, changed in the wardrobe. Levels give points for three paths, Pan, Rock and Hex (`data/paths.json`).
 
 ## The nine nights
 | Night | New | Minutes, played by the bot |
@@ -56,7 +57,7 @@ A Sprout sets disarmed traps again and hides from heroes. Nine things to wear, o
 Together about 36 minutes of preparing and raiding, without cards and menus. The bot is quick and never hesitates.
 
 ## Left out so far
-Wood and stone, rats, beetles, spiders, survival mode, the necromancer hat, and more than nine things to wear.
+Wood and stone, rats, beetles, spiders, survival mode, the necromancer hat.
 
 ## Order of work
 January 1-3 hallway, fighter, three chaining traps, ants (done January 1). 4-10 all heroes, traps and core minions.

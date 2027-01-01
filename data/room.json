@@ -57,7 +57,7 @@
  ],
  "night": {
   "title": "One Room",
-  "card": "Nilbog fights by himself: the pan up close, rocks from afar. Point at a hero and he goes first.\n\nYour clicks are for the traps. All six are here tonight.\n\nLevels come four times as fast in this room, so you can try Pan, Rock and Hex. Each round is harder.",
+  "card": "Nilbog fights by himself: the pan up close, rocks from afar. Point at a hero and he goes first. Your clicks are for the traps.\n\nEverybody has come tonight, and some of them will drop what they wear. Walk over it, and Nilbog puts it on. Change his clothes in the wardrobe after the fight.\n\nLevels come four times as fast in this room. Each round is harder.",
   "say": [
    [
     "nilbog",
@@ -74,11 +74,11 @@
    ],
    [
     [
-     "fighter",
+     "rogue",
      "rookie"
     ],
     [
-     "fighter",
+     "volunteer",
      "rookie"
     ]
    ],
@@ -88,28 +88,38 @@
      "rookie"
     ],
     [
+     "wizard",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "cleric",
+     "rookie"
+    ],
+    [
      "fighter",
      "adventurer"
     ]
    ],
    [
     [
-     "fighter",
+     "volunteer",
+     "rookie"
+    ],
+    [
+     "volunteer",
+     "rookie"
+    ],
+    [
+     "rogue",
      "adventurer"
-    ],
-    [
-     "fighter",
-     "rookie"
-    ],
-    [
-     "fighter",
-     "rookie"
     ]
    ]
   ],
   "featured": {
-   "class": "fighter",
-   "level": "veteran",
+   "class": "knight",
+   "level": "rookie",
    "name": "Sir Brannoc",
    "line": "Stand still, vermin."
   },

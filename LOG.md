@@ -77,3 +77,7 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: keep him small, even eyes, whole suits of armour but closer fitting and with more detail, and make the chicken a Sapphire
   Gem olive egger with a fluffy head. Armour is now cut out of his own skin, so it fits: kitchen iron, studded leather, bone, and
   the king's gold, each complete at 8 points. Henrietta is slate blue with a crest and a beard, and has one olive egg by the golden one.
+- merlin: the pan must not fall through the floor, make it a greataxe for him; make the heroes, and their gear for Nilbog to wear.
+  The pan is now on a pole as long as he is, with an axe edge, carried over the shoulder; a test follows its rim through every move.
+  Seven heroes of their own out of the CC0 pack (tools/people.py), each undressing down to different underwear. They drop 15 pieces
+  of gear (by class, by chance), Nilbog walks over them and puts them on, and the wardrobe with a mirror changes them.

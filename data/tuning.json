@@ -59,5 +59,7 @@
  "kill_xp": 10,
  "room_xp": 4,
  "forget_cost": 15,
- "tough": 1.5
+ "tough": 1.5,
+ "gear_chance": 0.07,
+ "room_gear": 4
 }

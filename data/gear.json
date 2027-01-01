@@ -5,7 +5,15 @@
   "gives": {
    "health": 5
   },
-  "color": "9aa4ae"
+  "from": "fighter",
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ]
  },
  "slippers": {
   "name": "Quiet slippers",
@@ -13,7 +21,8 @@
   "gives": {
    "walk": 0.5
   },
-  "color": "584c78"
+  "from": "rogue",
+  "hides": []
  },
  "pointy": {
   "name": "A hat with a point",
@@ -21,7 +30,15 @@
   "gives": {
    "prep": 10
   },
-  "color": "4a5cb0"
+  "from": "wizard",
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ]
  },
  "apron": {
   "name": "A forgiving apron",
@@ -29,15 +46,22 @@
   "gives": {
    "mend": 0.6
   },
-  "color": "ece4d0"
+  "from": "cleric",
+  "hides": [
+   "_plate",
+   "_jerkin",
+   "_ribs",
+   "_apron"
+  ]
  },
  "trousers": {
-  "name": "Somebody's good trousers",
-  "slot": "legs",
+  "name": "Somebody's good trousers, worn as a scarf",
+  "slot": "neck",
   "gives": {
    "health": 8
   },
-  "color": "3c5c9c"
+  "from": "volunteer",
+  "hides": []
  },
  "pauldrons": {
   "name": "Royal shoulders",
@@ -45,7 +69,13 @@
   "gives": {
    "health": 12
   },
-  "color": "c8a440"
+  "from": "knight",
+  "hides": [
+   "_plate",
+   "_jerkin",
+   "_ribs",
+   "_apron"
+  ]
  },
  "boots": {
   "name": "Veteran's boots",
@@ -54,7 +84,10 @@
    "walk": 0.6,
    "dash": 0.2
   },
-  "color": "6a3a20"
+  "from": "knight",
+  "hides": [
+   "_legs"
+  ]
  },
  "bucket": {
   "name": "The siege bucket",
@@ -62,7 +95,15 @@
   "gives": {
    "health": 14
   },
-  "color": "6c7076"
+  "from": "volunteer",
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ]
  },
  "crown": {
   "name": "A crown, slightly paint",
@@ -70,6 +111,96 @@
   "gives": {
    "health": 1
   },
-  "color": "e8b830"
+  "from": "king",
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ]
+ },
+ "shield": {
+  "name": "A shield, for the back",
+  "slot": "back",
+  "gives": {
+   "health": 7
+  },
+  "hides": [
+   "_pack",
+   "_cape"
+  ],
+  "from": "fighter"
+ },
+ "hood": {
+  "name": "A hood nobody saw",
+  "slot": "head",
+  "gives": {
+   "walk": 0.3,
+   "rock_haste": 0.1
+  },
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ],
+  "from": "rogue"
+ },
+ "beard": {
+  "name": "The wizard's beard (it came off)",
+  "slot": "face",
+  "gives": {
+   "hex": 0.3
+  },
+  "hides": [],
+  "from": "wizard"
+ },
+ "mitre": {
+  "name": "A very holy hat",
+  "slot": "head",
+  "gives": {
+   "mend": 0.5
+  },
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ],
+  "from": "cleric"
+ },
+ "cape": {
+  "name": "A royal cape, barely bled on",
+  "slot": "back",
+  "gives": {
+   "trap_damage": 0.1
+  },
+  "hides": [
+   "_pack",
+   "_cape"
+  ],
+  "from": "knight"
+ },
+ "straw": {
+  "name": "A straw hat with a bite out",
+  "slot": "head",
+  "gives": {
+   "night_scrap": 15
+  },
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ],
+  "from": "volunteer"
  }
 }

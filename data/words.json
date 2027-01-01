@@ -42,5 +42,16 @@
   "I know what you did, dears. ALL of it.",
   "BK-KAW, said the abyss.",
   "Nilbog, look away."
- ]
+ ],
+ "gives": {
+  "health": "health",
+  "walk": "speed",
+  "prep": "seconds to set traps",
+  "mend": "healing",
+  "dash": "dash",
+  "rock_haste": "faster throws",
+  "hex": "stronger hexes",
+  "trap_damage": "trap damage",
+  "night_scrap": "scrap a night"
+ }
 }

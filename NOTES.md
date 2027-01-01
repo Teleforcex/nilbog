@@ -1,14 +1,16 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
-Task: merlin plays 0.4.0 from night 1 and answers the questions
-Status: all nine nights can be played to the ending; no person has played them yet
-Files being edited: none
+Branch `rpg`: the dark RPG look merlin asked for, built in one trial room (`--room`, or `?room` in the browser).
+Status: room, Nilbog, seven heroes, traps, levels and gear done; merlin plays it. Nine nights still pass with the bot.
 
 ## Next
-1. merlin: add the screenshot of the ruling as `media/2027-01-01/ruling.png` (crop out other people's names).
-2. Fix what merlin finds. Time a whole game played by a person: it must be 30 minutes or more.
-3. Looks and sound: title screen, rooms, music for the king. Then trailer and itch.io page (RULES.md).
+1. merlin plays the room: fighting, traps, levels, gear.
+2. The nine nights in the new look: halls, dug rooms, ants, Sprouts, king's fight, story cards. Then merge `rpg` to main (0.5).
+3. merlin plays all nine nights against the clock: 30 minutes or more. Check speed on a real graphics card.
+4. Sound: music for the raid and the king, heroes' voices, heavier blows.
+5. Loot rarities, things heroes drop to use at once, a use for the scrap that piles up.
+6. Trailer, itch.io page, entry (RULES.md). merlin: screenshot of the ruling as `media/2027-01-01/ruling.png`.
 
 ## Done
 - January 1: repo, ruling, desk game (0.1, 0.2, dropped), tower defence night 1 (0.3), all nine nights (0.4), browser build, Murphy.

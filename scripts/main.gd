@@ -62,13 +62,14 @@ var _proud_wait := 0.0
 var _boxers_wait := 20.0
 var _work_wait := 0.0
 var _shake := 0.0
+var _found: Array[Node3D] = []   # clothes on the floor
 var _taken := false    # Henrietta is out of the door
 
 static func read_json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 static func new_run() -> Dictionary:
-	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "sprouts": [], "rooms": {}, "xp": 0.0, "paths": {}, "gear": {}, "pants": 0, "chain": 1.0, "poorer": 0, "step": "", "format": FORMAT}
+	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "sprouts": [], "rooms": {}, "xp": 0.0, "paths": {}, "gear": {}, "wardrobe": [], "pants": 0, "chain": 1.0, "poorer": 0, "step": "", "format": FORMAT}
 
 ## What paths, rooms and clothes add up to, for one thing.
 func more(what: String) -> float:
@@ -204,6 +205,7 @@ func start_raid() -> void:
 
 func _finish(won: bool) -> void:
 	phase = "won" if won else "lost"
+	_pick_gear(true)
 	nilbog.active = false
 	nilbog.steer = Vector2.ZERO if murphy else null
 	choose("")
@@ -216,12 +218,13 @@ func _finish(won: bool) -> void:
 	var last := int(run.night) == nights.size() - 1
 	if room:
 		var left := "\n\nHoard: %d of %d     Beaten: %d     Best chain: x%.1f" % [loot, tuning.loot, beaten_count, best_chain]
-		ui.card("STILL STANDING" if won else "CLEANED OUT", (n.won if won else n.lost) + left, [["Level up (%d)" % powers.open(), level_up.bind(_room_again if won else start_night)], ["Again, harder" if won else "Again", _room_again if won else start_night], ["Title", title]], true)
+		ui.card("STILL STANDING" if won else "CLEANED OUT", (n.won if won else n.lost) + left, [["Level up (%d), wardrobe (%d)" % [powers.open(), run.wardrobe.size()], level_up.bind(_room_again if won else start_night)], ["Again, harder" if won else "Again", _room_again if won else start_night], ["Title", title]], true)
 		return
 	var tally := "\n\nHoard saved: %d of %d     Pants tonight: %d     Best chain: x%.1f" % [loot, tuning.loot, beaten_count, best_chain]
 	if won:
 		sound.song("home")
 		var g: Dictionary = gear[n.gear]
+		own(n.gear)
 		run.gear[g.slot] = n.gear
 		_dress()
 		if last:
@@ -295,6 +298,8 @@ func level_up(after := next_night) -> void:
 	var price := powers.spent() * int(tuning.forget_cost)
 	if powers.spent() > 0:
 		buttons.append(["Forget it all (%d scrap)" % price, forget, _purse() < price])
+	if not run.wardrobe.is_empty():
+		buttons.append(["Wardrobe (%d)" % run.wardrobe.size(), wardrobe.bind(level_up.bind(after))])
 	buttons.append(["Go on" if n <= 0 else "Keep the points", after])
 	ui.card("LEVEL %d" % (powers.earned() + 1), "%s\nScrap %d" % ["%d to spend: where does it go?" % n if n > 0 else "Nothing to spend. Trap chains teach the most.", _purse()], buttons)
 
@@ -391,10 +396,16 @@ func _load() -> void:
 		var data: Variant = read_json(save_path)
 		if data is Dictionary and data.get("settings") is Dictionary:
 			settings.merge(data.settings, true)
-		if data is Dictionary and data.get("run") is Dictionary and data.run.has_all(new_run().keys()) and int(data.run.night) < nights.size() and int(data.run.format) == FORMAT:
+		if data is Dictionary and data.get("run") is Dictionary and data.run.has("format") and int(data.run.night) < nights.size() and int(data.run.format) == FORMAT:
 			run = data.run
+			run.merge(new_run())   # what is new since he saved
+			run.gear = run.gear.keys().filter(func(s: String) -> bool: return gear.has(run.gear[s]) and gear[run.gear[s]].slot == s).reduce(func(d: Dictionary, s: String) -> Dictionary: d[s] = run.gear[s]; return d, {})
+			for s in run.gear:
+				if run.gear[s] not in run.wardrobe:
+					run.wardrobe.append(run.gear[s])
 
 func _clear() -> void:
+	_found.clear()
 	choose("")
 	nilbog.active = false
 	house.bring_back()
@@ -463,7 +474,125 @@ func outfit() -> Array:
 			continue
 		if what in EXTRAS and not (king and what == "cape") or path.left(-1) == first and not king:
 			on.append(piece)
-	return on + ["king_crown", "king_cape", "king_plate", "king_legs"] if king else on
+	if king:
+		on += ["king_crown", "king_cape", "king_plate", "king_legs"]
+	for slot in run.gear:   # stolen things go over, or instead
+		var g: Dictionary = gear[run.gear[slot]]
+		on = on.filter(func(p: String) -> bool: return not g.hides.any(func(h: String) -> bool: return p.ends_with(h)))
+	for slot in run.gear:
+		on.append("king_crown" if run.gear[slot] == "crown" else "gear_" + run.gear[slot])
+	return on
+
+## Something to wear. He puts it on if he has nothing there yet.
+func own(id: String) -> bool:
+	if id in run.wardrobe:
+		return false
+	run.wardrobe.append(id)
+	if not run.gear.has(gear[id].slot):
+		run.gear[gear[id].slot] = id
+	_dress()
+	return true
+
+const SLOTS := {"head": "Head", "face": "Face", "neck": "Neck", "body": "Body", "back": "Back", "feet": "Feet"}
+
+func _gives(id: String) -> String:
+	return ", ".join(gear[id].gives.keys().map(func(k: String) -> String:
+		var n: float = gear[id].gives[k]
+		return "+%s %s" % ["%d%%" % roundi(n * 100) if k in ["rock_haste", "hex", "trap_damage", "dash"] else str(n).trim_suffix(".0"), words.gives[k]]))
+
+## One button for each place on him: every click puts on the next thing he owns there.
+func wardrobe(back: Callable) -> void:
+	var buttons := []
+	for slot in SLOTS:
+		var mine: Array = run.wardrobe.filter(func(id: String) -> bool: return gear[id].slot == slot)
+		if mine.is_empty():
+			continue
+		var now: String = run.gear.get(slot, "")
+		buttons.append(["%s (%d)\n%s" % [SLOTS[slot], mine.size(), "%s\n%s" % [gear[now].name, _gives(now)] if now else "his own"], func() -> void:
+			var i := mine.find(now) + 1
+			if i < mine.size():
+				run.gear[slot] = mine[i]
+			else:
+				run.gear.erase(slot)
+			sound.play("pick")
+			_save()
+			_dress()
+			wardrobe(back)])
+	buttons.append(["Done", back])
+	ui.card("THE WARDROBE", "", buttons, false, [_mirror()])
+
+## Nilbog as he looks now, slowly turning.
+func _mirror() -> Control:
+	var box := SubViewportContainer.new()
+	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var view := SubViewport.new()
+	view.size = Vector2i(300, 220)
+	view.own_world_3d = true
+	view.transparent_bg = true
+	box.add_child(view)
+	var him := Figure.new()
+	view.add_child(him)
+	him.build({"figure": "goblin", "height": 1.02, "tool": "pan"})
+	him.outfit(outfit())
+	him.rotation.y = -0.5
+	him.create_tween().set_loops().tween_property(him, "rotation:y", TAU, 9.0).as_relative()
+	for l in [[Vector3(-0.6, 0.6, 0), "ffc890", 1.6], [Vector3(-0.3, -2.4, 0), "8098d0", 0.9]]:
+		var light := DirectionalLight3D.new()
+		light.rotation = l[0]
+		light.light_color = Color(l[1])
+		light.light_energy = l[2]
+		view.add_child(light)
+	var c := Camera3D.new()
+	c.position = Vector3(0, 0.95, 3.4)
+	c.rotation.x = -0.09
+	c.fov = 27
+	view.add_child(c)
+	return box
+
+## A hero drops a piece of what he wears: a light on the floor, and its name.
+func _drop_gear(who: Hero) -> void:
+	var prizes := nights.map(func(n: Dictionary) -> String: return n.gear)
+	var can := gear.keys().filter(func(id: String) -> bool:
+		return gear[id].from == who.get_meta("cls") and id not in run.wardrobe and (room or id not in prizes) and not _found.any(func(f: Node3D) -> bool: return f.get_meta("gear") == id))
+	if can.is_empty() or randf() > float(tuning.gear_chance) * (float(tuning.room_gear) if room else 1.0):
+		return
+	lay_gear(can.pick_random(), who.position)
+
+func lay_gear(id: String, where: Vector3) -> void:
+	var c := house.cell(where)
+	if not house.grid.is_in_boundsv(c) or house.grid.is_point_solid(c):
+		c = house.door_cell
+	var n := Node3D.new()
+	n.position = house.at(c)
+	n.set_meta("gear", id)
+	n.add_child(Shapes.part({"shape": "cylinder", "size": [0.5, 0.05, 0.5], "at": [0, 0.03, 0], "color": "ffb020", "glow": 1.5}))
+	var beam := Shapes.part({"shape": "cylinder", "size": [0.14, 3.0, 0.14], "at": [0, 1.5, 0], "color": "ffb020"}).duplicate()
+	beam.material_override = Cave.glow().duplicate()
+	beam.material_override.albedo_color = Color(0.5, 0.3, 0.05, 0.6)
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(beam)
+	var l := Label3D.new()
+	l.text = gear[id].name
+	l.font_size = 40
+	l.pixel_size = 0.006
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.modulate = Color("ffc040")
+	l.outline_size = 12
+	l.position.y = 0.7
+	n.add_child(l)
+	things.add_child(n)
+	_found.append(n)
+	sound.play("pick", 0.7)
+
+func _pick_gear(all := false) -> void:
+	for n: Node3D in _found.duplicate():
+		if all or n.position.distance_to(nilbog.position) < 1.0:
+			_found.erase(n)
+			n.queue_free()
+			own(n.get_meta("gear"))
+			sound.play("good", 1.4)
+			pop(gear[n.get_meta("gear")].name, nilbog.position + Vector3.UP * 0.5, "ffc040")
 
 func _dress() -> void:
 	nilbog.full = float(tuning.nilbog_health) + more("health")
@@ -471,10 +600,7 @@ func _dress() -> void:
 	nilbog.walk = float(tuning.walk_speed) + more("walk")
 	nilbog.dash_more = 1.0 + more("dash")
 	nilbog.throws = 1.0 + more("rock_haste")
-	nilbog.doll.bare()
 	nilbog.doll.outfit(outfit())
-	for slot in run.gear:
-		nilbog.doll.wear(slot, run.gear[slot], gear[run.gear[slot]].color)
 
 # --- traps ---
 
@@ -802,6 +928,7 @@ func enter(cls: String, level: String, called := "") -> Hero:
 			sound.play("hit", 0.85))
 	h.gone.connect(_on_gone)
 	h.set_meta("revive", 0.0)
+	h.set_meta("cls", cls)
 	h.set_meta("zap", 4.0)
 	things.add_child(h)
 	heroes.append(h)
@@ -859,6 +986,7 @@ func _on_beaten(who: Hero) -> void:
 		beaten_count += 1
 		powers.gain(float(tuning.kill_xp) * who.level.power)
 		_drop_scrap(who.position, int(who.data.scrap) + int(more("hero_scrap")))
+		_drop_gear(who)
 	if not who.slain and not who.risen and not who.data.has("king"):
 		for c in heroes:
 			if c != who and c.is_up() and c.data.has("revive") and c.get_meta("revive") <= 0.0 and c.position.distance_to(who.position) < tuning.revive_reach:
@@ -972,13 +1100,14 @@ func _physics_process(delta: float) -> void:
 	if _menu_trap and (not is_instance_valid(_menu_trap) or _menu_trap.position.distance_to(nilbog.position) > 9.0):
 		_close_menu()
 	_mind_traps(delta)
+	_pick_gear()
 	if run.rooms.has("workshop"):
 		_work_wait -= delta
 		if _work_wait <= 0.0:
 			_work_wait = float(tuning.workshop_every) / more("workshop")
 			scrap += 1
 	_boxers_wait -= delta
-	if _boxers_wait <= 0.0 and _talk_left <= 0.0 and (run.gear.has("legs") or run.gear.has("body")):
+	if _boxers_wait <= 0.0 and _talk_left <= 0.0 and (run.gear.has("neck") or run.gear.has("body")):
 		_boxers_wait = randf_range(45, 80)
 		say("nilbog", words.boxers.pick_random())
 	if phase == "prep":

@@ -42,7 +42,7 @@
   "hit": 4,
   "melee": true,
   "disarm": 0.55,
-  "height": 1.15,
+  "height": 1.6,
   "color": "4a4458",
   "pants": "2c2c38",
   "skin": "d8a078",
@@ -58,7 +58,8 @@
    "I was never HERE!",
    "Don't look! DON'T LOOK!",
    "Those were borrowed!"
-  ]
+  ],
+  "figure": "rogue"
  },
  "wizard": {
   "burst": 1.0,
@@ -74,7 +75,7 @@
   "cast": 3.2,
   "reach": 5.0,
   "zap": 10.0,
-  "height": 1.25,
+  "height": 1.72,
   "color": "4a5cb0",
   "pants": "5a3a90",
   "skin": "e8b890",
@@ -90,7 +91,8 @@
    "I did NOT foresee that!",
    "My robes! My OTHER robes!",
    "Academic setback!"
-  ]
+  ],
+  "figure": "wizard"
  },
  "cleric": {
   "burst": 1.0,
@@ -105,7 +107,7 @@
   "hit": 4,
   "melee": true,
   "revive": 13.0,
-  "height": 1.2,
+  "height": 1.64,
   "color": "ece4d0",
   "pants": "c0a040",
   "skin": "c88c64",
@@ -121,7 +123,8 @@
    "I do NOT forgive you!",
    "Heavens! My knees!",
    "A vow was broken today!"
-  ]
+  ],
+  "figure": "cleric"
  },
  "knight": {
   "burst": 1.0,
@@ -137,7 +140,7 @@
   "melee": true,
   "sturdy": true,
   "wants": "henrietta",
-  "height": 1.35,
+  "height": 1.88,
   "color": "c8a440",
   "pants": "8a2034",
   "skin": "e0b088",
@@ -152,7 +155,9 @@
    "The crown will hear of this! Not from me!",
    "Retreat with dignity! Without trousers!",
    "I'm wool underneath!"
-  ]
+  ],
+  "figure": "knight",
+  "tool": "greatsword"
  },
  "volunteer": {
   "burst": 1.0,
@@ -166,7 +171,7 @@
   "morale": 16,
   "hit": 3,
   "melee": true,
-  "height": 1.15,
+  "height": 1.66,
   "color": "8a7850",
   "pants": "6a5a3a",
   "skin": "e0ac84",
@@ -182,7 +187,8 @@
    "I VOLUNTEER TO LEAVE!",
    "Not for free, I don't!",
    "I'm telling my mum!"
-  ]
+  ],
+  "figure": "volunteer"
  },
  "king": {
   "burst": 1.0,
@@ -199,7 +205,7 @@
   "sturdy": true,
   "king": true,
   "wants": "henrietta",
-  "height": 1.5,
+  "height": 1.95,
   "color": "7a2048",
   "pants": "d8b040",
   "skin": "ecc0a0",
@@ -225,6 +231,8 @@
     "pants",
     "Don't look! DON'T... oh. You've got the same ones."
    ]
-  ]
+  ],
+  "figure": "king",
+  "tool": "sceptre"
  }
 }
