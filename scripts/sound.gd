@@ -6,6 +6,7 @@ const NAMES := ["pick", "drop", "throw", "thud", "hop", "bell", "coin", "good", 
 var _streams := {}
 var _players: Array[AudioStreamPlayer] = []
 var _music := AudioStreamPlayer.new()
+var _teller := AudioStreamPlayer.new()   # reads the night pages
 var _song := ""
 var _left := 0
 var _pitch := 1.0
@@ -13,7 +14,7 @@ var _wait := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	for bus in ["Music", "Sound"]:
+	for bus in ["Music", "Sound", "Voice"]:
 		if AudioServer.get_bus_index(bus) < 0:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus)
@@ -26,6 +27,8 @@ func _ready() -> void:
 		_players.append(p)
 	_music.bus = "Music"
 	add_child(_music)
+	_teller.bus = "Voice"
+	add_child(_teller)
 
 func volume(bus: String, amount: float) -> void:
 	var i := AudioServer.get_bus_index(bus)
@@ -49,11 +52,28 @@ func song(what: String) -> void:
 	_music.stream = s
 	_music.play()
 
+## Reads a page aloud, if there is a reading of it. The music steps back meanwhile.
+func tell(page: String) -> void:
+	hush()
+	var file := "res://voices/%s.ogg" % page
+	if ResourceLoader.exists(file):
+		_teller.stream = load(file)
+		_teller.play()
+
+func hush() -> void:
+	_teller.stop()
+
+func telling() -> bool:
+	return _teller.playing
+
 func speak(text: String, pitch: float) -> void:
+	if telling():
+		return   # a real voice is enough
 	_left = clampi(text.length() / 5, 3, 22)
 	_pitch = pitch
 
 func _process(delta: float) -> void:
+	_music.volume_db = move_toward(_music.volume_db, -9.0 if telling() else 0.0, delta * 20.0)
 	_wait -= delta
 	if _left > 0 and _wait <= 0.0:
 		_left -= 1

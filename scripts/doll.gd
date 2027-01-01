@@ -174,6 +174,12 @@ func die() -> void:
 func hold(_seconds: float) -> void:
 	pass
 
+func drop() -> void:
+	pass
+
+func attack(_what: String, _lands: float, _lasts: float) -> void:
+	swing()
+
 func swing() -> void:
 	var t := create_tween()
 	t.tween_property(_arm, "rotation:x", 1.9, 0.09)

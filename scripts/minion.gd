@@ -18,6 +18,9 @@ var _rise := 0.0
 var _way: PackedVector3Array
 var _look := 0.0
 var _swing := 0.0
+var _blow := 0.0
+var _hits := false
+var _side := 1.0
 var _body: Node3D
 var _legs: Array[Node3D] = []
 
@@ -35,7 +38,16 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	_wait -= delta
 	_look -= delta
-	_swing = maxf(0.0, _swing - delta * 4.0)
+	if _blow > 0.0:   # back, back, and then all at once
+		var before := _blow
+		_blow -= delta
+		_swing = lerpf(_swing, -0.9, minf(1.0, delta * 9.0))
+		if before > 0.12 and _blow <= 0.12:
+			_hits = true
+	else:
+		_swing = move_toward(_swing, 0.0, delta * 3.5)
+	if _blow <= 0.12 and _blow > 0.0:
+		_swing = 1.3
 	if _rise < 1.0:   # climbing out of the floor
 		_rise += delta * 1.6
 		scale.y = clampf(_rise, 0.05, 1.0) * float(kind.size)
@@ -48,8 +60,6 @@ func _physics_process(delta: float) -> void:
 		if not h.is_up():
 			continue
 		var far := h.position.distance_to(position)
-		if h.data.has("melee") and far < 1.2:
-			health -= h.data.hit * 0.4 * delta
 		if far < near:
 			near = far
 			foe = h
@@ -57,6 +67,11 @@ func _physics_process(delta: float) -> void:
 		fell.emit(position)
 		queue_free()
 		return
+	if _hits:
+		_hits = false
+		_side = -_side
+		if foe and near < 1.3:
+			struck.emit(foe)
 	var walks := false
 	if foe:
 		if near < 0.95:
@@ -64,8 +79,7 @@ func _physics_process(delta: float) -> void:
 			_turn(foe.position - position, delta)
 			if _wait <= 0.0:
 				_wait = 1.1
-				_swing = 1.0
-				struck.emit(foe)
+				_blow = 0.4
 		elif _look <= 0.0:
 			_look = 0.4
 			_way = house.path(position, foe.position)
@@ -79,7 +93,14 @@ func _physics_process(delta: float) -> void:
 			_way.remove_at(0)
 	for i in 2:
 		_legs[i].rotation.x = sin(_time * 11.0 + i * PI) * 0.6 if walks else 0.0
-	_body.rotation = Vector3(0.5 * _swing, 0, sin(_time * 11.0) * 0.06 if walks else 0.0)
+	_body.rotation = Vector3(0.5 * _swing, 0.7 * _swing * _side, sin(_time * 11.0) * 0.06 if walks else 0.0)
+
+func up() -> bool:
+	return _rise >= 1.0 and health > 0.0
+
+func hurt(n: float) -> void:
+	health -= n
+	_swing = -0.5
 
 ## What he still has on: that is how one knows who it was. His face looks along +z here.
 func _hat() -> void:

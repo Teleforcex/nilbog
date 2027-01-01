@@ -27,6 +27,9 @@ PAGE = ROOT / "build/web/timeline"
 SCENES = [
     ("title", 1, 0, 0, "The title"),
     ("map2", 1, 0, 0, "Nilbog draws his own house"),
+    ("swings", 6, 1, 0, "Blows with weight: drawn back, landing, following through"),
+    ("spores", 5, 1, 0, "Healing spores in front of the farm, a cousin with a club, and a mender"),
+    ("walltraps", 6, 1, 0, "Spear gun and dart pipe"),
     ("bag", 5, 1, 0, "Nilbog's things: rarities, sets, and what would change"),
     ("bonearmour", 6, 1, 0, "The bone armour, earned by raising five of every kind"),
     ("undead", 6, 1, 0, "Undead of every kind, bone spikes and a bone shooter"),

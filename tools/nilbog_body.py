@@ -324,7 +324,7 @@ def beard(t, surface, gold, dark):
         feather(Vector((s * 0.95, chin - 0.3, 7.75)), s * 0.75, s * 0.2, 0.85)
     feather(Vector((0.2, chin - 0.8, 6.9)), 0.45, 0.1, 0.8)
     feather(Vector((-0.25, chin - 0.75, 7.6)), -0.35, -0.1, 0.9)
-    return t.join("beard")
+    return t.join("gear_redbeard")
 
 
 def dress(body, arm, surface, hearts):

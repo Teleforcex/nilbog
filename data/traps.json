@@ -6,7 +6,7 @@
   "damage": 13,
   "morale": 4,
   "reset": 4.0,
-  "tip": "Hurts. Hurts more if they're stuck.",
+  "tip": "Hurts. Best as part of a chain: porridge first.",
   "proud": [
    "Cutlery! Finally useful!",
    "Forks. Not even the good forks."
@@ -112,7 +112,7 @@
   "area": 1.2,
   "shove": 2,
   "reset": 9.0,
-  "tip": "A cauldron on a rope. Nothing hits harder.",
+  "tip": "A cauldron on a rope. Hits hard, and it is still warm.",
   "proud": [
    "Soup's ON! It's on HIM!",
    "That soup has been waiting since Sunday."
@@ -309,10 +309,51 @@
   "damage": 9,
   "morale": 4,
   "reset": 1.8,
-  "tip": "Hangs on a wall. Costs scrap and bones. Shoots far and fast.",
+  "tip": "Hangs on a wall. Costs scrap and bones. Shoots very fast.",
   "proud": [
    "That was a SHIN!",
    "He's been shot by his uncle!"
+  ],
+  "small": true
+ },
+ "spear": {
+  "name": "Spear gun",
+  "night": 3,
+  "cost": 45,
+  "wall": true,
+  "range": 10.0,
+  "flies": "spear",
+  "through": true,
+  "speed": 17.0,
+  "damage": 11,
+  "morale": 5,
+  "reset": 5.0,
+  "tip": "Hangs on a wall. Shoots a long way, through everybody in a row.",
+  "proud": [
+   "TWO! With one STICK!",
+   "It was a curtain rod. Now it's a CAREER."
+  ]
+ },
+ "darts": {
+  "name": "Dart pipe",
+  "night": 2,
+  "cost": 35,
+  "wall": true,
+  "range": 9.0,
+  "flies": "dart",
+  "speed": 20.0,
+  "small": true,
+  "damage": 2,
+  "morale": 1,
+  "sting": {
+   "rate": 3.0,
+   "seconds": 4.0
+  },
+  "reset": 2.8,
+  "tip": "Hangs on a wall. Long reach. The darts are poisoned and go on hurting.",
+  "proud": [
+   "Just a little prick. Like the king.",
+   "I licked one. Don't lick them."
   ]
  }
 }

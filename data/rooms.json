@@ -1,7 +1,7 @@
 {
  "kitchen": {
   "name": "Kitchen",
-  "text": "Nilbog gets tougher and mends faster",
+  "text": "More hit points, and he heals faster once there is a farm",
   "gives": {
    "health": 10,
    "mend": 0.5
@@ -9,7 +9,7 @@
  },
  "farm": {
   "name": "Fungus farm",
-  "text": "4 mushrooms after every night, for Sprouts",
+  "text": "Nilbog heals while nobody is near, and fast by the healing spores. 4 mushrooms a night",
   "gives": {
    "mushrooms": 4
   }

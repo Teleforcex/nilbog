@@ -1,8 +1,10 @@
 class_name Cousin
 extends Node3D
-## Hired with golden eggs. Guards one stretch of the hall with a small pan, and needs a lie-down when it gets too much.
+## Hired with golden eggs. Guards one stretch of the hall with whatever he found in the shed; the panaxe is Nilbog's alone.
+## Hurt, he goes to the healing spores. Felled beside them he gets up again; felled anywhere else, that was it.
 
 signal struck(who: Hero)
+signal perished(at: Vector3)
 
 var house: House
 var heroes: Array[Hero]
@@ -12,19 +14,60 @@ var doll := Figure.new()
 var health := 1.0
 var _wait := 0.0
 var _out := 0.0
+var _blow := 0.0
+var _side := false
+var _moves: Array = []
+var _life: Node3D
+var _gone := false
+var _tired := false
 
 func setup(number: int) -> void:
 	health = tuning.cousin_health
 	position = post
 	add_child(doll)
-	doll.build({"figure": "goblin", "height": 0.86, "tool": "pan"})
-	doll.outfit([["gear_straw"], ["gear_bucket"], ["gear_hood", "gear_apron"]][number % 3] + ["no_beard"])
+	doll.build({"figure": "goblin", "height": 0.86, "tool": ["club", "fork", "hammer"][number % 3]})
+	_moves = [["slash", "chop"], ["thrust", "thrust"], ["chop", "backhand"]][number % 3]
+	_life = Shapes.part({"shape": "box", "size": [0.8, 0.07, 0.02], "at": [0, 1.35, 0], "color": "50c040", "glow": 0.6})
+	_life.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_life.rotation.y = PI / 4
+	_life.hide()
+	add_child(_life)
+	doll.outfit([["gear_straw"], ["gear_bucket"], ["gear_hood", "gear_apron"]][number % 3])
+
+## The long way, round corners.
+func _go(to: Vector3, delta: float) -> void:
+	var way := house.path(position, to)
+	var next := way[1] if way.size() > 1 else to
+	var step := next - position
+	step.y = 0.0
+	doll.moving = true
+	if step.length() > 0.05:
+		doll.rotation.y = lerp_angle(doll.rotation.y, atan2(step.x, step.z), minf(1.0, delta * 12.0))
+		position += step.normalized() * minf(3.2 * delta, step.length())
 
 func up() -> bool:
-	return _out <= 0.0
+	return _out <= 0.0 and not _gone
+
+## The nearest healing spores, or nowhere.
+func _spores() -> Variant:
+	var best: Variant = null
+	for s: Vector3 in house.spores:
+		if best == null or s.distance_to(position) < (best as Vector3).distance_to(position):
+			best = s
+	return best
+
+func hurt(n: float) -> void:
+	health -= n * 0.9
 
 func _physics_process(delta: float) -> void:
 	_wait -= delta
+	if _gone:
+		return
+	var full: float = tuning.cousin_health
+	var ring: Variant = _spores()
+	var beside: bool = ring != null and position.distance_to(ring) < float(tuning.spore_reach)
+	_life.visible = health < full - 0.5 and up()
+	_life.scale.x = clampf(health / full, 0.02, 1.0)
 	if not up():
 		_out -= delta
 		if up():
@@ -36,15 +79,28 @@ func _physics_process(delta: float) -> void:
 	for h in heroes:
 		if not h.is_up():
 			continue
-		if h.data.has("melee") and h.position.distance_to(position) < 1.3:
-			health -= h.data.hit * 0.35 * delta
 		if h.position.distance_to(post) < near and house.sees(position, h.position):
 			near = h.position.distance_to(post)
 			foe = h
 	if health <= 0.0:
-		_out = tuning.cousin_rest
 		doll.moving = false
 		doll.die()
+		_life.hide()
+		if beside:
+			_out = tuning.cousin_rest
+		else:
+			_gone = true
+			perished.emit(position)
+		return
+	if beside:
+		health = minf(full, health + float(tuning.cousin_mends) * delta)
+	_tired = ring != null and health < full * (0.9 if _tired else 0.35)
+	if _tired:
+		foe = null
+		if not beside:
+			_go(ring, delta)
+		else:
+			doll.moving = false
 		return
 	var goal := foe.position if foe else post
 	var way := goal - position
@@ -52,9 +108,16 @@ func _physics_process(delta: float) -> void:
 	doll.moving = way.length() > (1.1 if foe else 0.1)
 	if way.length() > 0.05:
 		doll.rotation.y = lerp_angle(doll.rotation.y, atan2(way.x, way.z), minf(1.0, delta * 12.0))
-	if doll.moving:
+	if doll.moving and not foe and way.length() > 2.0:
+		_go(post, delta)   # back from the spores
+	elif doll.moving:
 		position += way.normalized() * minf(3.2 * delta, way.length())
 	elif foe and _wait <= 0.0:
 		_wait = 1.2
-		doll.play(["left", "right"].pick_random(), 2.0)
-		struck.emit(foe)
+		_side = not _side
+		doll.attack(_moves[int(_side)], 0.26, 0.55)
+		_blow = 0.26
+	if _blow > 0.0:
+		_blow -= delta
+		if _blow <= 0.0 and foe and foe.position.distance_to(position) < 1.5:
+			struck.emit(foe)

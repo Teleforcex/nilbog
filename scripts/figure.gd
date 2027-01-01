@@ -31,7 +31,6 @@ var _bones: Skeleton3D
 var _hand := -1
 var _pan: Node3D
 var _shine: OmniLight3D     # what a better pan throws on the ground
-var _carried := 1.0         # 1: the pan over his shoulder, 0: where the blow takes it
 var _casts := false
 static var _dyed := {}
 
@@ -86,6 +85,11 @@ func build(d: Dictionary) -> void:
 		_arm.scale = Vector3.ONE * k.high / tall
 		hand.add_child(_arm)
 		_held_thing(d.get("tool", "sword"))
+	_limbs = Limbs.new(_bones, _body, _kind)
+	if moves.is_empty():
+		moves = JSON.parse_string(FileAccess.get_file_as_string("res://data/attacks.json")).moves
+	if _pan == null:   # the blade lies along y of the weapon's bone
+		_tip = _bones.get_bone_rest(_hand).basis.y.normalized()
 	if dress.is_empty():
 		outfit([])
 	_anim.play("idle")
@@ -110,6 +114,28 @@ func _iron(mesh: Mesh, at: Vector3, color := "50545c", turn := Vector3.ZERO, glo
 
 func _held_thing(tool: String) -> void:
 	match tool:
+		"club":
+			var wood := CylinderMesh.new()
+			wood.top_radius = 0.075
+			wood.bottom_radius = 0.028
+			wood.height = 0.75
+			_iron(wood, Vector3(0, 0.25, 0), "5a3c22")
+			for i in 5:
+				var nail := CylinderMesh.new()
+				nail.top_radius = 0.003
+				nail.bottom_radius = 0.012
+				nail.height = 0.12
+				var a := i * 2.5
+				_iron(nail, Vector3(cos(a) * 0.09, 0.4 + 0.045 * i, sin(a) * 0.09), "a8aeb4", Vector3(sin(a) * PI / 2, 0, -cos(a) * PI / 2))
+		"hammer":
+			var stick := CylinderMesh.new()
+			stick.top_radius = 0.022
+			stick.bottom_radius = 0.026
+			stick.height = 0.55
+			_iron(stick, Vector3(0, 0.16, 0), "6a4a2c")
+			var block := BoxMesh.new()
+			block.size = Vector3(0.26, 0.13, 0.13)
+			_iron(block, Vector3(0, 0.44, 0), "8a8f96")
 		"staff", "sceptre", "fork", "mace":
 			var long: float = {"staff": 1.75, "sceptre": 0.9, "fork": 1.7, "mace": 0.62}[tool]
 			var up: float = {"staff": 0.35, "sceptre": 0.25, "fork": 0.3, "mace": 0.18}[tool]
@@ -155,26 +181,127 @@ func _held_thing(tool: String) -> void:
 			grip.height = 0.22 * big
 			_iron(grip, Vector3.ZERO, "3a2618")
 
-## The pan is as long as he is tall, so the animations alone would push it through the floor.
-## Walking and standing he carries it over his shoulder; a blow follows his hands, but never below the ground.
-func _carry_pan(delta: float) -> void:
-	_carried = move_toward(_carried, 0.0 if _own > 0.0 or _dead else 1.0, delta * (14.0 if _own > 0.0 else 5.0))
-	var hand := _body.global_transform.affine_inverse() * _bones.global_transform * _bones.get_bone_global_pose(_hand)
-	var blow := Basis(hand.basis.get_rotation_quaternion())
+# --- swings ---
+# A move runs from wherever the weapon is to drawn back, to landing, to its end; the next one goes on from there.
+
+static var moves: Dictionary = {}
+var _limbs: Limbs
+var _move := {}
+var _when := 0.0
+var _lands := 0.3
+var _lasts := 0.7
+var _much := 0.0            # how much of the arms is the move's: the rest is the animation's
+var _from := {}
+var _pose := {}             # hand, turn, bend, and the weapon as a quaternion
+var _tip := Vector3.UP      # which way the weapon points in the hand, in the hand bone's space
+
+func attack(what: String, lands: float, lasts: float) -> void:
+	_dead = false
+	_move = moves[what]
+	_when = 0.0
+	_lands = lands
+	_lasts = lasts
+	_from = _pose.duplicate() if _much > 0.3 and _pose else _key(_move.back)
+	_own = 0.0
+
+## Broken off: the arms go back to what they were doing.
+func drop() -> void:
+	if _move:
+		_from = _pose
+		_move = {}
+		_when = 0.0
+
+func attacking() -> bool:
+	return not _move.is_empty()
+
+func _rest() -> Dictionary:
 	var up := Vector3(-0.5, 0.8, 0.34).normalized()
 	var side := up.cross(Vector3(0.2, 0, 1)).normalized()
-	var shoulder := Basis(side, up, side.cross(up))
-	var b := Basis(blow.get_rotation_quaternion().slerp(shoulder.get_rotation_quaternion(), smoothstep(0.0, 1.0, _carried)))
-	var at := hand.origin
+	return {"hand": Vector3(-0.62, -0.5, 0.5), "q": Basis(side, up, side.cross(up)).get_rotation_quaternion(), "turn": 0.0, "bend": 0.0}
+
+func _v(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2])
+
+func _key(k: Dictionary) -> Dictionary:
+	var y := _v(k.pole).normalized()
+	var z := (Vector3.RIGHT if _move.has("over") else Vector3.UP).cross(y).normalized()   # the flat of it goes first
+	return {"hand": _v(k.hand), "q": Basis(y.cross(z), y, z).get_rotation_quaternion(), "turn": float(k.turn), "bend": float(k.bend)}
+
+func _mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
+	return {"hand": (a.hand as Vector3).lerp(b.hand, t), "q": (a.q as Quaternion).slerp(b.q, t), "turn": lerpf(a.turn, b.turn, t), "bend": lerpf(a.bend, b.bend, t)}
+
+func _swing_on(delta: float) -> void:
+	if _dead or _own > 0.0 and _pan == null:
+		_much = 0.0
+		_move = {}
+		return
+	var step := 0.0
+	if _move:
+		_when += delta
+		var draw := _lands * 0.68   # slowly back, a blink of waiting, then fast
+		var after := minf(0.22, (_lasts - _lands) * 0.6)
+		if _when < draw:
+			_pose = _mix(_from, _key(_move.back), sin(minf(1.0, _when / draw * 1.15) * PI / 2))
+		elif _when < _lands:
+			var t := (_when - draw) / (_lands - draw)
+			_pose = _mix(_key(_move.back), _key(_move.land), t * t)
+			step = t
+		elif _when < _lands + after:
+			var t := (_when - _lands) / after
+			_pose = _mix(_key(_move.land), _key(_move.end), 1.0 - (1.0 - t) * (1.0 - t))
+			step = 1.0 - t * 0.5
+		elif _when < _lasts:
+			_pose = _key(_move.end)
+			step = 0.5
+		else:
+			_from = _pose
+			_move = {}
+			_when = 0.0
+		_much = minf(1.0, _much + delta * 14.0)
+	elif _pan:
+		_when += delta
+		_pose = _mix(_from, _rest(), smoothstep(0.0, 1.0, _when / 0.28)) if _from else _rest()
+		_much = 1.0
+	else:
+		_much = maxf(0.0, _much - delta * 5.0)
+	_body.position.z = lerpf(_body.position.z, step * 0.1 * tall, minf(1.0, delta * 25.0))
+	if _much <= 0.0 or _pose.is_empty():
+		return
+	_bend()
+
+func _bend() -> void:
+	var l := _limbs
+	l.begin()
+	l.twist(_pose.turn, _pose.bend)
+	l.end(l.back + [l.head], _much)
+	var b := Basis(_pose.q as Quaternion)
+	var goal: Vector3 = l.chest() + (_pose.hand as Vector3) * l.reach
+	var held := l.grab("R", goal, Vector3(-0.7, -0.7, -0.35))
+	if _pan:
+		l.across("R", b.y)
+		held = _hold_pan(b, held)
+		b = _pan.transform.basis.orthonormalized()
+	else:
+		l.point("R", l.sk.get_bone_global_pose(l.arms.R[2]).basis * _tip, b.y)
+	l.end(l.arms.R, _much)
+	if _move.has("left") or _pan and _from and _when < 0.15 and _own <= 0.0:
+		var on: Vector3 = held + b.y * float(_move.get("left", 0.14)) * (tall / 1.02 if _pan else 1.0)
+		l.grab("L", on, Vector3(0.7, -0.7, -0.2))
+		l.across("L", b.y)
+		l.end(l.arms.L, _much)
+	l.remember()
+
+## The pan is as long as he is tall: it lies in his hand, but never goes below the ground.
+func _hold_pan(b: Basis, at: Vector3) -> Vector3:
 	for i in 14:
 		if _pan_low(b, at) >= 0.03:
 			break
 		var flat := Vector3(b.y.x, 0.0, b.y.z)
 		flat = flat.normalized() if flat.length() > 0.05 else Vector3(0, 0, 1)
-		var turn := Quaternion(b.y.normalized(), b.y.normalized().slerp(flat, 0.3) if b.y.normalized().dot(flat) > -0.99 else flat)
-		b = Basis(turn) * b
+		b = Basis(Quaternion(b.y.normalized(), b.y.normalized().slerp(flat, 0.3) if b.y.normalized().dot(flat) > -0.99 else flat)) * b
 	at.y += maxf(0.0, 0.03 - _pan_low(b, at))
 	_pan.transform = Transform3D(b, at - b.y * GRIP)
+	return at
 
 ## Rust first, and something that glows in the end. Only the iron changes, not the pole.
 func pan_look(rank: Dictionary) -> void:
@@ -239,7 +366,7 @@ func play(what: String, speed := 1.0) -> void:
 	_own = _anim.get_animation(what).length / speed
 
 func swing() -> void:
-	play("cast" if _casts else ["strike", "strike2"].pick_random(), 1.2 if _casts else 0.5)
+	attack("cast" if _casts else "slash", 0.35, 0.75)
 
 func die() -> void:
 	play("die", 1.5)
@@ -290,16 +417,13 @@ func outfit(pieces: Array) -> void:
 		for path in ["pan", "rock", "hex", "king", "gear"]:
 			if m.name.begins_with(path):
 				m.visible = String(m.name) in pieces
-		if m.name == "beard":   # his own; not under a false one, and his cousins have none
-			m.visible = not ("gear_beard" in pieces or "no_beard" in pieces)
 
 func worn() -> Array:
 	return _meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).map(func(m: MeshInstance3D) -> String: return m.name)
 
 
 func _process(delta: float) -> void:
-	if _pan and _still <= 0.0:
-		_carry_pan(delta)
+	_swing_on(0.0 if _still > 0.0 else delta)
 	_own -= delta
 	if _still > 0.0:
 		_still -= delta

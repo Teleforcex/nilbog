@@ -19,6 +19,10 @@ var market: Dictionary = read_json("res://data/market.json")
 var recipes: Dictionary = read_json("res://data/recipes.json")
 var eggs := 0
 var cousins: Array[Cousin] = []
+var menders: Array[Mender] = []
+var helpers: Array = []       # whoever heroes swing at besides Nilbog
+var _busy := {}
+var _lost_cousins := 0
 var _ambush_wait := 0.0
 var far_set := false
 var bones := 0
@@ -28,9 +32,11 @@ var words: Dictionary = read_json("res://data/words.json")
 var save_path := "user://save.json"
 const NEAR := 0.55   # how close and how far the camera goes; 1 is as it was made
 const FAR := 1.7
-var settings := {"sound": 1.0, "music": 0.7, "zoom": 1.0}
+var settings := {"sound": 1.0, "music": 0.7, "voice": 1.0, "zoom": 1.0}
 var _zoom := 1.0     # follows settings.zoom softly
 var run := new_run()   # the game as it stood when this night began; this is what is saved
+var mouse := Vector2(640, 360)   # where the pointer was last seen
+const WALL_TOP := 2.0      # so high one can point at a wall
 var phase := "title"   # title, card, prep, raid, won, lost, dig, skill, end
 var scrap := 0
 var mushrooms := 0
@@ -172,6 +178,33 @@ func watch() -> void:
 
 # --- screens ---
 
+var _told := ""          # the screen that is being read aloud
+var _idle := 0.0         # so long nobody has touched anything on the title
+var _chats: Array = []
+
+func _tell(page: String) -> void:
+	_told = phase
+	if not room:
+		sound.tell(page)
+
+## Whoever waits too long at the door gets talked about.
+func _chatter(delta: float) -> void:
+	ui.version.visible = phase == "title"
+	if phase != "title":
+		_idle = 0.0
+		return
+	_idle += delta
+	if _idle < float(tuning.idle_seconds):
+		return
+	_idle = float(tuning.idle_seconds) - float(tuning.idle_again)
+	if _chats.is_empty():
+		_chats = range(words.idle.size())
+		_chats.shuffle()
+	var n: int = _chats.pop_back()
+	_talk = words.idle[n].duplicate(true)
+	_talk_left = 0.0
+	_tell("idle%d" % (n + 1))
+
 func title() -> void:
 	_clear(true)
 	phase = "title"
@@ -189,7 +222,7 @@ func title() -> void:
 	house.looks = PI
 
 func _how(back: Callable) -> void:
-	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: dash\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\nX: hide in a sack, and hit whoever comes to look\nB: raise a bone minion, for %d bones of heroes you struck down\nI: what he wears, and the bag\n\nMouse wheel: closer or further away\n\n1 to 0, or Tab: take a trap      R: walls and throwers\n     Hold left click: lay it      Right click: put it back\nClick a trap: combine it with the one in your hand, improve it or move it\nEnter: let them in early      Esc: pause" % int(tuning.minion_bones), [["Good", back]])
+	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: dash\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\nX: hide in a sack, and hit whoever comes to look\nB: raise a bone minion, for %d bones of heroes you struck down\nI: what he wears, and the bag\n\nMouse wheel: closer or further away\n\n1 to 0, - and =, or Tab: take a trap      R: walls and bones\n     Hold left click: lay it      Right click: put it back\nClick a trap: combine it with the one in your hand, improve it or move it\nEnter: let them in early      Esc: pause" % int(tuning.minion_bones), [["Good", back]])
 
 ## Back to where the saved game stopped: a night, or the choices after one.
 func go_on() -> void:
@@ -300,6 +333,7 @@ func start_night() -> void:
 	sound.song("night")
 	sound.play("paper")
 	ui.card("Night %d: %s" % [int(run.night) + 1, n.title], n.card, [["Set the traps", start_prep]], true)
+	_tell("n%d_card" % (int(run.night) + 1))
 
 func start_prep() -> void:
 	if phase != "card":
@@ -339,6 +373,9 @@ func _finish(won: bool) -> void:
 	ui.speech.text = ""
 	sound.play("good" if won else "bad")
 	run.pants = int(run.pants) + beaten_count
+	if won and _lost_cousins > 0 and run.hired.has("cousin"):   # they will not be back
+		run.hired.cousin = maxi(0, int(run.hired.cousin) - _lost_cousins)
+		_lost_cousins = 0
 	run.chain = maxf(run.chain, best_chain)
 	var n: Dictionary = nights[run.night]
 	var last := int(run.night) == nights.size() - 1
@@ -374,6 +411,7 @@ func _finish(won: bool) -> void:
 		run.step = "dig"
 		_save()
 		ui.card("The Hoard Is Safe", n.won + "\n\n%s: %s (%s)." % ["Nilbog puts on" if prize in worn else "In the bag", g.name, Items.rank(prize).to_lower()] + tally, [["Dig a room", _dig]], true)
+		_tell("n%d_won" % (int(run.night) + 1))
 	else:
 		var buttons := [["Try that night again", start_night]]
 		if powers.open() > 0:
@@ -381,6 +419,7 @@ func _finish(won: bool) -> void:
 		if not last:
 			buttons.append(["Carry on, poorer", _poorer])
 		ui.card("Henrietta Is Gone" if _taken else "Cleaned Out", n.lost + tally, buttons, true)
+		_tell("n%d_lost" % (int(run.night) + 1))
 
 func _scrap_left() -> int:
 	var carried := 0
@@ -453,6 +492,7 @@ func raise_bones() -> bool:
 		sound.play("drop", 1.4)
 		spray(at + Vector3.UP * 0.4, Vector3.UP, Color("e8dcc0"), 16))
 	things.add_child(m)
+	helpers.append(m)
 	pop(m.kind.name, m.position + Vector3.UP * 0.4, "e8dcc0")
 	_count_undead(whose)
 	sound.play("gore", 1.3)
@@ -570,6 +610,7 @@ func hide_him() -> bool:
 	return true
 
 func _lie_in_wait(delta: float) -> void:
+	nilbog.mends = healing()
 	_ambush_wait -= delta
 	if not nilbog.lurking:
 		return
@@ -582,7 +623,7 @@ func _ambush(first: Hero) -> void:
 	nilbog.lurk(false)
 	_ambush_wait = float(tuning.ambush_every)
 	nilbog.facing = (first.position - nilbog.position).normalized()
-	nilbog.doll.play("heavy", 2.6)
+	nilbog.doll.attack("pan_over", 0.08, 0.5)
 	_shake = 0.35
 	sound.play("slam", 0.9)
 	spray(nilbog.position + Vector3.UP * 0.5, Vector3.UP, Color("9a7c4c"), 22)
@@ -671,6 +712,7 @@ func _room_again() -> void:
 func _ending() -> void:
 	phase = "end"
 	var tally := "\n\nPants collected: %d     Best chain: x%.1f     Nights lost: %d" % [run.pants, run.chain, run.poorer]
+	_tell.call_deferred("ending")
 	ui.card("Home", words.ending + tally, [["The end", func() -> void:
 		run = new_run()
 		_save()
@@ -699,7 +741,7 @@ func _resume() -> void:
 
 func _settings(back: Callable) -> void:
 	var extra := []
-	for s in [["Sounds", "sound"], ["Music", "music"]]:
+	for s in [["Sounds", "sound"], ["Music", "music"], ["Story", "voice"]]:
 		extra.append(ui.slider(s[0], settings[s[1]], func(v: float) -> void:
 			settings[s[1]] = v
 			_apply_settings()))
@@ -712,6 +754,7 @@ func _settings(back: Callable) -> void:
 func _apply_settings() -> void:
 	sound.volume("Sound", settings.sound)
 	sound.volume("Music", settings.music)
+	sound.volume("Voice", settings.voice)
 	settings.zoom = clampf(float(settings.zoom), NEAR, FAR)
 
 func _save() -> void:
@@ -789,7 +832,10 @@ func _clear(at_title := false) -> void:
 	_show_riches()
 	_ambush_wait = 0.0
 	nilbog.lurk(false)
+	_lost_cousins = 0
 	cousins.clear()
+	menders.clear()
+	helpers.clear()
 	var hall := house.path(house.at(house.door_cell), house.loot_at)
 	for i in int(more("cousins")):
 		var c := Cousin.new()
@@ -803,7 +849,28 @@ func _clear(at_title := false) -> void:
 			h.flinch(0.1)
 			h.hurt(float(tuning.cousin_damage) * (1.0 + more("pan_damage")), float(tuning.cousin_morale), true))
 		things.add_child(c)
+		c.perished.connect(func(at: Vector3) -> void:
+			_lost_cousins += 1
+			helpers.erase(c)
+			sound.play("bad", 1.2)
+			say("henrietta", words.cousin.pick_random())
+			bleed(at, Vector3.UP, 2.0))
 		cousins.append(c)
+		helpers.append(c)
+	_busy.clear()
+	for i in int(more("menders")):
+		var m := Mender.new()
+		m.house = house
+		m.traps = traps
+		m.busy = _busy
+		m.tuning = tuning
+		m.post = hall[clampi(hall.size() / 2 + 4 * i, 0, hall.size() - 3)]
+		m.hammered.connect(func() -> void: sound.play("thud", 1.7))
+		m.mended.connect(func(t: Trap) -> void:
+			sound.play("drop")
+			pop("Good as new", t.position, "ffd890"))
+		things.add_child(m)
+		menders.append(m)
 	loot = tuning.loot
 	beaten_count = 0
 	best_chain = 1.0
@@ -1055,11 +1122,25 @@ func _pick_gear(all := false) -> void:
 			sound.play("good", 1.4)
 			pop("%s: %s" % [Items.rank(it), gear[it.id].name], nilbog.position + Vector3.UP * 0.5, Items.ranks[int(it.r)].color)
 
+## He heals only once the fungus farm is dug: slowly where nobody is near, fast beside healing spores, whoever is there.
+func healing() -> float:
+	var level := int(run.rooms.get("farm", 0))
+	if level == 0:
+		return 0.0
+	var rate := (float(tuning.nilbog_mends_per_second) + more("mend")) * (1.0 + 0.5 * (level - 1))
+	for s: Vector3 in house.spores:
+		if nilbog.position.distance_to(s) < float(tuning.spore_reach):
+			return rate * float(tuning.spore_mends)
+	for h in heroes:
+		if h.is_up() and h.position.distance_to(nilbog.position) < float(tuning.quiet_reach):
+			return 0.0
+	return rate
+
 func _dress() -> void:
 	worn = run.bag.filter(func(it: Dictionary) -> bool: return int(run.worn.get(Items.slot(it), -1)) == int(it.n))
 	_wears = Items.total(worn)
 	nilbog.full = float(tuning.nilbog_health) + more("health")
-	nilbog.mends = float(tuning.nilbog_mends_per_second) + more("mend")
+	nilbog.mends = 0.0
 	nilbog.walk = float(tuning.walk_speed) + more("walk")
 	nilbog.dash_more = 1.0 + more("dash")
 	nilbog.throws = 1.0 + more("rock_haste")
@@ -1125,7 +1206,7 @@ func aim() -> Vector2i:
 func aim_at(high := 0.0) -> Vector3:
 	if pads:
 		return nilbog.position + nilbog.facing * 1.1
-	var m := get_viewport().get_mouse_position()
+	var m := mouse
 	var from := camera.project_ray_origin(m)
 	var way := camera.project_ray_normal(m)
 	if absf(way.y) < 0.001:
@@ -1148,8 +1229,29 @@ func fits(kind: String, c: Vector2i, face := Vector2i.ZERO) -> bool:
 func spot() -> Array:
 	if not on_wall(chosen):
 		return [aim(), Vector2i.ZERO]
-	var near := house.wall_near(nilbog.position + nilbog.facing * 1.1 if pads else aim_at(0.8), 1.4)
+	var near := house.wall_near(nilbog.position + nilbog.facing * 1.1, 1.4) if pads else wall_at(1.6)
 	return near if near else [Vector2i(-9, -9), Vector2i.ZERO]
+
+## The side of a wall under the mouse, [square, face]: follows the line from the camera until it meets earth or floor.
+func wall_at(reach: float, m := mouse) -> Array:
+	var from := camera.project_ray_origin(m)
+	var way := camera.project_ray_normal(m)
+	if way.y > -0.05:
+		return []
+	var p := from + way * maxf(0.0, (from.y - WALL_TOP) / -way.y)
+	var before := house.cell(p)
+	if house.tile(before) == "#":   # on top of the wall: the side that is nearest and can be seen
+		return house.wall_near(p, reach, way)
+	while p.y > 0.0:
+		p += way * 0.04
+		var c := house.cell(p)
+		if c != before and house.tile(c) == "#":
+			var f := before - c
+			if f in House.SIDES and house.can_hang(c, f):
+				return [c, f]
+			return house.wall_near(p, reach, way)
+		before = c
+	return house.wall_near(p, reach, way)
 
 ## The trap under the mouse, on the floor or on a wall.
 func trap_here() -> Trap:
@@ -1161,7 +1263,7 @@ func trap_here() -> Trap:
 		return traps[aim()]
 	if on_wall(chosen):
 		return null
-	var near := house.wall_near(nilbog.position + nilbog.facing if pads else aim_at(0.8), 0.9 if pads else 0.55)
+	var near := house.wall_near(nilbog.position + nilbog.facing, 0.9) if pads else wall_at(0.7)
 	return traps.get(near[0]) if near else null
 
 func is_free(c: Vector2i) -> bool:
@@ -1312,7 +1414,7 @@ func _close_menu() -> void:
 	ui.close_menu()
 	_pace()
 
-const NOISES := {"spikes": "thud", "glue": "splosh", "feathers": "throw", "marbles": "hop", "goose": "honk", "shrooms": "splosh", "cauldron": "clang", "floor": "thud", "chili": "throw", "boot": "clang", "chest": "pick", "log": "swish", "thrower": "throw", "pipe": "splosh", "glove": "clang", "spoon": "throw", "wasps": "swish", "bonespikes": "gore", "boneshooter": "throw"}
+const NOISES := {"spikes": "thud", "glue": "splosh", "feathers": "throw", "marbles": "hop", "goose": "honk", "shrooms": "splosh", "cauldron": "clang", "floor": "thud", "chili": "throw", "boot": "clang", "chest": "pick", "log": "swish", "thrower": "throw", "pipe": "splosh", "glove": "clang", "spoon": "throw", "wasps": "swish", "bonespikes": "gore", "boneshooter": "throw", "spear": "slam", "darts": "swish"}
 
 func _spring(t: Trap, first: Hero) -> void:
 	t.sprung()
@@ -1380,6 +1482,9 @@ func _reach_out(t: Trap, kind: String, d: Dictionary) -> void:
 	s.lob = d.has("lob")
 	s.who = foe
 	s.from = t.position + Vector3(t.face.x, 0, t.face.y) * 0.25 + Vector3.UP * 0.85
+	s.house = house
+	s.heroes = heroes
+	s.through = float(d.range) + 1.0 if d.has("through") else 0.0
 	s.landed.connect(func(at: Vector3, who: Hero) -> void:
 		if not is_instance_valid(t) or phase != "raid":
 			return
@@ -1634,6 +1739,10 @@ func enter(cls: String, level: String, called := "") -> Hero:
 	h.reached_loot.connect(_on_loot)
 	h.beaten.connect(_on_beaten)
 	h.cast.connect(_on_cast)
+	h.helpers = helpers
+	h.swiped.connect(func(hit: bool) -> void:
+		if not hit or not h._foe is Nilbog:
+			sound.play("hit" if hit else "swish", 1.3))
 	h.undressed.connect(func(what: String, line: String) -> void:
 		h.doll.take_off(what, things)
 		sound.play("clang", 0.7)
@@ -1914,6 +2023,10 @@ func _process(delta: float) -> void:
 	camera.h_offset = randf_range(-1, 1) * _shake * 0.5
 	camera.v_offset = randf_range(-1, 1) * _shake * 0.5
 	_talk_left -= delta
+	_chatter(delta)
+	if _told != "" and phase != _told:
+		_told = ""
+		sound.hush()
 	if _talk_left <= 0.0:
 		if _talk.is_empty():
 			ui.speech.text = ""
@@ -2025,6 +2138,12 @@ func _hint() -> String:
 	if powers.has("hex", 8):
 		can.append("C: Henrietta" if powers.fury_wait <= 0.0 else "Henrietta %d" % ceili(powers.fury_wait))
 	return "      ".join(can)
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton:
+		_idle = 0.0
+	if event is InputEventMouse:
+		mouse = event.position
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton or event is InputEventJoypadMotion and absf(event.axis_value) > 0.4:

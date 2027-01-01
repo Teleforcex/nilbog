@@ -385,6 +385,41 @@ def boneshooter():
     return [moves, still]
 
 
+def spear():
+    """A big crossbow made of a bed. "moves" is the spear on it."""
+    still, moves = Node("still"), Node("moves")
+    board(still, 1.2)
+    still.add(box(0.13, 0.55, 0.1, 0.014, 4, 0.01), "wood", "6a4630", place((0, -0.18, 0.8)))
+    for s in (-1, 1):
+        still.add(tube([(0, -0.42, 0.82), (s * 0.22, -0.39, 0.84), (s * 0.4, -0.22, 0.88), (s * 0.46, -0.1, 0.92)], [0.05, 0.042, 0.03, 0.02], 8), "iron", "6c6054")
+        still.add(tube([(s * 0.46, -0.1, 0.92), (0, 0.06, 0.9)], 0.01, 4), "cloth", "c0b080")
+    still.add(lathe([(0, 0), (0.1, 0), (0.1, 0.05), (0, 0.05)], 12), "rust", "6e5a48", place((0.1, -0.05, 0.78), (0, 90, 0)))
+    still.add(tube([(0.17, -0.05, 0.78), (0.24, -0.05, 0.9)], 0.018, 6), "iron", "8a7c6c")
+    p.rope(still, [(-0.09, -0.4, 0.8), (0, -0.42, 0.88), (0.09, -0.4, 0.8)], 0.04)
+    moves.add(tube([(0, 0.25, 0.9), (0, -0.38, 0.9)], [0.022, 0.022], 7), "wood", "9a7448")
+    moves.add(blob(0.09, 0.05, 0.09, 2), "cloth", "a02020", place((0, -0.33, 0.9)))
+    moves.add(lathe([(0, 0), (0.055, 0.03), (0.03, 0.14), (0, 0.24)], 6), "iron", "c8d0d8", place((0, -0.37, 0.9), (90, 0, 0)))
+    return [moves, still]
+
+
+def darts():
+    """Three reed pipes, a bellows, and something green in a jar. "moves" is the darts."""
+    still, moves = Node("still"), Node("moves")
+    board(still)
+    still.add(blob(0.3, 0.26, 0.26, 3, 0.04), "hide", "7a4a30", place((0, -0.06, 0.82)))
+    for z in (0.74, 0.82, 0.9):
+        still.add(tube([(0.13 * math.cos(a), -0.06 + 0.12 * math.sin(a), z) for a in [math.tau * i / 12 for i in range(12)]], 0.014, 5, True), "wood", DARK)
+    for x, z in ((-0.09, 0.84), (0.09, 0.84), (0, 0.96)):
+        still.add(tube([(x * 0.6, -0.1, z), (x, -0.46, z + 0.02)], [0.03, 0.038], 9), "wood", "b09858")
+        for y in (-0.22, -0.38):
+            still.add(tube([(x * 0.85, y, z + 0.01), (x * 0.87, y - 0.03, z + 0.01)], [0.045, 0.045], 9), "cloth", "8a2a20")
+        moves.add(tube([(x, -0.42, z + 0.02), (x, -0.52, z + 0.02)], [0.008, 0.005], 5), "iron", "b8ac98")
+        moves.add(blob(0.04, 0.05, 0.04, 2), "wet", "70d838", place((x, -0.51, z + 0.02)))
+    still.add(lathe([(0, 0), (0.08, 0.01), (0.09, 0.08), (0.05, 0.13), (0.055, 0.15), (0, 0.15)], 12), "wet", "58b028", place((0.24, -0.14, 0.56)))
+    still.add(box(0.2, 0.2, 0.04, 0.01, 2, 0.008), "wood", DARK, place((0.24, -0.08, 0.53)))
+    return [moves, still]
+
+
 def pipe():
     """Plumbing. "moves" is what hangs out of it."""
     still, moves = Node("still"), Node("moves")
@@ -569,6 +604,8 @@ p.PROPS = {
     "thrower": (thrower, (0.58, 1.0, 1.2)),
     "bonespikes": (bonespikes, (0.52, 0.3, 0.6)),
     "boneshooter": (boneshooter, (0.56, 1.0, 1.35)),
+    "spear": (spear, (0.62, 1.15, 1.35)),
+    "darts": (darts, (0.56, 0.95, 1.25)),
     "pipe": (pipe, (0.56, 1.0, 1.3)),
     "glove": (glove, (1.0, 1.0, 1.2)),
     "spoon": (spoon, (0.57, 0.55, 0.75)),
@@ -579,7 +616,7 @@ p.PROPS = {
     "workshop": (workshop, (1.85, 0.55, 1.0)),
     "nursery": (nursery, (1.85, 0.5, 1.1)),
 }
-TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log", "thrower", "pipe", "glove", "spoon", "wasps", "bonespikes", "boneshooter")
+TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log", "thrower", "pipe", "glove", "spoon", "wasps", "bonespikes", "boneshooter", "spear", "darts")
 ROOMS = ("kitchen", "farm", "workshop", "nursery")
 p.names_of = lambda prop: ["one", "two"] if prop in ROOMS else ["moves", "still"] if prop in TRAPS else ["moves", "left", "right"] if prop in ("ant", "bones") else [prop]
 

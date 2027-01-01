@@ -1,0 +1,109 @@
+class_name Limbs
+extends RefCounted
+## Poses arms and back on top of whatever the animation does: both hands go where the weapon is.
+
+const BONES := {
+	"goblin": {"back": ["spine2", "spine3", "spine4"], "head": "neck", "R": ["upperarm_R", "forearm_R", "hand_R"], "L": ["upperarm_L", "forearm_L", "hand_L"]},
+	"men": {"back": ["torso"], "head": "head", "R": ["arm_upper_R", "arm_lower_R", "palm_R"], "L": ["arm_upper_L", "arm_lower_L", "palm_L"]},
+}
+var sk: Skeleton3D
+var body: Node3D
+var back: Array = []
+var head := -1
+var arms := {}
+var reach := 0.5          # how long an arm is, in metres
+var _into: Transform3D    # from the body's space to the skeleton's
+var _base := {}           # bone: its turn by the animation alone
+var _wrote := {}          # bone: what was written here last
+
+func _init(skeleton: Skeleton3D, whose: Node3D, kind: String) -> void:
+	sk = skeleton
+	body = whose
+	var b: Dictionary = BONES["goblin" if kind == "goblin" else "men"]
+	back = b.back.map(func(n: String) -> int: return sk.find_bone(n))
+	head = sk.find_bone(b.head)
+	for s in ["R", "L"]:
+		arms[s] = b[s].map(func(n: String) -> int: return sk.find_bone(n))
+
+## Before anything is bent: back to what the animation wants. Not every animation moves every bone.
+func begin() -> void:
+	var node: Node3D = sk
+	_into = Transform3D()
+	while node != body:
+		_into = node.transform * _into
+		node = node.get_parent()
+	_into = _into.affine_inverse()
+	for i: int in back + [head] + arms.R + arms.L:
+		var q := sk.get_bone_pose_rotation(i)
+		if _wrote.has(i) and q.is_equal_approx(_wrote[i]):
+			q = _base[i]
+		_base[i] = q
+		sk.set_bone_pose_rotation(i, q)
+	var a: Array = arms.R
+	reach = (at(a[0]).distance_to(at(a[1])) + at(a[1]).distance_to(at(a[2]))) * 0.98
+
+## So much of it counts; the rest is still the animation. For the bones of one arm, or the back.
+func end(list: Array, much: float) -> void:
+	for i: int in list:
+		sk.set_bone_pose_rotation(i, (_base[i] as Quaternion).slerp(sk.get_bone_pose_rotation(i), much))
+
+func remember() -> void:
+	for i: int in _base:
+		_wrote[i] = sk.get_bone_pose_rotation(i)
+
+## Where a bone is, in the body's space.
+func at(i: int) -> Vector3:
+	return _into.affine_inverse() * sk.get_bone_global_pose(i).origin
+
+func chest() -> Vector3:
+	return (at(arms.R[0]) + at(arms.L[0])) * 0.5
+
+func _spin(i: int, q: Quaternion) -> void:   # q in the skeleton's space
+	# Only ever the turn: writing whole poses lets tiny errors in size add up until an arm goes through the wall.
+	var up := sk.get_bone_parent(i)
+	var above := sk.get_bone_global_pose(up).basis.get_rotation_quaternion() if up >= 0 else Quaternion.IDENTITY
+	var now := sk.get_bone_global_pose(i).basis.get_rotation_quaternion()
+	sk.set_bone_pose_rotation(i, (above.inverse() * (q * now)).normalized())
+
+func _axis(v: Vector3) -> Vector3:
+	return (_into.basis * v).normalized()
+
+## Hips and shoulders turn, the back bends, the eyes stay on the other one.
+func twist(turn: float, bend: float) -> void:
+	for i: int in back:
+		_spin(i, Quaternion(_axis(Vector3.UP), turn / back.size()) * Quaternion(_axis(Vector3.RIGHT), bend / back.size()))
+	_spin(head, Quaternion(_axis(Vector3.UP), -turn * 0.75) * Quaternion(_axis(Vector3.RIGHT), -bend * 0.6))
+
+## One arm goes to a place in the body's space. Gives back where the hand came to.
+func grab(side: String, goal: Vector3, elbow: Vector3) -> Vector3:
+	var a: Array = arms[side]
+	var s := sk.get_bone_global_pose(a[0]).origin
+	var e := sk.get_bone_global_pose(a[1]).origin
+	var h := sk.get_bone_global_pose(a[2]).origin
+	var upper := s.distance_to(e)
+	var lower := e.distance_to(h)
+	var to := _into * goal - s
+	var far := clampf(to.length(), absf(upper - lower) * 1.05 + 0.001, (upper + lower) * 0.985)
+	var way := to.normalized()
+	var out := _into.basis * elbow
+	out = (out - way * out.dot(way)).normalized()
+	var along := (upper * upper - lower * lower + far * far) / (2.0 * far)
+	var joint := s + way * along + out * sqrt(maxf(0.0, upper * upper - along * along))
+	_spin(a[0], Quaternion((e - s).normalized(), (joint - s).normalized()))
+	e = sk.get_bone_global_pose(a[1]).origin
+	h = sk.get_bone_global_pose(a[2]).origin
+	_spin(a[1], Quaternion((h - e).normalized(), (s + way * far - e).normalized()))
+	return at(a[2])
+
+## Turns a hand so that a direction fixed in it points that way.
+func point(side: String, now: Vector3, want: Vector3) -> void:
+	_spin(arms[side][2], Quaternion(now.normalized(), _axis(want)))
+
+## A fist across the pole: the fingers do not lie along it.
+func across(side: String, pole: Vector3) -> void:
+	var i: int = arms[side][2]
+	var y := sk.get_bone_global_pose(i).basis.y.normalized()
+	var p := _axis(pole)
+	var flat := y - p * y.dot(p)
+	if flat.length() > 0.1:
+		_spin(i, Quaternion(y, flat.normalized()))

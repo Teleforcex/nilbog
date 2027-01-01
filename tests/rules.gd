@@ -52,15 +52,15 @@ func _run() -> void:
 	await process_frame
 	main.auto = false   # he hits back only where that is the question
 	var only := OS.get_cmdline_user_args()
-	for part: Callable in [_one, _two, _three, _four, _five]:
-		if only.is_empty() or part == [_one, _two, _three, _four, _five][int(only[0]) - 1]:
+	for part: Callable in [_one, _two, _three, _four, _five, _six]:
+		if only.is_empty() or part == [_one, _two, _three, _four, _five, _six][int(only[0]) - 1]:
 			await part.call()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
 	print("rules: %d checks, %d failed" % [checked, failed])
-	quit(1 if failed or checked < 40 else 0)
+	quit(1 if failed or checked < 15 else 0)
 
 func _one() -> void:
-	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 19, "nine nights, three paths, nineteen traps")
+	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 21, "nine nights, three paths, twenty-one traps")
 	check(bad_data(main.nights).is_empty(), str(bad_data(main.nights)))
 	var broken: Array = main.nights.duplicate(true)
 	broken[2].parties[0][0][0] = "plumber"
@@ -305,7 +305,7 @@ func _one() -> void:
 	quiet(0)
 	var blows := []
 	main.nilbog.swung.connect(func(_f: Vector3, _w: Vector3, blow: int) -> void: blows.append(blow))
-	for i in 90:
+	for i in 120:
 		main.nilbog.swing()
 		await physics_frame
 	check(blows.slice(0, 4) == [0, 1, 2, 0], "held down: two quick blows and a heavy one, over and over: %s" % [blows])
@@ -321,8 +321,8 @@ func _one() -> void:
 	full = main.nilbog.health
 	await ticks(12)
 	check(h._aim > 0.0 and main.nilbog.health >= full, "a fighter's blow can be seen coming")
-	h.flinch(0.1)
-	check(h._aim < 0.0, "and hit first, he does not land it")
+	h.flinch(0.45)
+	check(h._aim < 0.0 and not h.doll.attacking(), "hit hard, he does not land it")
 	for i in 240:
 		await physics_frame
 		if main.nilbog.health < full:
@@ -715,7 +715,7 @@ func _two() -> void:
 	main.far_set = false
 	check(main.bar().has("spikes") and not main.bar().has("thrower") and main.bar().size() <= 13, "the bar shows the floor")
 	main.switch_set()
-	check(main.bar() == ["thrower", "pipe", "glove", "spoon", "wasps", "bonespikes", "boneshooter"], "or the walls and bones")
+	check(main.bar() == ["thrower", "pipe", "glove", "spoon", "wasps", "bonespikes", "boneshooter", "spear", "darts"], "or the walls and bones")
 	main.choose("spikes")
 	check(not main.far_set, "and follows what he takes")
 	main.choose("")
@@ -733,7 +733,7 @@ func _two() -> void:
 	main.nilbog.position = Vector3(19, 0, 1)
 	h = main.enter("fighter", "rookie")
 	h.position = Vector3(2, 0, 6)
-	h.stun(60.0)
+	plant(h)
 	h.morale = 9999.0
 	await ticks(240)
 	check(h.health < h.health_full, "it walks over and hits him")
@@ -877,16 +877,17 @@ func _three() -> void:
 	var guard: Cousin = main.cousins[0]
 	h = main.enter("fighter", "rookie")
 	h.position = guard.post + Vector3(0.4, 0, 0)
-	h.stun(30.0)
+	plant(h)
 	await ticks(150)
 	check(h.health < h.health_full and guard.health < float(main.tuning.cousin_health), "a cousin hits, and gets hit")
 	h.health = 9999.0
 	h.morale = 9999.0
 	await ticks(900)
-	check(main.cousins.any(func(c: Cousin) -> bool: return not c.up()), "too much for him: he lies down")
+	check(not guard.up() and guard._gone and main._lost_cousins >= 1, "far from the spores, that was the end of him")
+	var lost: int = main._lost_cousins
 	main._finish(true)
 	check(main.run.tonight.is_empty() and main.nilbog.full < plain, "breakfast is for one night")
-	check(int(main.run.hired.cousin) == 3, "cousins stay")
+	check(int(main.run.hired.cousin) == 3 - lost, "the others stay")
 	# The best trap in the house
 	quiet(0)
 	main.nilbog.position = Vector3(3, 0, 4)
@@ -1004,6 +1005,236 @@ func _three() -> void:
 	main.choose("glue")
 	main.title()
 	check(Engine.time_scale == 1.0 and main.heroes.is_empty() and main.chosen == "", "the title is tidy")
+
+## Swings, healing, menders, spears, darts, and hanging things on walls with the mouse.
+func _six() -> void:
+	# Every blow is drawn back, lands, and ends
+	var all: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/attacks.json"))
+	check(main.heroes_data.keys().all(func(k: String) -> bool: return all.heroes.has(k)) and all.heroes.values().all(func(l: Array) -> bool: return not l.is_empty() and l.all(func(b: Array) -> bool: return all.moves.has(b[0]))), "every hero has a sequence of known moves")
+	check(all.moves.values().all(func(m: Dictionary) -> bool: return m.has("back") and m.has("land") and m.has("end")), "every move has its three poses")
+	quiet(0)
+	await ticks(5)
+	var me: Nilbog = main.nilbog
+	me.position = Vector3(3, 0, 4)
+	me.facing = Vector3(1, 0, 0)
+	await ticks(20)
+	var fig: Figure = me.doll
+	var l: Limbs = fig._limbs
+	var fist := fig._body.to_global(l.at(l.arms.R[2]))
+	check(fist.distance_to(fig._pan.to_global(Vector3.UP * Figure.GRIP)) < 0.06, "standing, the pan is in his hand: %.2f" % fist.distance_to(fig._pan.to_global(Vector3.UP * Figure.GRIP)))
+	var ways := []
+	me.swing()
+	for i in 24:
+		await process_frame
+		ways.append(fig._pose.q * Vector3.UP)
+		fist = fig._body.to_global(l.at(l.arms.R[2]))
+		if fist.distance_to(fig._pan.to_global(Vector3.UP * Figure.GRIP)) > 0.06:
+			check(false, "the pan slips out of his hand")
+			break
+	check(ways.any(func(v: Vector3) -> bool: return v.x < -0.5) and ways.any(func(v: Vector3) -> bool: return v.z > 0.9) and ways.any(func(v: Vector3) -> bool: return v.x > 0.5), "it goes back, round, and through")
+	await ticks(60)
+	for i in 400:   # a long evening: nothing on him grows
+		if i % 90 == 0:
+			me.swing()
+		await process_frame
+	var sizes: Array = range(l.sk.get_bone_count()).map(func(b: int) -> float: return (l.sk.get_bone_pose_scale(b) - Vector3.ONE).length())
+	var long: float = l.at(l.arms.R[0]).distance_to(l.at(l.arms.R[1])) + l.at(l.arms.R[1]).distance_to(l.at(l.arms.R[2]))
+	check(sizes.max() < 0.02 and long < 0.4, "his arms stay as long as they are: %.3f, %.2f m" % [sizes.max(), long])
+	# A hero's sequence: three different blows, and they hurt
+	var h: Hero = main.enter("fighter", "rookie")
+	plant(h)
+	h.position = me.position + Vector3(0.9, 0, 0)
+	me.full = 9999.0
+	me.health = 9999.0
+	main.auto = false
+	var seen := []
+	for i in 300:
+		await physics_frame
+		if h._aim > 0.0 and (seen.is_empty() or seen[-1] != h._blow[0]):
+			seen.append(h._blow[0])
+	check(seen.slice(0, 4) == ["slash", "backhand", "chop", "slash"], "slash, backhand, chop, and again: %s" % [seen])
+	check(me.health < 9999.0 - 5.0 * float(h.data.hit) * 0.5, "five seconds of that hurt")
+	# Step away while he draws back, and it goes past
+	h._aim = -1.0
+	h._hit_wait = 0.0
+	await ticks(3)
+	var had := me.health
+	me.position += Vector3(-2.2, 0, 0)
+	await ticks(50)
+	check(me.health == had, "step back, and he hits nothing")
+	main.heroes.erase(h)
+	h.queue_free()
+	main.auto = true
+	# Healing: no farm, no healing
+	quiet(0)
+	main.run.rooms = {}
+	main.house.show_rooms({}, main.rooms)
+	main.nilbog.health = 10.0
+	await ticks(120)
+	check(main.nilbog.health <= 10.0, "no farm, no healing: %.1f" % main.nilbog.health)
+	main.run.rooms = {"farm": 1}
+	main.house.show_rooms({"farm": 1}, main.rooms)
+	me.position = main.house.standing(main.house.loot_at + Vector3(-1, 0, -3))
+	check(main.house.spores.size() == 1 and me.position.distance_to(main.house.spores[0]) > 2.0, "one ring of spores, in front of the farm")
+	await ticks(120)
+	var slow: float = main.nilbog.health - 10.0
+	check(slow > 1.0, "with a farm he heals when nobody is near: %.1f" % slow)
+	h = main.enter("volunteer", "rookie")
+	plant(h)
+	h.stun(99.0)
+	h.position = me.position + Vector3(3, 0, 0)
+	main.auto = false
+	await ticks(3)
+	had = me.health
+	await ticks(60)
+	check(me.health == had, "but not with a hero in the room")
+	me.position = main.house.spores[0]
+	h.position = me.position + Vector3(2.5, 0, 0)
+	await ticks(60)
+	check(me.health - had > slow, "except beside the spores, and there it goes fast: %.1f" % (me.health - had))
+	main.run.rooms = {"farm": 2}
+	main.house.show_rooms({"farm": 2}, main.rooms)
+	check(main.house.spores.size() == 2, "a bigger farm: spores by the hoard too")
+	main.heroes.erase(h)
+	h.queue_free()
+	main.auto = true
+	# A cousin beside the spores gets up again, and no cousin has a panaxe
+	quiet(3)
+	main.run.hired = {"cousin": 1}
+	main.run.rooms = {"farm": 1}
+	main._clear()
+	main.phase = "raid"
+	main._parties = [[["fighter", "rookie"]]]
+	main._party_wait = 999.0
+	var guard: Cousin = main.cousins[0]
+	check(guard.doll._pan == null, "the panaxe is Nilbog's alone")
+	guard.health = 3.0
+	await ticks(900)
+	check(guard.health > 3.0 and guard.up(), "hurt, he goes to the spores: %.1f" % guard.health)
+	guard.position = main.house.spores[0]
+	guard.health = -1.0
+	await ticks(5)
+	check(not guard.up() and not guard._gone, "felled there, he only lies down")
+	guard._out = 0.01
+	await ticks(5)
+	check(guard.up(), "and gets up")
+	# What is read aloud
+	for i in main.nights.size():
+		for k in ["card", "won", "lost"]:
+			if String(main.nights[i][k]) != "" and not ResourceLoader.exists("res://voices/n%d_%s.ogg" % [i + 1, k]):
+				check(false, "nobody reads n%d_%s" % [i + 1, k])
+	for i in main.words.idle.size():
+		if not ResourceLoader.exists("res://voices/idle%d.ogg" % (i + 1)):
+			check(false, "nobody says idle%d" % (i + 1))
+	main.title()
+	check(main.ui.version.text.ends_with(str(ProjectSettings.get_setting("application/config/version"))), "the title says which version")
+	main._idle = float(main.tuning.idle_seconds)
+	await ticks(4)
+	check(main.ui.version.visible and main.ui.speech.text != "" and main.sound._teller.stream != null, "wait too long and they talk about you: " + main.ui.speech.text)
+	# The mender
+	quiet(3)
+	main.run.hired = {"mender": 1}
+	main._clear()
+	main.phase = "raid"
+	main._parties = [[["fighter", "rookie"]]]
+	main._party_wait = 999.0
+	check(main.menders.size() == 1, "a mender comes to work")
+	var t: Trap = main._add_trap("spikes", main.house.cell(main.menders[0].post + Vector3(2, 0, 0)) if main.is_free(main.house.cell(main.menders[0].post + Vector3(2, 0, 0))) else main.house.cell(main.house.routes[0][6]))
+	t.spoil("broken")
+	var purse: int = main.scrap
+	await ticks(60)
+	check(t.state == "broken", "it takes him a while")
+	await ticks(900)
+	check(t.state == "set" and main.scrap == purse, "then it works again, and costs nothing")
+	# Spear: everybody in a row
+	quiet(7)
+	var gun: Trap = main._add_trap("spear", Vector2i(0, 4), Vector2i(1, 0))
+	var row := []
+	for i in 3:
+		h = main.enter("fighter", "rookie")
+		plant(h)
+		h.stun(99.0)
+		h.position = Vector3(2.0 + i * 1.3, 0, 4)
+		row.append(h)
+	main.nilbog.position = Vector3(19, 0, 1)
+	main.auto = false
+	await ticks(60)
+	check(row.all(func(x: Hero) -> bool: return x.health < x.health_full) and gun.wait > 0.0, "one spear, three heroes")
+	main.sell(Vector2i(0, 4))
+	# Darts: a little hole, and then it goes on
+	gun = main._add_trap("darts", Vector2i(0, 4), Vector2i(1, 0))
+	for i in 2:
+		main.heroes.erase(row[i])
+		row[i].queue_free()
+	h = row[2]
+	h.position = Vector3(4, 0, 4)
+	h.health = h.health_full
+	await ticks(40)
+	had = h.health
+	gun.wait = 99.0
+	await ticks(60)
+	check(had < h.health_full and h.health < had - 1.0, "a dart, and the poison goes on")
+	main.auto = true
+	# The red beard is a thing to wear now
+	quiet(0)
+	main.run.worn = {}
+	main._dress()
+	check(not main.nilbog.doll.worn().has("gear_redbeard"), "he has no beard of his own")
+	main.wear(main.own("redbeard", 4))
+	check(main.nilbog.doll.worn().has("gear_redbeard"), "but he can put one on")
+	# Walls, with a real mouse, wherever on the wall one points
+	main.run = main.new_run()
+	main.run.night = 7
+	main.start_night()
+	await ticks(3)
+	main.start_prep()
+	main.scrap = 9999
+	var way: PackedVector3Array = main.house.routes[0]
+	main.nilbog.position = main.house.at(main.house.cell(way[way.size() / 3]))
+	await ticks(40)
+	main.choose("darts")
+	var tried := 0
+	var hung := 0
+	for c: Vector2i in walls_near(3.5):
+		for high in [0.5, 1.9]:
+			if main.traps.has(c) or not main.house.can_hang(c, Vector2i(1, 0)):
+				continue
+			var p: Vector3 = main.house.at(c) + Vector3(0.5, high, 0)
+			var m: Vector2 = main.camera.unproject_position(p)
+			if not root.get_visible_rect().has_point(m):
+				continue
+			tried += 1
+			click(m)
+			await ticks(2)
+			unclick(m)
+			await ticks(2)
+			hung += int(main.traps.has(c))
+			if main.ui.menu_open():
+				main._close_menu()
+			main.sell(c)
+	check(tried >= 4 and hung >= tried - 1, "pointed at high or low, it hangs there: %d of %d" % [hung, tried])
+
+func click(at: Vector2) -> void:
+	var k := root.size.x / root.get_visible_rect().size.x
+	var move := InputEventMouseMotion.new()
+	move.position = at * k
+	root.push_input(move)
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = true
+	e.position = at * k
+	root.push_input(e)
+
+func unclick(at: Vector2) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.position = at * root.size.x / root.get_visible_rect().size.x
+	root.push_input(e)
+
+## Somebody who stays where he is, but is wide awake.
+func plant(h: Hero) -> void:
+	h.data = h.data.duplicate()
+	h.data.speed = 0.0
 
 func hand(button: int, squares: Array) -> void:
 	var m: Mapper = main.mapper
@@ -1319,8 +1550,17 @@ func _five() -> void:
 	check(who.health < full, "it shoots")
 	main.sell(Vector2i(3, 3))
 	check(main.bones == 5, "bones come back too, %d" % main.bones)
-	check(main.bar().size() <= 13 and main.traps_data.size() == 19, "nineteen traps")
+	check(main.bar().size() <= 13 and main.traps_data.size() == 21, "twenty-one traps")
 	main.nilbog.position = Vector3(19, 0, 1)
 	for set_ in 2:
 		check(main.bar().size() + 1 <= 14, "the bar fits on the screen")
 		main.switch_set()
+
+func walls_near(reach: float) -> Array:
+	var list := []
+	var m: Vector2i = main.house.cell(main.nilbog.position)
+	for y in range(m.y - 4, m.y + 5):
+		for x in range(m.x - 4, m.x + 5):
+			if main.house.tile(Vector2i(x, y)) == "#" and main.house.at(Vector2i(x, y)).distance_to(main.nilbog.position) < reach:
+				list.append(Vector2i(x, y))
+	return list

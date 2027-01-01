@@ -1,0 +1,154 @@
+extends SceneTree
+## Pictures for the guide page (tools/guide.py): -s tests/guide_pictures.gd -- guide/pictures   Needs a screen (xvfb-run).
+## What has no model yet is left out; the page does without.
+
+var _view := SubViewport.new()
+var _eye := Camera3D.new()
+var _to := ""
+var _n := 0
+
+func _initialize() -> void:
+	_run()
+
+func _run() -> void:
+	_to = OS.get_cmdline_user_args()[0]
+	DirAccess.make_dir_recursive_absolute(_to)
+	await process_frame
+	_stage()
+	var traps: Dictionary = _read("traps")
+	for id: String in traps:
+		await _prop("trap-" + id, id, traps[id].has("wall"))
+	for id: String in _read("rooms"):
+		await _prop("room-" + id, id)
+	for it in [["scrap", "scrap"], ["bones", "bones"], ["mushrooms", "shrooms"], ["sprout", "sprout"], ["henrietta", "henrietta"]]:
+		await _prop("thing-" + it[0], it[1])
+	var market: Dictionary = _read("market")
+	for id: String in market:
+		await _prop("helper-" + id, id)
+	for it in [["cousin", 0.86, "pan", ["gear_straw"]], ["mender", 0.78, "hammer", ["gear_bucket", "gear_apron"]]]:   # as in cousin.gd and mender.gd
+		if market.has(it[0]):
+			var g := _goblin(it[1], it[2])
+			g.outfit(it[3])
+			await _person("helper-" + it[0], g, it[1])
+	var egg := Shapes.part({"shape": "sphere", "size": [0.3, 0.4, 0.3], "at": [0, 0.2, 0], "color": "e8b030", "glow": 0.15})
+	_view.add_child(egg)
+	_frame(AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.4, 0.4)))
+	await _shoot("thing-eggs")
+	egg.free()
+
+	var heroes: Dictionary = _read("heroes")
+	for id: String in heroes:
+		if not heroes[id].has("figure") or not Figure.WEARS.has(heroes[id].figure):
+			continue
+		var f := Figure.new()
+		_view.add_child(f)
+		f.build(heroes[id])
+		await _person("hero-" + id, f, heroes[id].height)
+	var undead: Dictionary = _read("undead")
+	for id: String in undead:
+		var m := Minion.new()
+		m.kind = undead[id]
+		m.whose = id
+		_view.add_child(m)
+		m.set_physics_process(false)
+		m.scale = Vector3.ONE * float(undead[id].size)
+		m.rotation.y = 0.35
+		_frame(_box(m))
+		await _shoot("undead-" + id)
+		m.free()
+
+	var him := _goblin(1.02, "pan")
+	him.outfit([])
+	await _person("nilbog", him, 1.02)
+	var pans: Array = _read("pans")
+	for i in pans.size():
+		var g := _goblin(1.02, "pan")   # only he knows how to polish it
+		g.pan_look(pans[i])
+		var pan: Node3D = g._pan
+		pan.reparent(_view, false)
+		g.hide()
+		g.set_process(false)
+		pan.transform = Transform3D(Basis.from_euler(Vector3(0, 0.5, -0.6)), Vector3.ZERO)
+		_frame(AABB(Vector3(-0.3, -0.05, -0.3), Vector3(1.15, 1.25, 0.6)))
+		await _shoot("pan-%d" % i)
+		pan.free()
+		g.free()
+	print("%d pictures" % _n)
+	quit()
+
+func _read(what: String) -> Variant:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % what))
+
+func _stage() -> void:
+	_view.size = Vector2i(256, 256)
+	_view.transparent_bg = true
+	_view.own_world_3d = true
+	_view.msaa_3d = Viewport.MSAA_4X
+	_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(_view)
+	for l in [[Vector3(-0.7, 0.6, 0), "ffe0b8", 2.0], [Vector3(-0.2, -2.2, 0), "90a8e0", 1.0]]:
+		var light := DirectionalLight3D.new()
+		light.rotation = l[0]
+		light.light_color = Color(l[1])
+		light.light_energy = l[2]
+		_view.add_child(light)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color("b0a8a0")
+	env.environment.ambient_light_energy = 0.8
+	_view.add_child(env)
+	_eye.projection = Camera3D.PROJECTION_ORTHOGONAL
+	_view.add_child(_eye)
+
+func _goblin(high: float, tool: String) -> Figure:
+	var g := Figure.new()
+	_view.add_child(g)
+	g.build({"figure": "goblin", "height": high, "tool": tool})
+	return g
+
+func _prop(name: String, kind: String, wall := false) -> void:
+	if not ResourceLoader.exists("res://models/props/%s.glb" % kind):
+		print("no model yet: " + name)
+		return
+	var p := Shapes.prop(kind)
+	_view.add_child(p)
+	var box := _box(p)
+	if not wall and box.size.y > maxf(1.9, box.size.x * 1.6):   # it hangs: less rope, more trap
+		box.size.y *= 0.62
+	_frame(box, 0.25 if wall else 0.6)
+	await _shoot(name)
+	p.free()
+
+func _person(name: String, f: Figure, high: float) -> void:
+	f.rotation.y = 0.3
+	var wide := high * 1.06
+	var box := AABB(Vector3(-wide / 2, -0.02, -0.2), Vector3(wide, high * 1.1, 0.4))
+	if f._pan:   # the pan goes over his shoulder
+		box = AABB(Vector3(-high * 0.95, -0.02, -0.2), Vector3(high * 1.5, high * 1.5, 0.4))
+	_frame(box, 0.12)
+	await _shoot(name)
+	f.free()
+
+func _box(n: Node3D) -> AABB:
+	var all := AABB()
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		if m.visible:
+			var b := m.global_transform * m.get_aabb()
+			all = b if all.size == Vector3.ZERO else all.merge(b)
+	return all
+
+func _frame(box: AABB, above := 0.35) -> void:
+	var way := Vector3(0.45, above, 1.0).normalized()
+	_eye.look_at_from_position(box.get_center() + way * 9.0, box.get_center())
+	var most := 0.0   # the corner that is furthest out decides
+	for i in 8:
+		var c := _eye.global_transform.affine_inverse() * box.get_endpoint(i)
+		most = maxf(most, maxf(absf(c.x), absf(c.y)))
+	_eye.size = most * 2.06
+
+func _shoot(name: String) -> void:
+	for i in 5:
+		await process_frame
+	_view.get_texture().get_image().save_png("%s/%s.png" % [_to, name])
+	_n += 1

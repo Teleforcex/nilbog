@@ -135,3 +135,12 @@ Head, face, neck, body, back, hands, ring, feet. The panaxe and the rock cannot 
 ## The undead
 Bones remember whose they were. Rogues are quick, knights tough, wizards frighten, clerics mend Nilbog when he stands near.
 He raises the kind he still needs most. A minion that falls, or lies down in the morning, leaves his bones to be raised again.
+
+## Blows (0.10.0)
+`data/attacks.json` has the moves (three poses each) and every hero's sequence: move, seconds until it lands, rest, strength, reach.
+Fighter slash, backhand, chop; rogue two stabs and a slash; knight sweep and cleave; cleric chop and slash; volunteer two thrusts;
+king chop, backhand, slash; wizard raises the staff before the bolt. Better heroes are quicker.
+
+## Healing (0.10.0)
+None without the fungus farm. With it: slowly when no hero is within 6 metres, five times as fast beside healing spores, whoever is there.
+One ring before the farm, a second by the hoard from farm level 2. Cousins use them too.

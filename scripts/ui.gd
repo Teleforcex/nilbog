@@ -24,6 +24,7 @@ var _centre := CenterContainer.new()
 var _life := ProgressBar.new()
 var _life_text := Label.new()
 var _pan := Label.new()
+var version := Label.new()     # in the corner of the title
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -34,6 +35,13 @@ func _ready() -> void:
 	speech.offset_left = 150
 	speech.offset_right = -150
 	speech.offset_top = 56
+	_hud(version, 20)
+	version.text = "Version " + str(ProjectSettings.get_setting("application/config/version"))
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	version.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	version.offset_right = -18
+	version.offset_bottom = -12
+	version.hide()
 	_hud(prompt, 23)
 	prompt.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	prompt.offset_bottom = -88

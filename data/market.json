@@ -1,9 +1,80 @@
 {
- "cousin": {"name": "A cousin", "text": "guards the hall with a small pan", "eggs": 4, "most": 3, "stays": true, "gives": {"cousins": 1}},
- "ant": {"name": "Another ant", "text": "hauls scrap", "eggs": 1, "most": 3, "stays": true, "gives": {"ants": 1}},
- "cook": {"name": "A cook", "text": "more hit points, mends faster", "eggs": 3, "most": 2, "stays": true, "gives": {"health": 12, "mend": 0.6}},
- "smith": {"name": "A smith", "text": "traps hurt 12% more", "eggs": 4, "most": 2, "stays": true, "gives": {"trap_damage": 0.12}},
- "breakfast": {"name": "Big breakfast", "text": "+25 hit points, one night", "eggs": 1, "most": 1, "gives": {"health": 25}},
- "grease": {"name": "Goose grease", "text": "traps reset a third sooner, one night", "eggs": 2, "most": 1, "gives": {"reset": 0.35}},
- "rumour": {"name": "A false rumour", "text": "+25 seconds to set traps, one night", "eggs": 1, "most": 1, "gives": {"prep": 25}}
+ "cousin": {
+  "name": "A cousin",
+  "text": "guards the hall. If he falls far from healing spores, he is gone",
+  "eggs": 4,
+  "most": 3,
+  "stays": true,
+  "gives": {
+   "cousins": 1
+  }
+ },
+ "ant": {
+  "name": "Another ant",
+  "text": "hauls scrap",
+  "eggs": 1,
+  "most": 3,
+  "stays": true,
+  "gives": {
+   "ants": 1
+  }
+ },
+ "cook": {
+  "name": "A cook",
+  "text": "more hit points, heals faster once there is a farm",
+  "eggs": 3,
+  "most": 2,
+  "stays": true,
+  "gives": {
+   "health": 12,
+   "mend": 0.6
+  }
+ },
+ "smith": {
+  "name": "A smith",
+  "text": "traps hurt 12% more",
+  "eggs": 4,
+  "most": 2,
+  "stays": true,
+  "gives": {
+   "trap_damage": 0.12
+  }
+ },
+ "breakfast": {
+  "name": "Big breakfast",
+  "text": "+25 hit points, one night",
+  "eggs": 1,
+  "most": 1,
+  "gives": {
+   "health": 25
+  }
+ },
+ "grease": {
+  "name": "Goose grease",
+  "text": "traps reset a quarter sooner, one night",
+  "eggs": 2,
+  "most": 1,
+  "gives": {
+   "reset": 0.35
+  }
+ },
+ "rumour": {
+  "name": "A false rumour",
+  "text": "+25 seconds to set traps, one night",
+  "eggs": 1,
+  "most": 1,
+  "gives": {
+   "prep": 25
+  }
+ },
+ "mender": {
+  "name": "A trap mender",
+  "text": "repairs traps by himself, for free",
+  "eggs": 3,
+  "most": 2,
+  "stays": true,
+  "gives": {
+   "menders": 1
+  }
+ }
 }

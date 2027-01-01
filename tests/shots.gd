@@ -140,6 +140,48 @@ func _run() -> void:
 				await process_frame
 			var bag: Bag = main.ui.get_children().filter(func(n: Node) -> bool: return n is Bag)[0]
 			bag._show(main.spare()[9], false)
+		if a[1] in ["swings", "spores", "walltraps"]:
+			main.murphy.queue_free()
+			main.murphy = null
+			main.nilbog.steer = Vector2.ZERO
+			main.auto = false
+			main.run.rooms = {"farm": 1}
+			main.run.hired = {"cousin": 1, "mender": 1}
+			main._clear()
+			main.phase = "raid"
+			main._parties = [[["fighter", "rookie"]]]
+			main._party_wait = 999.0
+			main.settings.zoom = main.NEAR
+			main.nilbog.active = true
+			if a[1] == "spores":
+				var s: Vector3 = main.house.spores[0]
+				main.nilbog.position = s + Vector3(0.3, 0, 0.6)
+				main.nilbog.health = 20.0
+				main.cousins[0].position = s + Vector3(-1.0, 0, 0.5)
+				main.cousins[0].post = main.cousins[0].position
+				main.cousins[0].health = 15.0
+				main.menders[0].position = s + Vector3(1.4, 0, 0.4)
+				main.menders[0].post = main.menders[0].position
+			else:
+				main.nilbog.position = Vector3(3, 0, 4)
+				main.nilbog.facing = Vector3(1, 0, 0)
+				main.nilbog.full = 999.0
+				main.nilbog.health = 999.0
+				if a[1] == "walltraps":
+					main._add_trap("spear", Vector2i(5, 3), Vector2i(-1, 0))
+					main._add_trap("darts", Vector2i(0, 5), Vector2i(1, 0))
+					main._add_trap("spear", Vector2i(0, 3), Vector2i(1, 0))
+				for k in 2:
+					var who: Hero = main.enter(["fighter", "knight"][k], "adventurer")
+					who.data = who.data.duplicate()
+					who.data.speed = 0.0
+					who.position = Vector3(3.9, 0, 3.6 + k) if a[1] == "swings" else Vector3(2.2 + k * 1.4, 0, 2.6)
+			for i in 12:
+				await process_frame
+			if a[1] == "swings":
+				main.nilbog.swing()
+				for i in 3:
+					await process_frame
 		if a[1] in ["undead", "bonearmour"]:
 			main.murphy.queue_free()
 			main.murphy = null

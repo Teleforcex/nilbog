@@ -14,7 +14,7 @@ var wait := 0.0
 var haste := 1.0          # rooms, skills and Sprouts make this bigger
 var fuse := -1.0          # a chest bites when this runs out
 signal bitten
-const HIDES := ["feathers", "cauldron", "floor", "chili", "thrower", "boneshooter"]   # gone until they are set again
+const HIDES := ["feathers", "cauldron", "floor", "chili", "thrower", "boneshooter", "spear"]   # gone until they are set again
 var twin: Trap            # the second trap on the same square; it goes off together with this one
 var boost := 1.0          # a good recipe hurts more
 var _sub := false

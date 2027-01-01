@@ -10,6 +10,10 @@ var who: Hero
 var lob := false
 var from := Vector3.ZERO
 var to := Vector3.ZERO
+var through := 0.0          # so far it flies, whoever is in the way
+var house: House
+var heroes: Array[Hero]
+var _had := []
 var _time := 0.0
 var _flight := 1.0
 var _body := Node3D.new()
@@ -33,6 +37,18 @@ func _ready() -> void:
 			for end in [-0.17, 0.17]:
 				for x in [-0.035, 0.035]:
 					_bit("sphere", [0.08, 0.07, 0.08], [x, 0, end], "f0e6cc")
+		"spear":
+			_bit("cylinder", [0.045, 0.045, 1.5], [0, 0, 0], "6a4a2c")
+			_body.get_child(-1).rotation.x = PI / 2
+			_bit("box", [0.11, 0.03, 0.2], [0, 0, 0.8], "b8c0c8")
+			_bit("cone", [0.11, 0.24, 0.03], [0, 0, 1.0], "d0d8e0")
+			_body.get_child(-1).rotation.x = PI / 2
+			_bit("box", [0.14, 0.14, 0.05], [0, 0, 0.66], "a02020")
+		"dart":
+			_bit("box", [0.018, 0.018, 0.26], [0, 0, 0.05], "3a2a1a")
+			_bit("sphere", [0.05, 0.05, 0.07], [0, 0, 0.19], "70e040")
+			_bit("cone", [0.1, 0.12, 0.1], [0, 0, -0.1], "c03828")
+			_body.get_child(-1).rotation.x = PI / 2
 		"soup":
 			_bit("sphere", [0.36, 0.3, 0.36], [0, 0, 0], "7a9a30")
 	position = from
@@ -41,6 +57,9 @@ func _ready() -> void:
 		to = who.position
 	else:
 		to = who.position + Vector3.UP * 0.8
+	if through > 0.0:
+		to = from + (to - from).normalized() * through
+		look_at_from_position(from, from * 2.0 - to)
 
 func _bit(shape: String, size: Array, at: Array, color: String) -> void:
 	_body.add_child(Shapes.part({"shape": shape, "size": size, "at": at, "color": color}))
@@ -54,6 +73,16 @@ func _physics_process(delta: float) -> void:
 		if t >= 1.0:
 			landed.emit(to, null)
 			queue_free()
+		return
+	if through > 0.0:
+		position = position.move_toward(to, speed * delta)
+		for h: Hero in heroes.duplicate():
+			if h.is_up() and h not in _had and Vector2(h.position.x - position.x, h.position.z - position.z).length() < 0.55:
+				_had.append(h)
+				landed.emit(h.position, h)
+		if position.distance_to(to) < 0.05 or house.grid.is_in_boundsv(house.cell(position)) and house.grid.is_point_solid(house.cell(position)) and _time > 0.1:
+			set_physics_process(false)   # stuck in the wall for a while
+			get_tree().create_timer(1.5, false).timeout.connect(queue_free)
 		return
 	if is_instance_valid(who) and who.is_up():
 		to = who.position + Vector3.UP * 0.8

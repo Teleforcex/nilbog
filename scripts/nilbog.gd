@@ -5,7 +5,7 @@ extends CharacterBody3D
 signal swung(at: Vector3, way: Vector3, blow: int)
 
 # The three blows: animation, when it lands, how long it takes.
-const BLOWS := [["left", 0.14, 0.32], ["right", 0.14, 0.32], ["heavy", 0.3, 0.52], ["right", 0.14, 0.32]]
+const BLOWS := [["pan_side", 0.17, 0.36], ["pan_back", 0.17, 0.36], ["pan_over", 0.32, 0.6], ["right", 0.14, 0.32]]
 const THROW := 3
 signal threw(at: Vector3, way: Vector3)
 signal knocked_out
@@ -18,7 +18,7 @@ var facing := Vector3.LEFT
 var turn := 0.0             # which way the camera looks: forward is up the screen
 var doll: Doll = Figure.new()
 var full := 30.0        # these five change with skills, rooms and clothes
-var mends := 0.8
+var mends := 0.0
 var walk := 4.6
 var dash_more := 1.0
 var _out := 0.0
@@ -120,7 +120,11 @@ func _fight(delta: float) -> void:
 		else:
 			return
 		_blow_time = 0.0
-		doll.play(BLOWS[_blow][0], 4.2 if rage > 0.0 else 2.1)
+		var fast := 0.5 if rage > 0.0 else 1.0
+		if _blow == THROW:   # with the free hand
+			doll.play("right", 2.1 / fast)
+		else:
+			doll.attack(BLOWS[_blow][0], BLOWS[_blow][1] * fast, BLOWS[_blow][2] * fast)
 	var before := _blow_time
 	_blow_time += delta
 	if before < BLOWS[_blow][1] and _blow_time >= BLOWS[_blow][1]:
@@ -154,7 +158,7 @@ func _physics_process(delta: float) -> void:
 			_blow = -1
 			doll.play("")
 		return
-	health = minf(full, health + mends * delta)
+	health = minf(full, health + mends * delta)   # the game says when: see healing() there
 	var move := Input.get_vector("left", "right", "forward", "back") if active else Vector2.ZERO
 	var way := Vector3(move.x, 0, move.y).rotated(Vector3.UP, turn)
 	if steer != null and active:

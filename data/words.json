@@ -47,7 +47,7 @@
   "health": "health",
   "walk": "speed",
   "prep": "seconds to set traps",
-  "mend": "healing a second",
+  "mend": "healing a second (needs the farm)",
   "dash": "dash",
   "rock_haste": "throwing speed",
   "rock_damage": "rock damage",
@@ -70,7 +70,8 @@
   "minions": "more minions at once",
   "cousins": "cousin",
   "ants": "ant",
-  "reset": "faster traps"
+  "reset": "faster traps",
+  "menders": "trap mender"
  },
  "ambush": [
   "SURPRISE! It's ME!",
@@ -111,5 +112,104 @@
  "bonearmour": [
   "Five of EVERY kind! They made me a PRESENT!",
   "It's a suit. It's made of PEOPLE. It FITS!"
+ ],
+ "idle": [
+  [
+   [
+    "nilbog",
+    "Well? The house won't defend ITSELF."
+   ],
+   [
+    "henrietta",
+    "It never has, dear."
+   ]
+  ],
+  [
+   [
+    "nilbog",
+    "These are my best undies. I've got seven pairs."
+   ],
+   [
+    "henrietta",
+    "You have one pair, dear."
+   ]
+  ],
+  [
+   [
+    "nilbog",
+    "This is my panaxe. Half pan. Half axe. All MINE."
+   ],
+   [
+    "henrietta",
+    "It was a wedding present. For somebody else."
+   ]
+  ],
+  [
+   [
+    "henrietta",
+    "Is somebody there? They're only looking at us."
+   ],
+   [
+    "nilbog",
+    "Maybe they can't read. Heroes mostly can't."
+   ]
+  ],
+  [
+   [
+    "nilbog",
+    "Press the button. It's the big one. I can't make it any BIGGER."
+   ]
+  ],
+  [
+   [
+    "henrietta",
+    "Take your time. I'm only sitting on an egg."
+   ]
+  ],
+  [
+   [
+    "henrietta",
+    "You've gone very quiet, dear."
+   ],
+   [
+    "nilbog",
+    "I'm being MENACING."
+   ]
+  ],
+  [
+   [
+    "nilbog",
+    "I hit a man so hard with this pan, his breakfast came out. So I fried it."
+   ],
+   [
+    "henrietta",
+    "Waste not, dear."
+   ]
+  ],
+  [
+   [
+    "henrietta",
+    "Perhaps they've popped out to buy a hero."
+   ],
+   [
+    "nilbog",
+    "We've got heroes at HOME. That's the PROBLEM."
+   ]
+  ],
+  [
+   [
+    "nilbog",
+    "The hearts go at the front. I've checked."
+   ],
+   [
+    "henrietta",
+    "He's checked twice."
+   ]
+  ]
+ ],
+ "cousin": [
+  "Oh dear. That was your aunt's favourite.",
+  "He owed you a shovel, dear.",
+  "Somebody will have to write to his mother."
  ]
 }

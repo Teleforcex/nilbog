@@ -163,6 +163,10 @@ func sink(seconds: float) -> void:
 	t.tween_property(doll, "position:y", 0.0, 0.25)
 
 func stun(seconds: float) -> void:
+	if _aim > 0.0:
+		if data.has("king"):
+			return   # he finishes what he began
+		_break()
 	_stun = maxf(_stun, seconds * (0.5 if data.has("sturdy") else 1.0))
 
 ## Knocked back along the way he came, over whatever lies there.
@@ -191,19 +195,84 @@ func ail(rate: float, seconds: float) -> void:
 ## Runs back the way he came for a while.
 func scare(seconds: float) -> void:
 	if state == "in" and not data.has("king"):
+		if _aim > 0.0:
+			_break()
 		_fear = seconds * (0.6 if data.has("sturdy") else 1.0)
 		_snoop = 0.0
 		snooping = ""
 		_aim = -1.0
 		go(house.at(house.door_cell))
 
+# --- blows: every kind of hero has his own sequence, in data/attacks.json ---
+
+signal swiped(hit: bool)
+static var plays: Dictionary = {}
+var helpers: Array = []     # minions and cousins: shared with the game
+var _foe: Node3D
+var _blow: Array = []       # the one going on: [move, lands, rest, strength, reach]
+var _turn := 0              # where he is in his sequence
+
+func _pace() -> float:
+	return pow(level.power, 0.25)   # practice makes quick
+
+func _begin(foe: Node3D) -> void:
+	if plays.is_empty():
+		plays = JSON.parse_string(FileAccess.get_file_as_string("res://data/attacks.json")).heroes
+	var play: Array = plays[data.get("figure", "fighter")]
+	_blow = play[_turn % play.size()]
+	_turn += 1
+	_foe = foe
+	_aim = float(_blow[1]) / _pace()
+	doll.attack(_blow[0], _aim, _aim + minf(0.4, float(_blow[2]) / _pace()))
+
+func _break() -> void:
+	_aim = -1.0
+	_hit_wait = maxf(_hit_wait, 0.4)
+	_turn = 0
+	doll.drop()
+
+## Drawing back he still turns after the other one; once the blow is on its way he does not.
+func _press(delta: float) -> void:
+	if not is_instance_valid(_foe):
+		_aim = -1.0
+		return
+	_aim -= delta
+	var way := _foe.position - position
+	way.y = 0.0
+	if _aim > float(_blow[1]) / _pace() * 0.35:
+		_face(way, delta * 1.4)
+	elif not data.has("cast") and way.length() > 0.75:   # a step into it
+		var next := position + doll.basis.z.normalized() * Vector3(1, 0, 1) * 1.6 * delta
+		if house.tile(house.cell(next)) == ".":
+			position = next
+	if _aim > 0.0:
+		return
+	_hit_wait = float(_blow[2]) / _pace()
+	if data.has("cast"):
+		cast.emit(self)
+		return
+	var hit: bool = way.length() < float(_blow[4]) and (way.length() < 0.4 or doll.basis.z.normalized().dot(way.normalized()) > 0.45)
+	if _foe is Nilbog:
+		hit = hit and _foe.seen()
+		if hit:
+			hit_nilbog.emit(float(data.hit) * float(_blow[3]) * sqrt(level.power))
+	elif hit:
+		_foe.hurt(float(data.hit) * float(_blow[3]) * 0.5)
+	swiped.emit(hit)
+
+func _helper_near() -> Node3D:
+	for n: Variant in helpers:
+		if is_instance_valid(n) and n.up() and n.position.distance_to(position) < 1.15:
+			return n
+	return null
+
 ## Knocked out of what he was doing.
 func flinch(seconds: float) -> void:
+	if _aim > 0.0 and seconds < 0.3 and (seconds <= 0.1 or _aim < float(_blow[1]) / _pace() * 0.55):
+		doll.hold(0.05)   # a tap does not stop a blow that is on its way; a heavy one does
+		return
 	stun(seconds)
 	doll.hold(0.07)
-	if _aim > 0.0 and not data.has("king"):
-		_aim = -1.0
-		_hit_wait = 0.5
 
 func hurt(damage: float, nerve: float, deadly := false) -> void:
 	if not is_up():
@@ -318,26 +387,24 @@ func _physics_process(delta: float) -> void:
 			speed *= 1.8
 		elif _aim > 0.0:
 			doll.moving = false
-			_aim -= delta
-			if _aim <= 0.0 and nilbog.seen() and position.distance_to(nilbog.position) < 1.5:
-				hit_nilbog.emit(data.hit * sqrt(level.power))
+			_press(delta)
 			return
 		if nilbog and nilbog.seen() and _fear <= 0.0:
 			var away := position.distance_to(nilbog.position)
 			if data.has("cast") and away < data.reach and _cast_wait <= 0.0 and house.sees(position, nilbog.position):
 				_cast_wait = data.cast
-				_stun = 0.5
-				_face(nilbog.position - position, 1.0)
-				doll.swing()
-				cast.emit(self)
+				_begin(nilbog)
 				return
 			if data.has("melee") and away < 1.15 and not henrietta:
 				doll.moving = false
 				_face(nilbog.position - position, delta)
-				if _hit_wait <= 0.0:
-					_hit_wait = 1.5
-					_aim = 0.42   # you can see it coming: step away or hit him first
-					doll.swing()
+				if _hit_wait <= 0.0:   # you can see it coming: step away or hit him first
+					_begin(nilbog)
+				return
+		if data.has("melee") and _hit_wait <= 0.0 and _fear <= 0.0 and not henrietta:
+			var other := _helper_near()   # he does not stop for those for long
+			if other:
+				_begin(other)
 				return
 	if _snoop > 0.0 and is_up() and _fear <= 0.0:
 		_snoop -= delta

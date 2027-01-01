@@ -132,4 +132,20 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - Two whole games by the bot showed that the Mythical Panaxe (2400 blows) could not be reached: now 900. The bone armour came in
   the last night: a fallen minion can now be raised again. Later nights are tougher, because good gear made them easy.
 - Volunteers come from night 6 on instead of only in the last, so that the bone armour can be had before the King.
-- merlin likes Nilbog voice 8 (bm_lewis, with the growl); three smoother versions, 8A to 8C, wait for the choice.
+- merlin likes Nilbog voice 8 (bm_lewis, with the growl); three smoother versions, 8A to 8C. Chosen: 8C.
+
+### Real blows, and a voice: 0.10.0
+- merlin: enemy attacks too slow, and every swing should be a proper sequence. New: each blow is drawn back, lands and ends, with hips,
+  back and both hands following the weapon. Every kind of hero has his own sequence; they step into it, and miss whoever steps away.
+  Light taps no longer stop a blow that is on its way; the heavy one does. Heroes now really swing at minions and cousins.
+- merlin: Nilbog's arms were wrong. True: one of the pan blows swung his empty hand, and standing still the pan floated. Fixed.
+- merlin: wall traps did not work. True: the mouse only found a wall when it pointed at one height. Now it follows the line from the
+  camera to the earth. Tested with real clicks, which the old tests did not do.
+- merlin: the night pages read aloud. 27 pages, eight voices, made on our own computer with Kokoro.
+- merlin: no healing by itself. Nilbog heals only once the fungus farm is dug: slowly while nobody is near, fast beside healing spores.
+- merlin: long reach. A spear gun that goes through everybody in a row, and a dart pipe with poison.
+- merlin: trap menders. Hired with golden eggs; they repair by themselves.
+- merlin: no beard. The red one is now a thing to find and wear.
+- merlin: cousins may not have the panaxe, have health, and can die. A club, a fork and a hammer; beside the spores they get up again.
+- merlin: the version on the title, and remarks when nobody presses anything.
+- merlin: a guide with everything in it. `guide/index.html`, made from the game's own data. Writing it turned up several wrong texts.

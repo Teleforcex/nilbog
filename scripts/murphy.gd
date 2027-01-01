@@ -16,6 +16,7 @@ var _think := 0
 var path: String = ["pan", "rock", "hex"].pick_random()   # what she puts her levels in
 var _second: String = ["pan", "rock", "hex"].filter(func(p: String) -> bool: return p != path).pick_random()
 var _way: PackedVector3Array
+var _sick := false
 
 static func wanted() -> bool:
 	if OS.has_feature("web"):
@@ -103,7 +104,7 @@ func _physics_process(delta: float) -> void:
 				game.start_night()
 		"dig":
 			var open: Array = game.rooms.keys().filter(func(id: String) -> bool: return not game.run.rooms.has(id))
-			game.dig((open if not open.is_empty() else game.rooms.keys()).pick_random())
+			game.dig("farm" if "farm" in open else (open if not open.is_empty() else game.rooms.keys()).pick_random())
 		"skill":
 			_wait = 1.0
 			if game.powers.open() > 0:
@@ -149,7 +150,7 @@ func _shop() -> bool:
 	if game.stat_left() > 0:
 		game.share_stats()
 		return true
-	for id in ["cousin", "smith", "cook", "ant", "breakfast", "grease"]:
+	for id in ["mender", "cousin", "smith", "cook", "ant", "breakfast", "grease"]:
 		if game.hire(id):
 			return true
 	return int(game.run.scrap) > 320 and game.swap_scrap()
@@ -182,7 +183,10 @@ func _walk() -> void:
 	for h: Hero in game.heroes:
 		if h.is_up() and (foe == null or _worry(h) > _worry(foe)):
 			foe = h
-	if foe and (me.health > me.full * 0.3 or foe.henrietta):
+	_sick = me.health < me.full * (0.85 if _sick else 0.4)   # once she goes to the spores, she stays a while
+	if _sick and not game.house.spores.is_empty() and not (foe and foe.carrying()):
+		goal = game.house.spores[0]
+	elif foe and (me.health > me.full * 0.3 or foe.henrietta):
 		goal = foe.position
 		var far := me.position.distance_to(goal)
 		if far < 1.35:

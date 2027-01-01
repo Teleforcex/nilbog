@@ -151,16 +151,19 @@ func hook(c: Vector2i, face: Vector2i) -> Vector3:
 	return at(c) + Vector3(face.x, 0, face.y) * 0.54
 
 ## The bit of wall nearest to a point: [square, face], or nothing.
-func wall_near(p: Vector3, reach: float) -> Array:
+func wall_near(p: Vector3, reach: float, look := Vector3.ZERO) -> Array:
 	var best := []
 	var m := cell(p)
 	for y in range(m.y - 2, m.y + 3):
 		for x in range(m.x - 2, m.x + 3):
 			for f in SIDES:
 				var c := Vector2i(x, y)
-				if can_hang(c, f) and hook(c, f).distance_to(Vector3(p.x, 0, p.z)) < reach:
+				var far := hook(c, f).distance_to(Vector3(p.x, 0, p.z))
+				if Vector3(f.x, 0, f.y).dot(look) > 0.0:
+					far += 0.45   # its back: only when nothing else is near
+				if far < reach and can_hang(c, f):
 					best = [c, f]
-					reach = hook(c, f).distance_to(Vector3(p.x, 0, p.z))
+					reach = far
 	return best
 
 func path(from: Vector3, to: Vector3) -> PackedVector3Array:
@@ -194,6 +197,47 @@ func show_way(on: bool) -> void:
 
 ## The rooms Nilbog digs, where the map has a place for them: four squares wide, three deep, and a way in with a gate.
 const ROOM_LIGHT := {"kitchen": "ff9a4c", "farm": "8ce0a0", "workshop": "ffb060", "nursery": "ffb088"}
+
+var spores: Array[Vector3] = []     # where healing mushrooms grow: in the farm, and by the hoard when it is bigger
+
+func _grow_spores(rooms: Dictionary) -> void:
+	spores.clear()
+	if int(rooms.get("farm", 0)) < 1 or not plots.has("farm"):
+		return
+	spores.append(at(Vector2i(int(plots["farm"][2]), int(plots["farm"][1]) + 1)))
+	if int(rooms.farm) > 1:
+		spores.append(standing(loot_at + Vector3(-1, 0, -3)))
+	for s in spores:
+		var ring := Node3D.new()
+		ring.position = s
+		_rooms.add_child(ring)
+		for i in 9:
+			var a := i * 2.4
+			var r := 0.42 + 0.12 * (i % 3)
+			var big := 0.7 + 0.16 * (i * 5 % 4)
+			ring.add_child(Shapes.part({"shape": "cylinder", "size": [0.035, 0.16 * big, 0.035], "at": [cos(a) * r, 0.08 * big, sin(a) * r], "color": "c8dcc0"}))
+			ring.add_child(Shapes.part({"shape": "sphere", "size": [0.17 * big, 0.1 * big, 0.17 * big], "at": [cos(a) * r, 0.17 * big, sin(a) * r], "color": "58e890", "glow": 1.6}))
+		var light := OmniLight3D.new()
+		light.position.y = 0.6
+		light.light_color = Color("70ffa0")
+		light.light_energy = 1.1
+		light.omni_range = 2.2
+		ring.add_child(light)
+		var dust := CPUParticles3D.new()
+		dust.amount = 14
+		dust.lifetime = 2.2
+		dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		dust.emission_sphere_radius = 0.7
+		dust.gravity = Vector3(0, 0.35, 0)
+		dust.scale_amount_min = 0.4
+		var dot := SphereMesh.new()
+		dot.radius = 0.02
+		dot.height = 0.04
+		dot.radial_segments = 6
+		dot.rings = 3
+		dot.material = Shapes.material("90ffb0", 2.0)
+		dust.mesh = dot
+		ring.add_child(dust)
 
 func show_rooms(rooms: Dictionary, names: Dictionary) -> void:
 	for c in _rooms.get_children():
@@ -239,6 +283,7 @@ func show_rooms(rooms: Dictionary, names: Dictionary) -> void:
 		_rooms.add_child(l)
 	_open = open
 	_open_floor(rooms)
+	_grow_spores(rooms)
 	_cave.dig(_open + _hall)
 
 var _floor := {}                    # squares of dug rooms one can walk on

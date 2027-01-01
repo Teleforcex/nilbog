@@ -3,6 +3,53 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## Blows with weight
+*2027-01-01 14:32, 0.10.0*
+
+Every fighter swings for real, the night pages are read aloud, healing spores, spear gun and dart pipe, trap menders, and no beard.
+
+![The title](media/2027-01-01/0.10.0-1432-title.jpg)
+
+![Nilbog draws his own house](media/2027-01-01/0.10.0-1432-map2.jpg)
+
+![Blows with weight: drawn back, landing, following through](media/2027-01-01/0.10.0-1432-swings.jpg)
+
+![Healing spores in front of the farm, a cousin with a club, and a mender](media/2027-01-01/0.10.0-1432-spores.jpg)
+
+![Spear gun and dart pipe](media/2027-01-01/0.10.0-1432-walltraps.jpg)
+
+![Nilbog's things: rarities, sets, and what would change](media/2027-01-01/0.10.0-1432-bag.jpg)
+
+![The bone armour, earned by raising five of every kind](media/2027-01-01/0.10.0-1432-bonearmour.jpg)
+
+![Undead of every kind, bone spikes and a bone shooter](media/2027-01-01/0.10.0-1432-undead.jpg)
+
+![The Mythical Panaxe](media/2027-01-01/0.10.0-1432-pan5.jpg)
+
+![Night 5, played by the bot](media/2027-01-01/0.10.0-1432-n5.jpg)
+
+![Traps](media/2027-01-01/0.10.0-1432-gas.jpg)
+
+![Traps on the walls, and a spoon that throws over them](media/2027-01-01/0.10.0-1432-walls.jpg)
+
+![Heroes look around in the rooms](media/2027-01-01/0.10.0-1432-snoop.jpg)
+
+![The hoard has grown, and the eggs pile up](media/2027-01-01/0.10.0-1432-hoard3.jpg)
+
+![Bone minions](media/2027-01-01/0.10.0-1432-bones.jpg)
+
+![Two traps on one square](media/2027-01-01/0.10.0-1432-combine.jpg)
+
+![Nilbog hides in the sack, a cousin guards the hall](media/2027-01-01/0.10.0-1432-sack.jpg)
+
+![What he is made of](media/2027-01-01/0.10.0-1432-stats.jpg)
+
+![Helpers, paid in golden eggs](media/2027-01-01/0.10.0-1432-helpers.jpg)
+
+![The rooms Nilbog dug](media/2027-01-01/0.10.0-1432-rooms.jpg)
+
+![The king](media/2027-01-01/0.10.0-1432-king.jpg)
+
 ## The paper doll
 *2027-01-01 13:26, 0.9.0*
 
