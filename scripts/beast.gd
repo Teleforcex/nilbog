@@ -2,8 +2,8 @@ class_name Beast
 extends Doll
 ## A creature from models/props with a body, a head and two sets of legs (or arms). Does what a Doll does.
 
-const NECK := {"bones": Vector3(0, 0.7, 0), "golem": Vector3(0, 1.4, 0), "fire": Vector3(0, 1.05, 0), "ice": Vector3(0, 1.05, 0), "wolf": Vector3(0, 0.7, 0.3), "bear": Vector3(0, 0.7, 0.3), "ghost": Vector3(0, 1.1, 0), "spider": Vector3(0, 0.28, 0.1)}
-const HIP := {"bones": 0.33, "golem": 1.2, "fire": 0.92, "ice": 0.92, "wolf": 0.62, "bear": 0.62, "ghost": 1.0, "spider": 0.28}
+const NECK := {"kobold": Vector3(0, 0.5, 0), "grub": Vector3(0, 0.15, 0.25), "bones": Vector3(0, 0.7, 0), "golem": Vector3(0, 1.4, 0), "fire": Vector3(0, 1.05, 0), "ice": Vector3(0, 1.05, 0), "wolf": Vector3(0, 0.7, 0.3), "bear": Vector3(0, 0.7, 0.3), "ghost": Vector3(0, 1.1, 0), "spider": Vector3(0, 0.28, 0.1)}
+const HIP := {"kobold": 0.28, "grub": 0.1, "bones": 0.33, "golem": 1.2, "fire": 0.92, "ice": 0.92, "wolf": 0.62, "bear": 0.62, "ghost": 1.0, "spider": 0.28}
 var kind := ""
 var _parts := {}
 var _when := 9.0
@@ -109,6 +109,16 @@ func _process(delta: float) -> void:
 			_turned("left", hip, step * 0.6 * float(moving))
 			_turned("right", hip, -step * 0.6 * float(moving))
 			_body.rotation = Vector3(0.45 * _pose, 0.6 * _pose, step * 0.06 * float(moving))
+		"kobold":
+			_turned("left", hip, step * 0.7 * float(moving))
+			_turned("right", hip, -step * 0.7 * float(moving))
+			_turned("head", neck, 0.5 * _pose, 0.35 * sin(_time * 1.7))
+			_body.position.y = absf(step) * 0.04 * float(moving)
+			_body.rotation.x = 0.25 * maxf(0.0, _pose)
+		"grub":   # long and short, long and short
+			var wave := sin(_time * 7.0) * float(moving)
+			_body.scale = Vector3(1.0 - 0.06 * wave, 1.0 - 0.12 * wave, 1.0 + 0.17 * wave)
+			_turned("head", neck, 0.15 * sin(_time * 3.0), 0.25 * sin(_time * 1.4))
 		"golem":   # both fists up, and down
 			for n in ["left", "right"]:
 				_turned(n, hip, 2.2 * minf(0.0, _pose) - 0.6 * maxf(0.0, _pose) + (1.0 if n == "left" else -1.0) * sin(_time * 5.0) * 0.3 * float(moving))

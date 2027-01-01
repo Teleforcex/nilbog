@@ -350,15 +350,16 @@ def dress(body, arm, surface, hearts):
         lambda c: 0.13 + 0.16 * max(0.0, min(1.0, (5.2 - c.z) / 1.9)),
     )
     done.append(t.join("boxers"))
-    for x, z, size, turn in (
-        (-0.17, 8.72, (0.16, 0.07, 0.27), (0, 0.06, 0)),
-        (0.2, 8.68, (0.17, 0.07, 0.31), (0, -0.05, 0)),
+    # The mouth is a line at 9.4, its corners 0.55 out. They hang from it over the lower lip; the tusks grow up from the corners.
+    for name, x, z, size, turn in (
+        ("tooth_left", 0.22, 9.13, (0.19, 0.08, 0.3), (0.1, -0.05, 0)),
+        ("tooth_right", -0.2, 9.16, (0.18, 0.08, 0.26), (0.1, 0.07, 0)),
     ):
-        t.solid("tooth", "head", ivory, "cube", (x, (t.front(x, z) or -3.2) - 0.06, z), size, turn)
+        t.solid("tooth", "head", ivory, "cube", (x, -3.6, z), size, turn)
+        done.append(t.join(name))
     for s in (-1, 1):
-        y = t.front(s * 0.62, 8.95) or -2.9
-        t.solid("tusk", "head", ivory, "cone", (s * 0.62, y - 0.1, 9.05), (0.11, 0.11, 0.36), (0.25, s * 0.25, 0))
-    done.append(t.join("teeth"))
+        t.solid("tusk", "head", ivory, "cone", (s * 0.56, -3.22, 9.6), (0.1, 0.1, 0.34), (0.12, s * 0.28, 0))
+    done.append(t.join("tusks"))
     done.append(beard(t, surface, gold, dark))
     # Scars: one on the forehead, one stitched across the belly
     pink = surface("scar", color=(0.42, 0.2, 0.16, 1), rough=0.6)

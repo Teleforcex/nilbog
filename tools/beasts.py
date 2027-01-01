@@ -214,7 +214,64 @@ def elemental(hot):
     return [body, left, right, head]
 
 
+def kobold():
+    """Lower than a goblin, and proud to be. Dog's nose, rat's tail, and a candle on the head."""
+    body, left, right, head = Node("moves"), Node("left"), Node("right"), Node("head")
+    hide = lambda q: mix("5a2c18", "b06a3a", q.z * 1.5 + 0.2 + 0.15 * math.sin(q.y * 40))  # noqa: E731
+    body.add(blob(0.25, 0.22, 0.28, 3, 0.05), "hide", hide, place((0, 0, 0.36)))
+    body.add(blob(0.17, 0.08, 0.2, 2, 0.04), "hide", "d09a68", place((0, -0.085, 0.35)))  # a belly
+    body.add(lathe([(0.1, 0.0), (0.145, 0.01), (0.14, 0.08), (0.1, 0.085)], 12, 0.1), "cloth", "7a6a48", place((0, 0, 0.23)))
+    body.add(tube([(0, 0.1, 0.3), (0.02, 0.24, 0.2), (-0.03, 0.38, 0.17), (0.02, 0.48, 0.24)], [0.045, 0.032, 0.02, 0.003], 7), "hide", hide)
+    for s in (-1, 1):
+        body.add(tube([(s * 0.11, -0.01, 0.45), (s * 0.19, -0.05, 0.36), (s * 0.15, -0.19, 0.33)], [0.036, 0.028, 0.026], 7), "hide", hide)
+        for c in (-1, 0, 1):
+            body.add(tube([(s * 0.15 + c * 0.014, -0.2, 0.33), (s * 0.145 + c * 0.02, -0.25, 0.315)], [0.01, 0.001], 4), "hide", "e8dcb8")
+        nd = left if s < 0 else right
+        nd.add(tube([(s * 0.07, 0, 0.28), (s * 0.095, -0.05, 0.17), (s * 0.09, 0.03, 0.08), (s * 0.09, -0.02, 0.025)], [0.05, 0.038, 0.022, 0.024], 7), "hide", hide)
+        nd.add(blob(0.075, 0.13, 0.045, 2), "hide", "5a2c18", place((s * 0.09, -0.05, 0.022)))
+    head.add(blob(0.22, 0.22, 0.2, 3, 0.04), "hide", hide, place((0, -0.03, 0.6)))
+    head.add(tube([(0, -0.1, 0.59), (0, -0.19, 0.57), (0, -0.26, 0.565)], [(0.065, 0.055), (0.045, 0.036), (0.034, 0.028)], 9), "hide", "b87844")
+    head.add(blob(0.05, 0.04, 0.036, 2), "wet", "0c0606", place((0, -0.28, 0.58)))
+    head.add(tube([(0, -0.12, 0.535), (0, -0.2, 0.52), (0, -0.23, 0.52)], [(0.045, 0.014), (0.03, 0.01), 0.004], 7), "hide", "6a3018")
+    for s in (-1, 1):
+        head.add(blob(0.06, 0.035, 0.062, 2), "ember", "ffc838", place((s * 0.058, -0.125, 0.63), (0, s * 20, 0)))
+        head.add(blob(0.018, 0.012, 0.044, 1), "wet", "0c0606", place((s * 0.058, -0.145, 0.63)))
+        head.add(tube([(s * 0.08, 0.01, 0.65), (s * 0.17, 0.05, 0.7), (s * 0.23, 0.09, 0.67)], [(0.045, 0.018), (0.034, 0.012), 0.002], 6), "hide", "8a4a28")
+        head.add(tube([(s * 0.035, -0.22, 0.555), (s * 0.036, -0.225, 0.52)], [0.008, 0.001], 4), "wet", "f4ecd0")
+    head.add(lathe([(0, 0), (0.07, 0.004), (0.075, 0.016), (0.03, 0.02), (0.03, 0.025), (0, 0.025)], 12, 0.1), "wet", "d8ceb0", place((0, -0.01, 0.69)))
+    head.add(lathe([(0.028, 0), (0.026, 0.1), (0.02, 0.115), (0, 0.11)], 10, 0.08), "wet", "efe6cc", place((0, -0.01, 0.7), (4, 5, 0)))
+    head.add(tube([(0.01, -0.015, 0.81), (0.012, -0.015, 0.85), (0.01, -0.01, 0.895)], [0.014, 0.018, 0.001], 7), "ember", "ffd050")
+    return [body, left, right, head]
+
+
+def grub():
+    """Fat, pale and helpful. Eats what is on the bones and leaves the bones."""
+    body, left, right, head = Node("moves"), Node("left"), Node("right"), Node("head")
+    fat = lambda q: mix("a07a50", "f0e0b4", q.z * 3.2)  # noqa: E731
+    for k in range(7):
+        r = 0.3 - 0.018 * abs(k - 2.2) ** 1.6
+        body.add(blob(r, 0.2, r * 0.92, 2, 0.03), "wet", fat, place((0.015 * math.sin(k * 2), -0.2 + k * 0.12, r * 0.46)))
+    for k in range(16):
+        s = -1 if k % 2 else 1
+        y = -0.24 + k * 0.05
+        body.add(tube([(s * 0.1, y, 0.22), (s * 0.17, y + 0.03, 0.3)], [0.006, 0.001], 3), "hide", "6a4a2c")
+    for k in range(6):
+        for s in (-1, 1):
+            nd = left if (k + (s > 0)) % 2 else right
+            y = -0.25 + k * 0.1
+            nd.add(tube([(s * 0.08, y, 0.08), (s * 0.13, y - 0.02, 0.0)], [0.026, 0.01], 5), "hide", "7a4a28")
+    head.add(blob(0.22, 0.17, 0.19, 2, 0.04), "hide", "8a4a20", place((0, -0.32, 0.15)))
+    for s in (-1, 1):
+        head.add(blob(0.06, 0.05, 0.065, 2), "wet", "0a0604", place((s * 0.06, -0.385, 0.19)))
+        head.add(blob(0.018, 0.014, 0.018, 1), "ember", "ffffff", place((s * 0.05, -0.408, 0.205)))
+        head.add(tube([(s * 0.06, -0.37, 0.1), (s * 0.085, -0.45, 0.08), (s * 0.015, -0.475, 0.07)], [0.022, 0.017, 0.002], 6), "hide", "3a1c0c")
+    head.add(lathe([(0.09, 0), (0.094, 0.012), (0.06, 0.05), (0, 0.066)], 12, 0.08), "cloth", "c8b890", place((0, -0.3, 0.235), (8, 0, 0)))  # an undertaker's cap
+    return [body, left, right, head]
+
+
 p.PROPS = {
+    "kobold": (kobold, (0.55, 0.8, 1.0)),
+    "grub": (grub, (0.65, 0.25, 0.4)),
     "golem": (golem, (0.95, 1.5, 1.85)),
     "fire": (lambda: elemental(True), (0.7, 1.2, 1.7)),
     "ice": (lambda: elemental(False), (0.7, 1.2, 1.7)),
@@ -226,7 +283,7 @@ p.PROPS = {
 p.names_of = lambda _: ["moves", "left", "right", "head"]
 _check = p.check
 # A head is meant to be up in the air, a ghost altogether, and it is meant to be pale.
-p.check = lambda prop, folder: [w for w in _check(prop, folder) if not (w.startswith("head floats") or (prop in ("ghost", "golem", "fire", "ice")) and ("floats" in w or "grey" in w))]
+p.check = lambda prop, folder: [w for w in _check(prop, folder) if not (w.startswith("head floats") or (prop in ("ghost", "golem", "fire", "ice", "kobold", "grub")) and ("floats" in w or "grey" in w))]
 
 if __name__ == "__main__":
     try:

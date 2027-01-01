@@ -380,5 +380,39 @@
    "Mind the peas!",
    "Chilled adventurer. Keeps for WEEKS."
   ]
+ },
+ "falsehoard": {
+  "name": "False hoard",
+  "night": 4,
+  "cost": 45,
+  "trick": true,
+  "lure": 4.5,
+  "seconds": 2.6,
+  "damage": 0,
+  "morale": 18,
+  "area": 1.3,
+  "reset": 14.0,
+  "tip": "Gold, from the front. Thieves who see it go there first: lay other traps around it.",
+  "proud": [
+   "It's PAINT! I did the coins myself!",
+   "They always go for the shiny plank."
+  ]
+ },
+ "mimic": {
+  "name": "Mimic",
+  "night": 7,
+  "cost": 70,
+  "trick": true,
+  "lure": 5.0,
+  "seconds": 1.4,
+  "damage": 38,
+  "morale": 12,
+  "stun": 1.2,
+  "reset": 12.0,
+  "tip": "They open it. It opens back. A hired cousin hides inside and jumps out.",
+  "proud": [
+   "Who's a good box? WHO'S a good box?",
+   "It wasn't locked! That's the clever part!"
+  ]
  }
 }

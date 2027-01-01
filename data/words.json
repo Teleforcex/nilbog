@@ -71,7 +71,9 @@
   "cousins": "cousin",
   "ants": "ant",
   "reset": "faster traps",
-  "menders": "trap mender"
+  "menders": "trap mender",
+  "grubs": "grub",
+  "kobolds": "kobold"
  },
  "ambush": [
   "SURPRISE! It's ME!",
@@ -211,5 +213,36 @@
   "Oh dear. That was your aunt's favourite.",
   "He owed you a shovel, dear.",
   "Somebody will have to write to his mother."
+ ],
+ "forge": [
+  "Hot, loud, and nobody is allowed to touch anything. Nilbog has touched everything.",
+  "\"Hit it until it's better,\" says Nilbog. It is the whole of his craft.",
+  "Henrietta keeps the eggs well away from it."
+ ],
+ "tricked": [
+  "It's PAINTED! It's a painted PLANK!",
+  "This gold is very... flat.",
+  "Who makes a FALSE one?!"
+ ],
+ "bitten": [
+  "The box! The BOX has TEETH!",
+  "It licked me! IT LICKED ME!"
+ ],
+ "surprise": [
+  "SURPRISE!",
+  "Happy birthday!",
+  "I've been in there for HOURS!"
+ ],
+ "kobolds": [
+  "\"O King,\" say the kobolds. Nilbog looks behind him. There is nobody there.",
+  "The candles on their heads are for reading. None of them can read."
+ ],
+ "kobold_lost": [
+  "One of them did not come back.",
+  "%d of them did not come back."
+ ],
+ "left_behind": [
+  "It let go of something.",
+  "Finally. It held on to that for ninety years."
  ]
 }

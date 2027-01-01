@@ -157,3 +157,15 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: dwarves drop the red beard now. Spiders as helpers, in bobble hats. An icebox on the wall, because nothing did ice damage.
 - merlin: an animated goose, and music that is heavier: a riff through a broken amplifier over a techno beat, still made from arithmetic.
 - merlin chose kobolds for the looting party, and wants a grub that turns fallen heroes into bones, a forge, false hoards and mimics: next.
+
+### Goblin industry: 0.12.0
+- merlin: a forge that melts and makes armour, and three things of one rarity become one of the next. It also improves what he wears (three times) and the panaxe, for scrap and bones.
+- merlin: a grub that drags fallen heroes to a nest, which turns them into bones.
+- merlin: kobolds, lower than goblins, go out for loot while the raid is on. Four places to go, each with its own danger.
+- merlin: false hoards (a painted plank; every hero falls for each one once) and mimics, in which a hired cousin hides and jumps out.
+- merlin: make your own Nilbog: skin, eyes, look, ears, nose, scars, teeth. Cousins got faces of their own.
+- merlin: a clean screen for levels and stats, on C. Henrietta's possession moved to V.
+- merlin: ghosts leave things behind, and bombs really explode: flash, fire, smoke, stones and soot.
+- merlin, for later: the whole story as a page that reads itself aloud; a camera that turns; wider halls and a doorway of three squares; a cleaner trap bar; fewer, clearer resources and metals beyond scrap; and a first mission that tells how Nilbog and Henrietta came to live here.
+- merlin asked what was on his chin: his own teeth, half a head too low, and tusks on his neck. Put where a mouth is.
+- Checked by machine only. Not yet played by a person.

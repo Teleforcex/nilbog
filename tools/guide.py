@@ -18,13 +18,13 @@ from html import escape
 from pathlib import Path
 
 NEEDED = ["traps", "recipes", "upgrades", "heroes", "levels", "nights", "undead", "market", "rooms", "paths", "stats",
-          "pans", "gear", "rarity", "sets", "extras", "tuning", "words", "damage"]
+          "pans", "gear", "rarity", "sets", "extras", "tuning", "words", "damage", "trips", "face"]
 # What words.json has no name for yet
 MORE_WORDS = {"mushrooms": "mushrooms after a night won", "ant_speed": "ant speed", "slow_seconds": "seconds that slowing lasts",
               "pan_morale": "pan damage to nerve", "menders": "trap mender", "spiders": "cellar spider"}
 # Shown as a percentage: items.gd has the list, these are missing there
 MORE_PARTS = {"pan_morale"}
-COUNTED = ("cousins", "ants", "menders")   # words.json names one of them
+COUNTED = ("cousins", "ants", "menders", "grubs", "kobolds")   # words.json names one of them
 BONE_RANK = 4   # main.gd hands out the bone armour at this rarity
 
 # What each action of _keys() does. An action that is not here is shown by its own name.
@@ -33,7 +33,7 @@ ACTIONS = {
     "dash": "Dash. Nothing hurts him while he does", "begin": "Let them in early", "pause": "Pause",
     "accept": "Press the button that is lit on a card", "trap#": "Take a trap in hand, by its place on the bar", "trap_sprout": "Take a Sprout in hand",
     "cloud": "Stink cloud, once he knows how (Hex)", "sack": "Hide in the sack. Move to get out",
-    "raise": "Raise a bone minion", "things": "What he wears, and the bag", "possess": "Henrietta, possessed (Hex)",
+    "raise": "Raise a bone minion", "things": "What he wears, and the bag", "sheet": "Who he is: levels, stats, powers", "possess": "Henrietta, possessed (Hex)",
     "next_trap": "Next trap", "other_set": "Swap the bar: floor traps, or walls and bones", "zoom_in": "Closer",
     "zoom_out": "Further away", "zoom_step": "Closer or further, in steps", "trap_menu": "Open the menu of a trap; pick up a Sprout",
     "act": "Lay the trap in hand (hold to lay a row), or click a trap for its menu", "cancel": "Put back what is in hand"}
@@ -330,6 +330,8 @@ class Guide:
             out.append("%s at Nilbog from up to %s squares, every %s seconds. %s" % (what, num(d.get("reach", 0)), num(d["cast"]), how))
         if d.get("explodes"):
             out.append("Set him alight and the rest of his bag goes off, among his friends.")
+        if "leaves" in d:
+            out.append("%s of them let go of something to wear, never worse than uncommon." % pct(d["leaves"]))
         if "calls" in d:
             c = d["calls"]
             out.append("Calls up to %s at a time: %s. Beat him, and they go as well." % (num(c["most"]), " or ".join(name_of(self.heroes.get(k, {}), k).lower() for k in c["what"])))
@@ -438,6 +440,34 @@ class Guide:
             cards.append(self.card("room", k, name_of(d, k), "", self.picture("room-" + k, name_of(d, k)), body=body))
         self.section("rooms", "Rooms", ["After every night he wins, Nilbog digs one room. When he has them all he makes one bigger, and it gives that much again.",
                                         "Curious heroes look into open rooms, and not with empty pockets. Beat them and it comes back."], cards)
+
+    def page_forge(self):
+        t, cards = self.tuning, []
+        ranks = [r["name"].lower() for r in self.rarity]
+        cards.append(self.card("forge", "make", "Make armour", t.say("{forge_make_scrap:g} scrap")[0], body=t.say(
+            "Costs {forge_make_bones:g} bones as well. You choose where it goes; what comes out is a surprise",
+            "At least %s with a small workshop, %s with two levels, %s with three" % tuple(ranks[1:4]))))
+        cards.append(self.card("forge", "blend", "Three into one", body=[
+            "Three things of one rarity become one of the next: three %s make one %s, and so on up to %s." % (ranks[1], ranks[2], ranks[-1]),
+            "What comes out is one of the three. It takes the worst you have, and never what he is wearing."]))
+        cards.append(self.card("forge", "temper", "Improve what he wears", body=[
+            "Up to three times each. Every time, all it gives becomes 12% stronger.", "Rarer things cost more, and so does every next time."]))
+        cards.append(self.card("forge", "panaxe", "Beat the panaxe", body=t.say("As good as {forge_pan_hits:g} blows in a fight. {forge_pan_scrap:g} scrap and 2 bones for the rusty one, more for a better one")))
+        cards.append(self.card("forge", "melting", "Melt", body=["Anything but bone armour turns back into scrap: " + ", ".join("%s %s" % (r["name"].lower(), num(r["melt"])) for r in self.rarity) + "."]))
+        self.section("forge", "The forge", ["It stands in the workshop. Dig that room, and it is open between two nights."], cards)
+        cards = []
+        for k, d in self.trips.items():
+            facts = [("Lost", "%s of every kobold" % pct(d["risk"]))]
+            for g in ("scrap", "bones", "mushrooms"):
+                if g in d:
+                    facts.append((g.capitalize(), "%s to %s each" % (num(d[g][0]), num(d[g][1]))))
+            if "gear" in d:
+                facts.append(("Something to wear", pct(d["gear"]) + " each"))
+            if "eggs" in d:
+                facts.append(("A golden egg", pct(d["eggs"]) + " each"))
+            cards.append(self.card("trip", k, d["name"], "from night %s" % num(d.get("night", 1)), facts=facts, body=[d["text"] + "."]))
+        self.section("trips", "The looting party", ["Kobolds go out while you fight, and are back in the morning. Most of them. They go to the same place every night until you say otherwise.",
+                                                     "Scrap trips bring two more for each kobold with every night that has passed."], cards)
 
     # --- Nilbog ---
 
@@ -577,7 +607,7 @@ class Guide:
     # --- the page ---
 
     def page(self):
-        for make in (self.page_traps, self.page_recipes, self.page_upgrades, self.page_enemies, self.page_minions, self.page_helpers, self.page_rooms,
+        for make in (self.page_traps, self.page_recipes, self.page_upgrades, self.page_enemies, self.page_minions, self.page_helpers, self.page_rooms, self.page_forge,
                      self.page_nilbog, self.page_gear, self.page_resources, self.page_controls):
             make()
         for title, n in self.counts.items():

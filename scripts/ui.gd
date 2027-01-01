@@ -239,7 +239,7 @@ func card(title: String, body: String, buttons: Array, paper := false, extra: Ar
 	_title.add_theme_font_size_override("font_size", 84 if aside else 46)
 	_title.add_theme_constant_override("line_spacing", -14 if aside else 0)
 	for l: Label in [_title, _body]:
-		l.custom_minimum_size.x = 560 if aside else 820
+		l.custom_minimum_size.x = 560 if aside else 1080 if buttons.size() > 10 else 820
 		l.add_theme_constant_override("outline_size", 10 if aside else 0)
 		l.add_theme_color_override("font_outline_color", Color.BLACK)
 	_title.text = title
@@ -255,7 +255,10 @@ func card(title: String, body: String, buttons: Array, paper := false, extra: Ar
 	for e in extra:
 		_extra.add_child(e)
 	for b in buttons:
-		_buttons.add_child(button(b))
+		var it := button(b)
+		if buttons.size() > 10:   # a long list: smaller, and more in a row
+			it.add_theme_font_size_override("font_size", 16)
+		_buttons.add_child(it)
 	# Somebody still swinging the pan must not click the story away.
 	_open_at = Time.get_ticks_msec() + (900 if paper else 200)
 	_shade.show()

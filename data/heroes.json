@@ -662,7 +662,8 @@
   "beaten": [
    "Ooooo... I'd only just sat DOWN...",
    "I'm telling the living!"
-  ]
+  ],
+  "leaves": 0.35
  },
  "ranger": {
   "burst": 1.0,

@@ -195,7 +195,7 @@ func _fixed(picture: String, name_: String, text: String, color: Color) -> Contr
 ## The item, and what changes if he puts it on (or takes it off).
 func _show(it: Dictionary, on_him: bool) -> void:
 	var base: Dictionary = Items.all[it.id]
-	var out := "[font_size=23][color=#%s]%s[/color][/font_size]\n" % [Items.color(it).to_html(false), base.name]
+	var out := "[font_size=23][color=#%s]%s%s[/color][/font_size]\n" % [Items.color(it).to_html(false), base.name, " +%d" % int(it.t) if int(it.get("t", 0)) else ""]
 	out += "[color=#%s]%s[/color]   %s" % [Items.color(it).to_html(false), Items.rank(it), Items.SLOTS[base.slot]]
 	if base.has("set"):
 		var s: Dictionary = Items.sets[base.set]

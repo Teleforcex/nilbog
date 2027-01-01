@@ -11,6 +11,8 @@ static var _text: Dictionary = _read("words").gives
 const SLOTS := {"head": "Head", "face": "Face", "neck": "Neck", "body": "Body", "back": "Back", "hands": "Hands", "ring": "Ring", "feet": "Feet"}
 const PARTS := ["dash", "rock_haste", "rock_damage", "pan_damage", "hex", "trap_damage", "cheaper", "ambush", "cloud", "cloud_rest", "luck", "minion_power", "reset", "chain"]   # shown as a percentage
 
+const TEMPER := 0.12        # so much stronger for each time in the forge
+
 static func _read(what: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://data/%s.json" % what))
 
@@ -53,6 +55,10 @@ static func gives(it: Dictionary) -> Dictionary:
 	_add(out, it.plus)
 	if int(it.r) == ranks.size() - 1:
 		_add(out, power(it))
+	if int(it.get("t", 0)):
+		for k: String in out:
+			if k != "revive":
+				out[k] = snappedf(out[k] * (1.0 + TEMPER * int(it.t)), 0.01)
 	return out
 
 static func power(it: Dictionary) -> Dictionary:

@@ -28,6 +28,10 @@ var _fear := 0.0
 var ails := {}              # kind of damage -> [so much a second, so many seconds, not shown yet]
 var caller: Hero            # who called him up: without that one he does not stay
 var bolts := 0
+var fooled: Array = []      # false hoards he has seen: he falls for each only once
+var trick: Trap
+var _trick_seconds := 2.0
+var bury: Tween
 var last := "plain"         # the kind of damage that hit him last
 var _call_wait := 3.0
 var _stays := 999.0
@@ -365,10 +369,20 @@ func hurt(damage: float, nerve: float, deadly := false, kind := "plain") -> void
 			go(house.at(house.door_cell))
 		beaten.emit(self)
 
+## Gold! Over there! Everything else can wait.
+func fool(t: Trap, seconds: float) -> void:
+	trick = t
+	_trick_seconds = seconds
+	_snoop = 0.0
+	snooping = ""
+	_stops.push_front([t.position, "@trick"])
+	go(t.position)
+
 func _fall() -> void:
 	set_physics_process(false)
 	doll.die()
 	var t := create_tween()
+	bury = t
 	t.tween_interval(1.0)
 	t.tween_callback(func() -> void: gone.emit(self))
 	t.tween_interval(14.0)
@@ -494,7 +508,7 @@ func _physics_process(delta: float) -> void:
 				var stop: Array = _stops.pop_front()
 				if stop[1] != "":
 					snooping = stop[1]
-					_snoop = look_for
+					_snoop = _trick_seconds if stop[1] == "@trick" else look_for
 				else:
 					_onward()
 			elif data.has("hunts") and state == "in":

@@ -4,5 +4,5 @@
  "rock": {"name": "Rock", "text": "Throws harder and faster, traps reset sooner", "gives": {"rock_damage": 0.1, "rock_haste": 0.08, "reset": 0.05},
   "powers": {"3": ["Skipping stone", "a rock bounces on to a second hero"], "5": ["Exploding porridge", "every fourth throw is a pot that bursts"], "8": ["Boulder", "now and then one rolls down the hall"]}},
  "hex": {"name": "Hex", "text": "Stronger traps and spells", "gives": {"trap_damage": 0.05, "hex": 0.15, "slow_seconds": 0.2},
-  "powers": {"1": ["Stink cloud (F)", "slows and poisons all inside"], "3": ["Curse", "traps hurt a hero from the cloud twice as much"], "5": ["Dread", "the cloud sends them back over your traps"], "8": ["Henrietta possessed (C)", "she fights for ten seconds"]}}
+  "powers": {"1": ["Stink cloud (F)", "slows and poisons all inside"], "3": ["Curse", "traps hurt a hero from the cloud twice as much"], "5": ["Dread", "the cloud sends them back over your traps"], "8": ["Henrietta possessed (V)", "she fights for ten seconds"]}}
 }

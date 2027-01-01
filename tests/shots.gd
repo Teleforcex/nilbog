@@ -28,7 +28,7 @@ func _run() -> void:
 		rng.seed = int(a[5])
 		main.run.map = main.maps[int(a[5])] if int(a[5]) < 3 else Plan.random(main.rooms.keys(), main.rooms, rng).to_map()
 	if a[1] in ["map", "map2"]:
-		main.draw_house()
+		main._draw_map()
 		if a[1] == "map2":
 			main.mapper.use(Plan.from_map(main.maps[2]))
 	elif a[1] != "title":
@@ -277,6 +277,55 @@ func _run() -> void:
 					for k in all.size():
 						main.show_hit(7.0 + 3 * k, kinds[k % 5], 1.0, all[k].position)
 				await process_frame
+		if a[1] in ["forge", "sheet", "puddle", "blast", "den"]:
+			main.murphy.queue_free()
+			main.murphy = null
+			main.nilbog.steer = Vector2.ZERO
+			main.run.traps = []
+			main.run.scrap = 420
+			main.run.bones = 24
+			main.run.hired = {"kobold": 4, "grub": 2}
+			main.run.rooms.workshop = 2
+			main.run.xp = 700.0
+			main.run.paths = {"pan": 3, "rock": 1, "hex": 0}
+			for id in ["helmet", "slippers", "apron", "helmet", "slippers"]:
+				main.own(id, 1)
+			main._clear()
+			main.phase = "raid"
+			main._parties = [[["fighter", "rookie"]]]
+			main._party_wait = 999.0
+			main.choose("")
+			match a[1]:
+				"forge": main.forge.open(func() -> void: pass)
+				"sheet": main.open_sheet(func() -> void: pass)
+				"puddle":
+					main.run.face = {"skin": 1, "ears": 3, "nose": 3, "eyes": 2, "pupils": 1, "scars": 0}
+					main.open_mirror(func() -> void: pass)
+				_:
+					main.ui.close()
+					main.settings.zoom = lerpf(main.NEAR, 1.0, 0.15)
+					var at: Vector3 = main._nest if a[1] == "den" else Vector3(6.3, 0, 5.0)
+					main.nilbog.position = at + Vector3(-1.6, 0, 1.4)
+					if a[1] == "den":
+						var c := 0
+						for k in main._home_kobolds:
+							k.position = at + Vector3(-1.9 + 0.75 * c, 0, -1.0 + 0.3 * (c % 2))
+							k.laden = 9.0 * float(c % 2)
+							k._wait = 9.0
+							k.rotation.y = PI / 4
+							c += 1
+						var f: Trap = main._add_trap("falsehoard", main.house.cell(at + Vector3(-2.4, 0, 0.4)))
+						var b: Trap = main._add_trap("mimic", main.house.cell(at + Vector3(0.1, 0, 2.2)))
+						f.position = at + Vector3(-1.1, 0, 1.0)
+						b.position = at + Vector3(0.4, 0, 1.6)
+						f.rotation.y = PI / 4
+						b.rotation.y = PI / 4
+			for i in 8:
+				await process_frame
+			if a[1] == "blast":
+				main._bomb_off(Vector3(6.3, 0, 5.0), 1.0)
+				for i in 2:
+					await process_frame
 		if a[1] in ["walls", "walls2"]:
 			main.murphy.queue_free()
 			main.murphy = null

@@ -19,6 +19,7 @@ var _side := false
 var _moves: Array = []
 var _life: Node3D
 var _gone := false
+var inside: Trap            # the mimic he hides in
 var _tired := false
 
 func setup(number: int) -> void:
@@ -46,7 +47,19 @@ func _go(to: Vector3, delta: float) -> void:
 		position += step.normalized() * minf(3.2 * delta, step.length())
 
 func up() -> bool:
-	return _out <= 0.0 and not _gone
+	return _out <= 0.0 and not _gone and inside == null
+
+func hide_in(t: Trap) -> void:
+	inside = t
+	visible = false
+	post = t.position
+	position = post
+
+func jump_out() -> void:
+	inside = null
+	visible = true
+	doll.joy = 1.0
+	_wait = 0.0
 
 ## The nearest healing spores, or nowhere.
 func _spores() -> Variant:
@@ -62,6 +75,13 @@ func hurt(n: float) -> void:
 func _physics_process(delta: float) -> void:
 	_wait -= delta
 	if _gone:
+		return
+	if inside:
+		if is_instance_valid(inside):   # somebody moves the box about
+			position = inside.position
+			post = position
+		else:
+			jump_out()
 		return
 	var full: float = tuning.cousin_health
 	var ring: Variant = _spores()

@@ -1,0 +1,157 @@
+{
+ "skin": {
+  "name": "Skin",
+  "of": [
+   [
+    "Swamp",
+    "ffffff"
+   ],
+   [
+    "Moss",
+    "b8ff90"
+   ],
+   [
+    "Mud",
+    "e0a878"
+   ],
+   [
+    "Ash",
+    "c8ccd8"
+   ],
+   [
+    "Plum",
+    "d898e8"
+   ],
+   [
+    "Frog",
+    "80ffc0"
+   ],
+   [
+    "Rust",
+    "ff9a70"
+   ]
+  ]
+ },
+ "eyes": {
+  "name": "Eyes",
+  "of": [
+   [
+    "Amber",
+    "ffc440"
+   ],
+   [
+    "Toad",
+    "90ff50"
+   ],
+   [
+    "Ember",
+    "ff5030"
+   ],
+   [
+    "Ghost",
+    "b0f0ff"
+   ],
+   [
+    "Violet",
+    "c880ff"
+   ]
+  ]
+ },
+ "pupils": {
+  "name": "Look",
+  "of": [
+   [
+    "Round",
+    1.0
+   ],
+   [
+    "Tiny",
+    0.55
+   ],
+   [
+    "Enormous",
+    1.5
+   ]
+  ]
+ },
+ "ears": {
+  "name": "Ears",
+  "of": [
+   [
+    "As they are",
+    1.0
+   ],
+   [
+    "Small",
+    0.6
+   ],
+   [
+    "Big",
+    1.35
+   ],
+   [
+    "Ridiculous",
+    1.75
+   ]
+  ]
+ },
+ "nose": {
+  "name": "Nose",
+  "of": [
+   [
+    "As it is",
+    1.0
+   ],
+   [
+    "Button",
+    0.55
+   ],
+   [
+    "Proud",
+    1.4
+   ],
+   [
+    "Legendary",
+    1.9
+   ]
+  ]
+ },
+ "scars": {
+  "name": "Scars",
+  "of": [
+   [
+    "Two good ones",
+    1
+   ],
+   [
+    "None, he says",
+    0
+   ]
+  ]
+ },
+ "teeth": {
+  "name": "Teeth",
+  "of": [
+   [
+    "All of them",
+    7
+   ],
+   [
+    "Buck teeth",
+    3
+   ],
+   [
+    "Tusks",
+    4
+   ],
+   [
+    "One missing",
+    5
+   ],
+   [
+    "None left",
+    0
+   ]
+  ]
+ }
+}

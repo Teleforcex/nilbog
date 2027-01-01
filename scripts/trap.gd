@@ -133,6 +133,14 @@ func _physics_process(delta: float) -> void:
 			var lift := lerpf(_hung, high, minf(1.0, delta * (14.0 if high == 0.0 else 2.0)))
 			_hung = lift
 			_about(Vector3(0, 3.2 + lift, 0), sin(_swing * 5.0) * 1.1 * exp(-_swing * 0.9), lift)
+		"mimic":   # opens by itself, and shuts on a hand
+			_swing += delta
+			_lid = lerpf(_lid, 1.2 if _swing < 0.5 else 0.06 * maxf(0.0, sin(Time.get_ticks_msec() * 0.0013 + cell.x)) if state == "set" else 0.7, minf(1.0, delta * 16.0))
+			_about(Vector3(0, 0.32, -0.2), -_lid, 0.0)
+		"falsehoard":   # falls on its face
+			_swing += delta
+			_lid = lerpf(_lid, 0.0 if ready_to_go() else 1.35, minf(1.0, delta * (4.0 if ready_to_go() else 14.0)))
+			_about(Vector3(0, 0.02, 0), _lid, 0.0)
 		"chest":   # open wide, then shut
 			_lid = lerpf(_lid, 1.15 if fuse > 0.0 else 0.0 if state == "set" else 0.5, minf(1.0, delta * (5.0 if fuse > 0.0 else 22.0)))
 			_about(Vector3(0, 0.33, -0.235), -_lid, 0.0)

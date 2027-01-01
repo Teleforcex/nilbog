@@ -63,7 +63,7 @@ func _physics_process(delta: float) -> void:
 		return
 	match game.phase:
 		"title":
-			game.draw_house()
+			game._draw_map()
 		"map":   # a ready-made house or one by chance, and she looks at it first
 			if game.mapper.trouble() != "":
 				if randf() < 0.5:
@@ -144,15 +144,23 @@ func _bag_it() -> bool:
 func _shop() -> bool:
 	if not game.spare().is_empty():
 		game.wear_best()
+		for r in Items.ranks.size() - 1:
+			if game.forge.three(r).size() >= 3 and not game.forge.blend(r).is_empty():
+				return true
 		for it: Dictionary in game.spare():   # what is left over goes in the pot
 			if Items.melts_for(it) > 0:
 				game.melt(it)
 	if game.stat_left() > 0:
 		game.share_stats()
 		return true
-	for id in ["mender", "cousin", "smith", "cook", "ant", "breakfast", "grease"]:
+	for id in ["mender", "cousin", "kobold", "grub", "smith", "cook", "ant", "breakfast", "grease"]:
 		if game.hire(id):
 			return true
+	if game.kobolds() > 0 and game.run.trip.is_empty():
+		game.send("mine" if int(game.run.night) < 4 else "camp")
+		return true
+	if int(game.run.scrap) > 260 and game.forge.pan_left() and game.forge.beat_pan():
+		return true
 	return int(game.run.scrap) > 320 and game.swap_scrap()
 
 func _improve() -> bool:

@@ -3,6 +3,71 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## A forge, a nest and a box with teeth
+*2027-01-01 15:27, 0.12.0*
+
+The workshop has a forge: melt, make armour, three into one, improve. Kobolds go out for loot, a grub turns fallen heroes into bones. False hoards and mimics. Everybody makes his own Nilbog, and his teeth are in his mouth. Levels and stats on one screen (C). Bombs explode, and ghosts leave things behind.
+
+![The title](media/2027-01-01/0.12.0-1527-title.jpg)
+
+![Nilbog draws his own house](media/2027-01-01/0.12.0-1527-map2.jpg)
+
+![Nilbog looks in a puddle: everybody makes his own](media/2027-01-01/0.12.0-1527-puddle.jpg)
+
+![The forge in the workshop](media/2027-01-01/0.12.0-1527-forge.jpg)
+
+![C: levels, stats and powers on one screen](media/2027-01-01/0.12.0-1527-sheet.jpg)
+
+![Kobolds, the nest, a false hoard and a mimic](media/2027-01-01/0.12.0-1527-den.jpg)
+
+![A bomb goes off](media/2027-01-01/0.12.0-1527-blast.jpg)
+
+![Elf, ranger, axe and knife throwers, a bomb tosser and a dwarf](media/2027-01-01/0.12.0-1527-throwers.jpg)
+
+![Sorcerer, summoner, necromancer, druid and beast caller](media/2027-01-01/0.12.0-1527-casters.jpg)
+
+![Wolf, bear and ghost, against two cellar spiders](media/2027-01-01/0.12.0-1527-beasts.jpg)
+
+![A golem, fire and ice. Trap buttons show their kind of damage](media/2027-01-01/0.12.0-1527-elements.jpg)
+
+![Blows with weight: drawn back, landing, following through](media/2027-01-01/0.12.0-1527-swings.jpg)
+
+![Healing spores in front of the farm, a cousin with a club, and a mender](media/2027-01-01/0.12.0-1527-spores.jpg)
+
+![Spear gun and dart pipe](media/2027-01-01/0.12.0-1527-walltraps.jpg)
+
+![Nilbog's things: rarities, sets, and what would change](media/2027-01-01/0.12.0-1527-bag.jpg)
+
+![The bone armour, earned by raising five of every kind](media/2027-01-01/0.12.0-1527-bonearmour.jpg)
+
+![Undead of every kind, bone spikes and a bone shooter](media/2027-01-01/0.12.0-1527-undead.jpg)
+
+![The Mythical Panaxe](media/2027-01-01/0.12.0-1527-pan5.jpg)
+
+![Night 5, played by the bot](media/2027-01-01/0.12.0-1527-n5.jpg)
+
+![Traps](media/2027-01-01/0.12.0-1527-gas.jpg)
+
+![Traps on the walls, and a spoon that throws over them](media/2027-01-01/0.12.0-1527-walls.jpg)
+
+![Heroes look around in the rooms](media/2027-01-01/0.12.0-1527-snoop.jpg)
+
+![The hoard has grown, and the eggs pile up](media/2027-01-01/0.12.0-1527-hoard3.jpg)
+
+![Bone minions](media/2027-01-01/0.12.0-1527-bones.jpg)
+
+![Two traps on one square](media/2027-01-01/0.12.0-1527-combine.jpg)
+
+![Nilbog hides in the sack, a cousin guards the hall](media/2027-01-01/0.12.0-1527-sack.jpg)
+
+![What he is made of](media/2027-01-01/0.12.0-1527-stats.jpg)
+
+![Helpers, paid in golden eggs](media/2027-01-01/0.12.0-1527-helpers.jpg)
+
+![The rooms Nilbog dug](media/2027-01-01/0.12.0-1527-rooms.jpg)
+
+![The king](media/2027-01-01/0.12.0-1527-king.jpg)
+
 ## Everybody else
 *2027-01-01 14:53, 0.11.0*
 

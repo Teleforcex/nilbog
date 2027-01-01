@@ -24,6 +24,16 @@ func _run() -> void:
 		await _prop("thing-" + it[0], it[1])
 	var market: Dictionary = _read("market")
 	for id: String in market:
+		if id == "kobold" or id == "grub":
+			var k := Beast.new()
+			_view.add_child(k)
+			k.build({"beast": id, "height": 0.85 if id == "kobold" else 0.3})
+			k.rotation.y = 0.5
+			k.set_process(false)
+			_frame(_box(k))
+			await _shoot("helper-" + id)
+			k.free()
+			continue
 		await _prop("helper-" + id, id)
 	for it in [["cousin", 0.86, "pan", ["gear_straw"]], ["mender", 0.78, "hammer", ["gear_bucket", "gear_apron"]]]:   # as in cousin.gd and mender.gd
 		if market.has(it[0]):

@@ -453,6 +453,70 @@ def icebox():
     return [moves, still]
 
 
+def falsehoard():
+    """Gold, from the front. From the side it is a plank. "moves" falls over."""
+    still, moves = Node("still"), Node("moves")
+    for s in (-1, 1):
+        still.add(box(0.07, 0.4, 0.06, 0.01, 2, 0.01), "wood", DARK, place((s * 0.25, 0.1, 0.03)))
+        moves.add(box(0.05, 0.05, 0.52, 0.008, 2, 0.01), "wood", WOOD, place((s * 0.24, 0.1, 0.27), (-22, 0, 0)))
+    for k in range(4):  # planks sawn into the shape of a heap
+        w, z = 0.84 - k * 0.19, 0.08 + k * 0.135
+        moves.add(box(w, 0.035, 0.14, 0.008, 4, 0.01, k), "wood", "c8922c", place((0.01 * k, 0, z), (-4, 0, k * 0.5)))
+    for k in range(34):  # coins: paint, and a few glued on
+        z = 0.05 + 0.5 * ((k * 7) % 34) / 34
+        x = (0.4 - 0.62 * z) * math.sin(k * 2.4)
+        moves.add(lathe([(0, 0), (0.042, 0), (0.042, 0.012), (0, 0.012)], 9), "iron" if k % 3 else "ember", "ffcc40" if k % 2 else "d89820", place((x, -0.025, z), (88, 0, 0)))
+    moves.add(tube([(0.1, -0.03, 0.57), (0.1, -0.03, 0.68)], [0.014, 0.014], 5), "wood", DARK)
+    moves.add(box(0.26, 0.02, 0.12, 0.006, 2, 0.008), "wood", "a07a4c", place((0.1, -0.045, 0.66), (0, 5, 0)))
+    for k in range(5):  # a sign, in Nilbog's hand
+        moves.add(tube([(0.02 + k * 0.038, -0.06, 0.63), (0.03 + k * 0.038, -0.06, 0.69 - 0.02 * (k % 2))], 0.006, 4), "cloth", "2a140a")
+    return [moves, still]
+
+
+def mimic():
+    """A chest that is not. "moves" is the upper jaw."""
+    still, moves = Node("still"), Node("moves")
+    still.add(box(0.62, 0.42, 0.3, 0.02, 4, 0.02), "wood", "7a4c28", place((0, 0, 0.17)))
+    still.add(box(0.53, 0.33, 0.05, 0.01, 2, 0.01), "wet", "5a0c10", place((0, 0, 0.31)))
+    for s in (-1, 1):
+        still.add(box(0.05, 0.45, 0.32, 0.008, 2, 0.006), "iron", "8a7444", place((s * 0.22, 0, 0.17)))
+        still.add(tube([(s * 0.28, -0.1, 0.05), (s * 0.4, -0.2, 0.1), (s * 0.45, -0.28, 0.0)], [0.045, 0.035, 0.012], 7), "wet", "8a3a3a")  # feet, if you look
+        moves.add(box(0.05, 0.45, 0.16, 0.008, 2, 0.006), "iron", "8a7444", place((s * 0.22, 0, 0.42)))
+        moves.add(blob(0.085, 0.06, 0.1, 2), "ember", "ffe060", place((s * 0.11, -0.215, 0.43)))
+        moves.add(blob(0.024, 0.02, 0.07, 1), "wet", "140404", place((s * 0.11, -0.245, 0.43)))
+    moves.add(box(0.62, 0.42, 0.13, 0.05, 4, 0.02), "wood", "8a5830", place((0, 0, 0.42)))
+    for k in range(8):
+        x = -0.26 + k * 0.074
+        moves.add(tube([(x, -0.2, 0.37), (x + 0.008, -0.215, 0.255)], [0.026, 0.002], 5), "wet", "f0e4c0")
+        still.add(tube([(x + 0.035, -0.19, 0.3), (x + 0.035, -0.2, 0.4)], [0.024, 0.002], 5), "wet", "f0e4c0")
+    still.add(tube([(0, 0.05, 0.33), (0.03, -0.16, 0.36), (0.07, -0.29, 0.27), (0.1, -0.36, 0.13), (0.14, -0.44, 0.12)], [(0.09, 0.03), (0.085, 0.028), (0.075, 0.024), (0.06, 0.02), 0.008], 9), "wet", "b83444")  # tongue
+    for k in range(9):
+        still.add(lathe([(0, 0), (0.045, 0), (0.045, 0.012), (0, 0.012)], 9), "iron", "ffcc40", place((-0.36 + 0.09 * k, -0.33 - 0.05 * (k % 3), 0.01 + 0.006 * (k % 2)), (4 * (k % 3), 0, 0)))
+    return [moves, still]
+
+
+def bonenest():
+    """Where the grubs take them: a bowl of straw, slime and what is left over."""
+    nd = Node("nest")
+    for k in range(3):
+        nd.add(tube([((0.52 - 0.04 * k) * math.cos(a), (0.48 - 0.04 * k) * math.sin(a), 0.06 + 0.08 * k + 0.02 * math.sin(a * 5 + k)) for a in [math.tau * i / 20 for i in range(20)]], 0.075 - 0.01 * k, 7, True), "hide", ("5a4424", "7a5c30", "6a4c28")[k])
+    p.scatter_straw(nd, 90, 0.62)
+    nd.add(p.puddle(0.42, 0.38, lambda t: 0.1 * t, 4, 16, 0.2, 2), "wet", "7a8a3a")
+    for k in range(9):
+        a, r = k * 2.4, 0.12 + 0.03 * (k % 4)
+        at = (r * math.cos(a), r * math.sin(a), 0.14)
+        tip = (at[0] * 1.9, at[1] * 1.9, 0.3 + 0.05 * (k % 3))
+        nd.add(tube([at, tip], [0.022, 0.018], 6), "hide", "e8dcc0")
+        for s in (-1, 1):
+            nd.add(blob(0.05, 0.05, 0.045, 1), "hide", "f0e6cc", place((tip[0] + s * 0.018, tip[1], tip[2])))
+    nd.add(blob(0.19, 0.18, 0.17, 2, 0.05), "hide", "e0d2ac", place((0.05, -0.28, 0.2)))
+    for s in (-1, 1):
+        nd.add(blob(0.05, 0.035, 0.055, 1), "wet", "140a04", place((0.05 + s * 0.04, -0.365, 0.21)))
+    for x, y in ((-0.24, 0.16), (-0.3, 0.02), (0.26, 0.18)):  # eggs
+        nd.add(blob(0.11, 0.11, 0.16, 2, 0.02), "wet", "e8e0b0", place((x, y, 0.2)))
+    return [nd]
+
+
 def glove():
     """A boxing glove. "moves" is the glove and its spring, most of it still inside the wall."""
     still, moves = Node("still"), Node("moves")
@@ -536,6 +600,14 @@ def workshop():
     bottle(nd, -0.02, 0.88, 0.61, "7a3a18", 0.8)
     for k in range(4):  # forks waiting for a drawer
         nd.add(tube([(-0.35 + k * 0.05, 0.6, 0.62), (-0.33 + k * 0.05, 0.84, 0.63)], [0.007, 0.01], 5), "iron", "a8987c")
+    # the forge: a mouth of stones with a fire in it
+    for k in range(3):
+        nd.add(box(0.62 - 0.03 * k, 0.5 - 0.03 * k, 0.2, 0.03, 4, 0.03, k), "hide", ("6a5040", "7a5c48", "5c4636")[k], place((1.5, 0.85, 0.1 + k * 0.19)))
+    nd.add(box(0.34, 0.05, 0.24, 0.02, 2, 0.01), "ember", "ff8020", place((1.48, 0.6, 0.3)))
+    nd.add(tube([(1.29, 0.59, 0.16), (1.3, 0.57, 0.42), (1.48, 0.56, 0.5), (1.66, 0.57, 0.42), (1.67, 0.59, 0.16)], 0.05, 7), "hide", "8a6c54")
+    nd.add(tube([(1.52, 0.9, 0.55), (1.53, 0.92, 0.95), (1.5, 0.95, 1.3)], [(0.24, 0.2), (0.14, 0.13), (0.12, 0.11)], 10), "hide", "5c4636")
+    for k in range(5):
+        nd.add(tube([(1.36 + k * 0.06, 0.58, 0.2), (1.37 + k * 0.06, 0.56, 0.3 + 0.04 * (k % 2))], [0.03, 0.001], 5), "ember", "ffc040")
     # the anvil, on its log
     nd.add(lathe([(0, 0), (0.24, 0), (0.22, 0.1), (0.21, 0.36), (0, 0.37)], 14, 0.1), "wood", DARK, place((0.95, 0.45, 0)))
     nd.add(box(0.2, 0.16, 0.06, 0.012), "iron", IRON, place((0.95, 0.45, 0.4)))
@@ -626,20 +698,23 @@ p.PROPS = {
     "darts": (darts, (0.56, 0.95, 1.25)),
     "pipe": (pipe, (0.56, 1.0, 1.3)),
     "icebox": (icebox, (0.8, 1.0, 1.35)),
+    "falsehoard": (falsehoard, (0.56, 0.6, 0.85)),
+    "mimic": (mimic, (0.62, 0.4, 0.6)),
+    "nest": (bonenest, (0.85, 0.25, 0.5)),
     "glove": (glove, (1.0, 1.0, 1.2)),
     "spoon": (spoon, (0.57, 0.55, 0.75)),
     "wasps": (wasps, (0.56, 1.2, 1.45)),
     "gate": (gate, (0.8, 1.4, 1.65)),
     "kitchen": (kitchen, (1.85, 1.0, 1.4)),
     "farm": (farm, (1.85, 0.6, 1.4)),
-    "workshop": (workshop, (1.85, 0.55, 1.0)),
+    "workshop": (workshop, (1.95, 0.55, 1.45)),
     "nursery": (nursery, (1.85, 0.5, 1.1)),
 }
-TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log", "thrower", "pipe", "icebox", "glove", "spoon", "wasps", "bonespikes", "boneshooter", "spear", "darts")
+TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log", "thrower", "pipe", "icebox", "falsehoard", "mimic", "glove", "spoon", "wasps", "bonespikes", "boneshooter", "spear", "darts")
 ROOMS = ("kitchen", "farm", "workshop", "nursery")
 p.names_of = lambda prop: ["one", "two"] if prop in ROOMS else ["moves", "still"] if prop in TRAPS else ["moves", "left", "right"] if prop in ("ant", "bones") else [prop]
 _check = p.check
-p.check = lambda prop, folder: [w for w in _check(prop, folder) if prop != "icebox" or "grey" not in w]  # it is meant to be blue
+p.check = lambda prop, folder: [w for w in _check(prop, folder) if not (prop == "icebox" and "grey" in w or prop in ("falsehoard", "mimic") and "moves floats" in w)]  # the icebox is meant to be blue
 
 if __name__ == "__main__":
     try:

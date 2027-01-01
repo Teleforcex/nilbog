@@ -27,6 +27,11 @@ PAGE = ROOT / "build/web/timeline"
 SCENES = [
     ("title", 1, 0, 0, "The title"),
     ("map2", 1, 0, 0, "Nilbog draws his own house"),
+    ("puddle", 5, 1, 0, "Nilbog looks in a puddle: everybody makes his own"),
+    ("forge", 5, 1, 0, "The forge in the workshop"),
+    ("sheet", 5, 1, 0, "C: levels, stats and powers on one screen"),
+    ("den", 5, 1, 0, "Kobolds, the nest, a false hoard and a mimic"),
+    ("blast", 5, 1, 0, "A bomb goes off"),
     ("throwers", 6, 1, 0, "Elf, ranger, axe and knife throwers, a bomb tosser and a dwarf"),
     ("casters", 8, 1, 0, "Sorcerer, summoner, necromancer, druid and beast caller"),
     ("beasts", 7, 1, 0, "Wolf, bear and ghost, against two cellar spiders"),
@@ -73,7 +78,7 @@ def add(title, text):
     day = MEDIA / now.strftime("%Y-%m-%d")
     day.mkdir(exist_ok=True)
     shots = []
-    with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(3) as pool:
+    with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(6) as pool:
         for scene, shot in zip(SCENES, pool.map(lambda s: shoot(s, folder), SCENES), strict=True):
             to = day / f"{version()}-{now:%H%M}-{scene[0]}.jpg"
             Image.open(shot).convert("RGB").save(to, quality=88)

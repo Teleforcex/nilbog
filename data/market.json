@@ -86,5 +86,25 @@
   "gives": {
    "spiders": 1
   }
+ },
+ "grub": {
+  "name": "A grub",
+  "text": "drags fallen heroes to a nest by the hoard, which turns them into bones",
+  "eggs": 2,
+  "most": 2,
+  "stays": true,
+  "gives": {
+   "grubs": 1
+  }
+ },
+ "kobold": {
+  "name": "A kobold",
+  "text": "goes out for loot while you fight. Thinks Nilbog is a king",
+  "eggs": 1,
+  "most": 6,
+  "stays": true,
+  "gives": {
+   "kobolds": 1
+  }
  }
 }

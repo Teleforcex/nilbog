@@ -555,6 +555,59 @@ func outfit(pieces: Array) -> void:
 			if m.name.begins_with(path):
 				m.visible = String(m.name) in pieces
 
+static var _shaped := {}     # meshes with other ears and noses, made once
+
+## Skin, eyes, ears, nose and scars, as data/face.json has them. Only for goblins.
+func face(f: Dictionary) -> void:
+	for m: MeshInstance3D in _meshes:
+		match String(m.name):
+			"scars": m.visible = float(f.scars) > 0.5
+			"tooth_left": m.visible = int(f.teeth) & 1 > 0
+			"tooth_right": m.visible = int(f.teeth) & 2 > 0
+			"tusks": m.visible = int(f.teeth) & 4 > 0
+			"Eyes": _tint(m, "eyes", Color(f.eyes))
+			"Body", "Ear", "pupils":
+				var key := "%s %s %s %s" % [m.name, f.ears, f.nose, f.pupils]
+				if not m.has_meta("plain"):
+					m.set_meta("plain", m.mesh)
+				if not _shaped.has(key):
+					_shaped[key] = _shape(m.get_meta("plain"), String(m.name), float(f.ears), float(f.nose), float(f.pupils))
+				m.mesh = _shaped[key]
+		_tint(m, "skin", Color(f.skin))
+
+func _tint(m: MeshInstance3D, what: String, color: Color) -> void:
+	for i in m.mesh.get_surface_count():
+		var mat := m.mesh.surface_get_material(i) as StandardMaterial3D
+		if mat and mat.resource_name == what:
+			var own: StandardMaterial3D = mat.duplicate()
+			own.albedo_color = color
+			m.set_surface_override_material(i, own)
+
+static func _shape(from: ArrayMesh, piece: String, ears: float, nose: float, pupils: float) -> ArrayMesh:
+	if is_equal_approx(ears, 1.0) and is_equal_approx(nose, 1.0) and is_equal_approx(pupils, 1.0):
+		return from
+	var out := ArrayMesh.new()
+	for i in from.get_surface_count():
+		var a := from.surface_get_arrays(i)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		for n in v.size():
+			var p := v[n]
+			if piece == "pupils":
+				var eye := Vector3(0.6 * signf(p.x), 10.91, p.z)
+				v[n] = eye + (p - eye) * pupils
+				continue
+			if p.y > 9.0:   # lower out there are his shoulders
+				var root := Vector3(1.4 * signf(p.x), 10.9, 0.7)
+				p = p.lerp(root + (p - root) * ears, smoothstep(1.15, 1.9, absf(p.x)))
+			if p.y > 8.7 and p.y < 10.6 and absf(p.x) < 0.9:
+				var bridge := Vector3(0, 9.9, 3.5)
+				p = p.lerp(bridge + (p - bridge) * nose, smoothstep(3.5, 4.3, p.z))
+			v[n] = p
+		a[Mesh.ARRAY_VERTEX] = v
+		out.add_surface_from_arrays(from.surface_get_primitive_type(i), a, [], {}, from.surface_get_format(i) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
+		out.surface_set_material(i, from.surface_get_material(i))
+	return out
+
 func worn() -> Array:
 	return _meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).map(func(m: MeshInstance3D) -> String: return m.name)
 
