@@ -2,7 +2,7 @@ extends Node3D
 ## Nine nights: a story card, time to set traps, the raid, then a room to dig and a skill to learn.
 
 const FORMAT := 3      # goes up when an older save no longer fits
-const TURN := PI / 4   # the camera looks across the corner
+const TURN := PI / 4   # the camera looks across the corner, until somebody turns it
 const NAMES := {"nilbog": "Nilbog", "henrietta": "Henrietta"}
 
 var tuning: Dictionary = read_json("res://data/tuning.json")
@@ -33,7 +33,6 @@ var _nest := Vector3.ZERO
 var _home_kobolds: Array[Kobold] = []
 var _brought := false         # they come home with full sacks
 var _ambush_wait := 0.0
-var far_set := false
 var bones := 0
 var minions := 0      # on their feet now
 var words: Dictionary = read_json("res://data/words.json")
@@ -42,6 +41,9 @@ var save_path := "user://save.json"
 const NEAR := 0.55   # how close and how far the camera goes; 1 is as it was made
 const FAR := 1.7
 var settings := {"sound": 1.0, "music": 0.7, "voice": 1.0, "zoom": 1.0}
+var _turned := TURN     # where the camera is going
+var _yaw := TURN        # and where it is
+var _eye := Vector3.ZERO   # what it looks at
 var _zoom := 1.0     # follows settings.zoom softly
 var run := new_run()   # the game as it stood when this night began; this is what is saved
 var mouse := Vector2(640, 360)   # where the pointer was last seen
@@ -161,9 +163,9 @@ func _ready() -> void:
 	_lamp.position.y = 2.0
 	nilbog.add_child(_lamp)
 	ui.pause_asked.connect(_pause)
-	ui.tool_clicked.connect(func(i: int) -> void:
-		if phase in ["prep", "raid"] and i < offers().size() and not murphy:
-			choose(offers()[i]))
+	ui.tool_clicked.connect(func(id: String) -> void:
+		if phase in ["prep", "raid"] and id in offers() and not murphy:
+			choose(id))
 	_load()
 	_apply_settings()
 	title()
@@ -231,7 +233,7 @@ func title() -> void:
 	house.looks = PI
 
 func _how(back: Callable) -> void:
-	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: dash\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\nX: hide in a sack, and hit whoever comes to look\nB: raise a bone minion, for %d bones of heroes you struck down\nC: who he is, his levels and stats      I: what he wears, and the bag\n\nMouse wheel: closer or further away\n\n1 to 0, - and =, or Tab: take a trap      R: walls and bones\n     Hold left click: lay it      Right click: put it back\nClick a trap: combine it with the one in your hand, improve it or move it\nEnter: let them in early      Esc: pause" % int(tuning.minion_bones), [["Good", back]])
+	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: dash\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\nX: hide in a sack, and hit whoever comes to look\nB: raise a bone minion, for %d bones of heroes you struck down\nC: who he is, his levels and stats      I: what he wears, and the bag\n\nMouse wheel: closer or further away      Q and E, or drag with the middle button: turn\n\n1 to 5: take a trap. The same key again: the next of its kind      Tab: through all of them\n     Hold left click: lay it      Right click: put it back\nClick a trap: combine it with the one in your hand, improve it or move it\nEnter: let them in early      Esc: pause" % int(tuning.minion_bones), [["Good", back]])
 
 ## Back to where the saved game stopped: a night, or the choices after one.
 func go_on() -> void:
@@ -1229,20 +1231,28 @@ func _dress() -> void:
 func unlocked() -> Array:
 	return traps_data.keys().filter(func(k: String) -> bool: return room or int(traps_data[k].night) <= int(run.night) + 1)
 
-## Walls, throwers, and whatever is made of bones.
-func _far(k: String) -> bool:
-	return traps_data[k].has("range") or traps_data[k].has("bones") or traps_data[k].has("trick")
+## What he can take in hand, by what it is for: [[what for, [traps]]], always all of it.
+const GROUPS := ["hold", "hurt", "shoot", "shove", "brew"]
+var _last_of := {}      # group -> what he took of it last
 
-## The bar shows one of two sets: what they step on, and what reaches out for them.
+func group_of(k: String) -> String:
+	return "brew" if k == "sprout" else String(traps_data[k].group)
+
 func bar() -> Array:
-	return offers().filter(func(k: String) -> bool: return (k != "sprout" and _far(k)) == far_set)
+	var all := offers()
+	return GROUPS.map(func(g: String) -> Array: return [g, all.filter(func(k: String) -> bool: return group_of(k) == g)])
 
-func switch_set() -> void:
-	if not unlocked().any(_far):
+## One key for each group: the first time what he took last, then the next, and round again.
+func pick_group(i: int) -> void:
+	var of: Array = bar()[i][1]
+	if of.is_empty():
 		return
-	choose("")
-	far_set = not far_set
-	sound.play("pick")
+	if chosen in of:
+		if of.size() > 1:
+			choose(of[(of.find(chosen) + 1) % of.size()])
+	else:
+		var k: String = _last_of.get(GROUPS[i], of[0])
+		choose(k if k in of else of[0])
 
 ## All there is to place: the traps, and Sprouts once there are mushrooms.
 func offers() -> Array:
@@ -1256,8 +1266,8 @@ func choose(kind: String) -> void:
 		_moving.visible = true
 	_moving = null
 	chosen = "" if kind == chosen else kind
-	if traps_data.has(chosen):
-		far_set = _far(chosen)
+	if chosen != "":
+		_last_of[group_of(chosen)] = chosen
 	_menu_trap = null
 	_ghost.hide()
 	ui.close_menu()
@@ -2437,15 +2447,38 @@ func _physics_process(delta: float) -> void:
 func zoom_by(times: float) -> void:
 	settings.zoom = clampf(float(settings.zoom) * times, NEAR, FAR)
 
+## A step of an eighth, or as far as a hand drags it.
+func turn_by(angle: float, step := false) -> void:
+	_turned = (snappedf(_turned, PI / 4) + PI / 4 * signf(angle)) if step else _turned + angle
+
+func _swing_round(delta: float) -> void:
+	if phase in ["prep", "raid"]:
+		var push := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+		if absf(push) > 0.3:
+			_turned -= push * delta * 2.2 / Engine.time_scale
+	elif phase == "title":
+		_turned = TURN
+	_yaw = lerpf(_yaw, _turned, minf(1.0, delta * 9.0 / Engine.time_scale))
+	nilbog.turn = _yaw
+	Shapes.yaw = _yaw
+
 func _process(delta: float) -> void:
+	_swing_round(delta)
+	if phase in ["title", "card"]:
+		_eye = nilbog.position
 	_zoom = lerpf(_zoom, settings.zoom, minf(1.0, delta * 9.0 / Engine.time_scale))
-	var goal := nilbog.position + Vector3(0, 11.2, 8.5).rotated(Vector3.UP, TURN) * _zoom
+	var goal := nilbog.position + Vector3(0, 11.2, 8.5).rotated(Vector3.UP, _yaw) * _zoom
 	if phase == "title":   # down in the dirt, with him and the hoard in front
 		goal = Vector3(house.loot_at.x + 1.0, 1.35, house.loot_at.z - 4.9)
 		camera.rotation = Vector3(-0.13, PI, 0)
 	else:
-		camera.rotation = Vector3(-0.92, TURN, 0)
-	camera.position = goal if phase in ["title", "card"] else camera.position.lerp(goal, minf(1.0, delta * 4.0))
+		camera.rotation = Vector3(-0.92, _yaw, 0)
+	# It swings around him; only his walking is followed softly
+	if phase in ["title", "card"]:
+		camera.position = goal
+	else:
+		_eye = _eye.lerp(nilbog.position, minf(1.0, delta * 4.0))
+		camera.position = goal - nilbog.position + _eye
 	_shake = maxf(0.0, _shake - delta)
 	camera.h_offset = randf_range(-1, 1) * _shake * 0.5
 	camera.v_offset = randf_range(-1, 1) * _shake * 0.5
@@ -2472,10 +2505,9 @@ func _process(delta: float) -> void:
 	ui.prompt.visible = on
 	var list := []
 	if on:
-		for k: String in bar():
-			list.append(["G" if k == "sprout" else "1234567890-="[list.size()], "Sprout" if k == "sprout" else traps_data[k].name, "%d mushr." % tuning.sprout_cost if k == "sprout" else "%d scrap%s" % [traps_data[k].cost, ", %d bones" % traps_data[k].bones if traps_data[k].has("bones") else ""], can_pay(k), k == chosen, "" if k == "sprout" else traps_data[k].get("kind", "")])
-		if unlocked().any(_far):
-			list.append(["R", "On the floor" if far_set else "Walls and bones", "", true, false])
+		for g: Array in bar():
+			list.append([g[0], g[1].map(func(k: String) -> Dictionary: return {"id": k, "name": "Sprout" if k == "sprout" else traps_data[k].name, "cost": int(tuning.sprout_cost) if k == "sprout" else int(traps_data[k].cost),
+				"bones": 0 if k == "sprout" else int(traps_data[k].get("bones", 0)), "can": can_pay(k), "on": k == chosen, "kind": "" if k == "sprout" else traps_data[k].get("kind", ""), "wall": on_wall(k)})])
 	ui.tools(list)
 	if not on:
 		return
@@ -2551,11 +2583,22 @@ func _auto() -> void:
 		nilbog.facing = way
 		nilbog.throw_rock()
 
+## What a trap is, in one line above the bar.
+func _about(k: String) -> String:
+	if k == "sprout":
+		return "Sprout, %d mushrooms: sets disarmed traps again and hurries the rest. Hides from heroes." % int(tuning.sprout_cost)
+	var d: Dictionary = traps_data[k]
+	return "%s, %d scrap%s%s: %s" % [d.name, d.cost, ", %d bones" % d.bones if d.has("bones") else "", ", %s" % String(damage[d.kind].name).to_lower() if d.has("kind") else "", d.tip]
+
 func _hint() -> String:
+	if ui.over != "" and ui.over in offers():
+		return _about(ui.over)
+	if chosen != "" and phase == "raid" and chosen != "sprout":
+		return _about(chosen)
 	if chosen == "sprout":
 		return "Sets disarmed traps again and hurries the rest. Hides from heroes."
 	if phase == "prep":
-		return "%sClick a trap: combine or improve it      Enter: let them in" % (traps_data[chosen].tip + (" %s damage." % damage[traps_data[chosen].kind].name if traps_data[chosen].has("kind") else "") + "      " if chosen != "" else "")
+		return _about(chosen) if chosen != "" else "1 to 5: take a trap      Click one that lies there: combine or improve it      Enter: let them in"
 	var can: Array[String] = ["In the sack. Shh. Move to get out." if nilbog.lurking else "X: hide in the sack" if _ambush_wait <= 0.0 else "sack %d" % ceili(_ambush_wait)]
 	if bones >= minion_price() and minions < minions_most():
 		can.append("B: raise a %s" % String(undead[next_undead()].name).to_lower())
@@ -2585,15 +2628,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		zoom_by(1.0 / 0.88)
 	elif event.is_action_pressed("zoom_step"):   # one button on a controller: far, near, as it was
 		settings.zoom = FAR if is_equal_approx(settings.zoom, 1.0) else NEAR if settings.zoom > 1.0 else 1.0
+	elif event.is_action_pressed("turn_left"):
+		turn_by(-1.0, true)
+	elif event.is_action_pressed("turn_right"):
+		turn_by(1.0, true)
+	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
+		turn_by(-event.relative.x * 0.008)
 	if murphy:
 		return
-	var kinds := bar()
-	if event.is_action_pressed("other_set"):
-		switch_set()
-		return
-	for i in kinds.size():
-		if event.is_action_pressed("trap_sprout" if kinds[i] == "sprout" else "trap%d" % (i + 1)):
-			choose(kinds[i])
+	for i in GROUPS.size():
+		if event.is_action_pressed("trap%d" % (i + 1)):
+			pick_group(i)
+	if event.is_action_pressed("trap_sprout") and "sprout" in offers():
+		choose("sprout")
 	if event.is_action_pressed("sheet"):
 		get_tree().paused = true
 		open_sheet(_resume)
@@ -2607,7 +2654,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("sack"):
 		hide_him()
 	if event.is_action_pressed("next_trap"):
-		var all := offers()   # through both sets
+		var all := []
+		for g: Array in bar():
+			all += g[1]
 		var i := all.find(chosen) + 1
 		choose(all[i] if i < all.size() else chosen)
 	elif event.is_action_pressed("act"):
@@ -2650,7 +2699,7 @@ func _notification(what: int) -> void:
 
 func _keys() -> void:
 	var keys := {"forward": [KEY_W, KEY_UP], "back": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "dash": [KEY_SPACE],
-		"begin": [KEY_ENTER], "pause": [KEY_ESCAPE], "accept": [KEY_E], "trap1": [KEY_1], "trap2": [KEY_2], "trap3": [KEY_3], "trap4": [KEY_4], "trap5": [KEY_5], "trap6": [KEY_6], "trap7": [KEY_7], "trap8": [KEY_8], "trap9": [KEY_9], "trap10": [KEY_0], "trap11": [KEY_MINUS], "trap12": [KEY_EQUAL], "trap_sprout": [KEY_G], "cloud": [KEY_F], "sack": [KEY_X], "raise": [KEY_B], "things": [KEY_I], "sheet": [KEY_C], "possess": [KEY_V], "next_trap": [KEY_TAB], "other_set": [KEY_R], "zoom_in": [KEY_PAGEUP], "zoom_out": [KEY_PAGEDOWN], "zoom_step": [KEY_Z], "trap_menu": [KEY_E], "act": [], "cancel": [KEY_Q]}
+		"begin": [KEY_ENTER], "pause": [KEY_ESCAPE], "accept": [KEY_E], "trap1": [KEY_1], "trap2": [KEY_2], "trap3": [KEY_3], "trap4": [KEY_4], "trap5": [KEY_5], "trap_sprout": [KEY_G], "cloud": [KEY_F], "sack": [KEY_X], "raise": [KEY_B], "things": [KEY_I], "sheet": [KEY_C], "possess": [KEY_V], "next_trap": [KEY_TAB], "turn_left": [KEY_Q], "turn_right": [KEY_E], "zoom_in": [KEY_PAGEUP], "zoom_out": [KEY_PAGEDOWN], "zoom_step": [KEY_Z], "trap_menu": [KEY_T], "act": [], "cancel": [KEY_BACKSPACE]}
 	var buttons := {"dash": JOY_BUTTON_A, "act": JOY_BUTTON_X, "cancel": JOY_BUTTON_B, "next_trap": JOY_BUTTON_RIGHT_SHOULDER, "begin": JOY_BUTTON_Y, "trap_menu": JOY_BUTTON_LEFT_SHOULDER, "cloud": JOY_BUTTON_DPAD_LEFT, "sack": JOY_BUTTON_DPAD_DOWN, "raise": JOY_BUTTON_RIGHT_STICK, "things": JOY_BUTTON_BACK, "zoom_step": JOY_BUTTON_DPAD_UP, "possess": JOY_BUTTON_DPAD_RIGHT, "pause": JOY_BUTTON_START}
 	var sticks := {"left": [JOY_AXIS_LEFT_X, -1], "right": [JOY_AXIS_LEFT_X, 1], "forward": [JOY_AXIS_LEFT_Y, -1], "back": [JOY_AXIS_LEFT_Y, 1]}
 	for a in keys:

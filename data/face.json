@@ -128,30 +128,5 @@
     0
    ]
   ]
- },
- "teeth": {
-  "name": "Teeth",
-  "of": [
-   [
-    "All of them",
-    7
-   ],
-   [
-    "Buck teeth",
-    3
-   ],
-   [
-    "Tusks",
-    4
-   ],
-   [
-    "One missing",
-    5
-   ],
-   [
-    "None left",
-    0
-   ]
-  ]
  }
 }

@@ -169,3 +169,12 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin, for later: the whole story as a page that reads itself aloud; a camera that turns; wider halls and a doorway of three squares; a cleaner trap bar; fewer, clearer resources and metals beyond scrap; and a first mission that tells how Nilbog and Henrietta came to live here.
 - merlin asked what was on his chin: his own teeth, half a head too low, and tusks on his neck. Put where a mouth is.
 - Checked by machine only. Not yet played by a person.
+
+### Room to swing a pan: 0.13.0
+- merlin: a cleaner trap bar. Every trap he has is there as a picture, in five groups: Hold, Hurt, Shoot, Shove & scare, Brew. Keys 1 to 5 take a group, the same key again the next of its kind. Point at one and it says what it does.
+- merlin: the camera turns. Q and E, the middle mouse button, or the right stick.
+- merlin: wider halls and a doorway of three squares. The spade digs three wide, or one when asked. The three ready-made houses and the ones dug by chance are redrawn.
+- merlin: no teeth. They are out of the model, and out of the puddle.
+- Found on the way: in a wide hall the other side of the same hall counted as another way in. It no longer does.
+- Decided with merlin for later: five resources with one job each, and three metals from the forge (iron, steel, moonsilver).
+- Checked by machine only. Not yet played by a person.

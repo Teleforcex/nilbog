@@ -31,10 +31,10 @@ BONE_RANK = 4   # main.gd hands out the bone armour at this rarity
 ACTIONS = {
     "forward": "Walk up the screen", "back": "Walk down the screen", "left": "Walk left", "right": "Walk right",
     "dash": "Dash. Nothing hurts him while he does", "begin": "Let them in early", "pause": "Pause",
-    "accept": "Press the button that is lit on a card", "trap#": "Take a trap in hand, by its place on the bar", "trap_sprout": "Take a Sprout in hand",
+    "accept": "Press the button that is lit on a card", "trap#": "Take a trap in hand: Hold, Hurt, Shoot, Shove or Brew. Again: the next of its kind", "trap_sprout": "Take a Sprout in hand",
     "cloud": "Stink cloud, once he knows how (Hex)", "sack": "Hide in the sack. Move to get out",
     "raise": "Raise a bone minion", "things": "What he wears, and the bag", "sheet": "Who he is: levels, stats, powers", "possess": "Henrietta, possessed (Hex)",
-    "next_trap": "Next trap", "other_set": "Swap the bar: floor traps, or walls and bones", "zoom_in": "Closer",
+    "next_trap": "Next trap", "turn_left": "Turn the camera left", "turn_right": "Turn the camera right", "zoom_in": "Closer",
     "zoom_out": "Further away", "zoom_step": "Closer or further, in steps", "trap_menu": "Open the menu of a trap; pick up a Sprout",
     "act": "Lay the trap in hand (hold to lay a row), or click a trap for its menu", "cancel": "Put back what is in hand"}
 

@@ -57,7 +57,7 @@ func setup(t: Dictionary) -> void:
 	_sack.hide()
 	add_child(_sack)
 	_life = Shapes.part({"shape": "box", "size": [0.9, 0.08, 0.02], "at": [0, 1.75, 0], "color": "50c040", "glow": 0.6})
-	_life.rotation.y = PI / 4
+	_life.rotation.y = Shapes.yaw
 	_life.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_life)
 
@@ -174,6 +174,7 @@ func _physics_process(delta: float) -> void:
 	if chilled > 0.0:
 		way *= float(tuning.chill)
 	_life.visible = health < full - 0.5 and not lurking
+	_life.rotation.y = Shapes.yaw
 	_life.scale.x = 0.9 * clampf(health / full, 0.02, 1.0)
 	if lurking:
 		_sack.rotation.z = sin(Time.get_ticks_msec() * 0.02) * 0.02   # he giggles

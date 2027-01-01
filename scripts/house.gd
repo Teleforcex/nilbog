@@ -40,11 +40,11 @@ func build(map: Dictionary) -> void:
 				"#": grid.set_point_solid(c)
 				"D": doors.append(c)
 				"L": loot_cells.append(c)
-	door_cell = doors[0]
+	door_cell = doors[doors.size() / 2]
 	for c in loot_cells:
 		loot_at += at(c) / loot_cells.size()
 	_wall_in()
-	_stop(Vector3(-1, 1, (doors[0].y + doors[-1].y) / 2.0), Vector3(1, 3, 3))   # Nilbog stays in
+	_stop(Vector3(-1, 1, (doors[0].y + doors[-1].y) / 2.0), Vector3(1, 3, doors.size() + 1))   # Nilbog stays in
 	if not plots.is_empty():
 		_plan_hoard()
 	for way: Array in Plan.routes(grid, door_cell, cell(loot_at)):

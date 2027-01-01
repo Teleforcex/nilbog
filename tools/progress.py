@@ -27,6 +27,7 @@ PAGE = ROOT / "build/web/timeline"
 SCENES = [
     ("title", 1, 0, 0, "The title"),
     ("map2", 1, 0, 0, "Nilbog draws his own house"),
+    ("turned", 8, 20, 0, "The same hall with the camera turned"),
     ("puddle", 5, 1, 0, "Nilbog looks in a puddle: everybody makes his own"),
     ("forge", 5, 1, 0, "The forge in the workshop"),
     ("sheet", 5, 1, 0, "C: levels, stats and powers on one screen"),

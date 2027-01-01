@@ -11,6 +11,7 @@ static func material(color: String, glow := 0.0) -> StandardMaterial3D:
 		m.emission_energy_multiplier = glow
 	return m
 
+static var yaw := PI / 4       # which way the camera looks: what faces it asks here
 static var _meshes := {}
 static var _materials := {}
 

@@ -309,7 +309,7 @@ def beard(t, surface, gold, dark):
             y = max(t.front(x * 0.85, z) or -2.3, -3.25) - 0.05
             n = (0.95 - 0.35 * abs(a)) * (1 - 0.15 * row)
             t.solid("lock", "head", light if (k + row) % 3 == 0 else hair, "ball", (x, y + 0.45 * abs(a) ** 2, z - n * 0.45), (0.36, 0.3, n * 0.72), (0.12, a * 0.25, 0), rough=0.05)
-    # Moustache, over the teeth but not in front of them
+    # Moustache
     for s in (-1, 1):
         for k in range(4):
             x = s * (0.28 + 0.28 * k)
@@ -341,7 +341,7 @@ def dress(body, arm, surface, hearts):
     stone = surface("stones", color=(0.22, 0.19, 0.16, 1), rough=0.95)
     up, x1 = Vector((0, 0, 1)), Vector((1, 0, 0))
 
-    # Always: boxers with hearts, buck teeth, tusks
+    # Always: boxers with hearts. No teeth: merlin had them taken out
     t.shell(
         "boxers",
         surface("boxers", hearts, rough=0.9),
@@ -350,16 +350,6 @@ def dress(body, arm, surface, hearts):
         lambda c: 0.13 + 0.16 * max(0.0, min(1.0, (5.2 - c.z) / 1.9)),
     )
     done.append(t.join("boxers"))
-    # The mouth is a line at 9.4, its corners 0.55 out. They hang from it over the lower lip; the tusks grow up from the corners.
-    for name, x, z, size, turn in (
-        ("tooth_left", 0.22, 9.13, (0.19, 0.08, 0.3), (0.1, -0.05, 0)),
-        ("tooth_right", -0.2, 9.16, (0.18, 0.08, 0.26), (0.1, 0.07, 0)),
-    ):
-        t.solid("tooth", "head", ivory, "cube", (x, -3.6, z), size, turn)
-        done.append(t.join(name))
-    for s in (-1, 1):
-        t.solid("tusk", "head", ivory, "cone", (s * 0.56, -3.22, 9.6), (0.1, 0.1, 0.34), (0.12, s * 0.28, 0))
-    done.append(t.join("tusks"))
     done.append(beard(t, surface, gold, dark))
     # Scars: one on the forehead, one stitched across the belly
     pink = surface("scar", color=(0.42, 0.2, 0.16, 1), rough=0.6)

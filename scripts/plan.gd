@@ -2,13 +2,14 @@ class_name Plan
 extends RefCounted
 ## The house as it is drawn on the map table: where the path goes, where the hoard lies, and where rooms may come.
 
-const AREA := Rect2i(0, -5, 26, 18)
-const DOORS: Array[Vector2i] = [Vector2i(0, 1), Vector2i(0, 2)]
+const AREA := Rect2i(0, -5, 26, 19)
+const DOORS: Array[Vector2i] = [Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3)]
+const STEP := Vector2i(0, 2)         # they come in through the middle of it
 const HOARD := Vector2i(2, 2)
 const ROOM := Vector2i(4, 5)        # the last row is the wall with the way in; the path runs below it
 const SHORTEST := 20                # steps from the door to the hoard
 const LONGEST := 62
-const SQUARES := 124                # he digs no more than this before the first night
+const SQUARES := 172                # he digs no more than this before the first night
 const GATES := [3, 1, 2, 0]
 
 var dug := {}                       # square -> true
@@ -130,8 +131,8 @@ static func routes(g: AStarGrid2D, from: Vector2i, to: Vector2i) -> Array:
 	var worn: Array[Vector2i] = []
 	for i in 2:
 		for c: Vector2i in found[-1]:
-			for x in range(-1, 2):   # the squares beside it too: the other side of a passage is no other way
-				for z in range(-1, 2):
+			for x in range(-2, 3):   # the squares beside it too: the other side of a hall is no other way
+				for z in range(-2, 3):
 					var n := c + Vector2i(x, z)
 					if g.is_in_boundsv(n) and not g.is_point_solid(n):
 						g.set_point_weight_scale(n, 3.0)
@@ -140,8 +141,8 @@ static func routes(g: AStarGrid2D, from: Vector2i, to: Vector2i) -> Array:
 		var near := {}
 		for way: Array in found:
 			for c: Vector2i in way:
-				for x in range(-1, 2):
-					for z in range(-1, 2):
+				for x in range(-2, 3):
+					for z in range(-2, 3):
 						near[c + Vector2i(x, z)] = true
 		var fresh := next.filter(func(c: Vector2i) -> bool: return not near.has(c)).size()
 		if fresh < 4 or next.size() > first.size() * 1.6:
@@ -156,11 +157,11 @@ func problem(names: Dictionary, most: int) -> String:
 	if dug.size() > most:
 		return "Too much digging. Fill in %d squares." % (dug.size() - most)
 	var g := grid()
-	var way := g.get_id_path(DOORS[0], middle())
+	var way := g.get_id_path(STEP, middle())
 	if way.is_empty():
 		return "Dig a path from the door to the hoard."
 	for id: String in rooms:
-		if g.get_id_path(DOORS[0], Vector2i(gate(id), rooms[id][1] + 1)).is_empty():
+		if g.get_id_path(STEP, Vector2i(gate(id), rooms[id][1] + 1)).is_empty():
 			return "%s: dig the path up to its door." % names[id].name
 	if way.size() < SHORTEST:
 		return "Too short: %d steps. Make them walk at least %d." % [way.size(), SHORTEST]
@@ -183,9 +184,28 @@ static func random(ids: Array, names: Dictionary, rng: RandomNumberGenerator) ->
 			placed = placed and ok
 		if not placed or not p._carve(rng):
 			continue
-		if p.problem(names, SQUARES) == "":
+		if p.problem(names, SQUARES) == "" and p.behind() >= 15:
 			return p
 	return null
+
+## How much earth lies against the hoard with nothing else beside it: there the hoard can grow.
+func behind() -> int:
+	var seen := {}
+	var edge: Array[Vector2i] = []
+	for x in 2:
+		for z in 2:
+			edge.append(hoard + Vector2i(x, z))
+	while not edge.is_empty() and seen.size() < 30:
+		var from: Vector2i = edge.pop_front()
+		for side in House.SIDES:
+			var c := from + side
+			if seen.has(c) or Rect2i(hoard, HOARD).has_point(c) or c.x < 1 or dug.has(c) or not AREA.grow(4).has_point(c):
+				continue
+			if House.SIDES.any(func(s: Vector2i) -> bool: return dug.has(c + s) or c + s in DOORS) or rooms.keys().any(func(id: String) -> bool: return room_rect(id).grow(1).has_point(c)):
+				continue
+			seen[c] = true
+			edge.append(c)
+	return seen.size()
 
 func _carve(rng: RandomNumberGenerator) -> bool:
 	var g := AStarGrid2D.new()
@@ -201,19 +221,23 @@ func _carve(rng: RandomNumberGenerator) -> bool:
 	goals.append(middle())
 	var ways := []
 	for to: Vector2i in goals:
-		var way := g.get_id_path(DOORS[1], to)
+		var way := g.get_id_path(STEP, to)
 		if way.is_empty():
 			return false
 		ways.append(way)
 		for c: Vector2i in way:
 			g.set_point_weight_scale(c, 1.0)
-			if can_dig(c):
-				dug[c] = true
+			for x in range(-1, 2):   # three wide, wherever the earth allows
+				for z in range(-1, 2):
+					var n := c + Vector2i(x, z)
+					if can_dig(n):
+						dug[n] = true
+						g.set_point_weight_scale(n, 1.0)
 	# Halls here and there along the way, as long as there are squares left
-	for n in 60:
+	for n in 20:
 		var way: Array = ways[rng.randi() % ways.size()]
 		var c: Vector2i = way[rng.randi() % way.size()]
-		var wide := Rect2i(c, Vector2i(rng.randi_range(2, 3), rng.randi_range(2, 3)))
+		var wide := Rect2i(c, Vector2i(rng.randi_range(3, 5), rng.randi_range(3, 5)))
 		for x in range(wide.position.x, wide.end.x):
 			for z in range(wide.position.y, wide.end.y):
 				if dug.size() < SQUARES and can_dig(Vector2i(x, z)):

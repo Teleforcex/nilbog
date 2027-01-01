@@ -248,7 +248,6 @@ func _run() -> void:
 			main.phase = "raid"
 			main._parties = [[["fighter", "rookie"]]]
 			main._party_wait = 999.0
-			main.far_set = a[1] == "elements"
 			main.choose("")
 			main.scrap = 300
 			main.nilbog.position = Vector3(5.5, 0, 4.2)
@@ -276,6 +275,10 @@ func _run() -> void:
 					var kinds := ["fire", "ice", "poison", "spirit", "plain"]
 					for k in all.size():
 						main.show_hit(7.0 + 3 * k, kinds[k % 5], 1.0, all[k].position)
+				await process_frame
+		if a[1] in ["turned", "turned4"]:
+			main.turn_by(PI if a[1] == "turned4" else PI / 2)
+			for i in 30:
 				await process_frame
 		if a[1] in ["forge", "sheet", "puddle", "blast", "den"]:
 			main.murphy.queue_free()

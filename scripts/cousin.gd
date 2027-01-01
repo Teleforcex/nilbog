@@ -30,7 +30,6 @@ func setup(number: int) -> void:
 	_moves = [["slash", "chop"], ["thrust", "thrust"], ["chop", "backhand"]][number % 3]
 	_life = Shapes.part({"shape": "box", "size": [0.8, 0.07, 0.02], "at": [0, 1.35, 0], "color": "50c040", "glow": 0.6})
 	_life.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_life.rotation.y = PI / 4
 	_life.hide()
 	add_child(_life)
 	doll.outfit([["gear_straw"], ["gear_bucket"], ["gear_hood", "gear_apron"]][number % 3])
@@ -87,6 +86,7 @@ func _physics_process(delta: float) -> void:
 	var ring: Variant = _spores()
 	var beside: bool = ring != null and position.distance_to(ring) < float(tuning.spore_reach)
 	_life.visible = health < full - 0.5 and up()
+	_life.rotation.y = Shapes.yaw
 	_life.scale.x = clampf(health / full, 0.02, 1.0)
 	if not up():
 		_out -= delta

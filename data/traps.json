@@ -10,7 +10,8 @@
   "proud": [
    "Cutlery! Finally useful!",
    "Forks. Not even the good forks."
-  ]
+  ],
+  "group": "hurt"
  },
  "glue": {
   "name": "Old porridge",
@@ -25,7 +26,8 @@
   "proud": [
    "Tuesday's porridge. TUESDAY'S.",
    "Breakfast is the most important trap of the day."
-  ]
+  ],
+  "group": "hold"
  },
  "feathers": {
   "name": "Pillow on a string",
@@ -39,7 +41,8 @@
   "proud": [
    "He's a CHICKEN now! No offence, Henrietta.",
    "I sleep on nothing now. WORTH it."
-  ]
+  ],
+  "group": "shove"
  },
  "marbles": {
   "name": "Bag of marbles",
@@ -54,7 +57,8 @@
   "proud": [
    "I have LOST my marbles! Look at them go!",
    "Back you go! Meet the forks again!"
-  ]
+  ],
+  "group": "shove"
  },
  "goose": {
   "name": "Angry goose",
@@ -68,7 +72,8 @@
   "proud": [
    "I don't own the goose. The goose AGREED.",
    "HONK, as they say."
-  ]
+  ],
+  "group": "shove"
  },
  "floor": {
   "name": "Loose floorboard",
@@ -82,7 +87,8 @@
   "proud": [
    "I've been meaning to fix that. I have NOT been meaning to fix that.",
    "Mind the gap! Too late. Gap."
-  ]
+  ],
+  "group": "hold"
  },
  "shrooms": {
   "name": "Bad mushrooms",
@@ -102,7 +108,8 @@
    "Don't breathe in! ...He breathed in.",
    "I told them those weren't for eating. I never said anything about BREATHING."
   ],
-  "kind": "poison"
+  "kind": "poison",
+  "group": "brew"
  },
  "cauldron": {
   "name": "Sunday soup",
@@ -117,7 +124,8 @@
   "proud": [
    "Soup's ON! It's on HIM!",
    "That soup has been waiting since Sunday."
-  ]
+  ],
+  "group": "hurt"
  },
  "chili": {
   "name": "Chili barrel",
@@ -138,7 +146,8 @@
    "Extra HOT!",
    "Nobody ever asks for the recipe."
   ],
-  "kind": "fire"
+  "kind": "fire",
+  "group": "brew"
  },
  "boot": {
   "name": "Boot with teeth",
@@ -153,7 +162,8 @@
   "proud": [
    "The other boot is LOVELY. This is not the other boot.",
    "If the boot fits... it BITES!"
-  ]
+  ],
+  "group": "hurt"
  },
  "chest": {
   "name": "Chest with opinions",
@@ -169,7 +179,8 @@
   "proud": [
    "You had ONE rule. Don't open the chest.",
    "She's called Mildred. She's a good girl."
-  ]
+  ],
+  "group": "shove"
  },
  "log": {
   "name": "Swinging log",
@@ -184,7 +195,8 @@
   "proud": [
    "Everybody OUT! And then IN again, over the forks!",
    "It's a log. It swings. I'm a GENIUS."
-  ]
+  ],
+  "group": "shove"
  },
  "thrower": {
   "name": "Fork thrower",
@@ -202,7 +214,8 @@
   "proud": [
    "Now with DELIVERY!",
    "The good forks. I take it back, these are the good forks."
-  ]
+  ],
+  "group": "shoot"
  },
  "pipe": {
   "name": "Porridge pipe",
@@ -222,7 +235,8 @@
   "proud": [
    "Porridge on TAP!",
    "It's the plumbing. It's always been the plumbing."
-  ]
+  ],
+  "group": "hold"
  },
  "glove": {
   "name": "Glove on a spring",
@@ -239,7 +253,8 @@
   "proud": [
    "BOING!",
    "Left hook. From the LEFT WALL. That's where it's from."
-  ]
+  ],
+  "group": "shove"
  },
  "spoon": {
   "name": "Big spoon",
@@ -258,7 +273,8 @@
   "proud": [
    "Incoming SOUP!",
    "Here comes the aeroplane!"
-  ]
+  ],
+  "group": "shoot"
  },
  "wasps": {
   "name": "Wasps",
@@ -280,7 +296,8 @@
    "They're not mine. They just hate him.",
    "Don't RUN! They love it when you run!"
   ],
-  "kind": "poison"
+  "kind": "poison",
+  "group": "shoot"
  },
  "bonespikes": {
   "name": "Bone spikes",
@@ -298,7 +315,8 @@
   "proud": [
    "Their OWN ribs! Well. Their friends' ribs.",
    "Recycling!"
-  ]
+  ],
+  "group": "hurt"
  },
  "boneshooter": {
   "name": "Bone shooter",
@@ -317,7 +335,8 @@
    "That was a SHIN!",
    "He's been shot by his uncle!"
   ],
-  "small": true
+  "small": true,
+  "group": "shoot"
  },
  "spear": {
   "name": "Spear gun",
@@ -335,7 +354,8 @@
   "proud": [
    "TWO! With one STICK!",
    "It was a curtain rod. Now it's a CAREER."
-  ]
+  ],
+  "group": "shoot"
  },
  "darts": {
   "name": "Dart pipe",
@@ -358,7 +378,8 @@
    "Just a little prick. Like the king.",
    "I licked one. Don't lick them."
   ],
-  "kind": "poison"
+  "kind": "poison",
+  "group": "shoot"
  },
  "icebox": {
   "name": "Open icebox",
@@ -379,7 +400,8 @@
   "proud": [
    "Mind the peas!",
    "Chilled adventurer. Keeps for WEEKS."
-  ]
+  ],
+  "group": "hold"
  },
  "falsehoard": {
   "name": "False hoard",
@@ -396,7 +418,8 @@
   "proud": [
    "It's PAINT! I did the coins myself!",
    "They always go for the shiny plank."
-  ]
+  ],
+  "group": "hold"
  },
  "mimic": {
   "name": "Mimic",
@@ -413,6 +436,7 @@
   "proud": [
    "Who's a good box? WHO'S a good box?",
    "It wasn't locked! That's the clever part!"
-  ]
+  ],
+  "group": "hurt"
  }
 }

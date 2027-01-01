@@ -696,13 +696,13 @@ func _two() -> void:
 	check(main.why_not(gun, "glue") != "" and not main.combine(gun, "glue") and main.why_not(big, "glue") != "", "a wall trap does not go with porridge, nor a spoon with anything")
 	check(main.combine(gun, "pipe") and main.name_of(gun) == "The full breakfast", "two on one hook")
 	main.pick_up(gun)
-	check(not main._put_down(Vector2i(3, 5)) and main._put_down(Vector2i(9, 3), Vector2i(-1, 0)) and main.traps.has(Vector2i(9, 3)) and not main.traps.has(wall), "moved to another wall")
+	check(not main._put_down(Vector2i(3, 5)) and main._put_down(Vector2i(9, 5), Vector2i(-1, 0)) and main.traps.has(Vector2i(9, 5)) and not main.traps.has(wall), "moved to another wall")
 	main._keep()
 	main._save()
 	main.run = main.new_run()
 	main._load()
 	main._clear()
-	check(main.traps[Vector2i(9, 3)].face == Vector2i(-1, 0) and main.traps[Vector2i(9, 3)].twin != null, "and saved with its side")
+	check(main.traps[Vector2i(9, 5)].face == Vector2i(-1, 0) and main.traps[Vector2i(9, 5)].twin != null, "and saved with its side")
 	quiet(8)
 	gun = main._add_trap("thrower", wall, Vector2i(1, 0))
 	h = main.enter("rogue", "veteran")
@@ -718,12 +718,21 @@ func _two() -> void:
 			break
 		await ticks(1)
 	check(gun.state == "disarmed", "a rogue can unhook it")
-	main.far_set = false
-	check(main.bar().has("spikes") and not main.bar().has("thrower") and main.bar().size() <= 13, "the bar shows the floor")
-	main.switch_set()
-	check(main.bar() == ["thrower", "pipe", "glove", "spoon", "wasps", "bonespikes", "boneshooter", "spear", "darts", "icebox", "falsehoard", "mimic"], "or the walls and bones")
-	main.choose("spikes")
-	check(not main.far_set, "and follows what he takes")
+	var shown := []
+	for g: Array in main.bar():
+		shown += g[1]
+	check(shown.size() == main.offers().size() and main.offers().all(func(k: String) -> bool: return k in shown), "the bar shows all there is, %d" % shown.size())
+	main.choose("")
+	main.pick_group(0)
+	var first_one: String = main.chosen
+	main.pick_group(0)
+	check(first_one in main.bar()[0][1] and main.chosen in main.bar()[0][1] and main.chosen != first_one, "the same key again: the next of its kind")
+	main.choose("")
+	main.pick_group(0)
+	check(main.chosen in main.bar()[0][1] and main.chosen != first_one, "and it remembers the last one")
+	main.pick_group(2)
+	check(main.chosen in main.bar()[2][1], "another key, another kind")
+	main.choose("")
 	main.choose("")
 	# Bones, and a hoard that grows
 	quiet(0)
@@ -765,7 +774,7 @@ func _two() -> void:
 	main.run.night = 8
 	main._show_riches()
 	check(main.house.hoard_size == 3 and main.house._cave.dug.has(Vector2i(23, 6)), "a big hoard digs deeper, %d" % main.riches())
-	check(not main.house.can_hang(Vector2i(21, 6), Vector2i(-1, 0)), "nothing hangs where it grows")
+	check(not main.house.can_hang(Vector2i(21, 7), Vector2i(-1, 0)), "nothing hangs where it grows")
 	var gone_far: Trap = main._add_trap("spikes", Vector2i(3, 3))
 	main.scrap = 60
 	main.improve(gone_far, "quick")
@@ -1005,7 +1014,7 @@ func _three() -> void:
 	main._holding = true
 	var laid: int = main.traps.size()
 	for x in 3:
-		main.nilbog.position = Vector3(6 + x, 0, 7)
+		main.nilbog.position = Vector3(14 + x, 0, 7)
 		main.nilbog.facing = Vector3(0, 0, -1)
 		await ticks(2)
 	check(main.traps.size() == laid + 3, "hold and drag lays a row, %d" % (main.traps.size() - laid))
@@ -1269,6 +1278,10 @@ func _four() -> void:
 	check(main.phase == "map" and m.plan.dug.is_empty() and m.trouble() != "", "he starts with plain earth")
 	m.accept()
 	check(main.phase == "map", "and cannot move into that")
+	hand(MOUSE_BUTTON_LEFT, [Vector2i(4, 2), Vector2i(10, 2)])
+	check(m.plan.dug.size() == 27, "the spade is three wide, %d" % m.plan.dug.size())
+	m.undo()
+	m.wide = false
 	hand(MOUSE_BUTTON_LEFT, [Vector2i(1, 1), Vector2i(10, 1)])
 	check(m.plan.dug.size() == 10, "a quick hand digs every square between")
 	hand(MOUSE_BUTTON_RIGHT, [Vector2i(9, 1), Vector2i(10, 1)])
@@ -1292,12 +1305,12 @@ func _four() -> void:
 		short.dug[Vector2i(x, 1)] = true
 	check(short.problem(main.rooms, 124).begins_with("Too short"), "no doorstep hoard")
 	var snake := Plan.blank([])
-	snake.hoard = Vector2i(1, 9)
-	for z in range(1, 9, 2):
+	snake.hoard = Vector2i(21, 11)
+	for z in range(1, 11, 2):
 		for x in range(1, 23):
 			snake.dug[Vector2i(x, z)] = true
 		snake.dug[Vector2i(22 if z % 4 == 1 else 1, z + 1)] = true
-	check(snake.problem(main.rooms, 200).begins_with("Too long") and snake.problem(main.rooms, 30).begins_with("Too much"), "no endless maze")
+	check(snake.problem(main.rooms, 400).begins_with("Too long") and snake.problem(main.rooms, 30).begins_with("Too much"), "no endless maze")
 	var cut := Plan.from_map(main.maps[0])
 	for x in range(6, 20):
 		cut.dug.erase(Vector2i(x, 1))
@@ -1306,7 +1319,7 @@ func _four() -> void:
 		var ready := Plan.from_map(main.maps[i])
 		check(ready.problem(main.rooms, Plan.SQUARES) == "", "%s will do" % main.maps[i].name)
 		check(JSON.stringify(Plan.from_map(JSON.parse_string(JSON.stringify(ready.to_map()))).to_map()) == JSON.stringify(ready.to_map()), "and can be saved")
-	check(Plan.routes(Plan.from_map(main.maps[2]).grid(), Plan.DOORS[0], Plan.from_map(main.maps[2]).middle()).size() == 2, "two ways around the ring")
+	check(Plan.routes(Plan.from_map(main.maps[2]).grid(), Plan.STEP, Plan.from_map(main.maps[2]).middle()).size() == 2, "two ways around the ring")
 	# Twenty houses by chance, every one of them lived in
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
@@ -1369,7 +1382,8 @@ func _four() -> void:
 	main.redraw_house()
 	await process_frame
 	var table: Mapper = main.mapper
-	check(table.late and table.most == 130, "six more squares after a night")
+	table.wide = false
+	check(table.late and table.most == Plan.SQUARES + int(main.tuning.squares_each_night), "six more squares after a night")
 	hand(MOUSE_BUTTON_LEFT, [Vector2i(4, -2), Vector2i(5, 12)])
 	check(int(table.plan.rooms.kitchen[0]) == 3, "a dug room stays where it is")
 	hand(MOUSE_BUTTON_LEFT, [table.plan.hoard, Vector2i(5, 12)])
@@ -1559,11 +1573,18 @@ func _five() -> void:
 	check(who.health < full, "it shoots")
 	main.sell(Vector2i(3, 3))
 	check(main.bones == 5, "bones come back too, %d" % main.bones)
-	check(main.bar().size() <= 13 and main.traps_data.size() == 24, "twenty-four traps")
+	check(main.bar().size() <= 5 and main.traps_data.size() == 24, "twenty-four traps in five groups")
 	main.nilbog.position = Vector3(19, 0, 1)
-	for set_ in 2:
-		check(main.bar().size() + 1 <= 14, "the bar fits on the screen")
-		main.switch_set()
+	await process_frame
+	await process_frame
+	check(main.ui._tools.get_combined_minimum_size().x <= 1270.0, "the whole bar fits on the screen: %s" % main.ui._tools.get_combined_minimum_size())
+	# The camera goes round, and so does "up"
+	main.turn_by(1.0, true)
+	for i in 90:
+		await process_frame
+	check(is_equal_approx(snappedf(main._yaw, 0.01), snappedf(PI / 2, 0.01)) and is_equal_approx(main.nilbog.turn, main._yaw), "a step to the right: %.2f" % main._yaw)
+	check(absf(main.camera.unproject_position(main.nilbog.position).x - main.get_viewport().get_visible_rect().size.x / 2.0) < 30.0, "he stays in the middle")
+	main.turn_by(-1.0, true)
 
 func walls_near(reach: float) -> Array:
 	var list := []
@@ -1895,15 +1916,7 @@ func _eight() -> void:
 	check(body.mesh != body.get_meta("plain") and wide > body.get_meta("plain").get_aabb().size.z + 0.5, "a nose to be proud of")
 	check(body.get_surface_override_material(0).albedo_color.is_equal_approx(Color(main.face_of("skin")[1])), "and his own colour")
 	check(not main.nilbog.doll._body.find_child("scars", true, false).visible, "no scars, he says")
-	var bite := func() -> Array:
-		return ["tooth_left", "tooth_right", "tusks"].map(func(n: String) -> bool: return main.nilbog.doll._body.find_child(n, true, false).visible)
-	check(bite.call() == [true, true, true], "all his teeth")
-	main.run.face.teeth = 3
-	main._dress()
-	check(bite.call() == [true, false, true], "one missing")
-	main.run.face.teeth = 4
-	main._dress()
-	check(bite.call() == [false, false, false], "none left")
+	check(not main.nilbog.doll._meshes.any(func(m: Node) -> bool: return "tooth_" in m.name or "tusk" in m.name), "no teeth")
 	main.run.face = {}
 	main._dress()
 	check(body.mesh == body.get_meta("plain"), "and back to how he was")
@@ -1943,6 +1956,7 @@ func _eight() -> void:
 	main.bones = 30
 	var said := {}
 	var twice := []
+	main.choose("")
 	for w: String in main._hint().replace("\n", "      ").split("      ", false):
 		var k := w.strip_edges().get_slice(":", 0)
 		if said.has(k):

@@ -562,9 +562,6 @@ func face(f: Dictionary) -> void:
 	for m: MeshInstance3D in _meshes:
 		match String(m.name):
 			"scars": m.visible = float(f.scars) > 0.5
-			"tooth_left": m.visible = int(f.teeth) & 1 > 0
-			"tooth_right": m.visible = int(f.teeth) & 2 > 0
-			"tusks": m.visible = int(f.teeth) & 4 > 0
 			"Eyes": _tint(m, "eyes", Color(f.eyes))
 			"Body", "Ear", "pupils":
 				var key := "%s %s %s %s" % [m.name, f.ears, f.nose, f.pupils]

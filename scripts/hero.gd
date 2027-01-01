@@ -84,7 +84,7 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 	for i in 2:
 		var b := Shapes.part({"shape": "box", "size": [_bar_width(), 0.07, 0.02], "at": [0, d.height * lv.size + 0.55 - i * 0.1, 0], "color": ["b02020", "4878a8"][i], "glow": 0.5})
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		b.rotation.y = PI / 4   # square to the camera
+		b.rotation.y = Shapes.yaw   # square to the camera
 		b.visible = not d.has("king")   # his hangs across the screen
 		add_child(b)
 		_bars.append(b)
@@ -525,5 +525,7 @@ func _face(way: Vector3, delta: float) -> void:
 		doll.rotation.y = lerp_angle(doll.rotation.y, atan2(way.x, way.z), minf(1.0, delta * 10.0))
 
 func _show_bars() -> void:
+	for b in _bars:
+		b.rotation.y = Shapes.yaw
 	_bars[0].scale.x = maxf(0.01, _bar_width() * health / health_full)
 	_bars[1].scale.x = maxf(0.01, _bar_width() * morale / morale_full)

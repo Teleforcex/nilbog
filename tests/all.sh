@@ -16,9 +16,12 @@ run() {
   done
   wait $p; echo "exit $?" >> "$out/$name"
 }
-# Short pieces, five at a time, and the next as soon as one is done.
+# Short pieces, five at a time or fewer when the machine has other work, and the next as soon as one is done.
+busy=$(for _ in 1 2 3 4 5; do awk '{split($4, r, "/"); print r[1] - 1}' /proc/loadavg; sleep 0.2; done | sort -n | sed -n 3p)
+most=$(($(nproc) - 1 - busy)); [ "$most" -le 5 ] || most=5; [ "$most" -ge 2 ] || most=2
+echo "$most at a time ($busy other jobs running)"
 n=0
-start() { [ "$n" -lt 5 ] || wait -n; run "$@" & n=$((n + 1)); }
+start() { [ "$n" -lt "$most" ] || wait -n; run "$@" & n=$((n + 1)); }
 for part in 1 2 3 4 5 6 7 8; do start "rules$part" -s tests/rules.gd -- $part; done
 for s in "$@"; do   # the last word is the house: ready-made ones, and some dug by chance
   for leg in "9 9 any 0" "8 8 any 1" "7 7 any 2" "6 6 any 6$s" "5 5 any 5$s" "4 4 any 4$s" "1 3 any 3$s"; do start "campaign$s-${leg%% *}" -s tests/campaign.gd -- "$s" $leg; done

@@ -3,7 +3,9 @@ extends CanvasLayer
 ## Everything drawn flat: speech, tools, prompts, cards, the pause menu.
 
 signal pause_asked
-signal tool_clicked(index: int)
+signal tool_clicked(id: String)
+
+var over := ""          # the trap on the bar that the mouse is on
 
 var speech := Label.new()
 var prompt := Label.new()
@@ -31,6 +33,17 @@ func _ready() -> void:
 	_serif.base_font = TITLES
 	_serif.fallbacks = [FIGURES]
 	_hud(speech, 27)
+	# A dark strip behind the words, so that a sign further back does not shine through
+	var behind := Control.new()
+	behind.show_behind_parent = true
+	behind.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	speech.add_child(behind)
+	speech.draw.connect(behind.queue_redraw)
+	behind.draw.connect(func() -> void:
+		if speech.text != "":
+			var wide := minf(speech.size.x, speech.get_theme_font("font").get_string_size(speech.text, HORIZONTAL_ALIGNMENT_LEFT, -1, speech.get_theme_font_size("font_size")).x + 40.0)
+			var high: float = speech.get_line_height() * speech.get_line_count() + 6.0
+			behind.draw_style_box(_style("0c0806e0", "0c080600", 0, 0), Rect2((speech.size.x - wide) / 2.0, 0.0, wide, high)))
 	speech.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	speech.offset_left = 150
 	speech.offset_right = -150
@@ -59,7 +72,7 @@ func _ready() -> void:
 	_tools.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tools)
 	_tools.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_tools.offset_top = -82
+	_tools.offset_top = -92
 	_tools.offset_bottom = -8
 	add_child(_menu)
 	_menu.hide()
@@ -314,47 +327,95 @@ func slider(text: String, value: float, changed: Callable) -> Control:
 	row.add_child(s)
 	return row
 
-## Tool buttons along the bottom: [key, name, cost, can pay, chosen, kind of damage].
 var _tools_now := []
 var _open_at := 0       # a card takes no answer before this moment
+const GROUP := {"hold": ["Hold", "6fb0d8"], "hurt": ["Hurt", "e0604c"], "shoot": ["Shoot", "e0b050"], "shove": ["Shove & scare", "b48ce0"], "brew": ["Brew", "7cc860"]}
 
+## Everything he can lay, as pictures in groups: [[group, [{id, name, cost, bones, can, on, kind, wall}]]].
 func tools(list: Array) -> void:
 	if list == _tools_now:
 		return
+	var same := list.size() == _tools_now.size() and range(list.size()).all(func(i: int) -> bool: return list[i][1].size() == _tools_now[i][1].size())
 	_tools_now = list
-	while _tools.get_child_count() > list.size():
-		var old := _tools.get_child(-1)
-		_tools.remove_child(old)
-		old.queue_free()
-	while _tools.get_child_count() < list.size():
-		var l := Label.new()
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.add_theme_font_size_override("font_size", 13)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		l.custom_minimum_size = Vector2(84, 72)
-		l.add_theme_color_override("font_color", Color("e8d2a0"))
-		l.mouse_filter = Control.MOUSE_FILTER_STOP
-		var i := _tools.get_child_count()
-		l.gui_input.connect(func(e: InputEvent) -> void:
-			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
-				tool_clicked.emit(i))
-		var pic := TextureRect.new()   # what kind of damage it does
-		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.size = Vector2(26, 26)
-		pic.position = Vector2(64, -9)
-		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.add_child(pic)
-		_tools.add_child(l)
 	_tools.visible = not list.is_empty()
-	for i in list.size():
-		var t: Array = list[i]
-		var l: Label = _tools.get_child(i)
-		l.text = "%s  %s\n%s" % [t[0], t[1], t[2]]
-		var kind: String = t[5] if t.size() > 5 else ""
-		l.get_child(0).texture = load("res://textures/damage/%s.png" % kind) if kind != "" else null
-		l.modulate.a = 1.0 if t[3] else 0.5
-		l.add_theme_stylebox_override("normal", _style("4a3018" if t[4] else "191310", "e0a040" if t[4] else "6a4c2c", 3, 3 if t[4] else 2))
+	if not same:
+		for c in _tools.get_children():
+			_tools.remove_child(c)
+			c.queue_free()
+		for g: Array in list:
+			_tools.add_child(_group(g, _tools.get_child_count() + 1))
+	for g in list.size():
+		var box: Control = _tools.get_child(g)
+		var of: Array = list[g][1]
+		var color := Color(GROUP[list[g][0]][1])
+		var held := of.any(func(t: Dictionary) -> bool: return t.on)
+		box.add_theme_stylebox_override("panel", _style("2a1c12e8" if held else "140e0ad8", color.to_html(false) if held else color.darkened(0.55).to_html(false), 4, 2))
+		for i in of.size():
+			_show_tile(box.get_child(0).get_child(1).get_child(i), of[i], color)
+
+func _group(g: Array, n: int) -> PanelContainer:
+	var box := PanelContainer.new()
+	box.visible = not g[1].is_empty()
+	box.mouse_filter = Control.MOUSE_FILTER_STOP
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 1)
+	box.add_child(v)
+	var l := Label.new()
+	l.text = "%d  %s" % [n, GROUP[g[0]][0]] if g[1].size() > 1 else str(n)
+	l.add_theme_font_size_override("font_size", 15)
+	l.add_theme_color_override("font_color", Color(GROUP[g[0]][1]).lightened(0.25))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(l)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	v.add_child(row)
+	for t: Dictionary in g[1]:
+		var tile := Panel.new()
+		tile.custom_minimum_size = Vector2(43, 56)
+		tile.mouse_filter = Control.MOUSE_FILTER_STOP
+		var id: String = t.id
+		tile.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				tool_clicked.emit(id))
+		tile.mouse_entered.connect(func() -> void: over = id)
+		tile.mouse_exited.connect(func() -> void: over = "" if over == id else over)
+		_pic(tile, "res://textures/traps/%s.png" % id, Vector2(3, 1), 37)
+		_pic(tile, "res://textures/damage/%s.png" % t.kind if t.kind not in ["", "plain"] else "", Vector2(25, -3), 20)
+		var cost := Label.new()
+		cost.add_theme_font_size_override("font_size", 13)
+		cost.add_theme_constant_override("outline_size", 4)
+		cost.add_theme_color_override("font_outline_color", Color.BLACK)
+		cost.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		cost.position = Vector2(0, 37)
+		cost.size = Vector2(43, 18)
+		cost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.add_child(cost)
+		if t.wall:   # it hangs: a strip of wall above it
+			var w := ColorRect.new()
+			w.color = Color("b08a60")
+			w.position = Vector2(3, 2)
+			w.size = Vector2(20, 4)
+			w.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			tile.add_child(w)
+		row.add_child(tile)
+	return box
+
+func _pic(onto: Control, path: String, at: Vector2, edge: float) -> void:
+	var pic := TextureRect.new()
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.position = at
+	pic.size = Vector2(edge, edge)
+	pic.texture = load(path) if path != "" else null
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	onto.add_child(pic)
+
+func _show_tile(tile: Panel, t: Dictionary, color: Color) -> void:
+	tile.add_theme_stylebox_override("panel", _style("5a3a1c" if t.on else "241912", "ffe08a" if t.on else color.darkened(0.45).to_html(false), 2, 3 if t.on else 1))
+	tile.get_child(0).modulate = Color.WHITE if t.can else Color(0.42, 0.4, 0.4)
+	var cost: Label = tile.get_child(2)
+	cost.text = str(t.cost) + ("+%db" % t.bones if t.bones else "")
+	cost.add_theme_color_override("font_color", Color("f2dca8") if t.can else Color("d06a50"))
 
 func _input(event: InputEvent) -> void:
 	if card_open() and event.is_action_pressed("accept"):

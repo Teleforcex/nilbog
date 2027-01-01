@@ -1,6 +1,8 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
+0.13.0 on `main`: trap groups (`"group"` in `data/traps.json`, `bar()` and `pick_group()`, `Screen.tools()`, pictures by `tools/trap_icons.py`),
+the camera (`turn_by()`, `Shapes.yaw` for whatever faces it), halls and door three wide (`Plan.DOORS`, `Plan.STEP`, `Mapper.wide`).
 0.12.0 on `main`: the forge (`scripts/forge.gd`), kobolds and their trips (`scripts/kobold.gd`, `data/trips.json`, `party_back()`), the grub and
 the nest (`scripts/grub.gd`), tricks (`"trick"` in `data/traps.json`, `_lure()` and `_tricked()`), his face (`data/face.json`, `Figure.face()`), the C screen (`scripts/sheet.gd`), `_blast()`.
 0.11.0 on `main`: kinds of damage (`data/damage.json`, `resist` and `kind` in `data/heroes.json`), eighteen new intruders (`scripts/beast.gd`, `scripts/bomb.gd`, `tools/beasts.py`), cellar spiders, an icebox, a goose that moves, metal techno (`metal()` in `tools/sounds.py`). Before it, 0.10.0: real swings (`scripts/limbs.gd`, `data/attacks.json`), night pages read aloud (`tools/narrate.py`, `voices/`), healing only with the farm, trap menders, spear gun and dart pipe, a guide page (`tools/guide.py`, `guide/index.html`); a paper doll with rarities and sets (`scripts/items.gd`, `scripts/bag.gd`, `data/gear.json`, `rarity.json`, `sets.json`), six kinds of undead and bone armour (`data/undead.json`), nineteen traps; the player draws the house (`scripts/plan.gd`, `scripts/mapper.gd`, `data/maps.json`), the pan has six ranks (`data/pans.json`), seventeen traps (five on walls or throwing), open rooms, wandering heroes, bone minions, a growing hoard, the beard.
@@ -13,16 +15,15 @@ Voices: Henrietta = bf_emma, King = bm_george; Nilbog = 8C (bm_lewis, treated in
 
 ## Next
 What merlin asked for and is not built yet, in the order planned (2027-01-01):
-1. 0.13, screen and controls: a trap bar sorted by kind and easy to switch, a camera that turns, wider halls and a doorway of
-   three squares (changes every map and the balance, so with its own round of tests). Bigger fights may need it.
-2. Resources: fewer and clearer, with one job each and an icon. Scrap is too easy late in the game: the forge may make better
-   metals of it. merlin gets a proposal first.
-3. The first mission: Nilbog and Henrietta run through a village they have just robbed, arguing whether it is a good
+1. Resources (merlin agreed 2027-01-01): five, each with an icon and one job. Scrap: traps. Metal: gear. Bones: minions.
+   Mushrooms: healing and Sprouts. Golden eggs: helpers. The forge melts much scrap into iron, then steel, then moonsilver;
+   better gear needs better metal.
+2. The first mission: Nilbog and Henrietta run through a village they have just robbed, arguing whether it is a good
    neighbourhood. Teaches walking, dashing, hitting and the first trap; ends at the hole that becomes their house.
-4. The whole story as a page with voices, that first mission included.
-5. Rooms won from heroes, three levels each; bombs as a trap; undead only after a stolen spell book and a library.
-6. Trap upgrades by kind, three levels that can be seen.
-7. From about January 14: no new things. Balance, all lines spoken, trailer, page on itch.io.
+3. The whole story as a page with voices, that first mission included.
+4. Rooms won from heroes, three levels each; bombs as a trap; undead only after a stolen spell book and a library.
+5. Trap upgrades by kind, three levels that can be seen.
+6. From about January 14: no new things. Balance, all lines spoken, trailer, page on itch.io.
 
 ## Done
 - January 1: repo, ruling, desk game (0.1, 0.2, dropped), tower defence night 1 (0.3), all nine nights (0.4), browser build, Murphy.
