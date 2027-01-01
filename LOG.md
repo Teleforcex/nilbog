@@ -7,3 +7,22 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - Written before the start: the working rules in `CLAUDE.md` (December 31, 2026), with one line changed today.
 - AI used: Claude Code set up the repo and wrote these files.
 - Tested by merlin: nothing to test yet.
+
+### Later the same day: 0.1.0
+- merlin handed the game over to Claude Code: story, design and building.
+- Done: a new story and design (`DESIGN.md`), and night 1 playable in plain shapes: three customers, ten items,
+  the morning paper. Automatic tests, a Windows build, pictures in `media/2027-01-01/`.
+- About the December 31 brief: the session that wrote this design and code did not open it. The game's title
+  does come from December 31.
+- Found afterwards in the jam's FAQ: ask the organizers before building on an idea with earlier detailed plans.
+  Game work is paused until they answer.
+- Tested by merlin: not yet.
+
+### Later still
+- Done: text for seven nights (36 customers, 34 items, three endings) and made-up sounds. Not wired in yet.
+- merlin: the story and detailed plans were made a few hours before the jam opened. The organizers will be asked;
+  game work is paused until they answer.
+
+### The ruling
+- merlin reports the organizers' answer: the early plans count as brainstorming, and work may proceed.
+  The whole course of events is in `RULING.md`. merlin will add a screenshot.

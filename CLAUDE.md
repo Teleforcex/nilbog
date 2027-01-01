@@ -1,6 +1,6 @@
 # Nilbog's Lost & Found: No Returns
 
-Design brief: held back until the jam organizers answer.
+Design: DESIGN.md. The jam's rules: RULES.md, which go before everything else here.
 Godot 4 (latest stable), GDScript only, Windows build.
 
 ## Every session
