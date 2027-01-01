@@ -76,7 +76,7 @@ static func prop(name: String) -> Node3D:
 			for i in m.mesh.get_surface_count():
 				var mat := m.mesh.surface_get_material(i) as StandardMaterial3D
 				if mat:
-					mat.albedo_color *= 1.9 if mat.metallic > 0.2 else 1.35
+					mat.albedo_color *= 1.0 if name == "hoard" else 1.9 if mat.metallic > 0.2 else 1.35
 					mat.metallic *= 0.35
 					mat.rim_enabled = true
 					mat.rim = 0.6
