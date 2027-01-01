@@ -341,6 +341,8 @@ func _run() -> void:
 	main.pads = true
 	await ticks(50)
 	check(blows.is_empty() and h.health < hurt_before, "a rock hits him from a distance")
+	main._holding = false
+	await ticks(60)   # no rock left in the air
 	main.nilbog.position = Vector3(6, 0, 3)
 	h.position = Vector3(3.4, 0, 3)
 	hurt_before = h.health
