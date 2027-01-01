@@ -13,6 +13,8 @@ var _wait := 0.0
 var _seen := ""
 var _seconds := 0.0
 var _think := 0
+var path: String = ["pan", "rock", "hex"].pick_random()   # what she puts her levels in
+var _second: String = ["pan", "rock", "hex"].filter(func(p: String) -> bool: return p != path).pick_random()
 var _way: PackedVector3Array
 
 static func wanted() -> bool:
@@ -57,16 +59,20 @@ func _physics_process(delta: float) -> void:
 				game.start_raid()
 		"raid":
 			_wait = 0.5
-			if not game.taunt():
-				game.toss()
+			var foe: Hero = game.nearest(game.tuning.cloud_reach)
+			if foe:
+				game.powers.cloud(foe.position)
+				game.powers.possess()
 			_build()
 		"won" when game.room:
-			game.new_game()
+			game.level_up(game._room_again)
 		"won":
 			game._dig()
 		"lost":
 			# Once more; then on, poorer.
-			if story.size() > 1 and story[-2][0] == story[-1][0] and int(game.run.night) < game.nights.size() - 1:
+			if game.powers.open() > 0:
+				game.level_up(game.start_night)
+			elif story.size() > 1 and story[-2][0] == story[-1][0] and int(game.run.night) < game.nights.size() - 1:
 				game._poorer()
 			else:
 				game.start_night()
@@ -74,7 +80,11 @@ func _physics_process(delta: float) -> void:
 			var open: Array = game.rooms.keys().filter(func(id: String) -> bool: return not game.run.rooms.has(id))
 			game.dig((open if not open.is_empty() else game.rooms.keys()).pick_random())
 		"skill":
-			game.learn(game.skills.keys().filter(func(id: String) -> bool: return id not in game.run.skills).pick_random())
+			_wait = 1.0
+			if game.powers.open() > 0:
+				game.grow(path if game.powers.points(path) < 8 else _second)
+			else:
+				game._after.call()
 		"end":
 			finished += 1
 			game.run = game.new_run()
@@ -115,13 +125,10 @@ func _walk() -> void:
 	if foe and (me.health > me.full * 0.3 or foe.henrietta):
 		goal = foe.position
 		var far := me.position.distance_to(goal)
-		if far > 2.2 and far < 8.0 and game.house.sees(me.position, goal):
-			me.facing = (goal - me.position).normalized()
-			me.throw_rock()
-		if me.position.distance_to(goal) < 1.35:
-			me.facing = (goal - me.position).normalized()
-			me.swing()
+		if far < 1.35:
 			return
+		if far > 3.0 and not foe.carrying():   # let them come over the traps
+			goal = _way[mini(18, _way.size() - 1)]
 	elif not foe:
 		for t: Trap in game.traps.values():
 			if t.state == "disarmed":

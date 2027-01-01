@@ -27,16 +27,6 @@
   "Up you get, dear. They're in the hall.",
   "That's his thinking pose."
  ],
- "toss": [
-  "Is this strictly NEC- ",
-  "I have asked you not to d- ",
-  "Bk-KAWWW!"
- ],
- "taunt": [
-  "Your mother keeps her spoons TIDY!",
-  "I've seen better armour on a CRAB!",
-  "Nice map! Did it come with a BRAIN?"
- ],
  "disarmed": [
   "Ha! Child's play.",
   "Snip.",
@@ -47,5 +37,10 @@
   "Walk it off. Find some trousers.",
   "Blessed are the bruised."
  ],
- "ending": "He goes down the hill in heart boxers, in the sunrise, at a run.\n\nAnd round the corner by the pub, forty people with forty maps are waiting for him. Brannick has a list. Petra has the cart. Sister Maud has brought sandwiches.\n\n\"REFUND!\" they shout, and the chase begins, and it goes twice round the palace.\n\nThat evening Nilbog takes the map down from over the fireplace. He rubs out the ring, and the X, and the word TREASURE, and he writes HOME, and spells it wrong.\n\n\"Same boxers,\" he says, after a while. \"Him and me.\"\n\n\"Yours are nicer, dear,\" says Henrietta.\n\nAnd she moves over, and makes room."
+ "ending": "He goes down the hill in heart boxers, in the sunrise, at a run.\n\nAnd round the corner by the pub, forty people with forty maps are waiting for him. Brannick has a list. Petra has the cart. Sister Maud has brought sandwiches.\n\n\"REFUND!\" they shout, and the chase begins, and it goes twice round the palace.\n\nThat evening Nilbog takes the map down from over the fireplace. He rubs out the ring, and the X, and the word TREASURE, and he writes HOME, and spells it wrong.\n\n\"Same boxers,\" he says, after a while. \"Him and me.\"\n\n\"Yours are nicer, dear,\" says Henrietta.\n\nAnd she moves over, and makes room.",
+ "possessed": [
+  "I know what you did, dears. ALL of it.",
+  "BK-KAW, said the abyss.",
+  "Nilbog, look away."
+ ]
 }

@@ -1,0 +1,237 @@
+class_name Powers
+extends Node
+## Experience, the three paths, and what their powers do. The numbers are in paths.json and tuning.json.
+
+var game: Node
+var cloud_wait := 0.0
+var fury_wait := 0.0
+var fury := 0.0            # Henrietta fights this much longer
+var _throws := 0
+var _boulder_wait := 0.0
+var _peck := 0.0
+var _clouds: Array = []    # [node, seconds left]
+var _light := OmniLight3D.new()
+
+# --- experience ---
+
+## What the next point costs when there are so many already.
+static func need(points: int) -> int:
+	return 60 + 28 * (points + 1)
+
+func earned() -> int:
+	var left := float(game.run.xp)
+	var n := 0
+	while left >= need(n):
+		left -= need(n)
+		n += 1
+	return n
+
+func part_way() -> float:
+	var left := float(game.run.xp)
+	var n := 0
+	while left >= need(n):
+		left -= need(n)
+		n += 1
+	return left / need(n)
+
+func points(path: String) -> int:
+	return int(game.run.paths.get(path, 0))
+
+func spent() -> int:
+	return points("pan") + points("rock") + points("hex")
+
+func open() -> int:
+	return earned() - spent()
+
+func has(path: String, at: int) -> bool:
+	return points(path) >= at
+
+func gain(xp: float) -> void:
+	var before := earned()
+	game.run.xp = float(game.run.xp) + xp * (float(game.tuning.room_xp) if game.room else 1.0)
+	if earned() > before:
+		var me: Nilbog = game.nilbog
+		me.health = me.full
+		game.sound.play("good", 1.2)
+		game.pop("LEVEL %d" % (earned() + 1), me.position + Vector3.UP * 0.6, "ffd060")
+		game.spray(me.position + Vector3.UP, Vector3.UP, Color("ffd060"), 30, true)
+
+func text(path: String) -> String:
+	var d: Dictionary = game.paths[path]
+	var n := points(path)
+	var out := "%s %d\n%s" % [d.name, n, d.text]
+	for at in d.powers:
+		if int(at) > n:
+			return out + "\nAt %s: %s,\n%s" % [at, d.powers[at][0], d.powers[at][1]]
+	return out
+
+# --- pan ---
+
+func after_blow(h: Hero, heavy: bool) -> void:
+	if has("pan", 5) and h.is_up():
+		h.ail(float(game.tuning.burn), 3.0)
+		game.spray(h.position + Vector3.UP, Vector3.UP, Color("ff7020"), 10, true)
+	if heavy and h.slain and has("pan", 8):
+		game.nilbog.rage = 5.0
+
+# --- rock ---
+
+func throw_rock(from: Vector3, way: Vector3) -> void:
+	_throws += 1
+	if has("rock", 8) and _boulder_wait <= 0.0:
+		_boulder_wait = game.tuning.boulder_every
+		var b := Boulder.new()
+		b.position = from
+		b.way = game.house.path(from, game.house.at(game.house.door_cell))
+		b.heroes = game.heroes
+		b.hit.connect(func(h: Hero) -> void:
+			game.sound.play("slam")
+			game.bleed(h.position, Vector3.UP, 1.8)
+			h.flinch(0.5)
+			h.hurt(float(game.tuning.boulder_damage) * (1.0 + game.more("rock_damage")), 6.0, true))
+		game.things.add_child(b)
+		return
+	_rock(from + way * 0.3, way, null, has("rock", 5) and _throws % 4 == 0)
+
+func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
+	var t: Dictionary = game.tuning
+	var r := Rock.new()
+	r.position = from
+	r.way = way
+	r.speed = t.rock_speed
+	r.left = t.rock_reach if not_him == null else 5.0
+	r.heroes = game.heroes
+	r.house = game.house
+	r.not_him = not_him
+	r.pot = pot
+	r.broke.connect(func(at: Vector3) -> void:
+		if pot:
+			_burst(at)
+		else:
+			game.spray(at + Vector3.UP * 0.3, -way, Color("6a5c4c"), 5))
+	r.hit.connect(func(h: Hero, to: Vector3) -> void:
+		if pot:
+			_burst(h.position)
+			return
+		var at := h.position
+		game.sound.play("hit", 1.25)
+		game.bleed(at, to, 0.6)
+		h.flinch(0.14)
+		h.hurt(float(t.rock_damage) * (1.0 + game.more("rock_damage")), t.rock_morale)
+		if has("rock", 3) and not_him == null:
+			for other: Hero in game.heroes:
+				if other != h and other.is_up() and other.position.distance_to(at) < 4.0 and game.house.sees(at, other.position):
+					_rock(at, (other.position - at).normalized(), h)
+					return)
+	game.things.add_child.call_deferred(r)
+
+func _burst(at: Vector3) -> void:
+	game.sound.play("splosh")
+	game.spray(at + Vector3.UP * 0.5, Vector3.UP, Color("d8c890"), 24)
+	for h: Hero in game.heroes.duplicate():
+		if h.is_up() and h.position.distance_to(at) < 1.8:
+			h.slow(0.5, 2.5)
+			h.flinch(0.3)
+			h.hurt(float(game.tuning.rock_damage) * 2.2 * (1.0 + game.more("rock_damage")), 4.0)
+
+# --- hex ---
+
+func cloud(at: Vector3) -> bool:
+	if game.phase != "raid" or not has("hex", 1) or cloud_wait > 0.0 or not game.nilbog.up():
+		return false
+	at.y = 0
+	var me: Vector3 = game.nilbog.position
+	if at.distance_to(me) > game.tuning.cloud_reach:
+		at = me + (at - me).normalized() * float(game.tuning.cloud_reach)
+	cloud_wait = game.tuning.cloud_every
+	game.sound.play("splosh", 0.6)
+	var p := CPUParticles3D.new()
+	p.amount = 30
+	p.lifetime = 1.6
+	p.mesh = QuadMesh.new()
+	p.mesh.size = Vector2(1.3, 1.3)
+	p.material_override = Cave.glow()
+	p.color = Color(0.16, 0.3, 0.04, 0.5)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 1.3
+	p.gravity = Vector3(0, 0.3, 0)
+	p.position = at + Vector3.UP * 0.4
+	game.things.add_child(p)
+	_clouds.append([p, 5.0])
+	if has("hex", 5):
+		for h: Hero in game.heroes:
+			if h.position.distance_to(at) < game.tuning.cloud_size:
+				h.scare(2.5)
+	return true
+
+func possess() -> bool:
+	if game.phase != "raid" or not has("hex", 8) or fury_wait > 0.0 or not game.at_home():
+		return false
+	fury_wait = game.tuning.fury_every
+	fury = 10.0
+	game.house.flying = true
+	_light.light_color = Color("b050ff")
+	_light.omni_range = 4.0
+	_light.light_energy = 2.5
+	if _light.get_parent() == null:
+		game.house.henrietta.add_child(_light)
+	_light.show()
+	game.say("henrietta", game.words.possessed.pick_random())
+	return true
+
+func clear() -> void:
+	_clouds.clear()
+	cloud_wait = 0.0
+	fury_wait = 0.0
+	_boulder_wait = 0.0
+	_calm()
+
+func _calm() -> void:
+	fury = 0.0
+	_light.hide()
+	game.house.flying = false
+
+func _physics_process(delta: float) -> void:
+	if game.phase != "raid":
+		if fury > 0.0:
+			_calm()
+		return
+	cloud_wait -= delta
+	fury_wait -= delta
+	_boulder_wait -= delta
+	for c in _clouds.duplicate():
+		c[1] -= delta
+		if c[1] <= 0.0:
+			_clouds.erase(c)
+			c[0].emitting = false
+			c[0].create_tween().tween_callback(c[0].queue_free).set_delay(1.6)
+			continue
+		for h: Hero in game.heroes:
+			if h.is_up() and Vector2(h.position.x - c[0].position.x, h.position.z - c[0].position.z).length() < game.tuning.cloud_size:
+				h.slow(0.55, 0.3)
+				h.ail(float(game.tuning.poison) * (1.0 + game.more("hex")), 1.0)
+				if has("hex", 3):
+					h.cursed = 6.0
+	if fury > 0.0:
+		_fight_bird(delta)
+
+func _fight_bird(delta: float) -> void:
+	fury -= delta
+	_peck -= delta
+	if fury <= 0.0:
+		_calm()
+		return
+	var bird: Node3D = game.house.henrietta
+	var prey: Hero = null
+	for h: Hero in game.heroes:
+		if h.is_up() and (prey == null or h.position.distance_to(bird.position) < prey.position.distance_to(bird.position)):
+			prey = h
+	var to: Vector3 = prey.position + Vector3.UP * 0.7 if prey else game.house.nest()
+	bird.position = bird.position.move_toward(to, 8.0 * delta)
+	bird.rotation.y += delta * 9.0
+	if prey and _peck <= 0.0 and bird.position.distance_to(to) < 0.6:
+		_peck = 0.35
+		game.sound.play("honk", 1.6)
+		game.bleed(prey.position, Vector3.UP, 0.8)
+		prey.flinch(0.15)
+		prey.hurt(float(game.tuning.fury_damage) * (1.0 + game.more("hex")), 3.0, true)

@@ -1,5 +1,5 @@
 extends SceneTree
-## Pictures of the trial room: -s tests/room.gd -- <folder> <scene> [--room]   scenes: wide, fight, slam, traps, menu, props
+## Pictures of the trial room: -s tests/room.gd -- <folder> <scene> [--room]   scenes: wide, fight, slam, traps, menu, props, level, hex
 var main: Node
 
 func _initialize() -> void:
@@ -35,6 +35,20 @@ func _run() -> void:
 			main._add_trap(k, Vector2i(9 + (i % 3) * 2, 8 + (i / 3) * 2))
 			i += 1
 		await ticks(30)
+	elif a[1] == "level":
+		main.run.xp = 900.0
+		main.run.paths = {"hex": 3, "pan": 1}
+		main.level_up()
+	elif a[1] == "hex":
+		main.run.paths = {"hex": 8, "pan": 3}
+		main.start_raid()
+		main._party_wait = 999.0
+		main._file.clear()
+		for i in 3:
+			main.enter("fighter", "rookie").position = Vector3(7.0 + 0.8 * i, 0, 7.6 + i * 0.5)
+		main.powers.cloud(Vector3(7.6, 0, 8))
+		main.powers.possess()
+		await ticks(45)
 	elif a[1] == "menu":
 		main.scrap = 90
 		await ticks(20)

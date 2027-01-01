@@ -19,7 +19,7 @@ func _run() -> void:
 	main.run.night = night - 1
 	main.run.scrap = 110 * night
 	main.run.mushrooms = 4
-	main.run.skills = ["taunt", "toss"]
+	main.run.paths = {"hex": 8}
 	for i in night - 1:
 		main.run.rooms[main.rooms.keys()[i % 4]] = 1 + i / 4
 		main.run.gear[main.gear[main.nights[i].gear].slot] = main.nights[i].gear

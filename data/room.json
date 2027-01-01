@@ -57,7 +57,7 @@
  ],
  "night": {
   "title": "One Room",
-  "card": "This is the trial room: the new look, the new fighting, the new traps.\n\nNilbog swings the pan by himself when somebody is close. The third blow is the heavy one. Hold the left button to throw rocks.",
+  "card": "Nilbog fights by himself: the pan up close, rocks from afar. Point at a hero and he goes first.\n\nYour clicks are for the traps. All six are here tonight.\n\nLevels come four times as fast in this room, so you can try Pan, Rock and Hex. Each round is harder.",
   "say": [
    [
     "nilbog",

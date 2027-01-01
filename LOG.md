@@ -66,3 +66,7 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin tried the room: attacks still felt off. Now the pan swings by itself when a hero is close (can be switched off),
   he keeps walking while he swings, hits no longer stop his feet, and the left button throws rocks.
 - Traps, hoard and Henrietta sculpted by Claude Code in Blender, all by script (`tools/props.py`), nothing from others.
+- merlin: attack better, traps smoother; both pan and rocks should be automatic, the clicks are for traps. Done, and the hero
+  under the mouse goes first.
+- Levels instead of a skill each night: three paths, Pan, Rock and Hex, with ten powers. Basic blows weaker and heroes
+  tougher, so that traps matter again. The bot's nine nights take about 36 minutes, tested in four parts.

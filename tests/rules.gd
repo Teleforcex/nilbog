@@ -49,15 +49,15 @@ func _run() -> void:
 	main.save_path = "user://test-rules.json"
 	root.add_child(main)
 	await process_frame
-	main.settings.auto = false   # he hits back only where that is the question
-	check(main.nights.size() == 9 and main.skills.size() == 12 and main.traps_data.size() == 6, "nine nights, twelve skills, six traps")
+	main.auto = false   # he hits back only where that is the question
+	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 6, "nine nights, three paths, six traps")
 	check(bad_data(main.nights).is_empty(), str(bad_data(main.nights)))
 	var broken: Array = main.nights.duplicate(true)
 	broken[2].parties[0][0][0] = "plumber"
 	check(bad_data(broken).size() == 1, "a planted wrong hero is found")
-	for s in main.skills.values() + main.gear.values() + main.rooms.values():
+	for s in main.paths.values() + main.gear.values() + main.rooms.values():
 		for k in s.gives:
-			check(k in ["health", "mend", "walk", "dash", "prep", "reset", "pan_push", "pan_damage", "pan_morale", "taunt", "toss", "slow_seconds", "hero_scrap", "chain", "mushrooms", "workshop", "night_scrap", "ants", "ant_speed"], "%s does something: %s" % [s.name, k])
+			check(k in ["health", "mend", "walk", "dash", "prep", "reset", "pan_push", "pan_damage", "pan_morale", "trap_damage", "hex", "rock_damage", "rock_haste", "slow_seconds", "hero_scrap", "chain", "mushrooms", "workshop", "night_scrap", "ants", "ant_speed"], "%s does something: %s" % [s.name, k])
 	var way: PackedVector3Array = main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)
 	check(way.size() > 25, "the hall is long")
 
@@ -165,18 +165,12 @@ func _run() -> void:
 
 	# Skills, rooms, clothes, saving
 	quiet(4)
-	check(not main.taunt() and not main.toss(), "no taunt before it is learned")
-	main.run.skills = ["taunt", "toss", "tough"]
+	check(not main.powers.cloud(Vector3.ZERO) and not main.powers.possess(), "no spells before they are learned")
+	main.run.paths = {"pan": 4}
 	main.run.rooms = {"kitchen": 2}
 	main.run.gear = {"head": "helmet"}
 	main._dress()
 	check(main.nilbog.full == 30 + 12 + 20 + 5, "health adds up, %s" % main.nilbog.full)
-	h = main.enter("fighter", "rookie")
-	h.position = main.nilbog.position + Vector3(-2, 0, 0)
-	check(main.taunt() and h.morale < h.morale_full, "a taunt stings")
-	check(main.toss() and not main.at_home(), "Henrietta flies")
-	await ticks(60)
-	check(main.at_home() and h.health < h.health_full, "and lands on him")
 	quiet(0)
 	main.place("glue", spot)
 	main.improve(main.traps[spot], "brutal")
@@ -184,8 +178,8 @@ func _run() -> void:
 	check(main.phase == "won" and main.run.gear.get("head") == "helmet", "winning brings a helmet")
 	main._dig()
 	main.dig("farm")
-	check(main.phase == "skill", "then a skill")
-	main.learn("tough")
+	check(main.phase == "skill", "then a level")
+	main.next_night()
 	check(main.run.night == 1 and main.traps.has(spot) and main.traps[spot].ups == ["brutal"], "the trap is still there the next night")
 	var before := JSON.stringify(main.run)
 	main.run = main.new_run()
@@ -200,7 +194,7 @@ func _run() -> void:
 	quiet(2)
 	main._finish(false)
 	main._poorer()
-	check(main.phase == "skill" and main.run.poorer == 1 and main.run.rooms.is_empty(), "carrying on poorer: a skill, no room")
+	check(main.phase == "skill" and main.run.poorer == 1 and main.run.rooms.is_empty(), "carrying on poorer: a level, no room")
 	# From the code review
 	main.run = main.new_run()
 	main.start_night()
@@ -208,7 +202,11 @@ func _run() -> void:
 	main.choose("glue")
 	check(Engine.time_scale == 1.0, "no slow time in preparation")
 	main.start_raid()
-	check(Engine.time_scale < 1.0, "a trap still in hand slows the raid")
+	check(Engine.time_scale == 1.0, "a trap in hand does not slow the raid")
+	main._holding = true
+	main._pace()
+	check(Engine.time_scale < 1.0, "laying it does")
+	main._holding = false
 	main.choose("")
 	main.nilbog.position = Vector3(4.2, 0, 3)
 	h = main.enter("fighter", "rookie")
@@ -278,7 +276,7 @@ func _run() -> void:
 	main._load()
 	main.go_on()
 	check(main.phase == "skill" and main.run.rooms.has("farm"), "a dug room is not dug twice")
-	main.learn("tough")
+	main.next_night()
 	check(main.run.step == "" and main.run.night == 1, "then the next night")
 	# The fighting
 	quiet(0)
@@ -321,24 +319,22 @@ func _run() -> void:
 	h.health = 500.0
 	h.morale = 500.0
 	h.health_full = 500.0
-	main.settings.auto = true
+	main.auto = true
 	h.position = Vector3(1.6, 0, 4)
 	h.set_physics_process(false)
 	await ticks(60)
 	check(blows.size() >= 2 and h.health < h.health_full, "he swings by himself when somebody is close")
-	main.settings.auto = false
+	main.auto = false
 	await ticks(60)   # until the last knock is over
 	for other in main.heroes.duplicate():   # the next party has come in
 		if other != h:
 			main.heroes.erase(other)
 			other.queue_free()
 	h.position = Vector3(3, 0, 1)
-	main.settings.auto = true
+	main.auto = true
 	await ticks(5)
 	blows.clear()
 	var hurt_before := h.health
-	main._holding = true
-	main.pads = true
 	await ticks(50)
 	check(blows.is_empty() and h.health < hurt_before, "a rock hits him from a distance")
 	main._holding = false
@@ -347,12 +343,78 @@ func _run() -> void:
 	h.position = Vector3(3.4, 0, 3)
 	hurt_before = h.health
 	await ticks(3)
-	main._on_threw(Vector3(6, 0, 3), Vector3.LEFT)
+	main.powers.throw_rock(Vector3(6, 0, 3), Vector3.LEFT)
 	await ticks(60)
 	check(h.health == hurt_before, "a rock does not go through a wall")
 	main._holding = false
 	main.pads = false
-	main.settings.auto = false
+	main.auto = false
+	# Levels
+	quiet(0)
+	check(main.powers.earned() == 0, "level one")
+	main.powers.gain(Powers.need(0) + Powers.need(1))
+	check(main.powers.earned() == 2 and main.powers.open() == 2, "two levels, two points")
+	main.level_up()
+	main.grow("pan")
+	main.grow("rock")
+	main.grow("hex")
+	check(main.powers.spent() == 2 and main.powers.points("hex") == 0, "no third point")
+	var had: int = main._purse()
+	main.forget()
+	check(main.powers.open() == 2 and main._purse() == had - 30, "forgetting costs scrap and gives the points back")
+	# What the powers do, each with and without
+	for with in [false, true]:
+		quiet(0)
+		main.run.paths = {"pan": 8, "rock": 8, "hex": 8} if with else {}
+		var near: Hero = main.enter("fighter", "rookie")
+		var behind: Hero = main.enter("fighter", "rookie")
+		for q: Hero in [near, behind]:
+			q.health = 400.0
+			q.morale = 400.0
+			q.set_physics_process(false)
+		main.nilbog.position = Vector3(3, 0, 4)
+		near.position = Vector3(2, 0, 4)
+		behind.position = Vector3(4, 0, 4)
+		main._on_swung(main.nilbog.position, Vector3.LEFT, 2)
+		check((behind.health < 400.0) == with, "spinning slam %s" % with)
+		check((near._ail > 0.0) == with, "burning pan %s" % with)
+		near.health = 1.0
+		main._on_swung(main.nilbog.position, Vector3.LEFT, 2)
+		check(near.slain and (main.nilbog.rage > 0.0) == with, "rage %s" % with)
+		check(main.powers.cloud(behind.position) == with, "stink cloud %s" % with)
+		await ticks(5)
+		check((behind.cursed > 0.0) == with and (behind._fear > 0.0) == with, "curse and dread %s" % with)
+		check(main.powers.possess() == with, "Henrietta possessed %s" % with)
+		if with:
+			var left: float = behind.health
+			await ticks(200)
+			check(behind.health < left - 10.0 or behind.slain, "and she means it")
+			check(not main.at_home(), "nobody can carry her off meanwhile")
+			await ticks(500)
+			check(main.at_home(), "then she is herself again")
+	quiet(0)
+	main.run.paths = {"rock": 3}
+	h = main.enter("fighter", "rookie")
+	var second: Hero = main.enter("fighter", "rookie")
+	for q: Hero in [h, second]:
+		q.set_physics_process(false)
+	h.position = Vector3(3, 0, 4)
+	second.position = Vector3(3, 0, 1.5)
+	main.powers.throw_rock(Vector3(1, 0, 4), Vector3.RIGHT)
+	await ticks(60)
+	check(h.health < h.health_full and second.health < second.health_full, "a rock bounces on")
+	main.run.paths = {"rock": 8}
+	main.powers.throw_rock(main.house.loot_at, Vector3.LEFT)
+	await ticks(400)
+	check(h.health < h.health_full - 10.0 or not h.is_up(), "a boulder rolls down the whole hall")
+	h = main.enter("fighter", "rookie")
+	h.position = way[12]
+	h.scare(1.0)
+	var steps_before: int = main.house.path(h.position, main.house.loot_at).size()
+	await ticks(50)
+	check(main.house.path(h.position, main.house.loot_at).size() > steps_before, "dread sends him back")
+	await ticks(150)
+	check(h._fear <= 0.0 and h._way[-1].distance_to(main.house.loot_at) < 1.5, "and then he dares again")
 	# The traps
 	quiet(0)
 	main.trap_menu(main._add_trap("glue", spot))

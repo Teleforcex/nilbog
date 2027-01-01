@@ -20,6 +20,10 @@ var morale_full := 1.0
 var loot := 0
 var henrietta := false      # is he carrying her?
 var state := "in"           # in, out, beaten
+var cursed := 0.0           # traps hurt him twice as much
+var _fear := 0.0
+var _ail := 0.0
+var _ail_rate := 0.0
 var risen := false          # a cleric has put him back on his feet once
 var counted := false        # his pants are in the tally
 var nilbog: Nilbog
@@ -48,8 +52,9 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 	level = lv
 	house = in_house
 	title = called if called != "" else d.name
-	health_full = d.health * lv.power
-	morale_full = d.morale * lv.power
+	var tough: float = lv.power * lv.get("tough", 1.0)
+	health_full = d.health * tough
+	morale_full = d.morale * tough
 	health = health_full
 	morale = morale_full
 	position = house.at(house.door_cell)
@@ -125,6 +130,18 @@ func shove(by: float) -> void:
 	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(self, "position", at, 0.18)
 	_stun = maxf(_stun, 0.22)
 	_rethink = true
+
+## Burning or poisoned: so much health a second.
+func ail(rate: float, seconds: float) -> void:
+	_ail_rate = maxf(rate, _ail_rate if _ail > 0.0 else 0.0)
+	_ail = maxf(_ail, seconds)
+
+## Runs back the way he came for a while.
+func scare(seconds: float) -> void:
+	if state == "in" and not data.has("king"):
+		_fear = seconds * (0.6 if data.has("sturdy") else 1.0)
+		_aim = -1.0
+		go(house.at(house.door_cell))
 
 ## Knocked out of what he was doing.
 func flinch(seconds: float) -> void:
@@ -206,13 +223,23 @@ func _physics_process(delta: float) -> void:
 	_cast_wait -= delta
 	_pan_wait -= delta
 	_stun -= delta
+	cursed -= delta
 	_show_bars()
+	if _ail > 0.0 and is_up():
+		_ail -= delta
+		health -= _ail_rate * delta
+		if health <= 0.0:
+			hurt(0.0, 0.0)
+	if _fear > 0.0:
+		_fear -= delta
+		if _fear <= 0.0:
+			_rethink = true
 	if _stun > 0.0:
 		doll.moving = false
 		return
 	if _rethink:
 		_rethink = false
-		go(house.loot_at if state == "in" else house.at(house.door_cell))
+		go(house.loot_at if state == "in" and _fear <= 0.0 else house.at(house.door_cell))
 	var speed: float = data.speed
 	if not is_up():
 		speed = maxf(speed, 1.6) * 2.4
@@ -226,13 +253,15 @@ func _physics_process(delta: float) -> void:
 			speed *= data.burst
 			if _burst < -data.burst_seconds:
 				_burst = data.burst_every
-		if _aim > 0.0:
+		if _fear > 0.0:
+			speed *= 1.8
+		elif _aim > 0.0:
 			doll.moving = false
 			_aim -= delta
 			if _aim <= 0.0 and nilbog.up() and position.distance_to(nilbog.position) < 1.5:
 				hit_nilbog.emit(data.hit * sqrt(level.power))
 			return
-		if nilbog and nilbog.up():
+		if nilbog and nilbog.up() and _fear <= 0.0:
 			var away := position.distance_to(nilbog.position)
 			if data.has("cast") and away < data.reach and _cast_wait <= 0.0 and house.sees(position, nilbog.position):
 				_cast_wait = data.cast
@@ -259,6 +288,8 @@ func _physics_process(delta: float) -> void:
 		_step += 1
 		if _step >= _way.size():
 			_step = _way.size() - 1
+			if _fear > 0.0:
+				return   # at the door, until he dares again
 			if state == "in":
 				reached_loot.emit(self)
 			else:

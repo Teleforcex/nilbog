@@ -29,6 +29,8 @@ var _next := 0             # which comes next
 var _blow_time := 0.0
 var _chance := 0.0         # so long the next blow still belongs to the same combo
 var _want := 0.0           # a press a moment too early still counts
+var rage := 0.0            # so long he swings twice as fast
+var throws := 1.0          # how fast he throws
 var _want_rock := 0.0
 var _rock_wait := 0.0
 var wish := Vector3.ZERO   # where he is being sent
@@ -63,6 +65,9 @@ func swing() -> void:
 func throw_rock() -> void:
 	_want_rock = 0.1
 
+func rock_ready() -> bool:
+	return _rock_wait <= 0.0 and _blow < 0
+
 func busy() -> bool:
 	return _blow >= 0
 
@@ -71,6 +76,9 @@ func hold(seconds: float) -> void:
 	doll.hold(seconds)
 
 func _fight(delta: float) -> void:
+	rage -= delta
+	if rage > 0.0:
+		delta *= 2.0
 	_want -= delta
 	_want_rock -= delta
 	_rock_wait -= delta
@@ -80,13 +88,13 @@ func _fight(delta: float) -> void:
 			return
 		if _want_rock > 0.0 and _rock_wait <= 0.0:
 			_blow = THROW
-			_rock_wait = tuning.rock_every
+			_rock_wait = float(tuning.rock_every) / throws
 		elif _want > 0.0:
 			_blow = _next if _chance > 0.0 else 0
 		else:
 			return
 		_blow_time = 0.0
-		doll.play(BLOWS[_blow][0], 2.1)
+		doll.play(BLOWS[_blow][0], 4.2 if rage > 0.0 else 2.1)
 	var before := _blow_time
 	_blow_time += delta
 	if before < BLOWS[_blow][1] and _blow_time >= BLOWS[_blow][1]:
