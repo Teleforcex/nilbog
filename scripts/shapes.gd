@@ -56,6 +56,8 @@ static func part(p: Dictionary) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	node.mesh = _unit(p.shape)
 	node.material_override = _materials[look]
+	if maxf(s[0], maxf(s[1], s[2])) < 0.45:
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF   # too small to matter
 	node.scale = Vector3(s[0], s[1], s[2])
 	node.rotation.z = deg_to_rad(p.get("tilt", 0.0))
 	node.position = Vector3(p.at[0], p.at[1], p.at[2])

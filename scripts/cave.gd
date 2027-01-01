@@ -108,6 +108,7 @@ func _props() -> void:
 	a[Mesh.ARRAY_VERTEX] = p
 	_rock = ArrayMesh.new()
 	_rock.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var rubble := {}
 	var size := _house.grid.region.size
 	for z in size.y:
 		for x in size.x:
@@ -119,23 +120,37 @@ func _props() -> void:
 				var along := Vector3(side.y, 0, side.x)
 				var foot := Vector3(x, 0, z) + Vector3(side.x, 0, side.y) * 0.45
 				for i in rng.randi_range(0, 3):
-					var r := MeshInstance3D.new()
-					r.mesh = _rock
-					r.material_override = _stone
-					r.scale = Vector3.ONE * rng.randf_range(0.12, 0.42) * Vector3(1, 0.7, 1)
-					r.rotation = Vector3(rng.randf() * 3, rng.randf() * 6, 0)
-					r.position = foot + along * rng.randf_range(-0.5, 0.5) + Vector3.UP * 0.05
-					add_child(r)
+					var turn := Basis.from_euler(Vector3(rng.randf() * 3, rng.randf() * 6, 0))
+					var big := Vector3.ONE * rng.randf_range(0.12, 0.42) * Vector3(1, 0.7, 1)
+					var key := Vector2i(x / 5, z / 5)   # one batch for each patch of floor
+					if not rubble.has(key):
+						rubble[key] = []
+					rubble[key].append(Transform3D(turn * Basis.from_scale(big), foot + along * rng.randf_range(-0.5, 0.5) + Vector3.UP * 0.05))
 				if rng.randf() < 0.1:
 					_bones(foot + Vector3(-side.x, 0, -side.y) * 0.15, rng)
 				if rng.randf() < 0.14:
 					_post(foot, along, rng)
+	for patch: Array in rubble.values():
+		var many := MultiMesh.new()
+		many.transform_format = MultiMesh.TRANSFORM_3D
+		many.mesh = _rock
+		many.instance_count = patch.size()
+		for i in patch.size():
+			many.set_instance_transform(i, patch[i])
+		var m := MultiMeshInstance3D.new()
+		m.multimesh = many
+		m.material_override = _stone
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(m)
 
 func _bones(where: Vector3, rng: RandomNumberGenerator) -> void:
 	var n := Node3D.new()
 	n.position = where + Vector3.UP * 0.05
 	n.rotation.y = rng.randf() * TAU
 	add_child(n)
+	n.child_entered_tree.connect(func(c: Node) -> void:
+		if c is GeometryInstance3D:
+			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	n.add_child(Shapes.part({"shape": "sphere", "size": [0.17, 0.17, 0.2], "at": [0, 0.05, 0], "color": "b0a488"}))
 	for s in [-1, 1]:
 		n.add_child(Shapes.part({"shape": "sphere", "size": [0.05, 0.05, 0.04], "at": [s * 0.04, 0.06, 0.09], "color": "100c08"}))
@@ -181,7 +196,7 @@ func _torch(where: Vector3) -> void:
 	l.light_color = Color("ffa562")
 	l.omni_range = 5.5
 	l.omni_attenuation = 1.3
-	l.shadow_enabled = fires.size() % 3 == 0
+	l.shadow_enabled = fires.size() % 5 == 0
 	add_child(l)
 	fires.append(l)
 
