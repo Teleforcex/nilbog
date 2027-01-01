@@ -17,7 +17,7 @@ var gear: Dictionary = read_json("res://data/gear.json")
 var words: Dictionary = read_json("res://data/words.json")
 
 var save_path := "user://save.json"
-var settings := {"sound": 1.0, "music": 0.7}
+var settings := {"sound": 1.0, "music": 0.7, "auto": true}
 var run := new_run()   # the game as it stood when this night began; this is what is saved
 var phase := "title"   # title, card, prep, raid, won, lost, dig, skill, end
 var scrap := 0
@@ -93,6 +93,7 @@ func _ready() -> void:
 	nilbog.setup(tuning)
 	add_child(nilbog)
 	nilbog.swung.connect(_on_swung)
+	nilbog.threw.connect(_on_threw)
 	nilbog.knocked_out.connect(func() -> void:
 		sound.play("bad")
 		say("henrietta", words.out.pick_random()))
@@ -146,7 +147,7 @@ func title() -> void:
 		buttons.push_front(["Go on: night %d" % (int(run.night) + 1) if run.step == "" else "Go on", go_on])
 	if not OS.has_feature("web"):
 		buttons.append(["Leave", get_tree().quit])
-	ui.card("NILBOG'S LOST & FOUND", "No Returns\n\nHeroes keep breaking in to steal the hoard.\nSet traps in the hall. Chain them. Keep the pan handy.\n\nWASD: move      Space: dash      Hold left click: swing the pan\n1 to 7: take a trap, hold left click: lay it, right click: put it back\nE on a trap: improve it, mend it or take it away\nEnter: let them in early      Esc: pause", buttons)
+	ui.card("NILBOG'S LOST & FOUND", "No Returns\n\nHeroes keep breaking in to steal the hoard.\nSet traps in the hall. Chain them. Keep the pan handy.\n\nWASD: move      Space: dash      He swings the pan by himself\nHold left click: throw rocks\n1 to 7: take a trap, hold left click: lay it, right click: put it back\nE on a trap: improve it, mend it or take it away\nEnter: let them in early      Esc: pause", buttons)
 
 ## Back to where the saved game stopped: a night, or the choices after one.
 func go_on() -> void:
@@ -324,7 +325,9 @@ func _settings(back: Callable) -> void:
 			_apply_settings()))
 	ui.card("Settings", "", [["Done", func() -> void:
 		_save()
-		back.call()], ["Full screen on or off", func() -> void:
+		back.call()], ["Pan swings by itself: %s" % ("yes" if settings.auto else "no"), func() -> void:
+		settings.auto = not settings.auto
+		_settings(back)], ["Full screen on or off", func() -> void:
 		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)]], false, extra)
 
@@ -815,6 +818,23 @@ func _on_swung(from: Vector3, way: Vector3, blow := 0) -> void:
 		nilbog.hold(0.09 if heavy else 0.045)
 		_shake = maxf(_shake, 0.3 if heavy else 0.1)
 
+func _on_threw(from: Vector3, way: Vector3) -> void:
+	sound.play("throw", 1.3)
+	var r := Rock.new()
+	r.position = from + way * 0.3
+	r.way = way
+	r.speed = tuning.rock_speed
+	r.left = tuning.rock_reach
+	r.heroes = heroes
+	r.house = house
+	r.broke.connect(func(at: Vector3) -> void: _spray(at + Vector3.UP * 0.3, -way, Color("6a5c4c"), 5))
+	r.hit.connect(func(h: Hero, to: Vector3) -> void:
+		sound.play("hit", 1.25)
+		_bleed(h.position, to, 0.6)
+		h.flinch(0.14)
+		h.hurt(tuning.rock_damage, tuning.rock_morale))
+	things.add_child(r)
+
 func taunt() -> bool:
 	if phase != "raid" or "taunt" not in run.skills or _taunt_wait > 0.0 or not nilbog.up():
 		return false
@@ -965,7 +985,10 @@ func _process(delta: float) -> void:
 
 ## What a held button does: lays traps along the way, or keeps swinging.
 func _hands() -> void:
-	if not _holding or murphy or phase not in ["prep", "raid"]:
+	if murphy or phase not in ["prep", "raid"]:
+		return
+	if not _holding:
+		_auto()
 		return
 	if chosen != "":
 		var c := aim()
@@ -978,11 +1001,37 @@ func _hands() -> void:
 				choose("")
 				_holding = false   # not a swing at once
 		return
-	if not pads:
-		var way := aim_at() - nilbog.position
-		way.y = 0
-		if way.length() > 0.2:
-			nilbog.facing = way.normalized()
+	var way := aim_at() - nilbog.position
+	if pads:   # no mouse to point with: the nearest he can see
+		var near := nearest(tuning.rock_reach)
+		way = near.position - nilbog.position if near else nilbog.facing
+	way.y = 0
+	if way.length() > 0.2:
+		nilbog.facing = way.normalized()
+	if not settings.auto and nearest(tuning.auto_reach):
+		nilbog.swing()   # without the automatic pan, the button does both
+	else:
+		nilbog.throw_rock()
+
+func nearest(reach: float) -> Hero:
+	var best: Hero = null
+	for h in heroes:
+		var far := h.position.distance_to(nilbog.position)
+		if h.is_up() and far < reach and house.sees(nilbog.position, h.position):
+			best = h
+			reach = far
+	return best
+
+## The pan needs no button: whoever comes close gets it. Walk away and he stops.
+func _auto() -> void:
+	var near := nearest(tuning.auto_reach)
+	if near == null or chosen != "" or not settings.auto:
+		return
+	var way := near.position - nilbog.position
+	way.y = 0
+	if way.length() < 0.05 or nilbog.wish.dot(way.normalized()) < -0.35:
+		return
+	nilbog.facing = way.normalized()
 	nilbog.swing()
 
 func _hint() -> String:

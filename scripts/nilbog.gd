@@ -5,7 +5,9 @@ extends CharacterBody3D
 signal swung(at: Vector3, way: Vector3, blow: int)
 
 # The three blows: animation, when it lands, how long it takes.
-const BLOWS := [["left", 0.14, 0.32], ["right", 0.14, 0.32], ["heavy", 0.3, 0.52]]
+const BLOWS := [["left", 0.14, 0.32], ["right", 0.14, 0.32], ["heavy", 0.3, 0.52], ["right", 0.14, 0.32]]
+const THROW := 3
+signal threw(at: Vector3, way: Vector3)
 signal knocked_out
 
 var tuning: Dictionary
@@ -27,7 +29,9 @@ var _next := 0             # which comes next
 var _blow_time := 0.0
 var _chance := 0.0         # so long the next blow still belongs to the same combo
 var _want := 0.0           # a press a moment too early still counts
-var _held := 0.0
+var _want_rock := 0.0
+var _rock_wait := 0.0
+var wish := Vector3.ZERO   # where he is being sent
 
 func setup(t: Dictionary) -> void:
 	tuning = t
@@ -56,26 +60,44 @@ func hurt(amount: float) -> void:
 func swing() -> void:
 	_want = 0.2
 
+func throw_rock() -> void:
+	_want_rock = 0.1
+
+func busy() -> bool:
+	return _blow >= 0
+
+## Only the arm stops for a blink; his feet keep going.
 func hold(seconds: float) -> void:
-	_held = seconds
 	doll.hold(seconds)
 
 func _fight(delta: float) -> void:
 	_want -= delta
+	_want_rock -= delta
+	_rock_wait -= delta
 	_chance -= delta
 	if _blow < 0:
-		if _want <= 0.0 or not active or _dash > 0.0:
+		if not active or _dash > 0.0:
 			return
-		_blow = _next if _chance > 0.0 else 0
+		if _want_rock > 0.0 and _rock_wait <= 0.0:
+			_blow = THROW
+			_rock_wait = tuning.rock_every
+		elif _want > 0.0:
+			_blow = _next if _chance > 0.0 else 0
+		else:
+			return
 		_blow_time = 0.0
 		doll.play(BLOWS[_blow][0], 2.1)
 	var before := _blow_time
 	_blow_time += delta
 	if before < BLOWS[_blow][1] and _blow_time >= BLOWS[_blow][1]:
-		swung.emit(position, facing, _blow)
+		if _blow == THROW:
+			threw.emit(position, facing)
+		else:
+			swung.emit(position, facing, _blow)
 	if _blow_time >= BLOWS[_blow][2]:
-		_next = (_blow + 1) % BLOWS.size()
-		_chance = 0.4
+		if _blow != THROW:
+			_next = (_blow + 1) % THROW
+			_chance = 0.6
 		_blow = -1
 
 func dash() -> void:
@@ -87,9 +109,6 @@ func dash() -> void:
 
 func _physics_process(delta: float) -> void:
 	# Time slows while placing traps; Nilbog slows with it.
-	_held -= delta
-	if _held > 0.0:
-		return
 	_dash -= delta
 	_dash_wait -= delta
 	if not up():
@@ -105,12 +124,13 @@ func _physics_process(delta: float) -> void:
 	var way := Vector3(move.x, 0, move.y).rotated(Vector3.UP, turn)
 	if steer != null and active:
 		way = Vector3(steer.x, 0, steer.y)
+	wish = way
 	_fight(delta)
 	if way.length() > 0.1 and _blow < 0:
 		facing = way.normalized()
 	velocity = facing * float(tuning.dash_speed) if _dash > 0.0 else way * walk
-	if _blow >= 0 and _dash <= 0.0:   # slow while swinging, and a step into the blow
-		velocity = way * walk * 0.35 + facing * (3.0 if _blow_time < BLOWS[_blow][1] else 0.0)
+	if _blow >= 0 and _dash <= 0.0:
+		velocity = way * walk * 0.8
 	move_and_slide()
 	position.y = 0.0
 	doll.moving = velocity.length() > 0.3

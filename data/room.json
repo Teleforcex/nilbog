@@ -57,7 +57,7 @@
  ],
  "night": {
   "title": "One Room",
-  "card": "This is the trial room: the new look, the new fighting, the new traps.\n\nOnly fighters tonight. Hold the left button to swing. The third blow is the heavy one.",
+  "card": "This is the trial room: the new look, the new fighting, the new traps.\n\nNilbog swings the pan by himself when somebody is close. The third blow is the heavy one. Hold the left button to throw rocks.",
   "say": [
    [
     "nilbog",

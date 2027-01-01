@@ -114,6 +114,10 @@ func _walk() -> void:
 			foe = h
 	if foe and (me.health > me.full * 0.3 or foe.henrietta):
 		goal = foe.position
+		var far := me.position.distance_to(goal)
+		if far > 2.2 and far < 8.0 and game.house.sees(me.position, goal):
+			me.facing = (goal - me.position).normalized()
+			me.throw_rock()
 		if me.position.distance_to(goal) < 1.35:
 			me.facing = (goal - me.position).normalized()
 			me.swing()

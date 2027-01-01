@@ -49,6 +49,7 @@ func _run() -> void:
 	main.save_path = "user://test-rules.json"
 	root.add_child(main)
 	await process_frame
+	main.settings.auto = false   # he hits back only where that is the question
 	check(main.nights.size() == 9 and main.skills.size() == 12 and main.traps_data.size() == 6, "nine nights, twelve skills, six traps")
 	check(bad_data(main.nights).is_empty(), str(bad_data(main.nights)))
 	var broken: Array = main.nights.duplicate(true)
@@ -312,6 +313,44 @@ func _run() -> void:
 	check(h.slain and not h.is_up() and not h.risen, "struck down by the heavy blow, no cleric gets him up")
 	await ticks(70)
 	check(h not in main.heroes, "the dead don't hold up the night")
+	quiet(0)
+	main.nilbog.position = Vector3(3, 0, 4)
+	await ticks(5)
+	blows.clear()
+	h = main.enter("fighter", "rookie")
+	h.health = 500.0
+	h.morale = 500.0
+	h.health_full = 500.0
+	main.settings.auto = true
+	h.position = Vector3(1.6, 0, 4)
+	h.set_physics_process(false)
+	await ticks(60)
+	check(blows.size() >= 2 and h.health < h.health_full, "he swings by himself when somebody is close")
+	main.settings.auto = false
+	await ticks(60)   # until the last knock is over
+	for other in main.heroes.duplicate():   # the next party has come in
+		if other != h:
+			main.heroes.erase(other)
+			other.queue_free()
+	h.position = Vector3(3, 0, 1)
+	main.settings.auto = true
+	await ticks(5)
+	blows.clear()
+	var hurt_before := h.health
+	main._holding = true
+	main.pads = true
+	await ticks(50)
+	check(blows.is_empty() and h.health < hurt_before, "a rock hits him from a distance")
+	main.nilbog.position = Vector3(6, 0, 3)
+	h.position = Vector3(3.4, 0, 3)
+	hurt_before = h.health
+	await ticks(3)
+	main._on_threw(Vector3(6, 0, 3), Vector3.LEFT)
+	await ticks(60)
+	check(h.health == hurt_before, "a rock does not go through a wall")
+	main._holding = false
+	main.pads = false
+	main.settings.auto = false
 	# The traps
 	quiet(0)
 	main.trap_menu(main._add_trap("glue", spot))
