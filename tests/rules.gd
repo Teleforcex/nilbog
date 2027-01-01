@@ -440,6 +440,7 @@ func _run() -> void:
 		check(main.outfit().all(func(p: String) -> bool: return p in on) and "boxers" in on, "%s clothes are on, boxers too" % path)
 		var hats := on.filter(func(p: String) -> bool: return p.get_slice("_", 1) in ["pot", "hood", "skull"])
 		check(hats.size() == 1 and hats[0].begins_with(path), "one hat, for %s" % path)
+		check(on.filter(func(p: String) -> bool: return p.ends_with("_legs")) == [path + "8_legs"], "a whole suit at 8 points, for %s" % path)
 	# The traps
 	quiet(0)
 	main.trap_menu(main._add_trap("glue", spot))

@@ -444,21 +444,26 @@ func _clear() -> void:
 			sound.play("coin", 1.3))
 		things.add_child(a)
 
-## What his levels dress him in. Only one path at a time has his head.
+const CLOTHES := ["pan1_apron", "pan1_arms", "pan3_pot", "pan5_plate", "pan8_legs", "rock1_bag", "rock1_arms", "rock3_pack", "rock5_hood", "rock5_jerkin", "rock8_goggles", "rock8_legs",
+	"hex1_potions", "hex1_arms", "hex3_skull", "hex5_cape", "hex5_ribs", "hex8_antlers", "hex8_legs"]
+const EXTRAS := ["apron", "bag", "pack", "potions", "cape"]   # go over the armour of another path
+
+## What his levels dress him in: the armour of his strongest path, and the extras of all.
 func outfit() -> Array:
-	var first: String = "pan"
+	var first := "pan"
 	for p in paths:
 		if powers.points(p) > powers.points(first):
 			first = p
+	var king: bool = run.get("crowned", false)
 	var on := []
-	for piece: String in ["pan1_apron", "pan3_pot", "pan5_spikes", "rock1_bag", "rock3_pack", "rock5_hood", "rock8_goggles", "hex1_potions", "hex3_skull", "hex5_cape", "hex8_antlers"]:
-		var path := piece.left(-1 - piece.get_slice("_", 1).length()).left(-1)
-		var on_head := piece.get_slice("_", 1) in ["pot", "hood", "goggles", "skull", "antlers"]
-		if powers.has(path, int(piece.get_slice("_", 0).right(1))) and (not on_head or path == first):
+	for piece: String in CLOTHES:
+		var path := piece.get_slice("_", 0)
+		var what := piece.get_slice("_", 1)
+		if not powers.has(path.left(-1), int(path.right(1))):
+			continue
+		if what in EXTRAS and not (king and what == "cape") or path.left(-1) == first and not king:
 			on.append(piece)
-	if run.get("crowned", false):
-		on = on.filter(func(p: String) -> bool: return p.get_slice("_", 1) not in ["pot", "hood", "goggles", "skull", "antlers", "cape"]) + ["king_cape", "king_crown"]
-	return on
+	return on + ["king_crown", "king_cape", "king_plate", "king_legs"] if king else on
 
 func _dress() -> void:
 	nilbog.full = float(tuning.nilbog_health) + more("health")

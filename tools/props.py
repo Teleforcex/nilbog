@@ -1657,12 +1657,13 @@ def cauldron():
 
 
 def henrietta():
+    # A Sapphire Gem olive egger: slate blue, darker at the neck, copper flecks, a puff on her head.
     hen = Node("henrietta")
-    white = ("e9e2d2", "d9d0bd", "c6bca7")
+    white = ("8999ac", "6a7c92", "536277")
 
     def down(p):
-        c = mix("ece6d8", "b5aa94", 0.2 + 1.3 * wob(p, 6, 2))
-        return c.lerp(rgb("7a6443"), max(0.0, min(0.6, (0.3 - p.z) * 4)))
+        c = mix("8f9fb2", "5b6c82", 0.2 + 1.3 * wob(p, 6, 2))
+        return c.lerp(rgb("434650"), max(0.0, min(0.6, (0.3 - p.z) * 4)))
 
     # Nest: a ring of packed straw, with loose stalks every way round.
     ring = [
@@ -1740,7 +1741,7 @@ def henrietta():
     hen.add(
         blob(0.15, 0.175, 0.155, 2),
         "plume",
-        "ece6d8",
+        "627289",
         glance @ place((0, -0.165, 0.805)),
     )
     # Breast and neck feathers in rows, lying down and back.
@@ -1755,7 +1756,7 @@ def henrietta():
             hen.add(
                 blade(random.uniform(0.09, 0.12), 0.066, -0.012, 2, 0.3, 0.55),
                 "plume",
-                random.choice(white),
+                random.choice(white if i < 6 else ("455064", "536277", "3e485a", "a8713a")),
                 aim(c + out * 0.96, way, out),
                 uv=4,
             )
@@ -1763,9 +1764,9 @@ def henrietta():
         # Folded wing: three rows that lap over each other.
         for row, (count, n, z, tone) in enumerate(
             (
-                (6, 0.24, 0.40, "b9ae98"),
-                (6, 0.17, 0.46, "d2c8b4"),
-                (5, 0.12, 0.505, "e4dccb"),
+                (6, 0.24, 0.40, "4d5a6e"),
+                (6, 0.17, 0.46, "6a7b93"),
+                (5, 0.12, 0.505, "8a9aad"),
             )
         ):
             for k in range(count):
@@ -1775,7 +1776,7 @@ def henrietta():
                 hen.add(
                     blade(n * random.uniform(0.9, 1.08), 0.075, 0.0, 3, 0.3, 0.5),
                     "plume",
-                    lambda p, n=n, tone=tone: mix(tone, "8c806a", (p.y / n - 0.6)),
+                    lambda p, n=n, tone=tone: mix(tone, "323b4a", (p.y / n - 0.6)),
                     aim(at, way, (s, 0, 0.35)),
                     uv=4,
                 )
@@ -1819,13 +1820,13 @@ def henrietta():
     bm = bmesh.new()
     line = [
         (-0.25, 0.855, 0.86),
-        (-0.225, 0.915, 0.87),
-        (-0.205, 0.885, 0.875),
-        (-0.18, 0.965, 0.875),
-        (-0.155, 0.905, 0.875),
-        (-0.13, 0.99, 0.87),
-        (-0.105, 0.91, 0.865),
-        (-0.075, 0.935, 0.85),
+        (-0.225, 0.889, 0.87),
+        (-0.205, 0.877, 0.875),
+        (-0.18, 0.909, 0.875),
+        (-0.155, 0.885, 0.875),
+        (-0.13, 0.919, 0.87),
+        (-0.105, 0.887, 0.865),
+        (-0.075, 0.897, 0.85),
         (-0.06, 0.865, 0.83),
     ]
     rings = []
@@ -1841,6 +1842,30 @@ def henrietta():
             ]
         )
     hen.add(stitch(bm, rings), "hide", "a81c15", glance)
+    # The puff on her head, and a beard under the beak.
+    for _ in range(95):
+        a, b = random.uniform(0, 2 * math.pi), random.uniform(0.0, 1.45)
+        out = Vector((math.cos(a) * math.sin(b), math.sin(a) * math.sin(b), math.cos(b)))
+        at = Vector((0, -0.115, 0.885)) + Vector((out.x * 0.06, out.y * 0.06, out.z * 0.045))
+        way = out + Vector((0, 0.25, 0.1)) + Vector([random.uniform(-0.25, 0.25) for _ in range(3)])
+        side = out.cross(Vector((0, 0, 1))) + Vector((0.01, 0, 0))
+        hen.add(
+            blade(random.uniform(0.075, 0.115), 0.042, -0.035, 2, 0.3, 0.6),
+            "plume",
+            random.choice(("a6b5c7", "b9c6d5", "8494a9", "cdd6e1", "6a7b93")),
+            glance @ aim(at, way, side.cross(way)),
+            uv=4,
+        )
+    for k in range(22):
+        a = math.pi * (1.0 + (k + 0.5) / 22)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        hen.add(
+            blade(random.uniform(0.06, 0.085), 0.045, -0.02, 2, 0.3, 0.6),
+            "plume",
+            random.choice(("98a7ba", "aebbcb", "75859a")),
+            glance @ aim(Vector((0, -0.16, 0.765)) + out * 0.075, out * 0.9 + Vector((0, 0, -0.7)), out),
+            uv=4,
+        )
     for row, (count, n) in enumerate(((7, 0.27), (6, 0.18))):  # tail held high
         for k in range(count):
             f = (k / (count - 1) - 0.5) * 2
@@ -1850,7 +1875,7 @@ def henrietta():
                 blade(n * random.uniform(0.92, 1.05), 0.088, 0.04, 3, 0.35, 0.6),
                 "plume",
                 lambda p, n=n, row=row: mix(
-                    white[2 - row], "857a66", (p.y / n - 0.5) * 0.9
+                    white[2 - row], "303847", (p.y / n - 0.5) * 0.9
                 ),
                 aim(at, way, (0, -1, 0.3)),
                 uv=4,
@@ -1868,9 +1893,9 @@ def henrietta():
         ],
         16,
     )
-    hen.add(
-        egg, "egg", "f2a81c", place((0.235, -0.27, 0.155), (24, 22, 0)), mottle=0.12
-    )
+    shell = egg.copy()
+    hen.add(egg, "egg", "f2a81c", place((0.235, -0.27, 0.155), (24, 22, 0)), mottle=0.12)
+    hen.add(shell, "hide", "7d8a3c", place((-0.16, -0.325, 0.16), (-58, 15, 30)), mottle=0.25)
     return [hen]
 
 

@@ -27,16 +27,16 @@ func _run() -> void:
 	w.add_child(ground)
 	var looks := {
 		"Level 1": [],
-		"Pan": ["pan1_apron", "pan3_pot", "pan5_spikes"],
-		"Rock": ["rock1_bag", "rock3_pack", "rock5_hood", "rock8_goggles"],
-		"Hex": ["hex1_potions", "hex3_skull", "hex5_cape", "hex8_antlers"],
-		"Beat the king": ["king_cape", "king_crown"]}
+		"Pan": ["pan"],
+		"Rock": ["rock"],
+		"Hex": ["hex"],
+		"Beat the king": ["king"]}
 	var i := 0
 	for title in looks:
 		var fig := Figure.new()
 		w.add_child(fig)
 		fig.build({"figure": "goblin", "height": 1.02, "tool": "pan"})
-		fig.outfit(looks[title])
+		fig.outfit(fig._meshes.map(func(m: MeshInstance3D) -> String: return m.name).filter(func(n: String) -> bool: return looks[title].any(func(k: String) -> bool: return n.begins_with(k))))
 		fig.set_process(false)
 		fig._anim.play(a[1] if a.size() > 1 else "idle")
 		fig._anim.seek(0.25, true)

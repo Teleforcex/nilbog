@@ -74,3 +74,6 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
   clothes by script from the CC0 goblin (tools/nilbog_body.py): big head, odd eyes, buck teeth, belly, big feet, scars.
   Pan gives apron, pot and spikes; Rock bag, pack, hood and goggles; Hex potions, skull, cape and antlers; the king's crown last.
 - Traps can be picked up and moved for nothing, and taking one away gives all its scrap back.
+- merlin: keep him small, even eyes, whole suits of armour but closer fitting and with more detail, and make the chicken a Sapphire
+  Gem olive egger with a fluffy head. Armour is now cut out of his own skin, so it fits: kitchen iron, studded leather, bone, and
+  the king's gold, each complete at 8 points. Henrietta is slate blue with a crest and a beard, and has one olive egg by the golden one.
