@@ -16,8 +16,14 @@
     "Put something sharp in the hall. Porridge first, then the pillow."
    ]
   ],
-  "every": 22,
+  "every": 20,
   "parties": [
+   [
+    [
+     "fighter",
+     "rookie"
+    ]
+   ],
    [
     [
      "fighter",
@@ -57,7 +63,7 @@
  },
  {
   "title": "Unlocked, If You're Me",
-  "every": 22,
+  "every": 20,
   "gear": "slippers",
   "card": "The map is pinned over the fireplace, upside down. Nilbog prefers it that way.\n\n\"There's wax on the corner,\" says Henrietta. \"A seal. A royal one.\"\n\n\"Ha! So we're FAMOUS.\"\n\n\"In a way, dear.\"\n\nOutside, somebody is picking a lock that isn't locked.",
   "say": [
@@ -87,7 +93,7 @@
      "rookie"
     ],
     [
-     "rogue",
+     "fighter",
      "rookie"
     ]
    ],
@@ -107,7 +113,7 @@
      "rookie"
     ],
     [
-     "fighter",
+     "rogue",
      "rookie"
     ]
    ],
@@ -117,7 +123,21 @@
      "rookie"
     ],
     [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ]
+   ],
+   [
+    [
      "rogue",
+     "rookie"
+    ],
+    [
+     "fighter",
      "rookie"
     ],
     [
@@ -137,7 +157,7 @@
  },
  {
   "title": "Standing Well Back",
-  "every": 23,
+  "every": 21,
   "gear": "pointy",
   "card": "There is a goose in the kitchen. Nobody brought it. Nobody is willing to ask.\n\nIt looked at the hall. It looked at the map. It nodded, once.\n\n\"I think we have an arrangement,\" says Nilbog.\n\nSomething outside goes *fzzt*.",
   "say": [
@@ -215,6 +235,34 @@
      "rookie"
     ],
     [
+     "fighter",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "rookie"
+    ],
+    [
+     "wizard",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "rookie"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ],
+    [
      "wizard",
      "rookie"
     ]
@@ -231,7 +279,7 @@
  },
  {
   "title": "Blessings, Hand It Over",
-  "every": 23,
+  "every": 22,
   "gear": "apron",
   "card": "It's raining. There's a knock. An actual knock.\n\n\"Good evening,\" says a voice. \"I'm here to rob you, and I do want you to know I feel dreadful about it.\"\n\n\"This one has MANNERS,\" whispers Nilbog.\n\n\"Those are the ones to watch,\" says Henrietta.",
   "say": [
@@ -267,6 +315,10 @@
     [
      "rogue",
      "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
     ]
    ],
    [
@@ -314,6 +366,38 @@
     ],
     [
      "wizard",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "cleric",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "rookie"
+    ],
+    [
+     "rogue",
+     "rookie"
+    ],
+    [
+     "wizard",
+     "rookie"
+    ],
+    [
+     "fighter",
      "rookie"
     ]
    ]
@@ -329,7 +413,7 @@
  },
  {
   "title": "The Cheated",
-  "every": 23,
+  "every": 22,
   "gear": "trousers",
   "card": "Forty people have bought the same treasure map.\n\nThis evening they met in a pub, and compared.\n\n\"They should be angry with the KING,\" says Nilbog.\n\n\"They are, dear. But you're nearer.\"",
   "say": [
@@ -369,6 +453,10 @@
     [
      "rogue",
      "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
     ]
    ],
    [
@@ -393,6 +481,10 @@
     [
      "wizard",
      "rookie"
+    ],
+    [
+     "fighter",
+     "rookie"
     ]
    ],
    [
@@ -435,6 +527,38 @@
     [
      "rogue",
      "rookie"
+    ],
+    [
+     "cleric",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "wizard",
+     "rookie"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
     ],
     [
      "cleric",
@@ -453,7 +577,7 @@
  },
  {
   "title": "By Royal Order",
-  "every": 24,
+  "every": 23,
   "gear": "pauldrons",
   "card": "Trumpets, at this hour.\n\n\"BY ORDER OF KING ALDRIC THE RADIANT,\" shouts a man with a scroll, \"THIS HOUSE IS TO HAND OVER ONE (1) CHICKEN.\"\n\nNilbog looks at the hoard. He looks at the scroll. He looks at Henrietta.\n\n\"He's spelled 'treasure' wrong,\" says Nilbog slowly.\n\n\"No, dear,\" says Henrietta. \"He hasn't.\"",
   "say": [
@@ -481,6 +605,10 @@
     [
      "fighter",
      "adventurer"
+    ],
+    [
+     "rogue",
+     "rookie"
     ]
    ],
    [
@@ -491,6 +619,10 @@
     [
      "rogue",
      "adventurer"
+    ],
+    [
+     "wizard",
+     "rookie"
     ]
    ],
    [
@@ -501,6 +633,10 @@
     [
      "cleric",
      "rookie"
+    ],
+    [
+     "fighter",
+     "adventurer"
     ]
    ],
    [
@@ -539,6 +675,42 @@
     [
      "knight",
      "rookie"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ],
+    [
+     "wizard",
+     "adventurer"
+    ],
+    [
+     "rogue",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "knight",
+     "rookie"
+    ],
+    [
+     "knight",
+     "rookie"
+    ],
+    [
+     "cleric",
+     "adventurer"
     ]
    ]
   ],
@@ -553,7 +725,7 @@
  },
  {
   "title": "Banners",
-  "every": 24,
+  "every": 23,
   "gear": "boots",
   "card": "You can see them from the chimney: banners, all the way down the hill, every one with a crown on it.\n\n\"He's hired veterans,\" says Henrietta. \"He can't afford veterans.\"\n\n\"What's he paying them with?\"\n\n\"Me,\" says Henrietta.",
   "say": [
@@ -599,6 +771,10 @@
     [
      "cleric",
      "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
     ]
    ],
    [
@@ -608,6 +784,10 @@
     ],
     [
      "wizard",
+     "adventurer"
+    ],
+    [
+     "fighter",
      "adventurer"
     ],
     [
@@ -622,6 +802,10 @@
     ],
     [
      "cleric",
+     "adventurer"
+    ],
+    [
+     "rogue",
      "adventurer"
     ]
    ],
@@ -661,6 +845,42 @@
     [
      "knight",
      "adventurer"
+    ],
+    [
+     "fighter",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "veteran"
+    ],
+    [
+     "wizard",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "veteran"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "wizard",
+     "adventurer"
     ]
    ]
   ],
@@ -675,7 +895,7 @@
  },
  {
   "title": "The Siege",
-  "every": 25,
+  "every": 26,
   "gear": "bucket",
   "card": "There's a battering ram on the lawn. The door isn't locked. Nobody has told them.\n\n\"I've been thinking,\" says Nilbog. \"If I gave him the spoons. ALL the spoons.\"\n\nIt's the most anybody has ever offered for her.\n\n\"Put the kettle on, dear,\" says Henrietta, not quite steadily. \"And then the soup.\"",
   "say": [
@@ -711,6 +931,10 @@
     [
      "rogue",
      "adventurer"
+    ],
+    [
+     "wizard",
+     "adventurer"
     ]
    ],
    [
@@ -720,6 +944,10 @@
     ],
     [
      "cleric",
+     "adventurer"
+    ],
+    [
+     "fighter",
      "adventurer"
     ],
     [
@@ -785,6 +1013,10 @@
     [
      "cleric",
      "adventurer"
+    ],
+    [
+     "rogue",
+     "adventurer"
     ]
    ],
    [
@@ -799,6 +1031,42 @@
     [
      "rogue",
      "veteran"
+    ],
+    [
+     "wizard",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "veteran"
+    ],
+    [
+     "fighter",
+     "veteran"
+    ],
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "veteran"
+    ],
+    [
+     "rogue",
+     "adventurer"
+    ],
+    [
+     "wizard",
+     "adventurer"
     ]
    ],
    [
@@ -839,7 +1107,7 @@
  },
  {
   "title": "The Radiant",
-  "every": 15,
+  "every": 20,
   "gear": "crown",
   "card": "\"Goblin!\" calls a voice, all honey. \"Let's be reasonable! You have a house full of rubbish and ONE nice thing!\"\n\nNilbog looks round at the hoard: the teapot with no lid, the eleven left boots, the good spoon.\n\nHe looks at Henrietta.\n\n\"He's wrong, you know,\" says Nilbog. \"It was never rubbish.\" And then, quickly, before he can stop himself: \"But he's right about the one.\"",
   "say": [
@@ -893,6 +1161,10 @@
     [
      "cleric",
      "adventurer"
+    ],
+    [
+     "wizard",
+     "adventurer"
     ]
    ],
    [
@@ -916,7 +1188,7 @@
    [
     [
      "wizard",
-     "adventurer"
+     "veteran"
     ],
     [
      "rogue",
@@ -924,6 +1196,86 @@
     ],
     [
      "knight",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ],
+    [
+     "fighter",
+     "veteran"
+    ]
+   ],
+   [
+    [
+     "volunteer",
+     "adventurer"
+    ],
+    [
+     "volunteer",
+     "adventurer"
+    ],
+    [
+     "volunteer",
+     "adventurer"
+    ],
+    [
+     "volunteer",
+     "adventurer"
+    ],
+    [
+     "volunteer",
+     "adventurer"
+    ],
+    [
+     "volunteer",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "rogue",
+     "veteran"
+    ],
+    [
+     "rogue",
+     "veteran"
+    ],
+    [
+     "wizard",
+     "adventurer"
+    ],
+    [
+     "cleric",
+     "adventurer"
+    ]
+   ],
+   [
+    [
+     "fighter",
+     "veteran"
+    ],
+    [
+     "fighter",
+     "veteran"
+    ],
+    [
+     "knight",
+     "adventurer"
+    ],
+    [
+     "wizard",
      "adventurer"
     ]
    ],
@@ -942,6 +1294,10 @@
     ],
     [
      "cleric",
+     "adventurer"
+    ],
+    [
+     "knight",
      "adventurer"
     ],
     [

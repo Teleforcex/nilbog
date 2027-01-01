@@ -191,7 +191,7 @@
   "scrap": 60,
   "name": "King Aldric the Radiant",
   "speed": 1.05,
-  "health": 330,
+  "health": 300,
   "morale": 999,
   "hit": 11,
   "melee": true,

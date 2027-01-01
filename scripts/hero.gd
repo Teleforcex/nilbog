@@ -31,6 +31,7 @@ var _slow := 1.0
 var _slow_left := 0.0
 var _stun := 0.0
 var _hit_wait := 0.0
+var _pan_wait := 0.0       # the pan knocks him back only now and then
 var _cast_wait := 2.0
 var _burst := 0.0
 var _chain := {}            # trap kind -> [when, how much it counts]
@@ -90,6 +91,11 @@ func chain(kind: String, weight: int, t: Dictionary, most: float) -> float:
 func slow(amount: float, seconds: float) -> void:
 	_slow = amount
 	_slow_left = seconds * (0.6 if data.has("sturdy") else 1.0)
+
+func panned(by: float) -> void:
+	if _pan_wait <= 0.0:
+		_pan_wait = 2.5
+		shove(by)
 
 func stun(seconds: float) -> void:
 	_stun = maxf(_stun, seconds * (0.5 if data.has("sturdy") else 1.0))
@@ -168,6 +174,7 @@ func _physics_process(delta: float) -> void:
 	_slow_left -= delta
 	_hit_wait -= delta
 	_cast_wait -= delta
+	_pan_wait -= delta
 	_stun -= delta
 	_show_bars()
 	if _stun > 0.0:

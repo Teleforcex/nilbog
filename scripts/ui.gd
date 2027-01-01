@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Everything drawn flat: speech, tools, prompts, cards, the pause menu.
 
 signal pause_asked
+signal tool_clicked(index: int)
 
 var speech := Label.new()
 var prompt := Label.new()
@@ -29,7 +30,13 @@ func _ready() -> void:
 	prompt.offset_bottom = -88
 	_hud(till, 23)
 	till.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	till.offset_top = 14
+	till.offset_top = 8
+	till.offset_bottom = -680
+	var strip := StyleBoxFlat.new()
+	strip.bg_color = Color(0.04, 0.03, 0.04, 0.6)
+	till.add_theme_stylebox_override("normal", strip)
+	till.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	till.offset_bottom = 42
 	_tools.alignment = BoxContainer.ALIGNMENT_CENTER
 	_tools.add_theme_constant_override("separation", 14)
 	_tools.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -122,8 +129,12 @@ func card(title: String, body: String, buttons: Array, paper := false, extra: Ar
 		button.add_theme_stylebox_override("pressed", _style("4a321c", "3a2814", 9, 2))
 		button.add_theme_stylebox_override("disabled", _style("4a4238", "3a342c", 9, 2))
 		button.add_theme_stylebox_override("focus", _style("00000000", "f2c75c", 9, 3))
-		button.pressed.connect(b[1])
+		button.pressed.connect(func() -> void:
+			if Time.get_ticks_msec() >= _open_at:
+				b[1].call())
 		_buttons.add_child(button)
+	# Somebody still swinging the pan must not click the story away.
+	_open_at = Time.get_ticks_msec() + (900 if paper else 200)
 	_shade.show()
 	_buttons.get_child(0).grab_focus()
 
@@ -152,7 +163,13 @@ func slider(text: String, value: float, changed: Callable) -> Control:
 	return row
 
 ## Tool buttons along the bottom: [key, name, cost, can pay, chosen].
+var _tools_now := []
+var _open_at := 0       # a card takes no answer before this moment
+
 func tools(list: Array) -> void:
+	if list == _tools_now:
+		return
+	_tools_now = list
 	while _tools.get_child_count() > list.size():
 		var old := _tools.get_child(-1)
 		_tools.remove_child(old)
@@ -162,6 +179,11 @@ func tools(list: Array) -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_font_size_override("font_size", 15)
 		l.add_theme_color_override("font_color", Color("241a10"))
+		l.mouse_filter = Control.MOUSE_FILTER_STOP
+		var i := _tools.get_child_count()
+		l.gui_input.connect(func(e: InputEvent) -> void:
+			if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+				tool_clicked.emit(i))
 		_tools.add_child(l)
 	_tools.visible = not list.is_empty()
 	for i in list.size():

@@ -11,47 +11,52 @@ static func material(color: String, glow := 0.0) -> StandardMaterial3D:
 		m.emission_energy_multiplier = glow
 	return m
 
-static func part(p: Dictionary) -> MeshInstance3D:
-	var s: Array = p.size
+static var _meshes := {}
+static var _materials := {}
+
+static func _unit(shape: String) -> PrimitiveMesh:
+	if _meshes.has(shape):
+		return _meshes[shape]
 	var mesh: PrimitiveMesh
-	match p.shape:
+	match shape:
 		"box":
 			mesh = BoxMesh.new()
 			mesh.size = Vector3.ONE
 		"sphere":
 			mesh = SphereMesh.new()
-		"cylinder":
+			mesh.radial_segments = 24
+			mesh.rings = 12
+		"cylinder", "cone":
 			mesh = CylinderMesh.new()
-			mesh.top_radius = 0.5
+			mesh.top_radius = 0.0 if shape == "cone" else 0.5
 			mesh.bottom_radius = 0.5
 			mesh.height = 1.0
-		"cone":
-			mesh = CylinderMesh.new()
-			mesh.top_radius = 0.0
-			mesh.bottom_radius = 0.5
-			mesh.height = 1.0
+			mesh.radial_segments = 24
+			mesh.rings = 1
 		"capsule":
 			mesh = CapsuleMesh.new()
 			mesh.radius = 0.25
 			mesh.height = 1.0
-			s = [s[0] * 2.0, s[1], s[2] * 2.0]
+			mesh.radial_segments = 20
+			mesh.rings = 5
 		_:
-			push_error("unknown shape: %s" % p.shape)
-			return null
-	mesh.material = material(p.color, p.get("glow", 0.0))
+			push_error("unknown shape: %s" % shape)
+			mesh = BoxMesh.new()
+	_meshes[shape] = mesh
+	return mesh
+
+## One thing out of a part list. Meshes and materials are shared: never change them, take a new one.
+static func part(p: Dictionary) -> MeshInstance3D:
+	var s: Array = p.size
+	if p.shape == "capsule":
+		s = [s[0] * 2.0, s[1], s[2] * 2.0]
+	var look := "%s %s" % [p.color, p.get("glow", 0.0)]
+	if not _materials.has(look):
+		_materials[look] = material(p.color, p.get("glow", 0.0))
 	var node := MeshInstance3D.new()
-	node.mesh = mesh
+	node.mesh = _unit(p.shape)
+	node.material_override = _materials[look]
 	node.scale = Vector3(s[0], s[1], s[2])
 	node.rotation.z = deg_to_rad(p.get("tilt", 0.0))
 	node.position = Vector3(p.at[0], p.at[1], p.at[2])
 	return node
-
-## One box around all parts: cheap, steady collision.
-static func bounds(parts: Array) -> AABB:
-	var box := AABB()
-	for i in parts.size():
-		var size := Vector3(parts[i].size[0], parts[i].size[1], parts[i].size[2])
-		var at := Vector3(parts[i].at[0], parts[i].at[1], parts[i].at[2])
-		var b := AABB(at - size / 2.0, size)
-		box = b if i == 0 else box.merge(b)
-	return box

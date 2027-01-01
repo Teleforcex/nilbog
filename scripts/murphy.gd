@@ -12,6 +12,7 @@ var _plan: Array = []      # [kind, square], in the order she wants them
 var _wait := 0.0
 var _seen := ""
 var _seconds := 0.0
+var _think := 0
 var _way: PackedVector3Array
 
 static func wanted() -> bool:
@@ -40,7 +41,8 @@ func _physics_process(delta: float) -> void:
 			_seconds = 0.0
 		elif _seen in ["won", "lost", "end"]:
 			story.append([int(game.run.night) + 1, _seen != "lost", int(_seconds), game.loot, game.beaten_count, game.best_chain])
-	if game.phase in ["prep", "raid"]:
+	_think += 1
+	if game.phase in ["prep", "raid"] and _think % 6 == 0:   # ten times a second is quick enough
 		_walk()
 	if _wait > 0.0:
 		return

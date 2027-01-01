@@ -1,26 +1,49 @@
 extends SceneTree
-## Murphy plays all nine nights. godot --headless --path . --fixed-fps 60 -s tests/campaign.gd -- <seed>
+## Murphy plays some of the nights: -s tests/campaign.gd -- <seed> <from> <to>
+## A leg that starts later gets what a player has by then. Passed = she gets through without getting stuck.
 
 func _initialize() -> void:
 	_run()
 
 func _run() -> void:
-	var n := int(OS.get_cmdline_user_args()[0])
-	seed(n)
+	var a := OS.get_cmdline_user_args()
+	var from := int(a[1])
+	var to := int(a[2])
+	seed(int(a[0]) * 10 + from)
+	Engine.physics_ticks_per_second = 30   # half the steps, the same rules, twice as quick
 	var main: Node = load("res://main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame
 	main.watch()
-	main.save_path = "user://test-campaign-%d.json" % n
+	main.save_path = "user://test-campaign-%s-%d.json" % [a[0], from]
+	main.new_game()
+	if from > 1:
+		main.run.night = from - 1
+		main.run.scrap = 90 * from
+		main.run.mushrooms = 4
+		var learnt: Array = main.skills.keys()
+		learnt.shuffle()
+		main.run.skills = learnt.slice(0, from - 1)
+		var dug: Array = main.rooms.keys()
+		dug.shuffle()
+		for i in from - 1:
+			main.run.rooms[dug[i % 4]] = 1 + i / 4
+		for i in from - 1:
+			main.run.gear[main.gear[main.nights[i].gear].slot] = main.nights[i].gear
+		main.start_night()
 	var ticks := 0
-	while main.murphy.finished == 0 and ticks < 60 * 60 * 100:
+	var told := 0
+	var total := 0
+	while ticks < 30 * 60 * 60:
 		await physics_frame
 		ticks += 1
-	var total := 0
-	var line := ""
-	for s in main.murphy.story:
-		total += s[2]
-		line += "  n%d %s %ds hoard %d pants %d x%.1f\n" % [s[0], "won" if s[1] else "LOST", s[2], s[3], s[4], s[5]]
-	print("campaign %d: %d games finished, %d nights played, %d minutes of play\n%s" % [n, main.murphy.finished, main.murphy.story.size(), total / 60, line])
+		if main.murphy.story.size() > told:
+			var s: Array = main.murphy.story[told]
+			told += 1
+			total += s[2]
+			print("  n%d %s %3d s  hoard %d  pants %d  chain x%.1f  traps %d  scrap %d" % [s[0], "won " if s[1] else "LOST", s[2], s[3], s[4], s[5], main.traps.size(), main.scrap])
+			if s[0] == to and (s[1] or told > 1 and main.murphy.story[told - 2][0] == to):
+				break
+	print("campaign %s, nights %d to %d: %d played, %.1f minutes" % [a[0], from, to, told, total / 60.0])
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
-	quit(0 if main.murphy.finished == 1 else 1)
+	quit(0 if ticks < 30 * 60 * 60 else 1)

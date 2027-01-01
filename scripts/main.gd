@@ -1,6 +1,7 @@
 extends Node3D
 ## Nine nights: a story card, time to set traps, the raid, then a room to dig and a skill to learn.
 
+const FORMAT := 1      # goes up when an older save no longer fits
 const NAMES := {"nilbog": "Nilbog", "henrietta": "Henrietta"}
 
 var tuning: Dictionary = read_json("res://data/tuning.json")
@@ -50,13 +51,15 @@ var _boxers_wait := 20.0
 var _taunt_wait := 0.0
 var _toss_wait := 0.0
 var _work_wait := 0.0
+var _flight: Tween
+var _shake := 0.0
 var _taken := false    # Henrietta is out of the door
 
 static func read_json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 static func new_run() -> Dictionary:
-	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "sprouts": [], "rooms": {}, "skills": [], "gear": {}, "pants": 0, "chain": 1.0, "poorer": 0}
+	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "sprouts": [], "rooms": {}, "skills": [], "gear": {}, "pants": 0, "chain": 1.0, "poorer": 0, "format": FORMAT}
 
 ## What skills, rooms and clothes add up to, for one thing.
 func more(what: String) -> float:
@@ -88,6 +91,9 @@ func _ready() -> void:
 	camera.fov = 42
 	camera.rotation.x = -0.98
 	ui.pause_asked.connect(_pause)
+	ui.tool_clicked.connect(func(i: int) -> void:
+		if phase in ["prep", "raid"] and i < offers().size() and not murphy:
+			choose(offers()[i]))
 	_load()
 	_apply_settings()
 	title()
@@ -112,10 +118,14 @@ func title() -> void:
 	sound.song("night")
 	var buttons := [["Defend the house", new_game], ["Settings", _settings.bind(title)]]
 	if int(run.night) > 0:
+		buttons[0] = ["Start over", _sure]
 		buttons.push_front(["Go on: night %d" % (int(run.night) + 1), start_night])
 	if not OS.has_feature("web"):
 		buttons.append(["Leave", get_tree().quit])
 	ui.card("NILBOG'S LOST & FOUND", "No Returns\n\nHeroes keep breaking in to steal the hoard.\nSet traps in the hall. Chain them. Keep the pan handy.\n\nWASD: move      Space: dash      Left click: frying pan\n1 to 7: choose a trap, left click: place it, right click: put away or sell\nClick a trap before the raid: improve or mend it\nEnter: let them in early      Esc: pause", buttons)
+
+func _sure() -> void:
+	ui.card("Start over?", "You are on night %d. That game will be gone." % (int(run.night) + 1), [["Keep it", title], ["Start over", new_game]])
 
 func new_game() -> void:
 	run = new_run()
@@ -148,6 +158,7 @@ func start_raid() -> void:
 	_parties = nights[run.night].parties.duplicate(true)
 	_party_wait = 0.0
 	_featured = false
+	_pace()
 	sound.play("bell")
 
 func _finish(won: bool) -> void:
@@ -273,9 +284,14 @@ func _apply_settings() -> void:
 	sound.volume("Music", settings.music)
 
 func _save() -> void:
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
+	# Written beside the old one first: a crash halfway leaves the old one whole.
+	var f := FileAccess.open(save_path + ".new", FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify({"settings": settings, "run": run}))
+		f.close()
+		var moved := DirAccess.rename_absolute(save_path + ".new", save_path)
+		if moved != OK:
+			push_warning("could not save: %s" % error_string(moved))
 	else:
 		push_warning("could not save: %s" % error_string(FileAccess.get_open_error()))
 
@@ -284,12 +300,14 @@ func _load() -> void:
 		var data: Variant = read_json(save_path)
 		if data is Dictionary and data.get("settings") is Dictionary:
 			settings.merge(data.settings, true)
-		if data is Dictionary and data.get("run") is Dictionary and data.run.has_all(new_run().keys()) and int(data.run.night) < nights.size():
+		if data is Dictionary and data.get("run") is Dictionary and data.run.has_all(new_run().keys()) and int(data.run.night) < nights.size() and int(data.run.format) == FORMAT:
 			run = data.run
 
 func _clear() -> void:
 	choose("")
 	nilbog.active = false
+	if _flight:
+		_flight.kill()
 	house.bring_back()
 	house.flying = false
 	house.show_way(false)
@@ -360,6 +378,10 @@ func offers() -> Array:
 func choose(kind: String) -> void:
 	chosen = "" if kind == chosen else kind
 	_ghost.hide()
+	_pace()
+
+## Time slows while a trap is in hand during a raid.
+func _pace() -> void:
 	Engine.time_scale = tuning.slow_time if chosen != "" and phase == "raid" else 1.0
 
 func aim() -> Vector2i:
@@ -490,9 +512,32 @@ func _strike(t: Trap, who: Hero) -> void:
 			_proud_wait = 11.0
 			say("nilbog", d.proud.pick_random())
 	many *= 1.5 if "brutal" in t.ups else 1.0
+	var hit := roundi(float(d.damage) * many + nerve * many)
+	_pop("%d" % hit, who.position, "ffffff")
+	if many >= 1.6:
+		_pop("CHAIN x%.1f" % many, who.position + Vector3.UP * 0.5, "ffc040")
+	if t.kind in ["cauldron", "goose"]:
+		_shake = 0.25
 	who.hurt(float(d.damage) * many, nerve * many)
 	if d.has("shove"):
 		who.shove(d.shove)
+
+## A word or a number that floats up and fades.
+func _pop(text: String, where: Vector3, color: String) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = 72
+	l.outline_size = 18
+	l.pixel_size = 0.005
+	l.modulate = Color(color)
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.position = where + Vector3(randf_range(-0.3, 0.3), 1.7, 0)
+	things.add_child(l)
+	var t := l.create_tween()
+	t.tween_property(l, "position:y", l.position.y + 0.9, 0.8)
+	t.parallel().tween_property(l, "modulate:a", 0.0, 0.8).set_ease(Tween.EASE_IN)
+	t.tween_callback(l.queue_free)
 
 func _mind_traps(delta: float) -> void:
 	for h in heroes.duplicate():
@@ -519,7 +564,9 @@ func _mind_traps(delta: float) -> void:
 
 func enter(cls: String, level: String, called := "") -> Hero:
 	var h := Hero.new()
-	h.setup(heroes_data[cls], levels[level], house, called)
+	var lv: Dictionary = levels[level].duplicate()
+	lv.power *= 1.0 + float(tuning.tougher_each_night) * int(run.night)
+	h.setup(heroes_data[cls], lv, house, called)
 	h.nilbog = nilbog
 	h.reached_loot.connect(_on_loot)
 	h.beaten.connect(_on_beaten)
@@ -616,10 +663,10 @@ func _on_swung(from: Vector3, way: Vector3) -> void:
 	sound.play("throw")
 	for h in heroes.duplicate():
 		var to: Vector3 = h.position - from
-		if h.is_up() and to.length() < float(tuning.pan_reach) and (to.length() < 0.5 or to.normalized().dot(way) > 0.2):
+		if h.is_up() and to.length() < float(tuning.pan_reach) and (to.length() < 0.5 or to.normalized().dot(way) > 0.2) and house.sees(from, h.position):
 			sound.play("clang", 1.2)
 			h.hurt(float(tuning.pan_damage) * (1.0 + more("pan_damage")), float(tuning.pan_morale) * (1.0 + more("pan_morale")))
-			h.shove(float(tuning.pan_push) + more("pan_push"))
+			h.panned(float(tuning.pan_push) + more("pan_push"))
 
 func taunt() -> bool:
 	if phase != "raid" or "taunt" not in run.skills or _taunt_wait > 0.0 or not nilbog.up():
@@ -647,15 +694,19 @@ func toss() -> bool:
 	var bird := house.henrietta
 	bird.position = nilbog.position + Vector3.UP
 	say("henrietta", words.toss.pick_random())
-	var target := best
-	var t := bird.create_tween()
-	t.tween_property(bird, "position", target.position + Vector3.UP * 0.9, 0.35)
+	var target := best.position
+	var him: WeakRef = weakref(best)   # he may be gone before she lands
+	_flight = bird.create_tween()
+	var t := _flight
+	t.tween_property(bird, "position", target + Vector3.UP * 0.9, 0.35)
 	t.tween_callback(func() -> void:
 		house.flying = false   # she flutters home from here
 		sound.play("honk", 1.5)
-		if is_instance_valid(target) and target.is_up():
-			target.hurt(tuning.toss_damage, tuning.toss_morale)
-			target.shove(1.5))
+		var hit: Hero = him.get_ref()
+		if hit and hit.is_up():
+			hit.hurt(tuning.toss_damage, tuning.toss_morale)
+			hit.shove(1.5)
+			_pop("BK-KAW!", hit.position, "ffe060"))
 	return true
 
 func say(who: String, text: String) -> void:
@@ -672,7 +723,7 @@ func _raid(delta: float) -> void:
 	for h in heroes.duplicate():
 		if h.data.has("revive"):
 			h.set_meta("revive", h.get_meta("revive") - delta)
-		if h.data.has("zap") and h.is_up() and h.level.power > 1.2:   # a rookie can't yet
+		if h.data.has("zap") and h.is_up() and h.level.has("cape"):   # a rookie can't yet
 			h.set_meta("zap", h.get_meta("zap") - delta)
 			if h.get_meta("zap") <= 0.0:
 				for t: Trap in traps.values():
@@ -732,6 +783,9 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	var goal := Vector3(clampf(nilbog.position.x, 4.5, 16.5), 11.2, 11.0)
 	camera.position = goal if phase in ["title", "card"] else camera.position.lerp(goal, minf(1.0, delta * 4.0))
+	_shake = maxf(0.0, _shake - delta)
+	camera.h_offset = randf_range(-1, 1) * _shake * 0.5
+	camera.v_offset = randf_range(-1, 1) * _shake * 0.5
 	_talk_left -= delta
 	if _talk_left <= 0.0:
 		if _talk.is_empty():
