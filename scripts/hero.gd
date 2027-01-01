@@ -118,6 +118,16 @@ func panned(by: float) -> void:
 		_pan_wait = 2.5
 		shove(by)
 
+## Down a hole up to the chest. Strong ones are out sooner.
+func sink(seconds: float) -> void:
+	_slow_left = maxf(_slow_left, seconds)   # as stuck as in porridge
+	_slow = 0.5
+	stun(seconds)
+	var t := create_tween()
+	t.tween_property(doll, "position:y", -float(data.height) * level.size * 0.45, 0.12)
+	t.tween_interval(maxf(0.1, _stun - 0.3))
+	t.tween_property(doll, "position:y", 0.0, 0.25)
+
 func stun(seconds: float) -> void:
 	_stun = maxf(_stun, seconds * (0.5 if data.has("sturdy") else 1.0))
 

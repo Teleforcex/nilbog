@@ -10,7 +10,12 @@ var ups: Array = []
 var state := "set"        # set, disarmed, broken
 var wait := 0.0
 var haste := 1.0          # rooms, skills and Sprouts make this bigger
+var fuse := -1.0          # a chest bites when this runs out
+signal bitten
+const HIDES := ["feathers", "cauldron", "floor", "chili"]   # gone until they are set again
 var _touch := 0.0
+var _swing := 9.0         # seconds since the log came down
+var _lid := 0.0
 var _moves := Node3D.new()
 var _still := Node3D.new()
 var _flag := Node3D.new()
@@ -45,6 +50,8 @@ func ready_to_go() -> bool:
 
 func sprung() -> void:
 	wait = data.reset
+	_swing = 0.0
+	fuse = data.get("fuse", -1.0)
 
 func spoil(how: String) -> void:
 	state = how
@@ -58,16 +65,39 @@ func worth() -> int:
 	return int(data.cost) + 20 * ups.size()
 
 func _physics_process(delta: float) -> void:
+	if fuse > 0.0:
+		fuse -= delta
+		if fuse <= 0.0:
+			bitten.emit()
 	wait -= delta * haste * (2.0 if "quick" in ups else 1.0)
 	if state == "disarmed" and "quick" in ups:
 		touch(delta * 0.12)
 	_moves.visible = state != "broken"
 	_flag.visible = state != "set"
 	_flag.rotation.y += delta * 2.0
-	_moves.scale.y = lerpf(_moves.scale.y, 1.0 if ready_to_go() else 0.25, minf(1.0, delta * 9.0))
-	if kind == "feathers" or kind == "cauldron":   # these hang from the ceiling
+	match kind:
+		"log":   # waits under the roof, comes down, swings out
+			_swing += delta
+			var high := 1.5 if ready_to_go() or _swing > 3.5 else 0.0
+			var lift := lerpf(_hung, high, minf(1.0, delta * (14.0 if high == 0.0 else 2.0)))
+			_hung = lift
+			_about(Vector3(0, 3.2 + lift, 0), sin(_swing * 5.0) * 1.1 * exp(-_swing * 0.9), lift)
+		"chest":   # open wide, then shut
+			_lid = lerpf(_lid, 1.15 if fuse > 0.0 else 0.0 if state == "set" else 0.5, minf(1.0, delta * (5.0 if fuse > 0.0 else 22.0)))
+			_about(Vector3(0, 0.33, -0.235), -_lid, 0.0)
+		"boot":   # jaws up
+			_moves.scale = _moves.scale.lerp(Vector3.ONE if ready_to_go() else Vector3(0.8, 3.0, 0.45), minf(1.0, delta * (4.0 if ready_to_go() else 25.0)))
+		_:
+			_moves.scale.y = lerpf(_moves.scale.y, 1.0 if ready_to_go() else 0.25, minf(1.0, delta * 9.0))
+	if kind in HIDES:
 		_moves.visible = ready_to_go()
 		_moves.scale.y = 1.0
+
+var _hung := 1.5
+
+func _about(hinge: Vector3, angle: float, up: float) -> void:
+	var turn := Basis(Vector3.RIGHT, angle)
+	_moves.transform = Transform3D(turn, hinge - turn * (hinge - Vector3.UP * up))
 
 ## Somebody is standing over it, setting it again. True when it is done.
 func touch(seconds: float) -> bool:

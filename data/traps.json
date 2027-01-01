@@ -70,6 +70,20 @@
    "HONK, as they say."
   ]
  },
+ "floor": {
+  "name": "Loose floorboard",
+  "night": 3,
+  "cost": 25,
+  "damage": 4,
+  "morale": 6,
+  "hold": 3.0,
+  "reset": 8.0,
+  "tip": "He falls in and stays in. Put something nasty beside it.",
+  "proud": [
+   "I've been meaning to fix that. I have NOT been meaning to fix that.",
+   "Mind the gap! Too late. Gap."
+  ]
+ },
  "shrooms": {
   "name": "Bad mushrooms",
   "night": 4,
@@ -102,6 +116,72 @@
   "proud": [
    "Soup's ON! It's on HIM!",
    "That soup has been waiting since Sunday."
+  ]
+ },
+ "chili": {
+  "name": "Chili barrel",
+  "night": 6,
+  "cost": 35,
+  "damage": 4,
+  "morale": 4,
+  "cloud": {
+   "seconds": 4.0,
+   "rate": 9.0,
+   "size": 1.3,
+   "linger": 1.0,
+   "fire": true
+  },
+  "reset": 10.0,
+  "tip": "A patch of fire. Anything that stinks goes BOOM.",
+  "proud": [
+   "Extra HOT!",
+   "Nobody ever asks for the recipe."
+  ]
+ },
+ "boot": {
+  "name": "Boot with teeth",
+  "night": 6,
+  "cost": 35,
+  "damage": 30,
+  "morale": 4,
+  "stun": 1.0,
+  "sturdy": 1.6,
+  "reset": 10.0,
+  "tip": "One hero, one very bad moment. Made for knights.",
+  "proud": [
+   "The other boot is LOVELY. This is not the other boot.",
+   "If the boot fits... it BITES!"
+  ]
+ },
+ "chest": {
+  "name": "Chest with opinions",
+  "night": 7,
+  "cost": 40,
+  "damage": 16,
+  "morale": 14,
+  "area": 1.3,
+  "lure": 2.4,
+  "fuse": 1.5,
+  "reset": 10.0,
+  "tip": "They all stop to look. Then it bites.",
+  "proud": [
+   "You had ONE rule. Don't open the chest.",
+   "She's called Mildred. She's a good girl."
+  ]
+ },
+ "log": {
+  "name": "Swinging log",
+  "night": 8,
+  "cost": 45,
+  "damage": 12,
+  "morale": 8,
+  "area": 1.9,
+  "shove": 4,
+  "reset": 11.0,
+  "tip": "Sends a whole row of them back to the forks.",
+  "proud": [
+   "Everybody OUT! And then IN again, over the forks!",
+   "It's a log. It swings. I'm a GENIUS."
   ]
  }
 }

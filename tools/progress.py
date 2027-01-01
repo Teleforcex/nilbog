@@ -28,6 +28,7 @@ SCENES = [
     ("title", 1, 0, 0, "The title"),
     ("n5", 5, 40, 0, "Night 5, played by the bot"),
     ("gas", 4, 1, 0, "Traps"),
+    ("traps", 9, 1, 0, "The newest traps, going off"),
     ("rooms", 9, 3, 11, "The rooms Nilbog dug"),
     ("king", 9, 1, 0, "The king"),
 ]

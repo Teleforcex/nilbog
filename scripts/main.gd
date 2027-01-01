@@ -141,7 +141,7 @@ func watch() -> void:
 	nilbog.steer = Vector2.ZERO
 	add_child(murphy)
 	AudioServer.set_bus_mute(0, true)   # several windows may play at once
-	ui.corner("Murphy is playing")
+	ui.corner("Murphy, the playtest bot, is playing")
 
 # --- screens ---
 
@@ -162,7 +162,7 @@ func title() -> void:
 	house.looks = PI
 
 func _how(back: Callable) -> void:
-	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: dash\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\n\n1 to 8: take a trap      Hold left click: lay it      Right click: put it back\nClick a trap: improve it, mend it or move it\nEnter: let them in early      Esc: pause", [["Good", back]])
+	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: dash\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\n\n1 to 0, mouse wheel: take a trap      Hold left click: lay it      Right click: put it back\nClick a trap: improve it, mend it or move it\nEnter: let them in early      Esc: pause", [["Good", back]])
 
 ## Back to where the saved game stopped: a night, or the choices after one.
 func go_on() -> void:
@@ -686,6 +686,10 @@ func _add_trap(kind: String, c: Vector2i) -> Trap:
 	t.setup(kind, traps_data[kind], c)
 	t.position = house.at(c)
 	t.haste = 1.0 + more("reset")
+	t.bitten.connect(func() -> void:
+		if phase == "raid":
+			sound.play("gore")
+			_strike_all(t))
 	things.add_child(t)
 	traps[c] = t
 	return t
@@ -785,11 +789,21 @@ func _close_menu() -> void:
 
 func _spring(t: Trap, first: Hero) -> void:
 	t.sprung()
-	sound.play({"spikes": "thud", "glue": "splosh", "feathers": "throw", "marbles": "hop", "goose": "honk", "shrooms": "splosh", "cauldron": "clang"}[t.kind])
+	sound.play({"spikes": "thud", "glue": "splosh", "feathers": "throw", "marbles": "hop", "goose": "honk", "shrooms": "splosh", "cauldron": "clang", "floor": "thud", "chili": "throw", "boot": "clang", "chest": "pick", "log": "swish"}[t.kind])
 	if t.data.has("cloud"):
 		var c: Dictionary = t.data.cloud
 		var many := (1.5 if "brutal" in t.ups else 1.0) * (1.0 + more("trap_damage"))
-		powers.fumes(t.position, c.seconds, c.rate * many, c.size, c.linger)
+		powers.fumes(t.position, c.seconds, c.rate * many, c.size, c.linger, c.get("fire", false))
+	if t.data.has("fuse"):   # everybody stops to look; it bites later
+		for who in heroes:
+			if who.is_up() and who.position.distance_to(t.position) < t.data.lure:
+				who.slow(0.5, t.data.fuse + 0.3)
+				who.stun(t.data.fuse * (2.0 if who.data.has("sturdy") else 1.0))   # nobody is above gold
+				pop("Ooh!", who.position, "ffe080")
+		return
+	_strike_all(t, first)
+
+func _strike_all(t: Trap, first: Hero = null) -> void:
 	var area: float = t.data.get("area", 0.0)
 	for who in heroes.duplicate():
 		if who == first or area > 0.0 and who.is_up() and who.position.distance_to(t.position) < area:
@@ -802,6 +816,8 @@ func _strike(t: Trap, who: Hero) -> void:
 	best_chain = maxf(best_chain, many)
 	if d.has("slow"):
 		who.slow(d.slow, float(d.slow_seconds) + more("slow_seconds"))
+	if d.has("hold"):
+		who.sink(d.hold)
 	if d.has("stun"):
 		who.stun(d.stun)
 	var nerve: float = d.morale
@@ -815,12 +831,12 @@ func _strike(t: Trap, who: Hero) -> void:
 		if _proud_wait <= 0.0:
 			_proud_wait = 11.0
 			say("nilbog", d.proud.pick_random())
-	many *= (1.5 if "brutal" in t.ups else 1.0) * (1.0 + more("trap_damage")) * (2.0 if who.cursed > 0.0 else 1.0)
+	many *= (d.get("sturdy", 1.0) if who.data.has("sturdy") else 1.0) * (1.5 if "brutal" in t.ups else 1.0) * (1.0 + more("trap_damage")) * (2.0 if who.cursed > 0.0 else 1.0)
 	var hit := roundi(float(d.damage) * many + nerve * many)
 	pop("%d" % hit, who.position, "ffffff")
 	if many >= 1.6:
 		pop("CHAIN x%.1f" % many, who.position + Vector3.UP * 0.5, "ffc040")
-	if t.kind in ["cauldron", "goose"]:
+	if t.kind in ["cauldron", "goose", "log", "chest", "boot"]:
 		_shake = 0.25
 	if float(d.damage) > 0.0:
 		bleed(who.position, Vector3.UP, 1.0)
@@ -1168,7 +1184,7 @@ func _process(delta: float) -> void:
 	var list := []
 	if on:
 		for k: String in offers():
-			list.append([str(list.size() + 1), "Sprout" if k == "sprout" else traps_data[k].name, "%d mushrooms" % tuning.sprout_cost if k == "sprout" else "%d scrap" % traps_data[k].cost, can_pay(k), k == chosen])
+			list.append(["G" if k == "sprout" else "1234567890-="[list.size()], "Sprout" if k == "sprout" else traps_data[k].name, "%d mushr." % tuning.sprout_cost if k == "sprout" else "%d scrap" % traps_data[k].cost, can_pay(k), k == chosen])
 	ui.tools(list)
 	if not on:
 		return
@@ -1259,8 +1275,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var kinds := offers()
 	for i in kinds.size():
-		if event.is_action_pressed("trap%d" % (i + 1)):
+		if event.is_action_pressed("trap_sprout" if kinds[i] == "sprout" else "trap%d" % (i + 1)):
 			choose(kinds[i])
+	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		var step := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
+		choose(kinds[posmod(kinds.find(chosen) + step, kinds.size())])
 	if event.is_action_pressed("next_trap"):
 		var i := kinds.find(chosen) + 1
 		choose(kinds[i] if i < kinds.size() else chosen)
@@ -1303,7 +1322,7 @@ func _notification(what: int) -> void:
 
 func _keys() -> void:
 	var keys := {"forward": [KEY_W, KEY_UP], "back": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "dash": [KEY_SPACE],
-		"begin": [KEY_ENTER], "pause": [KEY_ESCAPE], "accept": [KEY_E], "trap1": [KEY_1], "trap2": [KEY_2], "trap3": [KEY_3], "trap4": [KEY_4], "trap5": [KEY_5], "trap6": [KEY_6], "trap7": [KEY_7], "trap8": [KEY_8], "cloud": [KEY_F], "possess": [KEY_C], "next_trap": [KEY_TAB], "trap_menu": [KEY_E], "act": [], "cancel": [KEY_Q]}
+		"begin": [KEY_ENTER], "pause": [KEY_ESCAPE], "accept": [KEY_E], "trap1": [KEY_1], "trap2": [KEY_2], "trap3": [KEY_3], "trap4": [KEY_4], "trap5": [KEY_5], "trap6": [KEY_6], "trap7": [KEY_7], "trap8": [KEY_8], "trap9": [KEY_9], "trap10": [KEY_0], "trap11": [KEY_MINUS], "trap12": [KEY_EQUAL], "trap_sprout": [KEY_G], "cloud": [KEY_F], "possess": [KEY_C], "next_trap": [KEY_TAB], "trap_menu": [KEY_E], "act": [], "cancel": [KEY_Q]}
 	var buttons := {"dash": JOY_BUTTON_A, "act": JOY_BUTTON_X, "cancel": JOY_BUTTON_B, "next_trap": JOY_BUTTON_RIGHT_SHOULDER, "begin": JOY_BUTTON_Y, "trap_menu": JOY_BUTTON_LEFT_SHOULDER, "cloud": JOY_BUTTON_DPAD_LEFT, "possess": JOY_BUTTON_DPAD_RIGHT, "pause": JOY_BUTTON_START}
 	var sticks := {"left": [JOY_AXIS_LEFT_X, -1], "right": [JOY_AXIS_LEFT_X, 1], "forward": [JOY_AXIS_LEFT_Y, -1], "back": [JOY_AXIS_LEFT_Y, 1]}
 	for a in keys:

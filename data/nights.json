@@ -172,6 +172,14 @@
    [
     "henrietta",
     "If he breaks a trap, choose it before the next raid and mend it."
+   ],
+   [
+    "nilbog",
+    "One of the floorboards is loose."
+   ],
+   [
+    "henrietta",
+    "Put it beside something, dear. They do stand still in a hole."
    ]
   ],
   "parties": [
@@ -596,6 +604,14 @@
    [
     "nilbog",
     "Nobody touches my CHICKEN. Or my spoons."
+   ],
+   [
+    "nilbog",
+    "New: a boot with teeth, and a barrel of the red chilies."
+   ],
+   [
+    "henrietta",
+    "Keep the barrel away from the mushrooms. Or don't, dear. Or don't."
    ]
   ],
   "parties": [
@@ -748,6 +764,14 @@
    [
     "nilbog",
     "...More forks."
+   ],
+   [
+    "henrietta",
+    "The chest in the hall. It looked at me."
+   ],
+   [
+    "nilbog",
+    "That's MILDRED. She bites."
    ]
   ],
   "parties": [
@@ -914,6 +938,10 @@
    [
     "nilbog",
     "I was BORN for long ones."
+   ],
+   [
+    "nilbog",
+    "I've hung up a LOG."
    ]
   ],
   "parties": [

@@ -40,7 +40,7 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
   something else. It read them after the ruling, and the desk game was taken out.
 - Done: night 1. The hall, the hoard with Henrietta, Nilbog with pan and dash, fighters who lose their pants, three
   traps that chain, ants that haul scrap, slow time while placing, winning and losing.
-- Kept from 0.2: menus, settings, sound, surface shader, shape builder, test method. New: a browser build, and Murphy,
+- Kept from 0.2: menus, settings, sound, surface shader, shape builder, test method. New: a browser build, and Murphy, a bot for playtesting,
   a bot who plays by herself.
 - Checked by machine: night 1 without traps (lost), with chained traps, with the pan only, and by Murphy (all won).
 - Not checked: play by a person, feel, balance, a real controller.
@@ -91,3 +91,7 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: screenshots since the start of the tower defence, and a timeline. TIMELINE.md, made by tools/progress.py. Pictures of
   older versions were taken today from the saved commits. tests/all.sh fails when a worked day or a version has none.
 - Found by the new tests: digging a different room of the same size did not redraw the earth. Fixed.
+- merlin: do all five traps. Loose floorboard (night 3, holds one hero in a hole), chili barrel and boot with teeth (6), chest with opinions
+  (7, everybody stops to look, then it bites), swinging log (8, clears a row). Fire sets off every poison cloud it touches, his own
+  stink cloud too. Twelve traps: keys 1 to 0, - and =, G for a Sprout, or the mouse wheel.
+- merlin: nothing personal and nothing about other projects in this repo; Murphy is this game's playtest bot and described as such.

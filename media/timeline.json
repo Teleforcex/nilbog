@@ -164,5 +164,37 @@
     "The king"
    ]
   ]
+ },
+ {
+  "when": "2027-01-01 11:46",
+  "version": "0.5.1",
+  "title": "Twelve traps",
+  "text": "Five new ones: a loose floorboard, a chili barrel, a boot with teeth, a chest with opinions and a swinging log. Fire makes poison clouds explode.",
+  "pictures": [
+   [
+    "2027-01-01/0.5.1-1146-title.jpg",
+    "The title"
+   ],
+   [
+    "2027-01-01/0.5.1-1146-n5.jpg",
+    "Night 5, played by the bot"
+   ],
+   [
+    "2027-01-01/0.5.1-1146-gas.jpg",
+    "Traps"
+   ],
+   [
+    "2027-01-01/0.5.1-1146-traps.jpg",
+    "The newest traps, going off"
+   ],
+   [
+    "2027-01-01/0.5.1-1146-rooms.jpg",
+    "The rooms Nilbog dug"
+   ],
+   [
+    "2027-01-01/0.5.1-1146-king.jpg",
+    "The king"
+   ]
+  ]
  }
 ]

@@ -44,12 +44,12 @@ func _ready() -> void:
 	till.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	till.offset_bottom = 42
 	_tools.alignment = BoxContainer.ALIGNMENT_CENTER
-	_tools.add_theme_constant_override("separation", 14)
+	_tools.add_theme_constant_override("separation", 6)
 	_tools.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_tools)
 	_tools.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	_tools.offset_top = -74
-	_tools.offset_bottom = -14
+	_tools.offset_top = -82
+	_tools.offset_bottom = -8
 	add_child(_menu)
 	_menu.hide()
 	_hud(_boss_name, 30)
@@ -268,7 +268,10 @@ func tools(list: Array) -> void:
 	while _tools.get_child_count() < list.size():
 		var l := Label.new()
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.add_theme_font_size_override("font_size", 15)
+		l.add_theme_font_size_override("font_size", 14)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.custom_minimum_size = Vector2(90, 72)
 		l.add_theme_color_override("font_color", Color("e8d2a0"))
 		l.mouse_filter = Control.MOUSE_FILTER_STOP
 		var i := _tools.get_child_count()
@@ -282,7 +285,7 @@ func tools(list: Array) -> void:
 		var l: Label = _tools.get_child(i)
 		l.text = "%s  %s\n%s" % [t[0], t[1], t[2]]
 		l.modulate.a = 1.0 if t[3] else 0.5
-		l.add_theme_stylebox_override("normal", _style("4a3018" if t[4] else "191310", "e0a040" if t[4] else "6a4c2c", 7, 3 if t[4] else 2))
+		l.add_theme_stylebox_override("normal", _style("4a3018" if t[4] else "191310", "e0a040" if t[4] else "6a4c2c", 3, 3 if t[4] else 2))
 
 func _input(event: InputEvent) -> void:
 	if card_open() and event.is_action_pressed("accept"):

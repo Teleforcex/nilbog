@@ -1,9 +1,9 @@
 class_name Murphy
 extends Node
-## The bot. She plays through the same doors a person does: place, improve, swing, dash, taunt, choose.
+## Murphy, a bot made for playtesting this game. She plays through the same doors a person does: place, improve, swing, dash, taunt, choose.
 ## Start her with  -- --watch  or, in a browser,  ?watch
 
-const PATTERN := ["glue", "feathers", "spikes", "marbles", "glue", "shrooms", "cauldron", "goose", "spikes"]
+const PATTERN := ["glue", "shrooms", "feathers", "floor", "spikes", "chest", "marbles", "chili", "glue", "cauldron", "boot", "goose", "log", "spikes"]
 
 var game: Node
 var story: Array = []      # one line for each night she played: [night, won, seconds, hoard, beaten, chain]

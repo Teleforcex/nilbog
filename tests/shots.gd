@@ -65,6 +65,28 @@ func _run() -> void:
 			main._spring(main._add_trap("shrooms", Vector2i(3, 4)), who)
 			for i in 22:
 				await process_frame
+		if a[1] == "traps":   # the five newest: waiting, and going off
+			main.murphy.set_physics_process(false)
+			main.murphy.set_process(false)
+			main.nilbog.steer = Vector2.ZERO
+			main.nilbog.position = Vector3(7.6, 0, 6.6)
+			main.nilbog.set_physics_process(false)
+			for h: Hero in main.heroes:
+				h.queue_free()
+			main.heroes.clear()
+			for c: Vector2i in main.traps.keys():
+				main.traps[c].queue_free()
+			main.traps.clear()
+			var k := 0
+			for id in ["floor", "chili", "boot", "chest", "log"]:
+				main._add_trap(id, Vector2i(6 + k % 3, 1 + k / 3 * 2))
+				var who: Hero = main.enter(["fighter", "rogue", "knight", "wizard", "volunteer"][k], "rookie")
+				who.position = Vector3(6 + (k % 3), 0, 4 + k / 3 * 2 + 0.0)
+				main._spring(main._add_trap(id, Vector2i(6 + k % 3, 4 + k / 3 * 2)), who)
+				who.stun(9.0)
+				k += 1
+			for i in 12:
+				await process_frame
 		if a[1] == "trap":
 			main._trap_card(main.traps.values()[2])
 	if a[1] == "king":   # wait until he is well inside, and stand before him

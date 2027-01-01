@@ -50,7 +50,7 @@ func _run() -> void:
 	root.add_child(main)
 	await process_frame
 	main.auto = false   # he hits back only where that is the question
-	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 7, "nine nights, three paths, seven traps")
+	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 12, "nine nights, three paths, twelve traps")
 	check(bad_data(main.nights).is_empty(), str(bad_data(main.nights)))
 	var broken: Array = main.nights.duplicate(true)
 	broken[2].parties[0][0][0] = "plumber"
@@ -486,6 +486,51 @@ func _run() -> void:
 	felt = sick.health
 	await ticks(60)
 	check(sick.health == felt, "and it stops hurting")
+	# The five that came after them
+	var line := func(kind: String, cls := "fighter") -> Array:   # one on the trap, one close by, one far off
+		quiet(0)
+		main.nilbog.position = Vector3(19, 0, 1)
+		var who := []
+		for x in [3.0, 4.2, 9.0]:
+			var one: Hero = main.enter(cls, "veteran")
+			one.position = Vector3(x, 0, 4)
+			one.stun(0.1)
+			who.append(one)
+		who.append(main._add_trap(kind, Vector2i(3, 4)))
+		main._spring(who[3], who[0])
+		return who
+	var l: Array = line.call("floor")
+	await ticks(60)
+	check(l[0].doll.position.y < -0.5 and l[0].position.distance_to(Vector3(3, 0, 4)) < 0.1 and l[0].is_slow(), "down the hole, and stuck there")
+	check(l[1].doll.position.y == 0.0 and l[1].position.distance_to(Vector3(4.2, 0, 4)) > 0.3, "the next one walks on")
+	await ticks(170)
+	check(l[0].doll.position.y > -0.01 and l[0].position.distance_to(Vector3(3, 0, 4)) > 0.2, "then he climbs out")
+	l = line.call("boot")
+	check(l[0].health_full - l[0].health >= 30.0 and l[1].health == l[1].health_full, "the boot bites one")
+	var soft: float = l[0].health_full - l[0].health
+	l = line.call("boot", "knight")
+	check(l[0].health_full - l[0].health > soft * 1.5, "and a knight harder")
+	l = line.call("log")
+	await ticks(20)
+	check(l[0].position.distance_to(Vector3(3, 0, 4)) > 1.5 and l[1].position.distance_to(Vector3(4.2, 0, 4)) > 1.5, "the log clears the whole row")
+	check(l[2].health == l[2].health_full and l[1].health < l[1].health_full, "but not the far end")
+	l = line.call("chest")
+	await ticks(60)
+	check(l[0].health == l[0].health_full and l[0].position.distance_to(Vector3(3, 0, 4)) < 0.1 and l[1]._stun > 0.0, "they stop to look at the chest")
+	check(l[2]._stun <= 0.0, "who is far away does not see it")
+	await ticks(50)
+	check(l[0].health < l[0].health_full and l[1].health < l[1].health_full and l[3].fuse <= 0.0, "then it bites")
+	l = line.call("chili")
+	l[0].stun(9.0)
+	felt = l[0].health
+	await ticks(60)
+	check(felt - l[0].health > 7.0 and felt - l[0].health < 12.0, "the fire burns, %.1f" % (felt - l[0].health))
+	check(main.powers._clouds.size() == 1, "fire alone does not explode")
+	felt = l[0].health
+	main._spring(main._add_trap("shrooms", Vector2i(3, 2)), l[2])
+	await ticks(2)
+	check(main.powers._clouds.size() == 1 and main.powers._clouds[0].fire and l[0].health < felt - 25.0, "fire and poison: BOOM")
+	check(main.unlocked().size() <= 12 and range(main.unlocked().size()).all(func(i: int) -> bool: return InputMap.has_action("trap%d" % (i + 1))), "a key for every trap")
 	# What heroes drop
 	main.run.wardrobe = []
 	main.run.gear = {}

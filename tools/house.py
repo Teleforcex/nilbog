@@ -14,6 +14,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).parent))
 
+import bmesh  # noqa: E402
 import props as p  # noqa: E402
 from props import Node, blob, box, lathe, mix, place, tube  # noqa: E402
 
@@ -196,6 +197,103 @@ def shrooms():
     return [moves, still]
 
 
+def chili():
+    still, moves = Node("still"), Node("moves")
+    still.add(p.puddle(0.42, 0.4, lambda t: 0.03 * t, 4, 16, 0.25, 9, 0.03), "hide", "3a1810")
+    for k in range(9):
+        a = k * 2.4
+        x, y = math.cos(a) * 0.35, math.sin(a) * 0.33
+        still.add(tube([(x, y, 0.04), (x + 0.04, y + 0.03, 0.05), (x + 0.075, y + 0.02, 0.04)], [0.02, 0.022, 0.004], 7), "wet", "a81c0c")
+        still.add(tube([(x, y, 0.045), (x - 0.025, y - 0.01, 0.06)], [0.008, 0.005], 5), "hide", "4a5a20")
+    barrel(moves, 0.0, 0.03, 1.05)
+    moves.add(lathe([(0, 0), (0.15, 0), (0.15, 0.03), (0, 0.035)], 14, 0.1), "ember", "c03a10", place((0, 0.03, 0.535)))
+    for k in range(7):
+        a = k * 2.4
+        x, y = math.cos(a) * 0.09, 0.03 + math.sin(a) * 0.09
+        moves.add(tube([(x, y, 0.56), (x * 1.3, y, 0.62), (x * 1.9, y, 0.65)], [0.02, 0.022, 0.004], 7), "wet", "b81e0c")
+    moves.add(tube([(0, -0.21, 0.3), (0, -0.24, 0.34), (0.02, -0.26, 0.42)], 0.009, 5), "cloth", "9a8a60")  # the fuse
+    return [moves, still]
+
+
+def floor():
+    still, moves = Node("still"), Node("moves")
+    still.add(lathe([(0, 0.004), (0.3, 0.004), (0.33, 0.006)], 16, 0.1), "hide", "0c0604")
+    for k in range(12):
+        a = k * math.tau / 12
+        still.add(blob(0.15, 0.12, 0.07, 1, 0.5, k), "hide", "4a3826", place((math.cos(a) * 0.36, math.sin(a) * 0.35, 0.02)))
+    for k in range(5):
+        tone = WOOD if k != 2 else "8a5c34"
+        moves.add(box(0.155, 0.8, 0.04, 0.008, 3, 0.012, k), "wood", tone, place((-0.33 + k * 0.165, 0, 0.055), (random.uniform(-2, 2), random.uniform(-3, 3), random.uniform(-2.5, 2.5))))
+        for y in (-0.33, 0.33):
+            moves.add(blob(0.022, 0.022, 0.015, 1), "iron", "9a8a74", place((-0.33 + k * 0.165, y, 0.08)))
+    moves.add(tube([(-0.2, -0.12, 0.08), (0.2, 0.14, 0.08)], [0.014, 0.014], 5), "rust", "8a3a1c")  # a cross, so that HE remembers
+    moves.add(tube([(-0.2, 0.14, 0.08), (0.2, -0.12, 0.08)], [0.014, 0.014], 5), "rust", "8a3a1c")
+    return [moves, still]
+
+
+def bootjaw():
+    """Jaws round an old boot. "moves" is the jaws, lying open."""
+    still, moves = Node("still"), Node("moves")
+    still.add(box(0.84, 0.1, 0.03, 0.006), "rust", "6e5a48", place((0, 0, 0.02)))
+    still.add(box(0.1, 0.5, 0.025, 0.006), "rust", "6e5a48", place((0, 0, 0.02)))
+    still.add(tube([(0, 0.02, 0.05), (0, 0.03, 0.2), (0, 0.05, 0.36)], [(0.07, 0.085), (0.065, 0.075), (0.085, 0.095)], 12), "hide", "5a3a22")
+    still.add(tube([(0, 0.06, 0.07), (0, -0.08, 0.075), (0, -0.2, 0.06)], [(0.07, 0.065), (0.07, 0.06), (0.05, 0.04)], 12), "hide", "5a3a22")
+    still.add(box(0.15, 0.34, 0.03, 0.01), "hide", "2c1a10", place((0, -0.06, 0.03)))
+    for k in range(4):
+        still.add(tube([(-0.035, -0.06 + k * 0.02, 0.14 + k * 0.05), (0.035, -0.065 + k * 0.02, 0.155 + k * 0.05)], 0.007, 4), "cloth", "b0a070")
+    for s in (-1, 1):
+        arc = [(math.cos(a) * 0.36, s * (0.07 + math.sin(a) * 0.33), 0.06 + math.sin(a) * 0.05) for a in [math.pi * k / 10 for k in range(11)]]
+        moves.add(tube(arc, [(0.022, 0.016)] * 11, 6), "iron", "7c6c5c")
+        for x, y, z in arc[1:-1]:
+            moves.add(lathe([(0, 0), (0.026, 0), (0, 0.11)], 5), "iron", "a8967c", place((x, y, z)))
+        moves.add(blob(0.1, 0.09, 0.07, 2), "rust", "6e5a48", place((s * 0.37, 0, 0.05)))
+    p.chain(still, [(0.1 + 0.07 * k, -0.3 - 0.02 * k, 0.03) for k in range(4)], 0.07)
+    return [moves, still]
+
+
+def chest():
+    """A chest with opinions. "moves" is the lid, hinged at the back."""
+    still, moves = Node("still"), Node("moves")
+    still.add(box(0.72, 0.46, 0.3, 0.015, 4, 0.01), "wood", WOOD, place((0, 0, 0.16)))
+    still.add(box(0.62, 0.37, 0.02, 0.004), "wet", "4a0c0a", place((0, 0, 0.312)))
+    for x in (-0.3, 0, 0.3):
+        still.add(box(0.06, 0.48, 0.31, 0.006), "rust", "8a6a3a", place((x, 0, 0.16)))
+        moves.add(tube([(x, -0.235, 0.33), (x, -0.19, 0.45), (x, 0, 0.51), (x, 0.19, 0.45), (x, 0.235, 0.33)], [(0.03, 0.012)] * 5, 6), "rust", "8a6a3a")
+    lid = bmesh.new()
+    ring = [(math.cos(a) * 0.23, 0.33 + math.sin(a) * 0.165) for a in [math.pi * k / 8 for k in range(9)]]
+    lid = p.stitch(lid, [[(-0.36, 0, 0.33)], [(-0.36, y, z) for y, z in ring], [(0.36, y, z) for y, z in ring], [(0.36, 0, 0.33)]])
+    moves.add(lid, "wood", "7a5030")
+    for k in range(8):  # teeth
+        x = -0.3 + k * 0.086
+        still.add(lathe([(0, 0), (0.026, 0), (0, 0.085)], 5), "hide", "e6d9b0", place((x + 0.04, -0.205, 0.31)))
+        moves.add(lathe([(0, 0), (0.026, 0), (0, 0.085)], 5), "hide", "e6d9b0", place((x, -0.215, 0.345), (180, 0, 0)))
+    for s in (-1, 1):
+        moves.add(blob(0.07, 0.05, 0.06, 2), "wet", "e8b62a", place((s * 0.15, -0.205, 0.415)))
+        moves.add(blob(0.022, 0.02, 0.045, 1), "wet", "1a0d06", place((s * 0.15, -0.232, 0.415)))
+    still.add(tube([(0.05, -0.1, 0.32), (0.06, -0.24, 0.34), (0.1, -0.33, 0.22), (0.13, -0.36, 0.1)], [(0.07, 0.015), (0.065, 0.015), (0.055, 0.014), (0.02, 0.01)], 8), "wet", "a8242a")
+    for k in range(6):
+        p.coin(still, place((-0.36 + random.uniform(-0.06, 0.1), -0.3 + random.uniform(-0.08, 0.06), 0.005 + k * 0.006), (random.uniform(-9, 9), random.uniform(-9, 9), 0)), "d09a2c")
+    return [moves, still]
+
+
+def log():
+    """Hangs from the roof. The game hauls it up and lets it swing."""
+    still, moves = Node("still"), Node("moves")
+    moves.add(tube([(-0.44, 0, 0.72), (-0.2, 0.01, 0.73), (0.15, -0.01, 0.72), (0.44, 0, 0.73)], [0.17, 0.18, 0.175, 0.165], 14), "wood", "5a3a22", uv=3)
+    for s in (-1, 1):
+        moves.add(lathe([(0, 0), (0.15, 0), (0.15, 0.01), (0, 0.012)], 14), "wood", "a88456", place((s * 0.438, 0, 0.725), (0, s * 90, 0)))
+        moves.add(tube([(s * 0.3 + 0.03 * math.cos(a), 0.19 * math.cos(a), 0.725 + 0.19 * math.sin(a)) for a in [math.tau * k / 12 for k in range(12)]], 0.022, 6, True), "cloth", "8a7448")
+        p.rope(moves, [(s * 0.3, 0, 0.9), (s * 0.28, 0, 1.9), (s * 0.24, 0, 3.1)], 0.02)
+    for k in range(9):  # spikes, because why not
+        a = k * 2.4
+        moves.add(lathe([(0, 0), (0.028, 0), (0, 0.11)], 5), "iron", "8a7c6c", p.aim((-0.22 + 0.055 * k, math.cos(a) * 0.165, 0.725 + math.sin(a) * 0.165), (0, math.cos(a), math.sin(a))) @ place(rot=(-90, 0, 0)))
+    still.add(p.puddle(0.38, 0.3, lambda t: 0.012 * t, 3, 14, 0.3, 12), "hide", "2e2014")
+    for k in range(8):
+        a = k * 2.4
+        still.add(box(0.07, 0.03, 0.015, 0.003), "wood", "8a6a44", place((math.cos(a) * 0.25, math.sin(a) * 0.22, 0.015), (0, 0, k * 50)))
+    return [moves, still]
+
+
 def bed(nd, x, y, wide, deep):
     for s in (-1, 1):
         nd.add(tube([(x - wide / 2, y + s * deep / 2, 0.07), (x + wide / 2, y + s * deep / 2, 0.08)], 0.07, 8), "wood", DARK)
@@ -310,14 +408,20 @@ p.PROPS = {
     "scrap": (scrap, (0.3, 0.2, 0.4)),
     "sack": (sack, (0.35, 0.4, 0.6)),
     "shrooms": (shrooms, (0.48, 0.35, 0.6)),
+    "chili": (chili, (0.48, 0.5, 0.75)),
+    "floor": (floor, (0.48, 0.06, 0.15)),
+    "boot": (bootjaw, (0.48, 0.3, 0.5)),
+    "chest": (chest, (0.48, 0.45, 0.6)),
+    "log": (log, (0.48, 3.0, 3.3)),
     "gate": (gate, (0.8, 1.4, 1.65)),
     "kitchen": (kitchen, (1.85, 1.0, 1.4)),
     "farm": (farm, (1.85, 0.6, 1.4)),
     "workshop": (workshop, (1.85, 0.55, 1.0)),
     "nursery": (nursery, (1.85, 0.5, 1.1)),
 }
+TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log")
 ROOMS = ("kitchen", "farm", "workshop", "nursery")
-p.names_of = lambda prop: ["one", "two"] if prop in ROOMS else ["moves", "still"] if prop == "shrooms" else ["moves", "left", "right"] if prop == "ant" else [prop]
+p.names_of = lambda prop: ["one", "two"] if prop in ROOMS else ["moves", "still"] if prop in TRAPS else ["moves", "left", "right"] if prop == "ant" else [prop]
 
 if __name__ == "__main__":
     try:

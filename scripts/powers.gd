@@ -145,7 +145,7 @@ func cloud(at: Vector3) -> bool:
 		at = me + (at - me).normalized() * float(game.tuning.cloud_reach)
 	cloud_wait = game.tuning.cloud_every
 	game.sound.play("splosh", 0.6)
-	_gas(at, {"left": 5.0, "size": float(game.tuning.cloud_size), "linger": 1.0, "spell": true}, Color(0.16, 0.3, 0.04, 0.5))
+	_gas(at, {"left": 5.0, "size": float(game.tuning.cloud_size), "linger": 1.0, "spell": true, "fire": false}, Color(0.16, 0.3, 0.04, 0.5))
 	if has("hex", 5):
 		for h: Hero in game.heroes:
 			if h.position.distance_to(at) < game.tuning.cloud_size:
@@ -153,8 +153,8 @@ func cloud(at: Vector3) -> bool:
 	return true
 
 ## What bad mushrooms breathe out: poison for everybody who walks through, and nothing more.
-func fumes(at: Vector3, seconds: float, rate: float, size: float, linger: float) -> void:
-	_gas(at, {"left": seconds, "rate": rate, "size": size, "linger": linger, "spell": false}, Color(0.3, 0.12, 0.34, 0.5))
+func fumes(at: Vector3, seconds: float, rate: float, size: float, linger: float, fire := false) -> void:
+	_gas(at, {"left": seconds, "rate": rate, "size": size, "linger": linger, "spell": false, "fire": fire}, Color(0.75, 0.24, 0.04, 0.5) if fire else Color(0.3, 0.12, 0.34, 0.5))
 
 func _gas(at: Vector3, cloud_is: Dictionary, color: Color) -> void:
 	var p := CPUParticles3D.new()
@@ -169,9 +169,60 @@ func _gas(at: Vector3, cloud_is: Dictionary, color: Color) -> void:
 	p.emission_sphere_radius = float(cloud_is.size) * 0.85
 	p.gravity = Vector3(0, 0.3, 0)
 	p.position = at + Vector3.UP * 0.4
+	if cloud_is.fire:
+		p.lifetime = 0.7
+		p.gravity = Vector3(0, 2.6, 0)
+		p.mesh.size *= 0.55
+		p.position.y = 0.15
+		p.scale_amount_min = 0.4
+		var l := OmniLight3D.new()
+		l.light_color = Color("ff8030")
+		l.omni_range = 4.0
+		l.light_energy = 1.6
+		l.position.y = 0.8
+		p.add_child(l)
 	game.things.add_child(p)
 	cloud_is.node = p
 	_clouds.append(cloud_is)
+
+func _out(c: Dictionary) -> void:
+	_clouds.erase(c)
+	c.node.emitting = false
+	for l in c.node.get_children():
+		l.queue_free()
+	c.node.create_tween().tween_callback(c.node.queue_free).set_delay(1.6)
+
+## What stinks, burns. Every cloud that a fire touches goes up at once, his own stink cloud too.
+func _burn() -> void:
+	for fire: Dictionary in _clouds.filter(func(c: Dictionary) -> bool: return c.fire):
+		for c: Dictionary in _clouds.filter(func(g: Dictionary) -> bool: return not g.fire):
+			var apart: Vector3 = fire.node.position - c.node.position
+			if Vector2(apart.x, apart.z).length() < (fire.size + c.size) * 0.85:
+				_out(c)
+				_boom(c.node.position)
+
+func _boom(at: Vector3) -> void:
+	var t: Dictionary = game.tuning
+	game.sound.play("slam", 0.6)
+	game._shake = 0.45
+	game.pop("BOOM!", at + Vector3.UP * 0.6, "ff8030")
+	for i in 3:
+		game.spray(at + Vector3.UP * (0.3 + 0.4 * i), Vector3.UP, Color(1.0, 0.45 + 0.15 * i, 0.15), 26, true)
+	var flash := OmniLight3D.new()
+	flash.position = at + Vector3.UP * 1.2
+	flash.light_color = Color("ffa050")
+	flash.omni_range = 7.0
+	flash.light_energy = 7.0
+	game.things.add_child(flash)
+	var fade := flash.create_tween()
+	fade.tween_property(flash, "light_energy", 0.0, 0.45)
+	fade.tween_callback(flash.queue_free)
+	for h: Hero in game.heroes.duplicate():
+		if h.is_up() and Vector2(h.position.x - at.x, h.position.z - at.z).length() < t.boom_size:
+			var many: float = 1.0 + game.more("trap_damage")
+			game.pop("%d" % roundi((t.boom_damage + t.boom_morale) * many), h.position, "ffa040")
+			h.hurt(t.boom_damage * many, t.boom_morale * many)
+			h.shove(1.0)
 
 func possess() -> bool:
 	if game.phase != "raid" or not has("hex", 8) or fury_wait > 0.0 or not game.at_home():
@@ -208,12 +259,12 @@ func _physics_process(delta: float) -> void:
 	cloud_wait -= delta
 	fury_wait -= delta
 	_boulder_wait -= delta
+	_burn()
 	for c: Dictionary in _clouds.duplicate():
 		c.left -= delta
 		if c.left <= 0.0:
 			_clouds.erase(c)
-			c.node.emitting = false
-			c.node.create_tween().tween_callback(c.node.queue_free).set_delay(1.6)
+			_out(c)
 			continue
 		for h: Hero in game.heroes:
 			if not h.is_up() or Vector2(h.position.x - c.node.position.x, h.position.z - c.node.position.z).length() >= c.size:

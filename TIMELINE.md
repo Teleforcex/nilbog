@@ -3,6 +3,23 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## Twelve traps
+*2027-01-01 11:46, 0.5.1*
+
+Five new ones: a loose floorboard, a chili barrel, a boot with teeth, a chest with opinions and a swinging log. Fire makes poison clouds explode.
+
+![The title](media/2027-01-01/0.5.1-1146-title.jpg)
+
+![Night 5, played by the bot](media/2027-01-01/0.5.1-1146-n5.jpg)
+
+![Traps](media/2027-01-01/0.5.1-1146-gas.jpg)
+
+![The newest traps, going off](media/2027-01-01/0.5.1-1146-traps.jpg)
+
+![The rooms Nilbog dug](media/2027-01-01/0.5.1-1146-rooms.jpg)
+
+![The king](media/2027-01-01/0.5.1-1146-king.jpg)
+
 ## 0.5.0: nine nights in the new look
 *2027-01-01 11:32, 0.5.0*
 

@@ -25,6 +25,11 @@ and scrap. Two improvements each, of four (self-resetting, brutal, hidden, chain
 | Angry goose | 3 | scares everyone near |
 | Bad mushrooms | 4 | a poison cloud for five seconds: everybody who walks through is poisoned |
 | Sunday soup | 5 | hurts and shoves everyone near |
+| Loose floorboard | 3 | one hero stands in a hole for three seconds |
+| Chili barrel | 6 | fire for four seconds; sets off every poison cloud |
+| Boot with teeth | 6 | one hero, much harm, more to knights and the king |
+| Chest with opinions | 7 | everybody near stops to look, then it bites |
+| Swinging log | 8 | knocks a whole row back down the hall |
 
 ## Heroes
 | Hero | Trick | Answer |
