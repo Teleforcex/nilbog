@@ -1,16 +1,15 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
-Branch `rpg`: the dark RPG look merlin asked for, built in one trial room (`--room`, or `?room` in the browser).
-Status: room, Nilbog, seven heroes, traps, levels and gear done; merlin plays it. Nine nights still pass with the bot.
+0.5.0 on `main`: all nine nights in the dark RPG look, seven traps. merlin plays it; no person has played it to the end yet.
+Before each commit of a worked day: `python3 tools/progress.py "Title" "What changed."` (pictures and timeline).
 
 ## Next
-1. merlin plays the room: fighting, traps, levels, gear.
-2. The nine nights in the new look: halls, dug rooms, ants, Sprouts, king's fight, story cards. Then merge `rpg` to main (0.5).
-3. merlin plays all nine nights against the clock: 30 minutes or more. Check speed on a real graphics card.
-4. Sound: music for the raid and the king, heroes' voices, heavier blows.
-5. Loot rarities, things heroes drop to use at once, a use for the scrap that piles up.
-6. Trailer, itch.io page, entry (RULES.md). merlin: screenshot of the ruling as `media/2027-01-01/ruling.png`.
+1. merlin picks the next traps.
+2. merlin plays all nine nights against the clock: 30 minutes or more. Check speed on a real graphics card.
+3. Sound: music for the raid and the king, heroes' voices, heavier blows.
+4. Loot rarities, things heroes drop to use at once, a use for the scrap that piles up.
+5. Trailer, itch.io page, entry (RULES.md). merlin: screenshot of the ruling as `media/2027-01-01/ruling.png`.
 
 ## Done
 - January 1: repo, ruling, desk game (0.1, 0.2, dropped), tower defence night 1 (0.3), all nine nights (0.4), browser build, Murphy.

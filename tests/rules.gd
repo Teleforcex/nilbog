@@ -50,7 +50,7 @@ func _run() -> void:
 	root.add_child(main)
 	await process_frame
 	main.auto = false   # he hits back only where that is the question
-	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 6, "nine nights, three paths, six traps")
+	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 7, "nine nights, three paths, seven traps")
 	check(bad_data(main.nights).is_empty(), str(bad_data(main.nights)))
 	var broken: Array = main.nights.duplicate(true)
 	broken[2].parties[0][0][0] = "plumber"
@@ -459,6 +459,33 @@ func _run() -> void:
 	fig.play("")
 	fig.moving = false
 	check(lowest > -0.01 and lowest < 0.6, "the pan stays above the floor, lowest %.2f" % lowest)
+	# Bad mushrooms: a cloud that stays a few seconds, for everybody in it
+	quiet(0)
+	main.phase = "raid"
+	main.nilbog.position = Vector3(19, 0, 1)
+	var sick: Hero = main.enter("fighter", "rookie")
+	var late: Hero = main.enter("fighter", "rookie")
+	var well: Hero = main.enter("fighter", "rookie")
+	for q: Array in [[sick, 3.0], [late, 9.0], [well, 9.0]]:
+		q[0].position = Vector3(q[1], 0, 4)
+		q[0].stun(60.0)
+	var patch: Trap = main._add_trap("shrooms", Vector2i(3, 4))
+	main._spring(patch, sick)
+	check(not patch.ready_to_go() and main.powers._clouds.size() == 1, "the mushrooms breathe out")
+	var felt: float = sick.health
+	await ticks(120)
+	check(sick.health < felt - 9.0 and sick.health > felt - 15.0, "two seconds in the cloud hurt, %.1f" % (felt - sick.health))
+	check(well.health == well.health_full, "not outside it")
+	check(sick.cursed <= 0.0, "it is no spell")
+	late.position = Vector3(3, 0, 4)
+	await ticks(60)
+	check(late.health < late.health_full - 3.0, "whoever comes later gets it too")
+	await ticks(150)
+	check(main.powers._clouds.is_empty(), "then the air clears")
+	await ticks(100)
+	felt = sick.health
+	await ticks(60)
+	check(sick.health == felt, "and it stops hurting")
 	# What heroes drop
 	main.run.wardrobe = []
 	main.run.gear = {}
@@ -495,6 +522,35 @@ func _run() -> void:
 			check(who.doll.take_off(stage, main.things), "%s loses %s" % [cls, stage])
 		var left: Array = who.doll._meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).map(func(m: MeshInstance3D) -> String: return who.doll._piece(m))
 		check(("boxers" if cls == "king" else "undies") in left and not left.any(func(n: String) -> bool: return "armor" in n), "%s in underwear" % cls)
+	# The rooms he digs: the earth opens, the way the heroes walk does not change
+	var route: PackedVector3Array = main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)
+	var cave: Cave = main.house._cave
+	main.house.show_rooms({}, main.rooms)
+	check(cave.height(2.5, -2.5) > 0.7, "rock where nothing is dug")
+	for id: String in main.rooms:
+		main.house.show_rooms({id: 1}, main.rooms)
+		var middle: Vector3 = main.house._rooms.get_child(0).position
+		check(cave.height(middle.x, middle.z) < 0.1 and cave.dug.size() == 17, "%s is dug into the earth" % id)
+		check(not main.house._rooms.find_child("two", true, false).visible, "%s starts small" % id)
+		main.house.show_rooms({id: 2}, main.rooms)
+		check(main.house._rooms.find_child("two", true, false).visible, "%s grows" % id)
+	main.house.show_rooms({"kitchen": 1, "farm": 1, "workshop": 1, "nursery": 1}, main.rooms)
+	check(cave.dug.size() == 68, "room for all four")
+	check(main.house.path(main.house.at(main.house.door_cell), main.house.loot_at) == route, "the heroes still come the same way")
+	main.house.show_rooms(main.run.rooms, main.rooms)
+	# The king's bar hangs across the screen only while he is up
+	quiet(0)
+	await process_frame
+	await process_frame
+	check(not main.ui._boss.visible, "no bar without a king")
+	var royal: Hero = main.enter("king", "rookie")
+	for k in 3:
+		await process_frame
+	check(main.ui._boss.visible and main.ui._boss.value > 0.99, "the king's bar")
+	royal.health = royal.health_full / 2
+	for k in 3:
+		await process_frame
+	check(absf(main.ui._boss.value - 0.5) < 0.02, "and it goes down with him, %.2f" % main.ui._boss.value)
 	# The traps
 	quiet(0)
 	main.trap_menu(main._add_trap("glue", spot))

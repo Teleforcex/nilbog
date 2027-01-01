@@ -3,7 +3,6 @@ extends Node3D
 ## The hall from map.json: # wall, D door, L hoard. One square is one metre.
 
 const TORCHES := [[2.5, 0.55], [7, 0.55], [11, 0.55], [15, 0.55], [19, 0.55], [3, 7.45], [7, 7.45], [11, 7.45], [15, 7.45]]
-const SHADER := preload("res://shaders/surface.gdshader")
 
 var rows: Array
 var grid := AStarGrid2D.new()
@@ -21,7 +20,6 @@ func build(map: Dictionary) -> void:
 	rows = map.rows
 	add_child(_steps)
 	add_child(_rooms)
-	_rooms.hide()   # the dug rooms still have to be made out of dirt
 	grid.region = Rect2i(0, 0, rows[0].length(), rows.size())
 	grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	grid.update()
@@ -47,6 +45,7 @@ func build(map: Dictionary) -> void:
 	_light()
 
 var flying := false
+var looks := 0.0   # which way she sits
 
 func nest() -> Vector3:
 	return loot_at + Vector3.UP * 0.4
@@ -95,66 +94,53 @@ func show_way(on: bool) -> void:
 				f.rotation.y = atan2(to.x, to.z)
 	_steps.visible = on
 
-## The rooms Nilbog digs, behind the north wall.
+## The rooms Nilbog digs, behind the north wall: four squares wide, three deep, and a way in with a gate.
+const ROOMS := {"kitchen": [1, 4], "farm": [6, 9], "workshop": [11, 14], "nursery": [16, 17]}   # first square, gate
+const ROOM_LIGHT := {"kitchen": "ff9a4c", "farm": "8ce0a0", "workshop": "ffb060", "nursery": "ffb088"}
+
 func show_rooms(rooms: Dictionary, names: Dictionary) -> void:
 	for c in _rooms.get_children():
 		_rooms.remove_child(c)
 		c.queue_free()
-	var i := 0
-	for id in names:
-		var x := 3.0 + i * 5.0
-		i += 1
-		if not rooms.has(id):
+	_embers.clear()
+	var open: Array[Vector2i] = []
+	for id: String in names:
+		if not rooms.has(id) or rows[0].length() < 20:
 			continue
+		var x: int = ROOMS[id][0]
+		var gate: int = ROOMS[id][1]
+		for z in range(-4, 0):
+			for i in 4:
+				open.append(Vector2i(x + i, z))
+		open.append(Vector2i(gate, 0))
 		var n := Node3D.new()
-		n.position = Vector3(x, 0, -2.3)
+		n.position = Vector3(x + 1.5, 0, -2.75)
 		_rooms.add_child(n)
-		for b in [[Vector3(4.4, 0.1, 2.6), Vector3(0, -0.05, 0), "8a7058", 1], [Vector3(4.8, 1.1, 0.3), Vector3(0, 0.55, -1.4), "7c6c62", 0], [Vector3(0.3, 1.1, 2.8), Vector3(-2.3, 0.55, 0), "7c6c62", 0], [Vector3(0.3, 1.1, 2.8), Vector3(2.3, 0.55, 0), "7c6c62", 0]]:
-			var m := _block(b[0], b[1], b[2], b[3])
-			m.reparent(n, false)
+		var things := Shapes.prop(id)
+		things.find_child("two", true, false).visible = int(rooms[id]) > 1
+		n.add_child(things)
+		var bars := Shapes.prop("gate")
+		bars.position = Vector3(gate, 0, 0.05)
+		_rooms.add_child(bars)
 		var light := OmniLight3D.new()
-		light.position = Vector3(0, 1.8, 0)
-		light.light_color = Color({"kitchen": "ffb060", "farm": "80ffb0", "workshop": "ffe080", "nursery": "ffa0c0"}[id])
-		light.omni_range = 3.6
-		light.light_energy = 1.1
+		light.position = Vector3(-0.3, 1.5, 0.5)
+		light.light_color = Color(ROOM_LIGHT[id])
+		light.omni_range = 4.2
+		light.omni_attenuation = 1.2
 		n.add_child(light)
+		_embers.append(light)
 		var l := Label3D.new()
-		l.text = "%s %s" % [names[id].name, "I".repeat(int(rooms[id]))]
-		l.font_size = 64
-		l.pixel_size = 0.006
+		l.text = names[id].name + (" %d" % int(rooms[id]) if int(rooms[id]) > 1 else "")
+		l.font_size = 56
+		l.pixel_size = 0.005
+		l.modulate = Color("e8c890")
+		l.outline_size = 14
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		l.position = Vector3(0, 1.5, -1.0)
-		n.add_child(l)
-		for k in 3 + 2 * int(rooms[id]):
-			var p := Vector3(-1.7 + k * 3.4 / (2 + 2 * int(rooms[id])), 0, -0.5 + 0.5 * (k % 2))
-			match id:
-				"kitchen": _prop(n, "cylinder", [0.5, 0.45, 0.5], p + Vector3(0, 0.25, 0), ["3a3c44", "a04838", "b08040"][k % 3])
-				"farm":
-					_prop(n, "cylinder", [0.14, 0.35, 0.14], p + Vector3(0, 0.18, 0), "efe4c4")
-					_prop(n, "sphere", [0.5, 0.28, 0.5], p + Vector3(0, 0.4, 0), ["58d0a0", "a868d8", "e07858"][k % 3], 0.6)
-				"workshop":
-					_prop(n, "box", [0.6, 0.45, 0.5], p + Vector3(0, 0.22, 0), "8a6038")
-					_prop(n, "cylinder", [0.34, 0.1, 0.34], p + Vector3(0, 0.5, 0), "b0b8c0")
-				"nursery": _prop(n, "sphere", [0.36, 0.44, 0.36], p + Vector3(0, 0.2, 0), "f0e0c8", 0.25)
+		l.position = Vector3(gate, 1.85, 0)
+		_rooms.add_child(l)
+	_cave.dig(open)
 
-func _prop(parent: Node3D, shape: String, size: Array, where: Vector3, color: String, glow := 0.0) -> void:
-	parent.add_child(Shapes.part({"shape": shape, "size": size, "at": [where.x, where.y, where.z], "color": color, "glow": glow}))
-
-func _material(color: String, kind: int) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = SHADER
-	m.set_shader_parameter("base", Color(color))
-	m.set_shader_parameter("kind", kind)
-	return m
-
-func _block(size: Vector3, where: Vector3, color: String, kind: int) -> MeshInstance3D:
-	var m := MeshInstance3D.new()
-	m.mesh = BoxMesh.new()
-	m.mesh.size = size
-	m.material_override = _material(color, kind)
-	m.position = where
-	add_child(m)
-	return m
+var _embers: Array[OmniLight3D] = []
 
 func _stop(where: Vector3, size: Vector3) -> void:
 	var body := StaticBody3D.new()
@@ -209,6 +195,8 @@ func _light() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	henrietta.rotation.y = sin(_time * 0.7) * 0.5
+	for i in _embers.size():
+		_embers[i].light_energy = 1.2 + 0.12 * sin(_time * (7 + i)) + 0.08 * sin(_time * 17.0 + i)
+	henrietta.rotation.y = looks + sin(_time * 0.7) * 0.5
 	if henrietta.get_parent() == self and not flying:
 		henrietta.position = henrietta.position.lerp(nest(), minf(1.0, delta * 3.0))

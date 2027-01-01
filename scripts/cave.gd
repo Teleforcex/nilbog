@@ -7,6 +7,8 @@ const PIECE := 28        # steps
 const EDGE := 7          # rock beyond the map, in squares
 
 var fires: Array[OmniLight3D] = []
+var dug := {}            # squares outside the hall that Nilbog has dug out
+var _earth: Array[MeshInstance3D] = []
 var _house: House
 var _doors: Array[Vector2i]
 var _noise := FastNoiseLite.new()
@@ -30,7 +32,22 @@ func build(house: House, doors: Array[Vector2i], torches: Array) -> void:
 	for t in torches:
 		_torch(Vector3(t[0], 0, t[1]))
 
+## Opens these squares as well, and only these.
+func dig(cells: Array[Vector2i]) -> void:
+	if cells.size() == dug.size() and cells.all(func(c: Vector2i) -> bool: return dug.has(c)):
+		return
+	dug.clear()
+	for c in cells:
+		dug[c] = true
+	for m in _earth:
+		remove_child(m)
+		m.queue_free()
+	_earth.clear()
+	_ground()
+
 func _solid(x: int, z: int) -> float:
+	if dug.has(Vector2i(x, z)):
+		return 0.0
 	if x < 0 and z >= _doors[0].y and z <= _doors[-1].y:
 		return 0.0   # the way out
 	var c := Vector2i(x, z)
@@ -93,6 +110,7 @@ func _ground() -> void:
 			m.mesh = mesh
 			m.material_override = _stone
 			add_child(m)
+			_earth.append(m)
 
 ## Rubble at the foot of the walls, bones, and posts that hold the roof up.
 func _props() -> void:

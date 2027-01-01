@@ -15,11 +15,17 @@ var _body := Label.new()
 var _buttons := HFlowContainer.new()
 var _extra := VBoxContainer.new()
 var _panel := PanelContainer.new()
-var _serif := SystemFont.new()
+const TITLES := preload("res://fonts/Hamlet-Cicero12.otf")
+const FIGURES := preload("res://fonts/text.tres")
+var _serif := FontVariation.new()   # old letters for titles; the other font has what these lack
+var _boss := ProgressBar.new()
+var _boss_name := Label.new()
+var _centre := CenterContainer.new()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_serif.font_names = PackedStringArray(["Georgia", "DejaVu Serif", "serif"])
+	_serif.base_font = TITLES
+	_serif.fallbacks = [FIGURES]
 	_hud(speech, 27)
 	speech.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	speech.offset_left = 150
@@ -46,23 +52,39 @@ func _ready() -> void:
 	_tools.offset_bottom = -14
 	add_child(_menu)
 	_menu.hide()
+	_hud(_boss_name, 30)
+	_boss_name.add_theme_font_override("font", _serif)
+	_boss_name.add_theme_color_override("font_color", Color("f0c868"))
+	_boss_name.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_boss_name.offset_top = 44
+	add_child(_boss)
+	_boss.show_percentage = false
+	_boss.max_value = 1.0
+	_boss.step = 0.0
+	_boss.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boss.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_boss.offset_left = -260
+	_boss.offset_right = 260
+	_boss.offset_top = 84
+	_boss.offset_bottom = 101
+	_boss.add_theme_stylebox_override("background", _style("180808", "8a6430", 1, 2))
+	_boss.add_theme_stylebox_override("fill", _style("a01414", "d04a28", 1, 1))
+	boss("", 0.0)
 	_shade.color = Color(0.03, 0.02, 0.03, 0.8)
 	add_child(_shade)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var centre := CenterContainer.new()
-	_shade.add_child(centre)
-	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	centre.add_child(_panel)
+	_shade.add_child(_centre)
+	_centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_centre.add_child(_panel)
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 14)
 	_panel.add_child(rows)
 	for l: Label in [_title, _body]:
-		l.add_theme_font_override("font", _serif)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size.x = 820
 		rows.add_child(l)
-	_title.add_theme_font_size_override("font_size", 42)
+	_title.add_theme_font_override("font", _serif)
 	rows.add_child(_extra)
 	_buttons.alignment = FlowContainer.ALIGNMENT_CENTER
 	_buttons.add_theme_constant_override("h_separation", 12)
@@ -100,6 +122,25 @@ func _style(bg: String, edge: String, pad: int, wide: int) -> StyleBoxFlat:
 	s.content_margin_right = pad * 1.6
 	s.content_margin_top = pad
 	s.content_margin_bottom = pad
+	return s
+
+## The long bar of somebody important. No name, no bar.
+func boss(who: String, part: float) -> void:
+	_boss.visible = who != ""
+	_boss_name.visible = who != ""
+	speech.offset_top = 108 if who != "" else 56
+	_boss_name.text = who
+	_boss.value = part
+
+func _picture(name: String, edge: int, pad: int, tint := Color.WHITE) -> StyleBoxTexture:
+	var s := StyleBoxTexture.new()
+	s.texture = load("res://textures/%s.png" % name)
+	s.set_texture_margin_all(edge)
+	s.content_margin_left = pad * 1.6
+	s.content_margin_right = pad * 1.6
+	s.content_margin_top = pad
+	s.content_margin_bottom = pad
+	s.modulate_color = tint
 	return s
 
 ## A small menu beside something in the world. The game goes on.
@@ -141,14 +182,24 @@ func close_menu() -> void:
 	_menu.hide()
 
 ## Buttons are [text, action] or [text, action, disabled].
-func card(title: String, body: String, buttons: Array, paper := false, extra: Array = []) -> void:
+func card(title: String, body: String, buttons: Array, paper := false, extra: Array = [], aside := false) -> void:
 	var ink := Color("241a10") if paper else Color("f2e6cc")
-	_panel.add_theme_stylebox_override("panel", _style("e9dcb8" if paper else "1c1614", "8a7448" if paper else "b07a48", 24, 3))
+	_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if aside else _picture("parchment", 60, 44) if paper else _picture("panel", 26, 32))
+	# The title stands beside the picture, not in front of it.
+	_centre.anchor_right = 0.5 if aside else 1.0
+	_shade.color = Color(0.02, 0.01, 0.01, 0.0 if aside else 0.72)
+	_title.add_theme_font_size_override("font_size", 84 if aside else 46)
+	_title.add_theme_constant_override("line_spacing", -14 if aside else 0)
+	for l: Label in [_title, _body]:
+		l.custom_minimum_size.x = 560 if aside else 820
+		l.add_theme_constant_override("outline_size", 10 if aside else 0)
+		l.add_theme_color_override("font_outline_color", Color.BLACK)
 	_title.text = title
 	_body.text = body
-	_body.add_theme_font_size_override("font_size", 18 if body.length() > 650 else 22)
+	_body.add_theme_font_size_override("font_size", 20 if body.length() > 650 else 24)
 	for l: Label in [_title, _body]:
 		l.add_theme_color_override("font_color", ink)
+	_title.add_theme_color_override("font_color", Color("5a1408") if paper else Color("e6b45c"))
 	for box in [_buttons, _extra]:
 		for old in box.get_children():
 			box.remove_child(old)
@@ -164,10 +215,10 @@ func card(title: String, body: String, buttons: Array, paper := false, extra: Ar
 		button.add_theme_color_override("font_focus_color", Color("fff2d8"))
 		button.add_theme_color_override("font_hover_color", Color("fff2d8"))
 		button.add_theme_color_override("font_disabled_color", Color("a89878"))
-		button.add_theme_stylebox_override("normal", _style("5d4026", "3a2814", 9, 2))
-		button.add_theme_stylebox_override("hover", _style("7a5632", "3a2814", 9, 2))
-		button.add_theme_stylebox_override("pressed", _style("4a321c", "3a2814", 9, 2))
-		button.add_theme_stylebox_override("disabled", _style("4a4238", "3a342c", 9, 2))
+		button.add_theme_stylebox_override("normal", _picture("button", 8, 10))
+		button.add_theme_stylebox_override("hover", _picture("button", 8, 10, Color(1.5, 1.4, 1.3)))
+		button.add_theme_stylebox_override("pressed", _picture("button", 8, 10, Color(0.7, 0.7, 0.7)))
+		button.add_theme_stylebox_override("disabled", _picture("button", 8, 10, Color(0.5, 0.52, 0.55)))
 		button.add_theme_stylebox_override("focus", _style("00000000", "f2c75c", 9, 3))
 		button.pressed.connect(func() -> void:
 			if Time.get_ticks_msec() >= _open_at:

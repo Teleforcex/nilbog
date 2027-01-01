@@ -1,0 +1,331 @@
+"""Makes the helpers, the loot and the furniture of the dug rooms in models/props. All made here, by code.
+
+blender -b --factory-startup --python tools/house.py -- <out folder> [name ...]
+
+Shapes, paint and checks come from props.py. A room's furniture has the nodes "one" (always there)
+and "two" (from its second level). -Y is the front, towards the hall.
+"""
+
+import math
+import random
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).parent))
+
+import props as p  # noqa: E402
+from props import Node, blob, box, lathe, mix, place, tube  # noqa: E402
+
+p.MATERIALS.update(
+    {
+        "shroom": ("pits", 0.0, 0.5, 0.5, (0.004, 0.02, 0.012)),
+        "ember": ("pits", 0.0, 0.9, 1.0, (0.9, 0.16, 0.01)),
+        "shell": ("pits", 0.0, 0.35, 0.3, (0.03, 0.018, 0.006)),
+    }
+)
+p.MAX_TRIS = 14000
+p.MAX_BYTES = 900_000
+WOOD, DARK, IRON = "6b4526", "3c2616", "5a5450"
+
+
+def ant():
+    body = Node("moves")
+    shade = lambda q: mix("5a2012", "8a3a1c", q.z * 4 + 0.4)  # noqa: E731
+    for size, at in (((0.2, 0.28, 0.17), (0, 0.2, 0.15)), ((0.11, 0.16, 0.11), (0, 0, 0.14)), ((0.17, 0.16, 0.14), (0, -0.17, 0.17))):
+        body.add(blob(*size, 2, 0.06), "hide", shade, place(at))
+    for k in range(3):  # bands on the back end
+        body.add(lathe([(0.088 - k * 0.012, 0), (0.096 - k * 0.012, 0.01), (0.088 - k * 0.012, 0.02)], 12), "hide", "35110a", place((0, 0.19 + k * 0.045, 0.15), (90, 0, 0)))
+    for s in (-1, 1):
+        body.add(blob(0.045, 0.045, 0.055, 2), "wet", "1c0c08", place((s * 0.065, -0.21, 0.2)))
+        body.add(tube([(s * 0.03, -0.23, 0.22), (s * 0.07, -0.3, 0.32), (s * 0.1, -0.38, 0.3)], [0.009, 0.008, 0.006], 5), "hide", "3a140b")
+        body.add(tube([(s * 0.04, -0.24, 0.13), (s * 0.065, -0.3, 0.11), (s * 0.015, -0.34, 0.1)], [0.016, 0.014, 0.003], 5), "hide", "2c0f08")
+    # A thimble makes a good helmet
+    body.add(lathe([(0.088, 0), (0.09, 0.012), (0.075, 0.016), (0.062, 0.075), (0.045, 0.092), (0, 0.097)], 12, 0.05), "iron", "a08a5c", place((0, -0.165, 0.225), (8, 6, 0)))
+    nodes = [body]
+    for name, odd in (("left", 0), ("right", 1)):  # two sets of three legs, in turn
+        nd = Node(name)
+        for s in (-1, 1):
+            for k in range(3):
+                if (k + (s > 0)) % 2 != odd:
+                    continue
+                y = -0.06 + k * 0.06
+                out = (k - 1) * 0.12
+                nd.add(tube([(s * 0.04, y, 0.13), (s * 0.15, y + out * 0.6, 0.23), (s * 0.24, y + out, 0.06), (s * 0.27, y + out * 1.1, 0.0)], [0.016, 0.014, 0.01, 0.006], 5), "hide", "3a140b")
+        nodes.append(nd)
+    return nodes
+
+
+def sprout():
+    nd = Node("sprout")
+    nd.add(blob(0.3, 0.28, 0.4, 3, 0.1, 2), "hide", lambda q: mix("7a6644", "c9b78c", q.z * 2.4 + 0.5), place((0, 0, 0.23)))
+    cap = lathe([(0, 0.0), (0.2, -0.015), (0.3, -0.05), (0.315, -0.02), (0.27, 0.09), (0.16, 0.19), (0.05, 0.235), (0, 0.24)], 20, 0.12, 4)
+    nd.add(cap, "hide", lambda q: mix("e0c89a", "8c2a18", (q.z + 0.03) * 25), place((0, 0.01, 0.41), (4, -7, 0)))
+    for k in range(11):
+        a, r = k * 2.4, 0.09 + 0.045 * (k % 4)
+        size = random.uniform(0.035, 0.075)
+        nd.add(blob(size, size, 0.025, 1), "hide", "e6d7ae", place((math.cos(a) * r, math.sin(a) * r, 0.645 - r * r * 2.2), (math.sin(a) * -r * 170, math.cos(a) * r * 170, 0)))
+    for s in (-1, 1):
+        nd.add(blob(0.07, 0.05, 0.075, 2), "wet", "e2b23a", place((s * 0.062, -0.12, 0.29)))
+        nd.add(blob(0.026, 0.02, 0.05, 1), "wet", "1a0d06", place((s * 0.058, -0.143, 0.285)))
+        nd.add(box(0.085, 0.03, 0.022, 0.004), "hide", "5c4a2c", place((s * 0.062, -0.135, 0.338), (0, s * 20, 0)))  # cross
+        nd.add(tube([(s * 0.13, -0.01, 0.24), (s * 0.2, -0.05, 0.2), (s * 0.2, -0.13, 0.22)], [0.028, 0.022, 0.028], 7), "hide", "a8946a")
+        nd.add(blob(0.11, 0.15, 0.07, 2, 0.1), "hide", "4a2c18", place((s * 0.08, -0.03, 0.03)))
+    nd.add(tube([(-0.05, -0.135, 0.215), (0, -0.142, 0.228), (0.05, -0.135, 0.215)], [0.006, 0.009, 0.006], 5), "hide", "3a2414")
+    nd.add(lathe([(0.15, 0), (0.162, 0.008), (0.162, 0.032), (0.15, 0.04)], 16), "hide", "4a2a16", place((0, 0, 0.13)))
+    nd.add(box(0.05, 0.02, 0.045, 0.006), "gold", "a87b34", place((0, -0.155, 0.15)))
+    # A spanner as long as he is
+    nd.add(tube([(0.2, -0.15, 0.02), (0.2, -0.15, 0.42)], [0.017, 0.015], 7), "rust", "8a7360")
+    for s in (-1, 1):
+        nd.add(box(0.03, 0.03, 0.1, 0.006), "rust", "9c8468", place((0.2 + s * 0.035, -0.15, 0.475), (0, s * 12, 0)))
+    nd.add(box(0.1, 0.032, 0.04, 0.006), "rust", "9c8468", place((0.2, -0.15, 0.425)))
+    return [nd]
+
+
+def scrap():
+    nd = Node("scrap")
+    nd.add(blob(0.26, 0.24, 0.13, 2, 0.5, 3), "rust", "8a5a34", place((0, 0, 0.06)))
+    for k in range(9):  # a cog
+        a = k * math.tau / 9
+        nd.add(box(0.035, 0.03, 0.035, 0.004), "gold", "b08238", place((0, 0, 0.15), (62, 0, 20)) @ place((math.cos(a) * 0.105, math.sin(a) * 0.105, 0), (0, 0, math.degrees(a))))
+    nd.add(lathe([(0.03, 0), (0.1, 0), (0.1, 0.024), (0.03, 0.024)], 18), "gold", "b08238", place((0, 0, 0.15), (62, 0, 20)))
+    shoe = [(math.cos(a) * 0.075, math.sin(a) * 0.09, 0) for a in [math.radians(-60 + 30 * k) for k in range(11)]]
+    nd.add(tube(shoe, [(0.02, 0.01)] * 11, 6), "iron", "8a7c6c", place((-0.08, -0.07, 0.11), (30, 20, 0)))
+    nd.add(tube([(0.1, -0.1, 0.03), (0.06, 0.02, 0.17), (0.07, 0.1, 0.25)], [0.011, 0.009, 0.012], 6), "iron", "a8987c")  # a fork
+    for s in (-1, 0, 1):
+        nd.add(tube([(0.07 + s * 0.018, 0.1, 0.25), (0.07 + s * 0.02, 0.13, 0.31)], [0.006, 0.003], 5), "iron", "a8987c")
+    nd.add(blob(0.05, 0.05, 0.05, 2), "gold", "d09a2c", place((0.12, -0.1, 0.05)))
+    return [nd]
+
+
+def sack():
+    nd = Node("sack")
+    nd.add(blob(0.44, 0.4, 0.42, 3, 0.25, 5), "cloth", lambda q: mix("5c4426", "9a7c4c", q.z * 2 + 0.5), place((0, 0, 0.21)))
+    nd.add(lathe([(0.06, 0), (0.075, 0.03), (0.13, 0.1), (0.11, 0.095), (0.05, 0.04)], 12, 0.3), "cloth", "8a6c40", place((0.02, 0, 0.38), (0, 12, 0)))
+    nd.add(lathe([(0.062, 0), (0.078, 0.014), (0.062, 0.028)], 10), "cloth", "4a3018", place((0.02, 0, 0.385), (0, 12, 0)))
+    for k in range(6):
+        a = k * 1.05
+        p.coin(nd, place((0.03 + math.cos(a) * 0.05, math.sin(a) * 0.05, 0.45 + 0.01 * k), (random.uniform(-50, 50), random.uniform(-50, 50), 0)), "d09a2c")
+    nd.add(box(0.13, 0.02, 0.12, 0.01), "cloth", "7a3020", place((-0.05, -0.2, 0.2), (-6, 8, 0)))
+    return [nd]
+
+
+def planks(nd, at, size, count, tone=WOOD, across=False):
+    """A flat board of a few planks, `size` is (wide, deep, thick)."""
+    wide, deep, thick = size
+    for k in range(count):
+        t = (k + 0.5) / count - 0.5
+        one = (wide / count - 0.012, deep, thick) if across else (wide, deep / count - 0.012, thick)
+        move = (at[0] + (t * wide if across else 0), at[1] + (0 if across else t * deep), at[2])
+        nd.add(box(*one, 0.008, 3, 0.012, k), "wood", tone, place(move, (random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-1, 1))))
+
+
+def table(nd, x, y, wide, deep, high=0.55):
+    planks(nd, (x, y, high), (wide, deep, 0.055), 4)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            nd.add(box(0.08, 0.08, high, 0.01, 2, 0.012), "wood", DARK, place((x + sx * (wide / 2 - 0.08), y + sy * (deep / 2 - 0.08), high / 2)))
+
+
+def barrel(nd, x, y, scale=1.0):
+    m = place((x, y, 0), (0, 0, random.uniform(0, 90)), scale)
+    nd.add(lathe([(0, 0), (0.17, 0), (0.22, 0.14), (0.235, 0.27), (0.22, 0.4), (0.18, 0.54), (0.16, 0.54), (0.16, 0.5), (0, 0.5)], 16, 0.03), "wood", WOOD, m)
+    for r, z in ((0.208, 0.08), (0.236, 0.2), (0.236, 0.33), (0.2, 0.46)):
+        nd.add(lathe([(r, 0), (r + 0.012, 0.004), (r + 0.012, 0.036), (r, 0.04)], 16, 0.03), "rust", "6e5a48", m @ place((0, 0, z)))
+
+
+def bottle(nd, x, y, z, tone, scale=1.0):
+    nd.add(lathe([(0, 0), (0.045, 0), (0.055, 0.03), (0.05, 0.09), (0.018, 0.13), (0.018, 0.18), (0.024, 0.19), (0, 0.192)], 10), "wet", tone, place((x, y, z), (0, 0, 0), scale))
+
+
+def kitchen():
+    nd = Node("one")
+    for k in range(11):  # the hearth
+        a = k * math.tau / 11
+        nd.add(blob(0.26, 0.24, 0.24, 2, 0.5, k), "hide", "5c5046", place((-0.75 + math.cos(a) * 0.46, 0.55 + math.sin(a) * 0.42, 0.08)))
+    nd.add(p.puddle(0.38, 0.34, lambda t: 0.08 * t, 4, 14, 0.3, 2, 0.06), "ember", "a04014", place((-0.75, 0.55, 0.01)))
+    for k in range(5):
+        a = k * 1.3
+        nd.add(tube([(-0.75 + math.cos(a) * 0.3, 0.55 + math.sin(a) * 0.3, 0.05), (-0.75, 0.55, 0.2)], [0.05, 0.04], 7), "wood", "2c1a0e")
+    for s in (-1, 1):
+        nd.add(tube([(-0.75 + s * 0.6, 0.55, 0), (-0.75 + s * 0.52, 0.55, 1.2)], [0.045, 0.035], 7), "wood", DARK)
+    nd.add(tube([(-1.38, 0.55, 1.14), (-0.12, 0.55, 1.16)], 0.032, 7), "wood", DARK)
+    p.chain(nd, [(-0.75, 0.55, 1.13 - 0.1 * k) for k in range(5)])
+    pot = [(0, 0), (0.17, 0.01), (0.3, 0.12), (0.33, 0.25), (0.28, 0.38), (0.31, 0.42), (0.29, 0.43), (0.25, 0.37), (0.27, 0.32), (0, 0.33)]
+    nd.add(lathe(pot, 20, 0.05), "iron", lambda q: mix("4c4038", "5a6a1c", 1 if q.z > 0.31 and q.xy.length < 0.26 else 0), place((-0.75, 0.55, 0.3)))
+    table(nd, 0.85, 0.75, 1.25, 0.6)
+    nd.add(blob(0.36, 0.22, 0.17, 2, 0.3, 7), "wet", "8c3c24", place((0.7, 0.72, 0.65)))  # a roast, probably
+    nd.add(tube([(0.86, 0.72, 0.66), (1.02, 0.7, 0.7)], [0.02, 0.028], 7), "hide", "d8c8a0")
+    nd.add(box(0.17, 0.012, 0.1, 0.004), "iron", "a09484", place((1.18, 0.62, 0.63), (75, 0, 20)))
+    nd.add(box(0.14, 0.03, 0.035, 0.008), "wood", DARK, place((1.33, 0.67, 0.6), (0, 0, 20)))
+    for k in range(3):
+        nd.add(lathe([(0.0, 0), (0.05, 0), (0.1, 0.03), (0.095, 0.035), (0, 0.012)], 12), "wood", "8a6038", place((1.28, 0.9, 0.58 + k * 0.028), (random.uniform(-5, 5), 0, 0)))
+    barrel(nd, 1.45, 0.05)
+    two = Node("two")
+    two.add(tube([(0.1, 1.08, 1.05), (1.6, 1.08, 1.08)], 0.028, 7), "wood", DARK)
+    for s in (0.15, 1.55):
+        two.add(tube([(s, 1.08, 0), (s, 1.08, 1.12)], [0.045, 0.035], 7), "wood", DARK)
+    for k in range(5):  # sausages, and a ham
+        x = 0.35 + k * 0.2
+        two.add(tube([(x, 1.06, 1.04), (x - 0.03, 1.04, 0.94), (x, 1.03, 0.82), (x + 0.05, 1.04, 0.76)], [0.02, 0.04, 0.04, 0.015], 8), "wet", "8a3020")
+    two.add(blob(0.2, 0.16, 0.34, 2, 0.15), "wet", "9a4a30", place((1.38, 1.04, 0.84)))
+    barrel(two, -1.5, -0.25, 0.9)
+    two.add(blob(0.42, 0.36, 0.4, 3, 0.25, 8), "cloth", "8a6c44", place((-1.5, 0.95, 0.18)))
+    return [nd, two]
+
+
+def shroom(nd, x, y, high, wide, tone, lean=0.0, skin="shroom"):
+    top = (x + lean, y, high)
+    nd.add(tube([(x, y, -0.02), (x + lean * 0.3, y, high * 0.5), top], [wide * 0.17, wide * 0.1, wide * 0.12], 9), "hide", "cdbf98")
+    nd.add(lathe([(0, 0.0), (0.3, -0.03), (0.49, -0.11), (0.5, -0.07), (0.43, 0.09), (0.26, 0.21), (0, 0.26)], 18, 0.12, x), skin, lambda q: mix("d8c8a0", tone, (q.z + 0.07) * 30), place(top, (0, lean * 60, 0), wide))
+    for k in range(6):
+        a, r = k * 2.4 + x, 0.14 + 0.05 * (k % 4)
+        nd.add(blob(0.075, 0.075, 0.03, 1), skin, "e8dcae", place(top, (0, lean * 60, 0), wide) @ place((math.cos(a) * r, math.sin(a) * r, 0.25 - r * r * 1.3), (-math.sin(a) * 30, math.cos(a) * 30, 0)))
+
+
+def shrooms():
+    """The trap. "moves" sags once they have breathed out."""
+    still, moves = Node("still"), Node("moves")
+    still.add(p.puddle(0.44, 0.42, lambda t: 0.05 * t, 5, 18, 0.18, 6, 0.05), "hide", "3a2818")
+    still.add(tube([(-0.36, 0.14, 0.05), (0.0, 0.24, 0.07), (0.34, 0.2, 0.05)], [0.075, 0.085, 0.06], 9), "wood", DARK)
+    for k in range(9):
+        a = k * 2.4
+        still.add(blob(0.06, 0.06, 0.05, 1, 0.3, k), "hide", "6a5a3c", place((math.cos(a) * 0.33, math.sin(a) * 0.3, 0.03)))
+    for x, y, h, w, tone, lean in ((0.02, 0.04, 0.34, 0.42, "5a1a66", 0.02), (-0.24, -0.06, 0.22, 0.28, "7a2a5a", -0.04), (0.25, -0.08, 0.25, 0.28, "5a1a66", 0.04), (-0.04, -0.27, 0.12, 0.2, "7a2a5a", 0.0), (-0.21, 0.24, 0.24, 0.24, "6a2070", -0.03), (0.22, 0.24, 0.2, 0.2, "7a2a5a", 0.03)):
+        shroom(moves, x, y, h, w, tone, lean, "hide")
+    return [moves, still]
+
+
+def bed(nd, x, y, wide, deep):
+    for s in (-1, 1):
+        nd.add(tube([(x - wide / 2, y + s * deep / 2, 0.07), (x + wide / 2, y + s * deep / 2, 0.08)], 0.07, 8), "wood", DARK)
+        nd.add(tube([(x + s * wide / 2, y - deep / 2, 0.08), (x + s * wide / 2, y + deep / 2, 0.07)], 0.065, 8), "wood", DARK)
+    nd.add(p.puddle(wide / 2, deep / 2, lambda t: 0.06 + 0.07 * t, 5, 18, 0.1, x, 0.08), "hide", "3e2a18")
+
+
+def farm():
+    nd = Node("one")
+    bed(nd, -0.75, 0.6, 1.5, 0.95)
+    for x, y, h, w, tone, lean in ((-1.2, 0.75, 0.62, 0.55, "1f7a5c", 0.05), (-0.62, 0.85, 0.88, 0.66, "2a8a62", -0.06), (-0.3, 0.4, 0.4, 0.36, "6a3a80", 0.04), (-0.98, 0.32, 0.3, 0.34, "1f7a5c", 0.0), (-0.68, 0.38, 0.2, 0.22, "6a3a80", 0.02)):
+        shroom(nd, x, y, h, w, tone, lean)
+    # watering can
+    nd.add(lathe([(0, 0), (0.13, 0), (0.14, 0.02), (0.12, 0.22), (0.1, 0.22), (0.1, 0.18), (0, 0.18)], 14, 0.05), "rust", "7a6a50", place((0.5, 0.2, 0)))
+    nd.add(tube([(0.6, 0.2, 0.06), (0.75, 0.2, 0.2), (0.82, 0.2, 0.26)], [0.03, 0.02, 0.035], 8), "rust", "7a6a50")
+    nd.add(tube([(0.4, 0.2, 0.04), (0.3, 0.2, 0.15), (0.42, 0.2, 0.26), (0.5, 0.2, 0.22)], 0.014, 6), "rust", "6a5a44")
+    barrel(nd, 1.45, 0.95)
+    two = Node("two")
+    bed(two, 0.85, 0.72, 0.95, 0.75)
+    for x, y, h, w, tone, lean in ((0.6, 0.85, 0.72, 0.56, "a04428", 0.03), (1.05, 0.7, 0.5, 0.46, "b0702a", -0.03), (0.72, 0.5, 0.26, 0.3, "a04428", 0.0), (-1.55, -0.35, 0.34, 0.36, "2a8a62", 0.04), (-1.3, -0.5, 0.2, 0.22, "2a8a62", 0.0)):
+        shroom(two, x, y, h, w, tone, lean)
+    return [nd, two]
+
+
+def workshop():
+    nd = Node("one")
+    table(nd, -0.65, 0.8, 1.7, 0.65, 0.58)
+    nd.add(box(0.16, 0.2, 0.12, 0.015), "iron", IRON, place((-1.3, 0.62, 0.67)))  # a vice
+    nd.add(box(0.05, 0.22, 0.12, 0.01), "iron", "7a6c60", place((-1.16, 0.62, 0.74)))
+    nd.add(tube([(-1.3, 0.46, 0.66), (-1.3, 0.36, 0.66)], 0.016, 6), "iron", "8a7c6c")
+    nd.add(tube([(-0.85, 0.7, 0.63), (-0.5, 0.78, 0.63)], 0.018, 6), "wood", "8a6038")
+    nd.add(box(0.07, 0.16, 0.07, 0.01), "iron", "6e6258", place((-0.5, 0.78, 0.645), (0, 0, 12)))
+    bottle(nd, -0.15, 0.95, 0.61, "3c5a20")
+    bottle(nd, -0.02, 0.88, 0.61, "7a3a18", 0.8)
+    for k in range(4):  # forks waiting for a drawer
+        nd.add(tube([(-0.35 + k * 0.05, 0.6, 0.62), (-0.33 + k * 0.05, 0.84, 0.63)], [0.007, 0.01], 5), "iron", "a8987c")
+    # the anvil, on its log
+    nd.add(lathe([(0, 0), (0.24, 0), (0.22, 0.1), (0.21, 0.36), (0, 0.37)], 14, 0.1), "wood", DARK, place((0.95, 0.45, 0)))
+    nd.add(box(0.2, 0.16, 0.06, 0.012), "iron", IRON, place((0.95, 0.45, 0.4)))
+    nd.add(box(0.12, 0.1, 0.1, 0.01), "iron", IRON, place((0.95, 0.45, 0.47)))
+    nd.add(box(0.36, 0.17, 0.09, 0.015), "iron", "7c7064", place((0.97, 0.45, 0.56)))
+    nd.add(tube([(0.8, 0.45, 0.565), (0.66, 0.45, 0.575), (0.56, 0.45, 0.59)], [0.055, 0.035, 0.006], 9), "iron", "7c7064")
+    nd.add(box(0.1, 0.06, 0.03, 0.004), "ember", "c05018", place((1.0, 0.45, 0.62)))
+    two = Node("two")
+    for k in range(9):  # the forge
+        a = math.radians(-10 + k * 25)
+        for z in range(3):
+            two.add(blob(0.26, 0.2, 0.2, 2, 0.5, k + z), "hide", "54483e", place((1.25 + math.cos(a) * (0.42 - z * 0.05), 1.0 + math.sin(a) * 0.3, 0.1 + z * 0.17)))
+    two.add(p.puddle(0.32, 0.24, lambda t: 0.3 + 0.06 * t, 4, 12, 0.3, 4, 0.06), "ember", "b04816", place((1.25, 0.98, 0)))
+    for x, y, z, r in ((-1.5, 0.1, 0.24, 0.24), (-1.42, -0.15, 0.17, 0.17)):  # cogs, off something big
+        m = place((x, y, z), (78, 0, 60))
+        two.add(lathe([(r * 0.25, 0), (r * 0.82, 0), (r * 0.82, 0.05), (r * 0.25, 0.05)], 20), "rust", "8a6236", m)
+        for k in range(11):
+            a = k * math.tau / 11
+            two.add(box(r * 0.24, r * 0.2, 0.05, 0.006), "rust", "8a6236", m @ place((math.cos(a) * r * 0.86, math.sin(a) * r * 0.86, 0.025), (0, 0, math.degrees(a))))
+    two.add(box(0.5, 0.36, 0.3, 0.015, 2, 0.01), "wood", WOOD, place((0.1, 0.1, 0.15), (0, 0, 14)))
+    return [nd, two]
+
+
+def nest(nd, x, y, eggs, wide=0.45):
+    for _k in range(26):
+        a = random.uniform(0, math.tau)
+        r = wide * random.uniform(0.75, 1.0)
+        b = a + random.uniform(0.5, 0.9)
+        nd.add(tube([(x + math.cos(a) * r, y + math.sin(a) * r, random.uniform(0.03, 0.14)), (x + math.cos(b) * r, y + math.sin(b) * r, random.uniform(0.03, 0.16))], [0.016, 0.009], 4), "wood", random.choice(("7a5c30", "5c4020", "94743c")))
+    nd.add(p.puddle(wide, wide, lambda t: 0.05 + 0.02 * t, 4, 16, 0.1, x), "hide", "4c3418", place((x, y, 0)))
+    for k in range(eggs):
+        a, r = k * 2.4, wide * 0.6 * math.sqrt(k / eggs)
+        nd.add(blob(0.19, 0.19, 0.26, 3, 0.04, k), "shell", lambda q: mix("a8875c", "e6d2a8", q.z * 4 + 0.4), place((x + math.cos(a) * r, y + math.sin(a) * r, 0.16), (random.uniform(-22, 22), random.uniform(-22, 22), 0)))
+
+
+def nursery():
+    nd = Node("one")
+    nest(nd, -0.8, 0.6, 7, 0.52)
+    # a cradle, with somebody in it
+    for s in (-1, 1):
+        nd.add(tube([(0.9 + s * 0.3, 0.3, 0.1), (0.9 + s * 0.3, 0.6, 0.02), (0.9 + s * 0.3, 0.9, 0.1)], 0.03, 6), "wood", DARK)
+        nd.add(box(0.8, 0.04, 0.26, 0.01, 3, 0.01), "wood", WOOD, place((0.9, 0.6 + s * 0.22, 0.24), (s * -14, 0, 0)))
+        nd.add(box(0.04, 0.46, 0.36 + 0.1 * (s < 0), 0.01, 2, 0.01), "wood", WOOD, place((0.9 + s * 0.4, 0.6, 0.28)))
+    nd.add(blob(0.7, 0.36, 0.22, 3, 0.2), "cloth", "7a3424", place((0.95, 0.6, 0.27)))
+    nd.add(blob(0.17, 0.16, 0.15, 2), "hide", "8a3a1c", place((0.62, 0.6, 0.38)))
+    for s in (-1, 1):
+        nd.add(blob(0.04, 0.04, 0.045, 1), "wet", "1c0c08", place((0.58, 0.6 + s * 0.055, 0.43)))
+        nd.add(tube([(0.56, 0.6 + s * 0.03, 0.44), (0.5, 0.6 + s * 0.07, 0.55)], [0.008, 0.005], 4), "hide", "3a140b")
+    two = Node("two")
+    nest(two, 0.05, 1.0, 4, 0.34)
+    nest(two, -1.5, -0.2, 3, 0.3)
+    for x in (0.3, 1.55):  # thimbles on a line, drying
+        two.add(tube([(x, 1.15, 0), (x, 1.15, 0.95)], [0.04, 0.03], 6), "wood", DARK)
+    two.add(tube([(0.3, 1.15, 0.92), (0.9, 1.15, 0.83), (1.55, 1.15, 0.92)], 0.008, 4), "cloth", "9a8a60")
+    for k in range(5):
+        two.add(lathe([(0.07, 0), (0.072, 0.01), (0.05, 0.08), (0.035, 0.095), (0, 0.1)], 10), "iron", "a08a5c", place((0.5 + k * 0.2, 1.15, 0.74 + 0.012 * abs(k - 2)), (random.uniform(-12, 12), 0, 0)))
+    return [nd, two]
+
+
+def gate():
+    """Across the way into a room: nobody has any business there."""
+    nd = Node("gate")
+    for s in (-1, 1):
+        nd.add(box(0.15, 0.15, 1.45, 0.015, 4, 0.02, s), "wood", DARK, place((s * 0.48, 0, 0.72), (0, s * 2, 0)))
+    nd.add(box(1.35, 0.17, 0.15, 0.015, 4, 0.02), "wood", DARK, place((0, 0, 1.46), (0, 3, 0)))
+    for k in range(5):
+        nd.add(box(0.15, 0.035, 0.6 + 0.08 * math.sin(k * 2.2), 0.008, 2, 0.012, k), "wood", WOOD, place((-0.33 + k * 0.165, -0.02, 0.35), (0, random.uniform(-3, 3), 0)))
+    for z in (0.2, 0.5):
+        nd.add(box(0.84, 0.03, 0.07, 0.006, 2, 0.006), "rust", "6e5a48", place((0, -0.05, z), (0, 1, 0)))
+    return [nd]
+
+
+p.PROPS = {
+    "ant": (ant, (0.46, 0.25, 0.4)),
+    "sprout": (sprout, (0.46, 0.55, 0.75)),
+    "scrap": (scrap, (0.3, 0.2, 0.4)),
+    "sack": (sack, (0.35, 0.4, 0.6)),
+    "shrooms": (shrooms, (0.48, 0.35, 0.6)),
+    "gate": (gate, (0.8, 1.4, 1.65)),
+    "kitchen": (kitchen, (1.85, 1.0, 1.4)),
+    "farm": (farm, (1.85, 0.6, 1.4)),
+    "workshop": (workshop, (1.85, 0.55, 1.0)),
+    "nursery": (nursery, (1.85, 0.5, 1.1)),
+}
+ROOMS = ("kitchen", "farm", "workshop", "nursery")
+p.names_of = lambda prop: ["one", "two"] if prop in ROOMS else ["moves", "still"] if prop == "shrooms" else ["moves", "left", "right"] if prop == "ant" else [prop]
+
+if __name__ == "__main__":
+    try:
+        p.main(sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else [])
+    except SystemExit:
+        raise
+    except BaseException:  # Blender would print this and still end with 0
+        import traceback
+
+        traceback.print_exc()
+        sys.exit(1)

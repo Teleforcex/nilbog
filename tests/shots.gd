@@ -1,6 +1,6 @@
 extends SceneTree
 ## Pictures of Murphy playing: godot --path . --fixed-fps 15 -s tests/shots.gd -- <folder> <name> <night> <seconds into the raid>
-## Name "title", "card", "dig", "trap" or "king" for those scenes.
+## Name "title", "card", "dig", "trap", "king" or "rooms" for those scenes.
 
 var main: Node
 
@@ -38,8 +38,44 @@ func _run() -> void:
 			main._parties.clear()
 		for i in int(float(a[3]) * 15):
 			await process_frame
+		if a[1] == "rooms":   # from behind the wall, and the helpers at work
+			main.murphy.set_physics_process(false)
+			main.murphy.set_process(false)
+			main.nilbog.steer = Vector2.ZERO
+			main.nilbog.position = Vector3(float(a[4]), 0, 1)
+			for c in [Vector2i(int(a[4]) + 1, 2), Vector2i(int(a[4]) + 2, 1)]:
+				main._add_sprout(c)
+			for i in 6:
+				main._drop_scrap(Vector3(float(a[4]) + i % 4 - 1, 0, 2), 3)
+			for i in 40:
+				await process_frame
+		if a[1] == "gas":   # one patch waiting, one going off under a hero
+			main.murphy.set_physics_process(false)
+			main.murphy.set_process(false)
+			main.nilbog.steer = Vector2.ZERO
+			main.nilbog.position = Vector3(2, 0, 2.6)
+			for c in [Vector2i(3, 4), Vector2i(4, 2)]:
+				if main.traps.has(c):
+					main.traps[c].queue_free()
+					main.traps.erase(c)
+			main._add_trap("shrooms", Vector2i(4, 2))
+			var who: Hero = main.enter("knight", "rookie")
+			who.position = Vector3(3, 0, 4)
+			who.stun(9.0)
+			main._spring(main._add_trap("shrooms", Vector2i(3, 4)), who)
+			for i in 22:
+				await process_frame
 		if a[1] == "trap":
 			main._trap_card(main.traps.values()[2])
+	if a[1] == "king":   # wait until he is well inside, and stand before him
+		for i in 1500:
+			await process_frame
+			var him: Array = main.heroes.filter(func(h: Hero) -> bool: return h.data.has("king"))
+			if not him.is_empty() and him[0].position.x > 2.5:
+				main.nilbog.position = him[0].position + Vector3(1.6, 0, 0.5)
+				for k in 24:
+					await process_frame
+				break
 	RenderingServer.render_loop_enabled = true
 	for i in 2:
 		await process_frame

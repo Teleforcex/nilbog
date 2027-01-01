@@ -9,7 +9,7 @@ var fury := 0.0            # Henrietta fights this much longer
 var _throws := 0
 var _boulder_wait := 0.0
 var _peck := 0.0
-var _clouds: Array = []    # [node, seconds left]
+var _clouds: Array = []    # {node, left, rate, size, linger, spell}
 var _light := OmniLight3D.new()
 
 # --- experience ---
@@ -145,24 +145,33 @@ func cloud(at: Vector3) -> bool:
 		at = me + (at - me).normalized() * float(game.tuning.cloud_reach)
 	cloud_wait = game.tuning.cloud_every
 	game.sound.play("splosh", 0.6)
-	var p := CPUParticles3D.new()
-	p.amount = 30
-	p.lifetime = 1.6
-	p.mesh = QuadMesh.new()
-	p.mesh.size = Vector2(1.3, 1.3)
-	p.material_override = Cave.glow()
-	p.color = Color(0.16, 0.3, 0.04, 0.5)
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = 1.3
-	p.gravity = Vector3(0, 0.3, 0)
-	p.position = at + Vector3.UP * 0.4
-	game.things.add_child(p)
-	_clouds.append([p, 5.0])
+	_gas(at, {"left": 5.0, "size": float(game.tuning.cloud_size), "linger": 1.0, "spell": true}, Color(0.16, 0.3, 0.04, 0.5))
 	if has("hex", 5):
 		for h: Hero in game.heroes:
 			if h.position.distance_to(at) < game.tuning.cloud_size:
 				h.scare(2.5)
 	return true
+
+## What bad mushrooms breathe out: poison for everybody who walks through, and nothing more.
+func fumes(at: Vector3, seconds: float, rate: float, size: float, linger: float) -> void:
+	_gas(at, {"left": seconds, "rate": rate, "size": size, "linger": linger, "spell": false}, Color(0.3, 0.12, 0.34, 0.5))
+
+func _gas(at: Vector3, cloud_is: Dictionary, color: Color) -> void:
+	var p := CPUParticles3D.new()
+	p.amount = 44
+	p.lifetime = 1.6
+	p.preprocess = 0.5
+	p.mesh = QuadMesh.new()
+	p.mesh.size = Vector2.ONE * float(cloud_is.size) * 0.7
+	p.material_override = Cave.glow()
+	p.color = color
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = float(cloud_is.size) * 0.85
+	p.gravity = Vector3(0, 0.3, 0)
+	p.position = at + Vector3.UP * 0.4
+	game.things.add_child(p)
+	cloud_is.node = p
+	_clouds.append(cloud_is)
 
 func possess() -> bool:
 	if game.phase != "raid" or not has("hex", 8) or fury_wait > 0.0 or not game.at_home():
@@ -199,17 +208,19 @@ func _physics_process(delta: float) -> void:
 	cloud_wait -= delta
 	fury_wait -= delta
 	_boulder_wait -= delta
-	for c in _clouds.duplicate():
-		c[1] -= delta
-		if c[1] <= 0.0:
+	for c: Dictionary in _clouds.duplicate():
+		c.left -= delta
+		if c.left <= 0.0:
 			_clouds.erase(c)
-			c[0].emitting = false
-			c[0].create_tween().tween_callback(c[0].queue_free).set_delay(1.6)
+			c.node.emitting = false
+			c.node.create_tween().tween_callback(c.node.queue_free).set_delay(1.6)
 			continue
 		for h: Hero in game.heroes:
-			if h.is_up() and Vector2(h.position.x - c[0].position.x, h.position.z - c[0].position.z).length() < game.tuning.cloud_size:
+			if not h.is_up() or Vector2(h.position.x - c.node.position.x, h.position.z - c.node.position.z).length() >= c.size:
+				continue
+			h.ail(float(game.tuning.poison) * (1.0 + game.more("hex")) if c.spell else c.rate, c.linger)
+			if c.spell:
 				h.slow(0.55, 0.3)
-				h.ail(float(game.tuning.poison) * (1.0 + game.more("hex")), 1.0)
 				if has("hex", 3):
 					h.cursed = 6.0
 	if fury > 0.0:

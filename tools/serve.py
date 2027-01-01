@@ -10,7 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB = ROOT / "build" / "web"
-TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png"}
+TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript", ".wasm": "application/wasm", ".png": "image/png", ".jpg": "image/jpeg", ".otf": "font/otf"}
+FOLDERS = ("room", "timeline")  # the trial room and the pictures: the only folders inside
 packed: dict[str, tuple[int, bytes]] = {}
 
 
@@ -27,11 +28,11 @@ class Page(BaseHTTPRequestHandler):
     def do_GET(self):
         asked = self.path.split("?")[0]
         name = Path(asked).name
-        room = asked.startswith("/room/")  # the trial room, the only folder inside
-        if room and asked == "/room/" or not name:
+        folder = next((f for f in FOLDERS if asked.startswith(f"/{f}/")), "")
+        if not name or asked == f"/{folder}/":
             name = "index.html"
-        if room:
-            name = "room/" + name
+        if folder:
+            name = f"{folder}/{name}"
         if name == "status":
             ok = (WEB / "index.pck").exists()
             says = (WEB / "news.txt").read_text().strip() if (WEB / "news.txt").exists() else ""

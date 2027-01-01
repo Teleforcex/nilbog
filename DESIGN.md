@@ -23,6 +23,7 @@ and scrap. Two improvements each, of four (self-resetting, brutal, hidden, chain
 | Fork drawer, old porridge, pillow on a string | 1 | hurts; slows; scares, far more if he is stuck |
 | Bag of marbles | 2 | sends him back over the other traps |
 | Angry goose | 3 | scares everyone near |
+| Bad mushrooms | 4 | a poison cloud for five seconds: everybody who walks through is poisoned |
 | Sunday soup | 5 | hurts and shoves everyone near |
 
 ## Heroes

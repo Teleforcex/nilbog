@@ -3,7 +3,7 @@ extends Node
 ## The bot. She plays through the same doors a person does: place, improve, swing, dash, taunt, choose.
 ## Start her with  -- --watch  or, in a browser,  ?watch
 
-const PATTERN := ["glue", "feathers", "spikes", "marbles", "glue", "cauldron", "goose", "spikes"]
+const PATTERN := ["glue", "feathers", "spikes", "marbles", "glue", "shrooms", "cauldron", "goose", "spikes"]
 
 var game: Node
 var story: Array = []      # one line for each night she played: [night, won, seconds, hoard, beaten, chain]

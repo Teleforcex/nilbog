@@ -12,19 +12,23 @@ var _amount := 0
 var _way: PackedVector3Array = []
 var _load: Node3D
 var _time := randf() * 9.0
+var _legs: Array[Node3D] = []
 
 func _ready() -> void:
-	for p in [["sphere", [0.2, 0.15, 0.24], [0, 0.13, -0.18]], ["sphere", [0.13, 0.12, 0.14], [0, 0.13, 0]], ["sphere", [0.17, 0.15, 0.16], [0, 0.15, 0.15]]]:
-		add_child(Shapes.part({"shape": p[0], "size": p[1], "at": p[2], "color": "8a3c24"}))
-	for s in [-1, 1]:
-		for z in 3:
-			add_child(Shapes.part({"shape": "cylinder", "size": [0.02, 0.2, 0.02], "at": [s * 0.11, 0.07, z * 0.1 - 0.1], "color": "3a1c14", "tilt": s * 50.0}))
-	_load = Shapes.part({"shape": "box", "size": [0.22, 0.16, 0.2], "at": [0, 0.34, 0], "color": "b8a078"})
+	var looks := Shapes.prop("ant")
+	add_child(looks)
+	for n in ["left", "right"]:
+		_legs.append(looks.find_child(n, true, false))
+	_load = Shapes.prop("scrap")
+	_load.position = Vector3(0, 0.24, -0.14)
+	_load.scale = Vector3.ONE * 0.85
 	_load.hide()
 	add_child(_load)
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	for i in 2:
+		_legs[i].rotation.y = 0.0 if _way.is_empty() else sin(_time * 22.0 + i * PI) * 0.28
 	if _amount == 0 and not is_instance_valid(_target):
 		_target = null
 		for s in scraps.get_children():

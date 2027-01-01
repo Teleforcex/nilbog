@@ -29,4 +29,5 @@ for f in "$out"/*; do
   grep -A3 "SCRIPT ERROR" "$f" | grep "at:" | head -3
   { grep -q "^exit 0$" "$f" && ! grep -q "SCRIPT ERROR" "$f"; } || { echo "$(basename "$f"): FAILED ($(tail -1 "$f"))"; bad=1; }
 done
+python3 tools/progress.py --check || bad=1   # every worked day and version has its pictures
 exit $bad

@@ -81,3 +81,13 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
   The pan is now on a pole as long as he is, with an axe edge, carried over the shoulder; a test follows its rim through every move.
   Seven heroes of their own out of the CC0 pack (tools/people.py), each undressing down to different underwear. They drop 15 pieces
   of gear (by class, by chance), Nilbog walks over them and puts them on, and the wardrobe with a mirror changes them.
+
+### 0.5.0: nine nights in the new look
+- merlin: start on the nine nights, I will playtest. Kitchen, fungus farm, workshop and nursery are really dug into the earth
+  now, with furniture that grows with the level (tools/house.py). Ants wear thimbles, Sprouts carry spanners; scrap and stolen sacks
+  are models. The king has a bar across the screen and his own light. Parchment, iron frames, old typefaces, a title scene.
+- merlin: a trap of poison mushrooms with a cloud that lasts a few seconds. "Bad mushrooms", from night 4: everyone who walks
+  through the cloud in those five seconds is poisoned. Best on top of porridge.
+- merlin: screenshots since the start of the tower defence, and a timeline. TIMELINE.md, made by tools/progress.py. Pictures of
+  older versions were taken today from the saved commits. tests/all.sh fails when a worked day or a version has none.
+- Found by the new tests: digging a different room of the same size did not redraw the earth. Fixed.

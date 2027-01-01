@@ -1,0 +1,168 @@
+[
+ {
+  "when": "2027-01-01 02:21",
+  "version": "0.3.0",
+  "commit": "df0e10f",
+  "title": "First tower defence",
+  "text": "One night, three traps, and a bot that plays it. Everything is made of blocks and balls.",
+  "pictures": [
+   [
+    "2027-01-01/t01-raid.jpg",
+    "Night 1"
+   ]
+  ]
+ },
+ {
+  "when": "2027-01-01 02:38",
+  "commit": "07bd023",
+  "title": "All nine nights",
+  "text": "Six heroes, six traps, rooms, skills, clothes and saving.",
+  "pictures": [
+   [
+    "2027-01-01/t02-raid.jpg",
+    "Night 1"
+   ]
+  ]
+ },
+ {
+  "when": "2027-01-01 02:52",
+  "version": "0.4.0",
+  "commit": "29be1f2",
+  "title": "Version 0.4.0",
+  "text": "The whole game from the first night to the ending, tested by the bot.",
+  "pictures": [
+   [
+    "2027-01-01/t03-raid.jpg",
+    "Night 7"
+   ],
+   [
+    "2027-01-01/t03-king.jpg",
+    "The king, night 9"
+   ]
+  ]
+ },
+ {
+  "when": "2027-01-01 09:37",
+  "commit": "d7ac7ef",
+  "title": "Into the dirt",
+  "text": "A new direction: dark, brutal, dirt, rock and torches. One trial room, sculpted figures, blood, a heavy third blow.",
+  "pictures": [
+   [
+    "2027-01-01/t04-fight.jpg",
+    "The trial room"
+   ]
+  ]
+ },
+ {
+  "when": "2027-01-01 09:58",
+  "commit": "1484d8d",
+  "title": "He fights by himself",
+  "text": "The pan swings on its own up close, rocks fly from afar, and the feet stay free.",
+  "pictures": [
+   [
+    "2027-01-01/t05-slam.jpg",
+    "The heavy blow"
+   ]
+  ]
+ },
+ {
+  "when": "2027-01-01 10:00",
+  "commit": "cd85040",
+  "title": "Sculpted traps",
+  "text": "Traps, hoard and Henrietta become real models.",
+  "pictures": [
+   [
+    "2027-01-01/t06-traps.jpg",
+    "All six traps and the hoard"
+   ]
+  ]
+ },
+ {
+  "when": "2027-01-01 10:20",
+  "commit": "703d313",
+  "title": "Pan, Rock and Hex",
+  "text": "Levels with three paths and twelve powers. Clicks are only for traps now.",
+  "pictures": [
+   [
+    "2027-01-01/t07-hex.jpg",
+    "Stink cloud, and Henrietta possessed"
+   ],
+   [
+    "2027-01-01/t07-level.jpg",
+    "A level"
+   ]
+  ]
+ },
+ {
+  "when": "2027-01-01 10:40",
+  "commit": "1c24b51",
+  "title": "Nilbog's own body",
+  "text": "Small, goofy, and never without his heart boxers. His look follows his levels; traps can be picked up and moved.",
+  "pictures": [
+   [
+    "2027-01-01/nilbog-new.png",
+    "Nilbog, by level"
+   ]
+  ]
+ },
+ {
+  "when": "2027-01-01 10:55",
+  "commit": "23400f1",
+  "title": "Armour that fits",
+  "text": "Whole suits for each path, cut from his own skin. Henrietta is a Sapphire Gem olive egger with a fluffy head.",
+  "pictures": [
+   [
+    "2027-01-01/nilbog-armour.png",
+    "The suits"
+   ]
+  ]
+ },
+ {
+  "when": "2027-01-01 11:12",
+  "commit": "116d949",
+  "title": "Seven heroes, and their clothes",
+  "text": "Every hero has his own look and underwear. Nilbog wears what they drop. The pan becomes a greataxe.",
+  "pictures": [
+   [
+    "2027-01-01/heroes-and-gear.png",
+    "Heroes, and Nilbog in their gear"
+   ],
+   [
+    "2027-01-01/t10-loot.jpg",
+    "A hero dropped a holy hat"
+   ],
+   [
+    "2027-01-01/t10-wardrobe.jpg",
+    "The wardrobe"
+   ]
+  ]
+ },
+ {
+  "when": "2027-01-01 11:32",
+  "version": "0.5.0",
+  "title": "0.5.0: nine nights in the new look",
+  "text": "The whole game moves into the dirt: rooms really dug into the earth, ants, Sprouts, scrap and sacks as models, a boss bar for the king, parchment, old lettering and a title scene. New trap: bad mushrooms, a poison cloud that hangs about for a few seconds.",
+  "pictures": [
+   [
+    "2027-01-01/0.5.0-1132-title.jpg",
+    "The title"
+   ],
+   [
+    "2027-01-01/0.5.0-1132-n5.jpg",
+    "Night 5, played by the bot"
+   ],
+   [
+    "2027-01-01/0.5.0-1132-gas.jpg",
+    "Traps"
+   ],
+   [
+    "2027-01-01/0.5.0-1132-rooms.jpg",
+    "The rooms Nilbog dug"
+   ],
+   [
+    "2027-01-01/0.5.0-1132-king.jpg",
+    "The king"
+   ]
+  ]
+ }
+]

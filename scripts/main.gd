@@ -99,6 +99,7 @@ func _ready() -> void:
 	nilbog.threw.connect(func(from: Vector3, way: Vector3) -> void:
 		sound.play("throw", 1.3)
 		powers.throw_rock(from, way))
+	_glint.albedo_color = Color(0.5, 0.32, 0.1)
 	powers.game = self
 	add_child(powers)
 	nilbog.knocked_out.connect(func() -> void:
@@ -148,13 +149,20 @@ func title() -> void:
 	_clear()
 	phase = "title"
 	sound.song("night")
-	var buttons := [["Defend the house", new_game], ["Settings", _settings.bind(title)]]
+	var buttons := [["Defend the house", _how.bind(new_game)], ["How it goes", _how.bind(title)], ["Settings", _settings.bind(title)]]
 	if int(run.night) > 0 or run.step != "":
 		buttons[0] = ["Start over", _sure]
 		buttons.push_front(["Go on: night %d" % (int(run.night) + 1) if run.step == "" else "Go on", go_on])
 	if not OS.has_feature("web"):
 		buttons.append(["Leave", get_tree().quit])
-	ui.card("NILBOG'S LOST & FOUND", "No Returns\n\nHeroes keep breaking in to steal the hoard.\nSet traps in the hall. Chain them. Keep the pan handy.\n\nWASD: move      Space: dash      Nilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\n1 to 7: take a trap      Hold left click: lay it      Right click: put it back\nClick a trap: improve it, mend it or take it away\nEnter: let them in early      Esc: pause", buttons)
+	ui.card("Nilbog's\nLost & Found", "No Returns\n\nHeroes keep breaking in\nto steal the hoard.", buttons, false, [], true)
+	nilbog.position = house.loot_at + Vector3(0.25, 0, -1.5)
+	nilbog.facing = Vector3(0.35, 0, -1).normalized()
+	nilbog.doll.rotation.y = atan2(0.35, -1)
+	house.looks = PI
+
+func _how(back: Callable) -> void:
+	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: dash\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\n\n1 to 8: take a trap      Hold left click: lay it      Right click: put it back\nClick a trap: improve it, mend it or move it\nEnter: let them in early      Esc: pause", [["Good", back]])
 
 ## Back to where the saved game stopped: a night, or the choices after one.
 func go_on() -> void:
@@ -186,6 +194,7 @@ func start_prep() -> void:
 	phase = "prep"
 	clock = float(tuning.prep_seconds) + more("prep")
 	nilbog.active = true
+	house.looks = 0.0
 	house.show_way(true)
 	_talk = nights[run.night].say.duplicate()
 	_talk_left = 0.0
@@ -218,7 +227,7 @@ func _finish(won: bool) -> void:
 	var last := int(run.night) == nights.size() - 1
 	if room:
 		var left := "\n\nHoard: %d of %d     Beaten: %d     Best chain: x%.1f" % [loot, tuning.loot, beaten_count, best_chain]
-		ui.card("STILL STANDING" if won else "CLEANED OUT", (n.won if won else n.lost) + left, [["Level up (%d), wardrobe (%d)" % [powers.open(), run.wardrobe.size()], level_up.bind(_room_again if won else start_night)], ["Again, harder" if won else "Again", _room_again if won else start_night], ["Title", title]], true)
+		ui.card("Still Standing" if won else "Cleaned Out", (n.won if won else n.lost) + left, [["Level up (%d), wardrobe (%d)" % [powers.open(), run.wardrobe.size()], level_up.bind(_room_again if won else start_night)], ["Again, harder" if won else "Again", _room_again if won else start_night], ["Title", title]], true)
 		return
 	var tally := "\n\nHoard saved: %d of %d     Pants tonight: %d     Best chain: x%.1f" % [loot, tuning.loot, beaten_count, best_chain]
 	if won:
@@ -239,14 +248,14 @@ func _finish(won: bool) -> void:
 		run.mushrooms = mushrooms + int(more("mushrooms"))
 		run.step = "dig"
 		_save()
-		ui.card("THE HOARD IS SAFE", n.won + "\n\nNilbog puts on: %s." % g.name + tally, [["Dig a room", _dig]], true)
+		ui.card("The Hoard Is Safe", n.won + "\n\nNilbog puts on: %s." % g.name + tally, [["Dig a room", _dig]], true)
 	else:
 		var buttons := [["Try that night again", start_night]]
 		if powers.open() > 0:
 			buttons.append(["Level up (%d)" % powers.open(), level_up.bind(start_night)])
 		if not last:
 			buttons.append(["Carry on, poorer", _poorer])
-		ui.card("HENRIETTA IS GONE" if _taken else "CLEANED OUT", n.lost + tally, buttons, true)
+		ui.card("Henrietta Is Gone" if _taken else "Cleaned Out", n.lost + tally, buttons, true)
 
 func _scrap_left() -> int:
 	var carried := 0
@@ -277,7 +286,7 @@ func _dig() -> void:
 		var level := int(run.rooms.get(id, 0))
 		if all_dug or level == 0:
 			buttons.append(["%s%s\n%s" % [rooms[id].name, " %d" % (level + 1) if level else "", rooms[id].text], dig.bind(id)])
-	ui.card("NILBOG PICKS UP THE SHOVEL", "Every room is dug. Make one bigger." if all_dug else "There's good earth behind the north wall. What goes in it?", buttons)
+	ui.card("Nilbog Picks up the Shovel", "Every room is dug. Make one bigger." if all_dug else "There's good earth behind the north wall. What goes in it?", buttons)
 
 func dig(id: String) -> void:
 	run.rooms[id] = int(run.rooms.get(id, 0)) + 1
@@ -301,7 +310,7 @@ func level_up(after := next_night) -> void:
 	if not run.wardrobe.is_empty():
 		buttons.append(["Wardrobe (%d)" % run.wardrobe.size(), wardrobe.bind(level_up.bind(after))])
 	buttons.append(["Go on" if n <= 0 else "Keep the points", after])
-	ui.card("LEVEL %d" % (powers.earned() + 1), "%s\nScrap %d" % ["%d to spend: where does it go?" % n if n > 0 else "Nothing to spend. Trap chains teach the most.", _purse()], buttons)
+	ui.card("Level %d" % (powers.earned() + 1), "%s\nScrap %d" % ["%d to spend: where does it go?" % n if n > 0 else "Nothing to spend. Trap chains teach the most.", _purse()], buttons)
 
 func _purse() -> int:
 	return int(tuning.start_scrap) if int(run.scrap) < 0 else int(run.scrap)
@@ -337,7 +346,7 @@ func _room_again() -> void:
 func _ending() -> void:
 	phase = "end"
 	var tally := "\n\nPants collected: %d     Best chain: x%.1f     Nights lost: %d" % [run.pants, run.chain, run.poorer]
-	ui.card("HOME", words.ending + tally, [["The end", func() -> void:
+	ui.card("Home", words.ending + tally, [["The end", func() -> void:
 		run = new_run()
 		_save()
 		title()]], true)
@@ -519,7 +528,7 @@ func wardrobe(back: Callable) -> void:
 			_dress()
 			wardrobe(back)])
 	buttons.append(["Done", back])
-	ui.card("THE WARDROBE", "", buttons, false, [_mirror()])
+	ui.card("The Wardrobe", "", buttons, false, [_mirror()])
 
 ## Nilbog as he looks now, slowly turning.
 func _mirror() -> Control:
@@ -776,7 +785,11 @@ func _close_menu() -> void:
 
 func _spring(t: Trap, first: Hero) -> void:
 	t.sprung()
-	sound.play({"spikes": "thud", "glue": "splosh", "feathers": "throw", "marbles": "hop", "goose": "honk", "cauldron": "clang"}[t.kind])
+	sound.play({"spikes": "thud", "glue": "splosh", "feathers": "throw", "marbles": "hop", "goose": "honk", "shrooms": "splosh", "cauldron": "clang"}[t.kind])
+	if t.data.has("cloud"):
+		var c: Dictionary = t.data.cloud
+		var many := (1.5 if "brutal" in t.ups else 1.0) * (1.0 + more("trap_damage"))
+		powers.fumes(t.position, c.seconds, c.rate * many, c.size, c.linger)
 	var area: float = t.data.get("area", 0.0)
 	for who in heroes.duplicate():
 		if who == first or area > 0.0 and who.is_up() and who.position.distance_to(t.position) < area:
@@ -1011,12 +1024,21 @@ func _on_cast(who: Hero) -> void:
 		sound.play("thud"))
 	things.add_child(b)
 
+var _glint := Cave.glow().duplicate() as StandardMaterial3D
+
 func _drop_scrap(where: Vector3, amount: int) -> void:
-	var s := Shapes.part({"shape": "box", "size": [0.26, 0.2, 0.24], "at": [0, 0, 0], "color": "c8b080", "glow": 0.3, "tilt": randf_range(-30, 30)})
+	var s := Shapes.prop("scrap")
+	s.rotation.y = randf() * TAU
+	var shine := MeshInstance3D.new()   # a glint, so that it can be found in the dark
+	shine.mesh = QuadMesh.new()
+	shine.mesh.size = Vector2(0.9, 0.9)
+	shine.material_override = _glint
+	shine.position.y = 0.2
+	s.add_child(shine)
 	var c := house.cell(where)
 	if not house.grid.is_in_boundsv(c) or house.grid.is_point_solid(c):
 		c = house.door_cell
-	s.position = house.at(c) + Vector3(randf_range(-0.3, 0.3), 0.12, randf_range(-0.3, 0.3))
+	s.position = house.at(c) + Vector3(randf_range(-0.3, 0.3), 0.0, randf_range(-0.3, 0.3))
 	s.set_meta("amount", amount)
 	scraps.add_child(s)
 
@@ -1119,6 +1141,11 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	var goal := nilbog.position + Vector3(0, 11.2, 8.5).rotated(Vector3.UP, TURN)
+	if phase == "title":   # down in the dirt, with him and the hoard in front
+		goal = Vector3(house.loot_at.x + 1.0, 1.35, house.loot_at.z - 4.9)
+		camera.rotation = Vector3(-0.13, PI, 0)
+	else:
+		camera.rotation = Vector3(-0.92, TURN, 0)
 	camera.position = goal if phase in ["title", "card"] else camera.position.lerp(goal, minf(1.0, delta * 4.0))
 	_shake = maxf(0.0, _shake - delta)
 	camera.h_offset = randf_range(-1, 1) * _shake * 0.5
@@ -1132,6 +1159,11 @@ func _process(delta: float) -> void:
 			say(t[0], t[1])
 	var on := phase in ["prep", "raid"]
 	ui.till.visible = on
+	var boss: Array = heroes.filter(func(h: Hero) -> bool: return h.data.has("king") and h.is_up()) if on else []
+	if boss.is_empty():
+		ui.boss("", 0.0)
+	else:
+		ui.boss(boss[0].title, boss[0].health / boss[0].health_full)
 	ui.prompt.visible = on
 	var list := []
 	if on:
@@ -1271,7 +1303,7 @@ func _notification(what: int) -> void:
 
 func _keys() -> void:
 	var keys := {"forward": [KEY_W, KEY_UP], "back": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "dash": [KEY_SPACE],
-		"begin": [KEY_ENTER], "pause": [KEY_ESCAPE], "accept": [KEY_E], "trap1": [KEY_1], "trap2": [KEY_2], "trap3": [KEY_3], "trap4": [KEY_4], "trap5": [KEY_5], "trap6": [KEY_6], "trap7": [KEY_7], "cloud": [KEY_F], "possess": [KEY_C], "next_trap": [KEY_TAB], "trap_menu": [KEY_E], "act": [], "cancel": [KEY_Q]}
+		"begin": [KEY_ENTER], "pause": [KEY_ESCAPE], "accept": [KEY_E], "trap1": [KEY_1], "trap2": [KEY_2], "trap3": [KEY_3], "trap4": [KEY_4], "trap5": [KEY_5], "trap6": [KEY_6], "trap7": [KEY_7], "trap8": [KEY_8], "cloud": [KEY_F], "possess": [KEY_C], "next_trap": [KEY_TAB], "trap_menu": [KEY_E], "act": [], "cancel": [KEY_Q]}
 	var buttons := {"dash": JOY_BUTTON_A, "act": JOY_BUTTON_X, "cancel": JOY_BUTTON_B, "next_trap": JOY_BUTTON_RIGHT_SHOULDER, "begin": JOY_BUTTON_Y, "trap_menu": JOY_BUTTON_LEFT_SHOULDER, "cloud": JOY_BUTTON_DPAD_LEFT, "possess": JOY_BUTTON_DPAD_RIGHT, "pause": JOY_BUTTON_START}
 	var sticks := {"left": [JOY_AXIS_LEFT_X, -1], "right": [JOY_AXIS_LEFT_X, 1], "forward": [JOY_AXIS_LEFT_Y, -1], "back": [JOY_AXIS_LEFT_Y, 1]}
 	for a in keys:

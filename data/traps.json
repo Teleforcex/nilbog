@@ -70,6 +70,25 @@
    "HONK, as they say."
   ]
  },
+ "shrooms": {
+  "name": "Bad mushrooms",
+  "night": 4,
+  "cost": 25,
+  "damage": 2,
+  "morale": 3,
+  "cloud": {
+   "seconds": 5.0,
+   "rate": 6.0,
+   "size": 1.7,
+   "linger": 1.5
+  },
+  "reset": 9.0,
+  "tip": "A poison cloud that hangs about. Best where they stand still: porridge!",
+  "proud": [
+   "Don't breathe in! ...He breathed in.",
+   "I told them those weren't for eating. I never said anything about BREATHING."
+  ]
+ },
  "cauldron": {
   "name": "Sunday soup",
   "night": 5,

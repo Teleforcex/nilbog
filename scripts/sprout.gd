@@ -9,9 +9,7 @@ var _time := randf() * 9.0
 
 func _ready() -> void:
 	add_child(_looks)
-	for p in [["sphere", [0.34, 0.4, 0.32], [0, 0.24, 0], "e8d8b0"], ["sphere", [0.56, 0.3, 0.56], [0, 0.5, 0], "c04838"], ["sphere", [0.1, 0.06, 0.1], [0.12, 0.63, 0.08], "fbf6ea"], ["sphere", [0.08, 0.05, 0.08], [-0.13, 0.62, -0.02], "fbf6ea"],
-		["sphere", [0.05, 0.07, 0.04], [0.07, 0.28, 0.15], "1c1410"], ["sphere", [0.05, 0.07, 0.04], [-0.07, 0.28, 0.15], "1c1410"], ["box", [0.05, 0.24, 0.05], [0.24, 0.26, 0.06], "a0a8b0"]]:
-		_looks.add_child(Shapes.part({"shape": p[0], "size": p[1], "at": p[2], "color": p[3]}))
+	_looks.add_child(Shapes.prop("sprout"))
 
 func work(delta: float, traps: Dictionary, heroes: Array[Hero], tuning: Dictionary) -> void:
 	hiding -= delta

@@ -1,0 +1,97 @@
+# Timeline
+
+The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
+Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
+
+## 0.5.0: nine nights in the new look
+*2027-01-01 11:32, 0.5.0*
+
+The whole game moves into the dirt: rooms really dug into the earth, ants, Sprouts, scrap and sacks as models, a boss bar for the king, parchment, old lettering and a title scene. New trap: bad mushrooms, a poison cloud that hangs about for a few seconds.
+
+![The title](media/2027-01-01/0.5.0-1132-title.jpg)
+
+![Night 5, played by the bot](media/2027-01-01/0.5.0-1132-n5.jpg)
+
+![Traps](media/2027-01-01/0.5.0-1132-gas.jpg)
+
+![The rooms Nilbog dug](media/2027-01-01/0.5.0-1132-rooms.jpg)
+
+![The king](media/2027-01-01/0.5.0-1132-king.jpg)
+
+## Seven heroes, and their clothes
+*2027-01-01 11:12, commit 116d949*
+
+Every hero has his own look and underwear. Nilbog wears what they drop. The pan becomes a greataxe.
+
+![Heroes, and Nilbog in their gear](media/2027-01-01/heroes-and-gear.png)
+
+![A hero dropped a holy hat](media/2027-01-01/t10-loot.jpg)
+
+![The wardrobe](media/2027-01-01/t10-wardrobe.jpg)
+
+## Armour that fits
+*2027-01-01 10:55, commit 23400f1*
+
+Whole suits for each path, cut from his own skin. Henrietta is a Sapphire Gem olive egger with a fluffy head.
+
+![The suits](media/2027-01-01/nilbog-armour.png)
+
+## Nilbog's own body
+*2027-01-01 10:40, commit 1c24b51*
+
+Small, goofy, and never without his heart boxers. His look follows his levels; traps can be picked up and moved.
+
+![Nilbog, by level](media/2027-01-01/nilbog-new.png)
+
+## Pan, Rock and Hex
+*2027-01-01 10:20, commit 703d313*
+
+Levels with three paths and twelve powers. Clicks are only for traps now.
+
+![Stink cloud, and Henrietta possessed](media/2027-01-01/t07-hex.jpg)
+
+![A level](media/2027-01-01/t07-level.jpg)
+
+## Sculpted traps
+*2027-01-01 10:00, commit cd85040*
+
+Traps, hoard and Henrietta become real models.
+
+![All six traps and the hoard](media/2027-01-01/t06-traps.jpg)
+
+## He fights by himself
+*2027-01-01 09:58, commit 1484d8d*
+
+The pan swings on its own up close, rocks fly from afar, and the feet stay free.
+
+![The heavy blow](media/2027-01-01/t05-slam.jpg)
+
+## Into the dirt
+*2027-01-01 09:37, commit d7ac7ef*
+
+A new direction: dark, brutal, dirt, rock and torches. One trial room, sculpted figures, blood, a heavy third blow.
+
+![The trial room](media/2027-01-01/t04-fight.jpg)
+
+## Version 0.4.0
+*2027-01-01 02:52, 0.4.0, commit 29be1f2*
+
+The whole game from the first night to the ending, tested by the bot.
+
+![Night 7](media/2027-01-01/t03-raid.jpg)
+
+![The king, night 9](media/2027-01-01/t03-king.jpg)
+
+## All nine nights
+*2027-01-01 02:38, commit 07bd023*
+
+Six heroes, six traps, rooms, skills, clothes and saving.
+
+![Night 1](media/2027-01-01/t02-raid.jpg)
+
+## First tower defence
+*2027-01-01 02:21, 0.3.0, commit df0e10f*
+
+One night, three traps, and a bot that plays it. Everything is made of blocks and balls.
+
+![Night 1](media/2027-01-01/t01-raid.jpg)

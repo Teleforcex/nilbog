@@ -68,12 +68,20 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 		var b := Shapes.part({"shape": "box", "size": [_bar_width(), 0.07, 0.02], "at": [0, d.height * lv.size + 0.55 - i * 0.1, 0], "color": ["b02020", "4878a8"][i], "glow": 0.5})
 		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		b.rotation.y = PI / 4   # square to the camera
-		b.visible = not (i == 1 and d.has("king"))
+		b.visible = not d.has("king")   # his hangs across the screen
 		add_child(b)
 		_bars.append(b)
 
+	if d.has("king"):   # the Radiant: he pays two men and a mirror for this
+		var glory := OmniLight3D.new()
+		glory.position = Vector3(0, 3.0, 0.9)
+		glory.light_color = Color("ffd890")
+		glory.light_energy = 0.4
+		glory.omni_range = 4.5
+		add_child(glory)
+
 func _bar_width() -> float:
-	return 1.8 if data.has("king") else 0.7
+	return 0.7
 
 func go(to: Vector3) -> void:
 	_way = house.path(position, to)
@@ -212,7 +220,8 @@ func grab(n: int, bird: Node3D = null) -> void:
 		bird.reparent(doll)
 		bird.position = Vector3(0, float(data.height) * 1.15, 0)
 	elif n > 0:
-		_bag = Shapes.part({"shape": "sphere", "size": [0.5, 0.45, 0.45], "at": [0, data.height * 0.6, -0.35], "color": "c89a3c", "glow": 0.3})
+		_bag = Shapes.prop("sack")
+		_bag.position = Vector3(0, data.height * 0.5, -0.36)
 		doll.add_child(_bag)
 	go(house.at(house.door_cell))
 
