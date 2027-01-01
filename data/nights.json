@@ -1,94 +1,10 @@
-[
- {
-  "title": "The Desk",
-  "at_once": 1,
-  "rule": "",
-  "note": "WELCOME TO THE NIGHT SHIFT.\nRULE ONE: NO RETURNS.\nRULE TWO: see rule one.\n— The Management",
-  "queue": [
-   "dunstan",
-   "vesper",
-   "cinder",
-   "aldous"
-  ]
- },
- {
-  "title": "Consequences",
-  "at_once": 2,
-  "rule": "",
-  "note": "PEOPLE ARE TALKING ABOUT US.\nThey may come two at a time.\nPlease do not open Box 1.\n— The Management",
-  "queue": [
-   "ogden",
-   "king",
-   "mortimer",
-   "nan",
-   "pough"
-  ]
- },
- {
-  "title": "Lights Out",
-  "at_once": 2,
-  "rule": "dark",
-  "note": "THE LAMPS ARE OUT. This is on purpose.\n(It is not on purpose.)\nYou have a lantern. Who has touched Box 1?\n— The Management",
-  "queue": [
-   "pip",
-   "moth",
-   "vlod",
-   "hob",
-   "tilly"
-  ]
- },
- {
-  "title": "Cursed Stock",
-  "at_once": 2,
-  "rule": "cursed",
-  "note": "SOME OF TONIGHT'S STOCK IS CURSED.\nIt only counts while you're holding it.\nIf your feet leave the floor, put it down.\nBox 1 is EMPTY. Do not check.\n— The Management",
-  "queue": [
-   "agnes",
-   "lindo",
-   "grum",
-   "nobody",
-   "updraft"
-  ]
- },
- {
-  "title": "The Inspector",
-  "at_once": 2,
-  "rule": "liars",
-  "note": "AN INSPECTOR IS COMING.\nAnyone in a FALSE MOUSTACHE is lying.\nGive them the opposite of what they ask for.\nIf he asks about Box 1, you know nothing. (Do you?)\n— The Management",
-  "queue": [
-   "marguerite",
-   "grimsby",
-   "pellam",
-   "coat",
-   "drift",
-   "fox"
-  ]
- },
- {
-  "title": "Everyone You Wronged",
-  "at_once": 3,
-  "rule": "",
-  "note": "THEY ARE ALL COMING BACK.\nI said no returns. I didn't say no RETURNING.\nI am sorry about Box 1. I should have told you.\n— The M.",
-  "queue": [
-   "dunstan2",
-   "vesper2",
-   "mum",
-   "king2",
-   "tilly2",
-   "grimsby2"
-  ]
- },
- {
-  "title": "Box 1",
-  "at_once": 2,
-  "rule": "box",
-  "note": "Dear Nilbog,\nSomebody has been asking in all the cellars.\nShe'll be here tonight. I'm coming up myself.\nIt was never empty. It was you.\n— M.",
-  "queue": [
-   "gentleman",
-   "lamplighter",
-   "cat",
-   "mouse",
-   "mam"
-  ]
- }
-]
+[{
+  "title": "A Man with a Map",
+  "card": "Nilbog is a goblin, and proud enough to be one twice.\n\nHe has a house, a hoard, a frying pan, one pair of heart boxers, and Henrietta, a chicken, who knows better.\n\nTonight somebody is standing outside with a map.",
+  "say": [["henrietta", "Somebody's at the door, dear. He's reading."], ["nilbog", "Nobody READS at my door."], ["henrietta", "Put something sharp in the hall. Porridge first, then the pillow."]],
+  "every": 22,
+  "parties": [[["fighter", "rookie"]], [["fighter", "rookie"], ["fighter", "rookie"]], [["fighter", "rookie"], ["fighter", "rookie"]]],
+  "featured": {"class": "fighter", "level": "adventurer", "name": "Brannick the Fairly Bold", "line": "This map cost me FORTY CROWNS, goblin!"},
+  "won": "Brannick leaves without his pants. He leaves the map, too.\n\nIt's a good map. It shows the house, the hall, the hoard, and a small drawing of Henrietta with a ring round her.\n\n\"That's odd,\" says Henrietta, who doesn't think it's odd at all.",
+  "lost": "The hoard is gone. There's a clean square on the floor where it was.\n\nNilbog has never seen that bit of floor before. He doesn't like it."
+}]

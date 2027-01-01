@@ -1,14 +1,13 @@
 class_name Screen
 extends CanvasLayer
-## Everything drawn flat: speech, tickets, prompts, cards, the paper, the pause menu.
+## Everything drawn flat: speech, tools, prompts, cards, the pause menu.
 
 signal pause_asked
 
 var speech := Label.new()
 var prompt := Label.new()
 var till := Label.new()
-var dot := Label.new()
-var _tickets := HBoxContainer.new()
+var _tools := HBoxContainer.new()
 var _shade := ColorRect.new()
 var _title := Label.new()
 var _body := Label.new()
@@ -20,27 +19,24 @@ var _serif := SystemFont.new()
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_serif.font_names = PackedStringArray(["Georgia", "DejaVu Serif", "serif"])
-	_hud(dot, 22)
-	dot.text = "·"
 	_hud(speech, 27)
 	speech.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	speech.offset_left = 150
 	speech.offset_right = -150
-	speech.offset_top = 92
+	speech.offset_top = 56
 	_hud(prompt, 23)
 	prompt.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	prompt.offset_bottom = -40
+	prompt.offset_bottom = -88
 	_hud(till, 23)
-	till.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	till.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	till.offset_right = -24
-	till.offset_bottom = -18
-	_tickets.alignment = BoxContainer.ALIGNMENT_CENTER
-	_tickets.add_theme_constant_override("separation", 14)
-	_tickets.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_tickets)
-	_tickets.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_tickets.offset_top = 12
+	till.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	till.offset_top = 14
+	_tools.alignment = BoxContainer.ALIGNMENT_CENTER
+	_tools.add_theme_constant_override("separation", 14)
+	_tools.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_tools)
+	_tools.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_tools.offset_top = -74
+	_tools.offset_bottom = -14
 	_shade.color = Color(0.03, 0.02, 0.03, 0.8)
 	add_child(_shade)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -64,6 +60,15 @@ func _ready() -> void:
 	_buttons.add_theme_constant_override("v_separation", 10)
 	rows.add_child(_buttons)
 	_shade.hide()
+
+func corner(text: String) -> void:
+	var l := Label.new()
+	_hud(l, 20)
+	l.text = text
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	l.offset_right = -18
+	l.offset_top = 14
 
 func _hud(l: Label, size: int) -> void:
 	l.add_theme_font_size_override("font_size", size)
@@ -121,13 +126,9 @@ func card(title: String, body: String, buttons: Array, paper := false, extra: Ar
 		_buttons.add_child(button)
 	_shade.show()
 	_buttons.get_child(0).grab_focus()
-	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func close() -> void:
 	_shade.hide()
-	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func card_open() -> bool:
 	return _shade.visible
@@ -150,38 +151,24 @@ func slider(text: String, value: float, changed: Callable) -> Control:
 	row.add_child(s)
 	return row
 
-func tickets(list: Array) -> void:
-	while _tickets.get_child_count() > list.size():
-		var old := _tickets.get_child(-1)
-		_tickets.remove_child(old)
-		old.queue_free()
-	while _tickets.get_child_count() < list.size():
-		var p := PanelContainer.new()
-		p.add_theme_stylebox_override("panel", _style("e9dcb8", "8a7448", 6, 2))
-		p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var v := VBoxContainer.new()
-		p.add_child(v)
+## Tool buttons along the bottom: [key, name, cost, can pay, chosen].
+func tools(list: Array) -> void:
+	while _tools.get_child_count() < list.size():
 		var l := Label.new()
-		l.add_theme_color_override("font_color", Color("241a10"))
-		l.add_theme_font_size_override("font_size", 16)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		v.add_child(l)
-		var b := ProgressBar.new()
-		b.show_percentage = false
-		b.custom_minimum_size = Vector2(230, 8)
-		b.add_theme_stylebox_override("background", _style("b8a880", "b8a880", 0, 0))
-		v.add_child(b)
-		_tickets.add_child(p)
+		l.add_theme_font_size_override("font_size", 17)
+		l.add_theme_color_override("font_color", Color("241a10"))
+		_tools.add_child(l)
+	_tools.visible = not list.is_empty()
 	for i in list.size():
-		var who: Customer = list[i]
-		var v := _tickets.get_child(i).get_child(0)
-		v.get_child(0).text = "%s\n%s" % [who.data.name, who.data.short]
-		var part := clampf(who.patience / who.patience_full, 0.0, 1.0)
-		v.get_child(1).value = part * 100.0
-		v.get_child(1).add_theme_stylebox_override("fill", _style("4a8a3c" if part > 0.5 else ("c88a20" if part > 0.22 else "c03828"), "00000000", 0, 0))
+		var t: Array = list[i]
+		var l: Label = _tools.get_child(i)
+		l.text = "%s  %s\n%d scrap" % [t[0], t[1], t[2]]
+		l.modulate.a = 1.0 if t[3] else 0.5
+		l.add_theme_stylebox_override("normal", _style("f8e7a8" if t[4] else "e9dcb8", "f2a020" if t[4] else "8a7448", 7, 4 if t[4] else 2))
 
 func _input(event: InputEvent) -> void:
-	if card_open() and event.is_action_pressed("use"):
+	if card_open() and event.is_action_pressed("accept"):
 		var f := get_viewport().gui_get_focus_owner()
 		if f is Button and not f.disabled:
 			get_viewport().set_input_as_handled()

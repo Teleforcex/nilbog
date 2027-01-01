@@ -1,0 +1,5 @@
+{
+  "spikes": {"name": "Fork drawer", "cost": 20, "damage": 13, "morale": 4, "reset": 4.0, "tip": "Hurts. Hurts more if they're stuck.", "proud": "Cutlery! Finally useful!"},
+  "glue": {"name": "Old porridge", "cost": 15, "damage": 0, "morale": 3, "slow": 0.3, "slow_seconds": 3.5, "reset": 6.0, "tip": "Slows them. Sets up everything else.", "proud": "Tuesday's porridge. TUESDAY'S."},
+  "feathers": {"name": "Pillow on a string", "cost": 15, "damage": 1, "morale": 9, "stuck_morale": 24, "reset": 6.0, "tip": "Embarrassing. Dreadful on top of porridge.", "proud": "He's a CHICKEN now! No offence, Henrietta."}
+}

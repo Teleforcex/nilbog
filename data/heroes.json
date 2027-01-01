@@ -1,0 +1,6 @@
+{
+  "fighter": {"name": "Fighter", "speed": 1.7, "health": 34, "morale": 30, "hit": 6, "carry": 1, "scrap": 8, "burst": 1.9, "burst_every": 6.0, "burst_seconds": 1.1,
+    "height": 1.25, "color": "8a97a5", "pants": "3c5c9c", "skin": "e0ac84", "hat": "helmet", "voice": 0.8,
+    "lines": ["CHARGE!", "For glory! And resale!", "The map said 'X'. I see no X."],
+    "beaten": ["My PANTS!", "Not worth it! NOT WORTH IT!", "Tell no one!"]}
+}

@@ -1,175 +1,139 @@
 extends Node3D
-## The night shift: who comes, what they make of it, and what the paper says.
+## Nights: a story card, time to set traps, then the raid.
 
-const DOOR := Vector3(0, 0, -8.7)
-const EXIT := Vector3(4.0, 0, -8.7)
-const SLOTS := [0.0, 2.3, -2.3]
-const DESK_Z := -1.55
+const NAMES := {"nilbog": "Nilbog", "henrietta": "Henrietta"}
 
 var tuning: Dictionary = read_json("res://data/tuning.json")
-var items: Dictionary = read_json("res://data/items.json")
-var customers: Dictionary = read_json("res://data/customers.json")
+var traps_data: Dictionary = read_json("res://data/traps.json")
+var heroes_data: Dictionary = read_json("res://data/heroes.json")
+var levels: Dictionary = read_json("res://data/levels.json")
 var nights: Array = read_json("res://data/nights.json")
-var endings: Dictionary = read_json("res://data/endings.json")
-var upgrades: Array = read_json("res://data/upgrades.json")
 
 var save_path := "user://save.json"
-var state := new_state()                     # this run, as it stood at the last morning paper
-var memory := {"found": {}, "endings": {}}   # kept from run to run
 var settings := {"mouse": 1.0, "sound": 1.0, "music": 0.7}
-
-var phase := "title"   # title, note, night, paper, ending
-var ending := ""
-var paper: Array[String] = []
-var line: Array[Customer] = []
-var world := World.new()
+var night := 0
+var phase := "title"   # title, card, prep, raid, won, lost
+var scrap := 0
+var loot := 0
+var clock := 0.0
+var chosen := ""
+var pads := false
+var traps := {}        # cell -> Trap
+var heroes: Array[Hero] = []
+var beaten_count := 0
+var best_chain := 1.0
+var house := House.new()
 var sound := Sound.new()
 var ui := Screen.new()
-var player := Player.new()
-var stock := Node3D.new()
-var _queue: Array = []
-var _falling: Array = []
-var _fall_wait := 0.0
-var _wait := 0.0
-var _speech_left := 0.0
-var _curse := ""
-var _last_item := ""
+var nilbog := Nilbog.new()
+var murphy: Murphy
+var camera := Camera3D.new()
+var things := Node3D.new()
+var scraps := Node3D.new()
+var _ghost := MeshInstance3D.new()
+var _parties: Array = []
+var _file: Array = []
+var _party_wait := 0.0
+var _file_wait := 0.0
+var _featured := false
+var _talk: Array = []
+var _talk_left := 0.0
+var _proud_wait := 0.0
+var _way := PackedVector3Array()
 
 static func read_json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
-static func new_state() -> Dictionary:
-	return {"night": 0, "coins": 0, "flags": {}, "gone": {}, "upgrades": []}
-
-## A named item beats a trait, a trait beats "*". Traits are tried in the order they are written.
-static func judge(who: Dictionary, item_id: String, traits: Array) -> String:
-	if who.answers.has(item_id):
-		return item_id
-	for key: String in who.answers:
-		if key.begins_with("#") and traits.has(key.substr(1)):
-			return key
-	return "*"
-
 func _ready() -> void:
 	_keys()
-	add_child(world)
-	add_child(sound)
-	add_child(ui)
-	add_child(stock)
-	player.setup(tuning)
-	add_child(player)
-	player.noise.connect(sound.play)
+	add_child(house)
+	house.build(read_json("res://data/map.json"))
+	_way = house.path(house.at(house.door_cell), house.loot_at)
+	for n in [sound, ui, things, scraps, camera, _ghost]:
+		add_child(n)
+	nilbog.setup(tuning)
+	add_child(nilbog)
+	nilbog.swung.connect(_on_swung)
+	nilbog.knocked_out.connect(func() -> void:
+		sound.play("bad")
+		say("henrietta", "He'll be up in a moment. He bounces."))
+	_ghost.mesh = BoxMesh.new()
+	_ghost.mesh.size = Vector3(0.96, 0.06, 0.96)
+	_ghost.material_override = Shapes.material("60ff80", 1.0)
+	_ghost.hide()
+	camera.fov = 42
+	camera.rotation.x = -0.98
 	ui.pause_asked.connect(_pause)
 	_load()
 	_apply_settings()
 	title()
+	if Murphy.wanted():
+		watch()
+
+func watch() -> void:
+	murphy = Murphy.new()
+	murphy.game = self
+	nilbog.steer = Vector2.ZERO
+	add_child(murphy)
+	AudioServer.set_bus_mute(0, true)   # several windows may play at once
+	ui.corner("Murphy is playing")
 
 # --- screens ---
 
 func title() -> void:
+	_clear()
 	phase = "title"
-	_clear()
 	sound.song("night")
-	player.position = Vector3(0, 0.05, 0.9)
-	var buttons := [["Start the shift", new_game]]
-	if state.night > 0 and state.night < nights.size():
-		buttons.push_front(["Go on: night %d" % (int(state.night) + 1), begin_night])
-	buttons += [["Settings", _settings.bind(title)], ["Leave", get_tree().quit]]
-	var known := ""
-	if not memory.found.is_empty():
-		known = "\n\nAnswers found: %d of %d     Endings: %d of 3" % [memory.found.size(), answer_count(), memory.endings.size()]
-	ui.card("NILBOG'S LOST & FOUND", "No Returns\n\nEverything that is ever lost falls down here.\nYou are Nilbog. You work the desk.\n\nFind what they ask for. Or find something else.\nWhatever you hand over, they keep.\n\nWASD and mouse: move and look      Space: jump\nE: pick up, put down, hand over      Left click: throw      Esc: pause" + known, buttons)
+	ui.card("NILBOG'S LOST & FOUND", "No Returns\n\nHeroes keep breaking in to steal the hoard.\nSet traps in the hall. Chain them. Keep the pan handy.\n\nWASD: move      Space: dash      Left click: frying pan\n1 2 3: choose a trap, left click: place it, right click: put away or sell\nEnter: let them in early      Esc: pause", [["Defend the house", start_night], ["Settings", _settings.bind(title)], ["Leave", get_tree().quit]])
 
-func answer_count() -> int:
-	var n := 0
-	for c in customers.values():
-		n += c.answers.size()
-	return n
-
-func new_game() -> void:
-	state = new_state()
+func start_night() -> void:
 	_clear()
-	begin_night()
-
-func begin_night() -> void:
-	var n: Dictionary = nights[state.night]
-	phase = "note"
-	player.active = false
-	paper.clear()
-	_restock()
-	player.position = Vector3(0, 0.05, 0.9)
-	player.rotation = Vector3.ZERO
-	player.camera.rotation = Vector3.ZERO
+	phase = "card"
+	var n: Dictionary = nights[night]
 	sound.play("paper")
-	ui.card("Night %d: %s" % [int(state.night) + 1, n.title], "A note comes down the pipe.\n\n" + n.note, [["Open the desk", open_desk]], true)
+	ui.card("Night %d: %s" % [night + 1, n.title], n.card, [["Set the traps", start_prep]], true)
 
-func open_desk() -> void:
-	var n: Dictionary = nights[state.night]
+func start_prep() -> void:
 	ui.close()
-	phase = "night"
-	player.active = true
-	player.walk = float(tuning.walk_speed) * (float(tuning.boots_factor) if "boots" in state.upgrades else 1.0)
-	player.reach = float(tuning.reach) * (float(tuning.arm_factor) if "arm" in state.upgrades else 1.0)
-	player.lantern.visible = n.rule == "dark"
-	world.set_dark(n.rule == "dark")
-	sound.song("night")
-	_queue = n.queue.duplicate()
-	_wait = 2.0
+	phase = "prep"
+	clock = tuning.prep_seconds
+	nilbog.active = true
+	_talk = nights[night].say.duplicate()
+	_talk_left = 0.0
 
-func _print_paper() -> void:
-	phase = "paper"
-	player.active = false
-	player.drop()
-	player.lantern.visible = false
-	world.set_dark(false)
-	ui.speech.text = ""
-	state.night += 1
-	_save()
-	sound.play("paper")
-	_show_paper()
-
-func _show_paper() -> void:
-	var buttons := [["Next night", begin_night]]
-	for u in upgrades:
-		if u.id not in state.upgrades:
-			buttons.append(["%s (%d)\n%s" % [u.name, u.cost, u.text], _buy.bind(u), state.coins < u.cost])
-	ui.card("THE MORNING MOAT", "%s\n\nTips in the tin: %d" % ["\n\n".join(paper), state.coins], buttons, true)
-
-func _buy(u: Dictionary) -> void:
-	if state.coins < u.cost or u.id in state.upgrades:
+func start_raid() -> void:
+	if phase != "prep":
 		return
-	state.coins -= u.cost
-	state.upgrades.append(u.id)
-	sound.play("coin")
-	_save()
-	_show_paper()
+	phase = "raid"
+	_parties = nights[night].parties.duplicate(true)
+	_party_wait = 0.0
+	_featured = false
+	sound.play("bell")
 
-func _end(which: String) -> void:
-	phase = "ending"
-	ending = which
-	player.active = false
-	player.drop()
+func _finish(won: bool) -> void:
+	phase = "won" if won else "lost"
+	nilbog.active = false
+	choose("")
+	_talk.clear()
 	ui.speech.text = ""
-	memory.endings[which] = true
-	state.night = nights.size()
-	_save()
-	sound.song("home")
-	var text: String = endings[which].text
-	if which == "substituted":
-		text = text % (_last_item.left(1).to_lower() + _last_item.substr(1))
-	ui.card(endings[which].title, text, [["The last morning paper", _last_paper]])
-
-func _last_paper() -> void:
-	ui.card("THE MORNING MOAT", "%s\n\nTips in the tin: %d\nAnswers found: %d of %d     Endings: %d of 3" % ["\n\n".join(paper), state.coins, memory.found.size(), answer_count(), memory.endings.size()], [["Hang up the apron", title]], true)
+	sound.song("home" if won else "night")
+	sound.play("good" if won else "bad")
+	var n: Dictionary = nights[night]
+	var tally := "\n\nHoard saved: %d of %d     Pants collected: %d     Best chain: x%.1f" % [loot, tuning.loot, beaten_count, best_chain]
+	ui.card("THE HOARD IS SAFE" if won else "CLEANED OUT", (n.won if won else n.lost) + tally, [["Play the night again", start_night], ["Title", title]], true)
 
 func _pause() -> void:
-	if phase != "night":
+	if phase not in ["prep", "raid"]:
 		return
 	if get_tree().paused:
 		_resume()
 		return
+	if murphy:
+		return
 	get_tree().paused = true
-	ui.card("The desk is closed for a moment", "", [["Back to work", _resume], ["Settings", _settings.bind(_reopen_pause)], ["Give up this night", _give_up]])
+	ui.card("Hold on", "", [["Go on", _resume], ["Settings", _settings.bind(_reopen_pause)], ["Give up this night", func() -> void:
+		get_tree().paused = false
+		title()]])
 
 func _reopen_pause() -> void:
 	get_tree().paused = false
@@ -179,246 +143,311 @@ func _resume() -> void:
 	get_tree().paused = false
 	ui.close()
 
-func _give_up() -> void:
-	get_tree().paused = false
-	_load()
-	title()
-
 func _settings(back: Callable) -> void:
 	var extra := []
-	for s in [["Mouse speed", "mouse"], ["Sounds", "sound"], ["Music", "music"]]:
+	for s in [["Sounds", "sound"], ["Music", "music"]]:
 		extra.append(ui.slider(s[0], settings[s[1]], func(v: float) -> void:
 			settings[s[1]] = v
 			_apply_settings()))
 	ui.card("Settings", "", [["Done", func() -> void:
 		_save()
-		back.call()], ["Full screen on or off", _full_screen]], false, extra)
-
-func _full_screen() -> void:
-	var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)
+		back.call()], ["Full screen on or off", func() -> void:
+		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)]], false, extra)
 
 func _apply_settings() -> void:
-	player.mouse_factor = maxf(0.1, settings.mouse)
 	sound.volume("Sound", settings.sound)
 	sound.volume("Music", settings.music)
-
-# --- saving ---
 
 func _save() -> void:
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f:
-		f.store_string(JSON.stringify({"state": state, "memory": memory, "settings": settings}))
+		f.store_string(JSON.stringify({"settings": settings}))
 	else:
 		push_warning("could not save: %s" % error_string(FileAccess.get_open_error()))
 
 func _load() -> void:
-	state = new_state()
-	if not FileAccess.file_exists(save_path):
-		return
-	var data: Variant = read_json(save_path)
-	if data is Dictionary and data.has_all(["state", "memory", "settings"]) and data.state.has_all(state.keys()):
-		state = data.state
-		memory = data.memory
-		settings.merge(data.settings, true)
-
-# --- stock ---
+	if FileAccess.file_exists(save_path):
+		var data: Variant = read_json(save_path)
+		if data is Dictionary and data.get("settings") is Dictionary:
+			settings.merge(data.settings, true)
 
 func _clear() -> void:
-	player.drop()
-	player.lantern.visible = false
-	world.set_dark(false)
-	world.set_dim(false)
-	world.close_box()
-	_falling.clear()
-	_queue.clear()
-	line.clear()
-	ui.tickets([])
-	for c in get_children():
-		if c is Customer:
+	choose("")
+	nilbog.active = false
+	nilbog.health = tuning.nilbog_health
+	nilbog.position = house.loot_at + Vector3(-1.2, 0, -2.5)
+	for box in [things, scraps]:
+		for c in box.get_children():
+			box.remove_child(c)
 			c.queue_free()
-	for s in stock.get_children():
-		stock.remove_child(s)
-		s.queue_free()
+	traps.clear()
+	heroes.clear()
+	_file.clear()
+	_parties.clear()
+	_talk.clear()
+	ui.speech.text = ""
+	scrap = tuning.start_scrap
+	loot = tuning.loot
+	beaten_count = 0
+	best_chain = 1.0
+	house.show_loot(loot, tuning.loot)
+	for i in int(tuning.ants):
+		var a := Ant.new()
+		a.house = house
+		a.scraps = scraps
+		a.speed = tuning.ant_speed
+		a.position = house.loot_at + Vector3(-1, 0, i - 1)
+		a.delivered.connect(func(n: int) -> void:
+			scrap += n
+			sound.play("coin", 1.3))
+		things.add_child(a)
 
-func _restock() -> void:
-	var tonight := int(state.night) + 1
-	_falling.clear()
-	for id in items:
-		if items[id].night > tonight or stock.has_node(NodePath(id)):
-			continue
-		if state.gone.has(id):  # not returned: lost again
-			if tonight - int(state.gone[id]) < int(tuning.lost_again_after_nights):
-				continue
-			state.gone.erase(id)
-			_falling.append(id)
-		elif items[id].has("at"):
-			var at: Array = items[id].at
-			add_item(id, Vector3(at[0], at[1], at[2]))
-		else:
-			_falling.append(id)
-	_falling.shuffle()
+# --- traps ---
 
-func add_item(id: String, at: Vector3) -> Item:
-	var item := Item.new()
-	item.setup(id, items[id], tuning)
-	item.position = at
-	item.hop_scale = float(tuning.lullaby_factor) if "lullaby" in state.upgrades else 1.0
-	item.noise.connect(sound.play)
-	stock.add_child(item)
-	return item
+func choose(kind: String) -> void:
+	chosen = "" if kind == chosen else kind
+	_ghost.hide()
+	Engine.time_scale = tuning.slow_time if chosen != "" and phase == "raid" else 1.0
 
-# --- customers ---
+func aim() -> Vector2i:
+	if pads:
+		return house.cell(nilbog.position + nilbog.facing * 1.1)
+	var m := get_viewport().get_mouse_position()
+	var from := camera.project_ray_origin(m)
+	var way := camera.project_ray_normal(m)
+	if absf(way.y) < 0.001:
+		return Vector2i(-1, -1)
+	return house.cell(from - way * from.y / way.y)
 
-func _call_next() -> void:
-	var id: String = _queue.pop_front()
-	var d: Dictionary = customers[id]
-	var taken := line.map(func(c: Customer) -> int: return c.slot)
-	var who := Customer.new()
-	who.slot = [0, 1, 2].filter(func(s: int) -> bool: return s not in taken)[0]
-	who.setup(id, d, asks_for(d), tuning.customer_walk_speed, float(d.patience) * (float(tuning.tea_factor) if "tea" in state.upgrades else 1.0))
-	who.position = DOOR
-	line.append(who)
-	add_child(who)
-	who.arrived.connect(_on_arrived)
-	who.given.connect(_on_given)
-	who.walk_to(Vector3(SLOTS[who.slot], 0, DESK_Z))
-	sound.play("bell")
-	if id == "mam":
-		sound.song("home")
+func place(kind: String, c: Vector2i) -> bool:
+	var d: Dictionary = traps_data[kind]
+	if phase not in ["prep", "raid"] or not house.can_place(c) or traps.has(c) or scrap < int(d.cost):
+		sound.play("bad", 1.5)
+		return false
+	scrap -= int(d.cost)
+	var t := Trap.new()
+	t.setup(kind, d, c)
+	t.position = house.at(c)
+	t.sprung.connect(_on_sprung)
+	things.add_child(t)
+	traps[c] = t
+	sound.play("drop")
+	return true
 
-## Earlier answers change what people say: asks_if has "customer:answer" keys.
-func asks_for(d: Dictionary) -> String:
-	for key: String in d.get("asks_if", {}):
-		var parts := key.split(":")
-		if state.flags.get(parts[0], "") == parts[1]:
-			return d.asks_if[key]
-	return d.asks
+func sell(c: Vector2i) -> void:
+	if traps.has(c):
+		scrap += int(traps[c].data.cost * tuning.refund)
+		traps[c].queue_free()
+		traps.erase(c)
+		sound.play("pick")
 
-func _say(who: Customer, text: String, seconds: float) -> void:
-	ui.speech.text = "%s:  %s" % [who.data.name, text if text.begins_with("(") else "“%s”" % text]
-	_speech_left = seconds
-	who.talk(text)
-	if not text.begins_with("("):
-		sound.speak(text, who.data.voice)
+func _on_sprung(t: Trap, who: Hero) -> void:
+	var d := t.data
+	var stuck := who.is_slow()
+	var many := who.chain(t.kind, tuning)
+	best_chain = maxf(best_chain, many)
+	sound.play({"spikes": "thud", "glue": "hop", "feathers": "throw"}[t.kind])
+	if d.has("slow"):
+		who.slow(d.slow, d.slow_seconds)
+	var nerve: float = d.morale
+	if t.kind == "feathers":
+		who.doll.feather()
+		if stuck:
+			nerve = d.stuck_morale
+	if many > 1.0:
+		_drop_scrap(who.position, int(tuning.chain_scrap))
+		if _proud_wait <= 0.0:
+			_proud_wait = 9.0
+			say("nilbog", d.proud)
+	who.hurt(float(d.damage) * many, nerve * many)
 
-func _on_arrived(who: Customer) -> void:
-	who.waiting = true
-	_say(who, who.asks, 9.0)
-	if who.id == "mam":
-		world.open_box()
-		add_item("tag", Vector3(0, 1.75, 4.55))
+# --- the raid ---
 
-func _on_given(who: Customer, item: Item) -> void:
-	if player.holding == item:
-		player.drop()
-	_last_item = item.title
-	state.gone[item.id] = int(state.night) + 1
-	who.carry(item.looks())
-	stock.remove_child(item)
-	item.queue_free()
-	_served(who, judge(who.data, item.id, item.traits))
+func _enter(cls: String, level: String, called := "") -> Hero:
+	var h := Hero.new()
+	h.setup(heroes_data[cls], levels[level], _way, called)
+	h.nilbog = nilbog
+	h.reached_loot.connect(_on_loot)
+	h.beaten.connect(_on_beaten)
+	h.hit_nilbog.connect(func(n: float) -> void:
+		nilbog.hurt(n)
+		sound.play("thud"))
+	h.gone.connect(func(who: Hero) -> void: heroes.erase(who))
+	things.add_child(h)
+	heroes.append(h)
+	return h
 
-func _served(who: Customer, key: String) -> void:
-	var fallback := [0, "I have waited long enough. I shall tell EVERYONE.", "%s LEAVES EMPTY-HANDED. Calls the service 'goblin'." % str(who.data.name).to_upper()]
-	var answer: Array = who.data.answers.get(key, fallback)
-	state.flags[who.id] = key
-	if key != "!" or who.id == "mam":
-		memory.found["%s:%s" % [who.id, key]] = true
-	state.coins += int(answer[0])
-	if answer[2] != "":
-		paper.append(answer[2])
-	line.erase(who)
-	who.waiting = false
-	who.react(int(answer[0]))
-	_say(who, answer[1], tuning.result_seconds)
-	sound.play("good" if answer[0] >= 4 else ("coin" if answer[0] > 0 else "bad"))
-	_wait = float(tuning.seconds_between_customers)
-	if _queue.is_empty() and line.is_empty():
-		_wait = float(tuning.result_seconds)
-	who.walk_to(EXIT, true)
-	if who.id == "mam":
-		ending = {"tag": "collected", "!": "stayed"}.get(key, "substituted")
+func _on_loot(who: Hero) -> void:
+	var n := mini(loot, int(who.data.carry))
+	loot -= n
+	house.show_loot(loot, tuning.loot)
+	who.grab(n)
+	sound.play("bad")
+	say("henrietta", ["That was ours, dear.", "He's got the good teapot.", "Stop him on the way OUT, then."].pick_random())
+
+func _on_beaten(who: Hero) -> void:
+	beaten_count += 1
+	loot += who.loot
+	who.loot = 0
+	house.show_loot(loot, tuning.loot)
+	who.doll.drop_pants(things)
+	_drop_scrap(who.position, int(who.data.scrap))
+	sound.play("good")
+	call_out(who.title, who.data.beaten.pick_random(), who.data.voice)
+
+func _drop_scrap(where: Vector3, amount: int) -> void:
+	var s := Shapes.part({"shape": "box", "size": [0.26, 0.2, 0.24], "at": [0, 0, 0], "color": "c8b080", "glow": 0.3, "tilt": randf_range(-30, 30)})
+	s.position = house.at(house.cell(where)) + Vector3(randf_range(-0.3, 0.3), 0.12, randf_range(-0.3, 0.3))
+	s.set_meta("amount", amount)
+	scraps.add_child(s)
+
+func _on_swung(from: Vector3, way: Vector3) -> void:
+	sound.play("throw")
+	for h in heroes.duplicate():
+		var to: Vector3 = h.position - from
+		if h.state != "beaten" and to.length() < float(tuning.pan_reach) and (to.length() < 0.5 or to.normalized().dot(way) > 0.2):
+			sound.play("bell", 0.6)
+			h.push_back(tuning.pan_push)
+			h.hurt(tuning.pan_damage, tuning.pan_morale)
+
+func say(who: String, text: String) -> void:
+	call_out(NAMES[who], text, {"nilbog": 1.3, "henrietta": 1.9}[who])
+
+func call_out(who: String, text: String, pitch: float) -> void:
+	ui.speech.text = "%s:  “%s”" % [who, text]
+	_talk_left = clampf(text.length() * 0.07, 2.2, 5.0)
+	sound.speak(text, pitch)
+
+func _raid(delta: float) -> void:
+	_party_wait -= delta
+	_file_wait -= delta
+	if not _file.is_empty():
+		if _file_wait <= 0.0:
+			_file_wait = tuning.file_gap_seconds
+			var f: Array = _file.pop_front()
+			var h := _enter(f[0], f[1])
+			if randf() < 0.6:
+				call_out(h.title, h.data.lines.pick_random(), h.data.voice)
+	elif not _parties.is_empty():
+		if _party_wait <= 0.0 or heroes.is_empty():
+			_file = _parties.pop_front()
+			_party_wait = nights[night].every
+	elif heroes.is_empty():
+		if _featured:
+			_finish(loot > 0)
+			return
+		_featured = true
+		var f: Dictionary = nights[night].featured
+		_enter(f.class, f.level, f.name)
+		call_out(f.name, f.line, 0.7)
+	if loot <= 0 and heroes.all(func(h: Hero) -> bool: return h.loot == 0):
+		_finish(false)   # all of it is out of the door
 
 func _physics_process(delta: float) -> void:
-	if not _falling.is_empty() and phase in ["night", "note"]:
-		_fall_wait -= delta
-		if _fall_wait <= 0.0:
-			_fall_wait = tuning.chute_seconds
-			add_item(_falling.pop_back(), World.CHUTE).fall_again()
-	if player.curse != _curse:
-		_curse = player.curse
-		world.set_dim(_curse == "dark")
-		if _curse != "":
-			sound.play("curse")
-	if phase != "night":
-		return
-	for who in line.duplicate():
-		if who.waiting and who.patience <= 0.0:
-			_served(who, "!")
-	_wait -= delta
-	if _wait > 0.0:
-		return
-	if _queue.is_empty():
-		if line.is_empty():
-			if nights[state.night].rule == "box":
-				_end(ending)
-			else:
-				_print_paper()
-	elif line.size() < int(nights[state.night].at_once) and (_queue[0] != "mam" or line.is_empty()):
-		_wait = float(tuning.seconds_between_customers) + 1.5
-		_call_next()
+	_proud_wait -= delta
+	if phase == "prep":
+		clock -= delta
+		if clock <= 0.0:
+			start_raid()
+	elif phase == "raid":
+		for h in heroes.duplicate():
+			var c := house.cell(h.position)
+			if h.state != "beaten" and traps.has(c) and traps[c].ready_to_go() and h.position.distance_to(house.at(c)) < 0.35:
+				traps[c].spring(h)
+		_raid(delta)
 
 func _process(delta: float) -> void:
-	_speech_left -= delta
-	var on := phase == "night"
-	var see: Node = player.looking_at if is_instance_valid(player.looking_at) else null
-	ui.dot.visible = on
+	var goal := Vector3(clampf(nilbog.position.x, 4.5, 16.5), 11.2, 11.2)
+	camera.position = goal if phase in ["title", "card"] else camera.position.lerp(goal, minf(1.0, delta * 4.0))
+	_talk_left -= delta
+	if _talk_left <= 0.0:
+		if _talk.is_empty():
+			ui.speech.text = ""
+		else:
+			var t: Array = _talk.pop_front()
+			say(t[0], t[1])
+	var on := phase in ["prep", "raid"]
 	ui.till.visible = on
-	ui.till.text = "Tips: %d" % state.coins
-	ui.tickets(line.filter(func(c: Customer) -> bool: return c.waiting) if on else [])
-	ui.prompt.text = ""
+	ui.prompt.visible = on
+	var list := []
+	if on:
+		for k in traps_data:
+			list.append([str(list.size() + 1), traps_data[k].name, int(traps_data[k].cost), scrap >= int(traps_data[k].cost), k == chosen])
+	ui.tools(list)
 	if not on:
 		return
-	if _speech_left <= 0.0:
-		ui.speech.text = "%s:  %s" % [see.data.name, see.asks] if see is Customer and see.waiting else ""
-	if player.holding:
-		var can_give: bool = see is Customer and see.waiting
-		ui.prompt.text = "%s\n%s" % [player.holding.title, "E: hand it over (no returns)" if can_give else "E: put down     Click: throw"]
-	elif see is Item:
-		ui.prompt.text = "%s\nE: pick up" % see.title
+	var left := "They come in %d" % ceili(clock) if phase == "prep" else "Raid: %d to come" % (_file.size() + _parties.reduce(func(n: int, p: Array) -> int: return n + p.size(), 0) + int(not _featured) + heroes.size())
+	ui.till.text = "Scrap %d      Hoard %d of %d      Nilbog %d      %s" % [scrap, loot, tuning.loot, ceili(maxf(0.0, nilbog.health)), left]
+	ui.prompt.text = traps_data[chosen].tip if chosen != "" else ("Enter: let them in" if phase == "prep" else "")
+	if chosen != "":
+		var c := aim()
+		_ghost.visible = house.grid.is_in_boundsv(c)
+		_ghost.position = house.at(c) + Vector3.UP * 0.05
+		var ok: bool = house.can_place(c) and not traps.has(c) and scrap >= int(traps_data[chosen].cost)
+		_ghost.material_override.albedo_color = Color("60ff80") if ok else Color("ff5040")
+		_ghost.material_override.emission = _ghost.material_override.albedo_color
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and phase == "night" and not ui.card_open() and DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if event is InputEventJoypadButton or event is InputEventJoypadMotion and absf(event.axis_value) > 0.4:
+		pads = true
+	elif event is InputEventMouse or event is InputEventKey:
+		pads = false
+	if phase not in ["prep", "raid"]:
+		return
+	var kinds := traps_data.keys()
+	for i in kinds.size():
+		if event.is_action_pressed("trap%d" % (i + 1)):
+			choose(kinds[i])
+	if event.is_action_pressed("next_trap"):
+		var i := kinds.find(chosen) + 1
+		choose(kinds[i] if i < kinds.size() else chosen)
+	elif event.is_action_pressed("act"):
+		if chosen != "":
+			place(chosen, aim())
+		else:
+			if not pads:
+				var c := aim()
+				var way := house.at(c) - nilbog.position
+				if way.length() > 0.4:
+					nilbog.facing = Vector3(way.x, 0, way.z).normalized()
+			nilbog.swing()
+	elif event.is_action_pressed("cancel"):
+		if chosen != "":
+			choose("")
+		else:
+			sell(aim())
+	elif event.is_action_pressed("dash"):
+		nilbog.dash()
+	elif event.is_action_pressed("begin"):
+		start_raid()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and phase == "night" and not get_tree().paused:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and phase in ["prep", "raid"] and not get_tree().paused:
 		_pause()
 
 func _keys() -> void:
-	var keys := {"forward": [KEY_W, KEY_UP], "back": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "jump": [KEY_SPACE], "use": [KEY_E], "pause": [KEY_ESCAPE]}
-	var pads := {"jump": JOY_BUTTON_A, "use": JOY_BUTTON_X, "pause": JOY_BUTTON_START}
-	var sticks := {"left": [JOY_AXIS_LEFT_X, -1], "right": [JOY_AXIS_LEFT_X, 1], "forward": [JOY_AXIS_LEFT_Y, -1], "back": [JOY_AXIS_LEFT_Y, 1],
-		"look_left": [JOY_AXIS_RIGHT_X, -1], "look_right": [JOY_AXIS_RIGHT_X, 1], "look_up": [JOY_AXIS_RIGHT_Y, -1], "look_down": [JOY_AXIS_RIGHT_Y, 1],
-		"throw": [JOY_AXIS_TRIGGER_RIGHT, 1]}
-	for a in keys.keys() + sticks.keys():
+	var keys := {"forward": [KEY_W, KEY_UP], "back": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "dash": [KEY_SPACE],
+		"begin": [KEY_ENTER], "pause": [KEY_ESCAPE], "accept": [KEY_E], "trap1": [KEY_1], "trap2": [KEY_2], "trap3": [KEY_3], "next_trap": [KEY_TAB], "act": [], "cancel": [KEY_Q]}
+	var buttons := {"dash": JOY_BUTTON_A, "act": JOY_BUTTON_X, "cancel": JOY_BUTTON_B, "next_trap": JOY_BUTTON_RIGHT_SHOULDER, "begin": JOY_BUTTON_Y, "pause": JOY_BUTTON_START}
+	var sticks := {"left": [JOY_AXIS_LEFT_X, -1], "right": [JOY_AXIS_LEFT_X, 1], "forward": [JOY_AXIS_LEFT_Y, -1], "back": [JOY_AXIS_LEFT_Y, 1]}
+	for a in keys:
 		if not InputMap.has_action(a):
 			InputMap.add_action(a, 0.25)
-	for a in keys:
 		for k in keys[a]:
 			var e := InputEventKey.new()
 			e.physical_keycode = k
 			InputMap.action_add_event(a, e)
-	for a in pads:
+	for a in buttons:
 		var e := InputEventJoypadButton.new()
-		e.button_index = pads[a]
+		e.button_index = buttons[a]
 		InputMap.action_add_event(a, e)
 	for a in sticks:
 		var e := InputEventJoypadMotion.new()
 		e.axis = sticks[a][0]
 		e.axis_value = sticks[a][1]
 		InputMap.action_add_event(a, e)
-	var click := InputEventMouseButton.new()
-	click.button_index = MOUSE_BUTTON_LEFT
-	InputMap.action_add_event("throw", click)
+	for m in [["act", MOUSE_BUTTON_LEFT], ["cancel", MOUSE_BUTTON_RIGHT]]:
+		var e := InputEventMouseButton.new()
+		e.button_index = m[1]
+		InputMap.action_add_event(m[0], e)

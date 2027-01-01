@@ -1,51 +1,38 @@
 # Design: Nilbog's Lost & Found: No Returns
 
-Written January 1, 2027, after the jam opened.
+A story-first tower defence with home-invasion slapstick. Written January 1, 2027 from merlin's own plans of
+December 31, which the organizers cleared (RULING.md). It replaces the desk game of 0.1 and 0.2.
 
-## The story
-Everything that is ever lost falls down. Swords, left socks, husbands, a Tuesday. It all lands in one
-cellar under the kingdom, and somebody has to work the desk.
+## Who
+- **Nilbog**, goblin hoarder, proud enough to be a goblin twice. Frying pan, dash, heart boxers. Knocked out, he gets up.
+- **Henrietta**, a calm know-it-all chicken on a nest on the hoard. Lays golden eggs, guides, and is the real prize.
+- **King Aldric the Radiant**, broke, sells fake treasure maps, wants Henrietta. Under the royal pants: matching boxers.
 
-That is Nilbog, a goblin, on the night shift. The Management has never been seen. It sends notes down a
-pipe. The first note said: NO RETURNS. Nilbog took it to mean that once a thing crosses the counter, it
-is never coming back. So whatever you hand over, the customer keeps, and the kingdom has to live with it.
+## A night
+Story card, timed preparation, raid. Parties come in single file on a timer, or sooner once the last is cleared; then
+the featured hero. Heroes are beaten when health or nerve runs out: they drop their pants and flee. The night is lost
+when all the loot is out of the door, or (later) Henrietta is.
 
-Ask for a sword, get a mop: by morning there is a Knight of the Mop, and by the end of the week he has
-followers. Every night's mistakes are the next night's customers.
+## Traps
+On the grid, never blocking the way. Setup, payoff, mover; different traps in quick succession chain for more damage
+and scrap. Made of household junk. Six in all: spikes, glue, feathers (built), marbles, goose, cauldron.
 
-On the shelf behind the desk is Box 1, the oldest box, with its tag torn off. Over seven nights the notes
-get nervous about it. Nilbog was found in Box 1. He is not staff. He is lost property, never collected.
-On the seventh night somebody comes to the counter with the other half of the tag and asks for him.
+## The nine nights
+| Night | New | Minutes |
+|---|---|---|
+| 1 | Fighter with a map; placing traps (built) | 2 |
+| 2 | Rogue, royal seal | 3 |
+| 3 | Wizard; first factory | 4 |
+| 4 | Cleric admits the crown sold her the map | 4 |
+| 5 | Cheated customers team up | 5 |
+| 6 | Royal knights | 5 |
+| 7 | Royal banners, veterans | 6 |
+| 8 | Siege | 7 |
+| 9 | The king grabs Henrietta's tail feathers; she fights | 8 |
 
-No returns. So: does Nilbog go, or stay, or hand over something else and hope?
+After each night: dig a room, and pick one of three skills.
 
-## The game
-First person, 3D, one cluttered cellar. A customer describes what they lost, badly. Find it in the heap,
-or find something you can pass off as it, before they lose patience. Hand it over or throw it at them.
-Some of the stock is alive and does not want to go.
-
-- **The joke is the rule:** every item has traits (long, sharp, warm, alive). Customers judge by traits, so
-  a wrong item can be a brilliant answer. Each pairing has its own result.
-- **The morning paper** shows what your answers did to the kingdom.
-- **Consequences return:** what you gave on one night changes who comes on a later one.
-
-## The shape
-Seven nights of about five minutes: 35 to 40 minutes, with a clear beginning and ending (the jam asks for 30).
-Three endings: collected, stayed, substituted. Replay comes from trying other answers.
-
-| Night | New thing |
-|---|---|
-| 1 | The desk, three customers, stock that hops |
-| 2 | First consequences come back; a queue of two |
-| 3 | Lights fail: search by lantern |
-| 4 | Cursed stock that changes the room while held |
-| 5 | An inspector who lies about what he lost |
-| 6 | Everyone you wronged, at once |
-| 7 | Box 1 |
-
-## Build order
-1. Night 1 in plain shapes, playable on Windows. Is the handing over funny?
-2. Flags from night to night, then nights 2 and 3.
-3. Look and sound: Nilbog's hands, real models, voices as grumbles.
-4. Nights 4 to 7 and the endings.
-5. Polish, trailer, itch.io page. Content stops January 21; the last week is fixes and the trailer.
+## Order of work
+January 1-3 hallway, fighter, three chaining traps, ants (done January 1). 4-10 all heroes, traps and core minions.
+11-17 all nine nights. 18-22 visuals, playtests, 30 minutes confirmed. 23-26 trailer and upload. 27-28 fixes only.
+Cut first if time runs short: survival mode, necromancer hat, beetles and spiders, extra gear, nights 5 and 7.

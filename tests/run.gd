@@ -1,6 +1,5 @@
 extends SceneTree
-## One whole run of the game. Exit 0 = all passed.
-##   godot --headless --path . --fixed-fps 60 -s tests/run.gd -- <collected|stayed|substituted>
+## Plays night 1. godot --headless --path . --fixed-fps 60 -s tests/run.gd -- <chain|none|pan|murphy>   Exit 0 = passed.
 
 var failed := 0
 var checked := 0
@@ -11,139 +10,96 @@ func check(ok: bool, what: String) -> void:
 		failed += 1
 		printerr("FAIL: " + what)
 
-func problems(main: Node, customers: Dictionary) -> Array[String]:
-	var bad: Array[String] = []
-	var traits := {}
-	for id in main.items:
-		for t in main.items[id].traits:
-			traits[t] = true
-	for id in customers:
-		var c: Dictionary = customers[id]
-		if not c.answers.has("*"):
-			bad.append(id + ": no answer for anything else")
-		for key: String in c.answers:
-			if c.answers[key].size() != 3 or str(c.answers[key][1]) == "":
-				bad.append("%s: %s is not coins, words, headline" % [id, key])
-			if key not in ["*", "!"] and not (traits.has(key.substr(1)) if key.begins_with("#") else main.items.has(key)):
-				bad.append("%s: nothing matches %s" % [id, key])
-		for key: String in c.get("asks_if", {}):
-			var p := key.split(":")
-			if not customers.has(p[0]) or not customers[p[0]].answers.has(p[1]):
-				bad.append("%s: asks_if %s can never happen" % [id, key])
-	return bad
-
 func _initialize() -> void:
 	_run()
 
 func _run() -> void:
-	var want: String = OS.get_cmdline_user_args()[0]
-	seed(want.hash())
+	var how: String = OS.get_cmdline_user_args()[0]
+	seed(7)
 	var main: Node = load("res://main.tscn").instantiate()
-	main.save_path = "user://test-%s.json" % want
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
-	main.tuning.customer_walk_speed = 14.0
-	main.tuning.result_seconds = 0.5
-	main.tuning.seconds_between_customers = 0.1
+	main.save_path = "user://test-%s.json" % how
 	root.add_child(main)
 	await process_frame
-	var bad := problems(main, main.customers)
-	check(bad.is_empty(), str(bad))
-	var broken: Dictionary = main.customers.duplicate(true)
-	broken.king.answers["no_such_thing"] = [1, "x", "x"]
-	broken.ogden.asks_if["dunstan:no_such"] = "x"
-	check(problems(main, broken).size() == 2, "two planted mistakes are found")
-	check(main.judge(main.customers.dunstan, "sword", ["long"]) == "sword", "a named item beats a trait")
-	check(main.judge(main.customers.dunstan, "x", ["long"]) == "#long", "a trait counts")
-	check(main.judge(main.customers.dunstan, "x", []) == "*", "anything else falls through")
-	main.new_game()
-	var served := 0
-	var tried := 0
-	for night in 7:
-		check(main.phase == "note" and int(main.state.night) == night, "night %d starts" % (night + 1))
-		main.open_desk()
-		for i in 60 * 9:  # let the stock land
-			await physics_frame
-			if main._falling.is_empty() and i > 90 and main.line.size() > 0:
-				break
-		for item in main.stock.get_children():
-			var p: Vector3 = item.global_position
-			check(p.y > -0.1 and p.y < 3.5 and absf(p.x) < 5.0 and p.z < 5.4, "night %d: %s is at %s" % [night + 1, item.id, p])
-		if night == 2:
-			check(main.player.lantern.visible, "the lantern is lit in the dark")
-		if night == 3:
-			await cursed(main)
-		for i in 60 * 120:
-			await physics_frame
-			if main.phase != "night":
-				break
-			for who in main.line.duplicate():
-				if not who.waiting:
-					continue
-				served += 1
-				if who.id == "mam" and want == "stayed":
-					who.patience = 0.0
-				elif who.id == "mam" and want == "collected":
-					give(main, who, main.stock.get_node("tag"))
-				elif served == 2:
-					tried = served
-					who.patience = 0.0
-				elif served == 3:  # a real throw, not a shortcut
-					var item: Item = main.stock.get_child(0)
-					item.global_position = Vector3(who.position.x, 1.5, -0.1)
-					item.linear_velocity = Vector3(0, 1.0, -7)
-					for k in 60:
-						await physics_frame
-						if not who or not who.waiting:
-							break
-					check(not who.waiting, "a thrown item is taken")
-				else:
-					var free: Array = main.stock.get_children().filter(func(x: Item) -> bool: return x.id != "tag")
-					check(not free.is_empty(), "there is always something to give")
-					give(main, who, free.pick_random())
-				break
-		if night < 6:
-			check(main.phase == "paper", "night %d ends with the paper, phase %s" % [night + 1, main.phase])
-			check(main.paper.size() == main.nights[night].queue.size(), "every customer is in the paper of night %d" % (night + 1))
-			if night == 1:
-				main.state.coins = 50
-				main._buy(main.upgrades[0])
-				check(main.state.coins == 40 and "boots" in main.state.upgrades, "an upgrade can be bought")
-				main._buy(main.upgrades[0])
-				check(main.state.coins == 40, "but only once")
-				var before: String = JSON.stringify(main.state)
-				main._load()
-				check(JSON.parse_string(JSON.stringify(main.state)) == JSON.parse_string(before), "saving and loading keeps the run")
-			main.begin_night()
-	check(tried == 2, "one customer was kept waiting")
-	check(main.state.flags.size() == 36, "36 customers were served, counted %d" % main.state.flags.size())
-	check(main.phase == "ending" and main.ending == want, "ending %s, got %s" % [want, main.ending])
-	check(main.memory.endings.has(want), "the ending is remembered")
+	check(main._way.size() > 25, "the hall is long enough, %d squares" % main._way.size())
+	for n in main.nights:
+		for p in n.parties + [[[n.featured.class, n.featured.level]]]:
+			for h in p:
+				check(main.heroes_data.has(h[0]) and main.levels.has(h[1]), "%s is a real hero" % [h])
+	if how == "murphy":
+		await murphy(main)
+		return
+	main.start_night()
+	main.start_prep()
+	var wall := Vector2i(5, 1)
+	var way: PackedVector3Array = main._way
+	check(not main.place("spikes", wall), "no trap in a wall")
+	check(not main.place("spikes", main.house.loot_cells[0]), "no trap on the hoard")
+	var spots: Array = [main.house.cell(way[8]), main.house.cell(way[9]), main.house.cell(way[10]), main.house.cell(way[18]), main.house.cell(way[19]), main.house.cell(way[20]), main.house.cell(way[27]), main.house.cell(way[28])]
+	var kinds := ["glue", "feathers", "spikes", "spikes", "glue", "feathers", "spikes", "spikes"]
+	var n := 0
+	if how == "chain":
+		for i in 3:
+			check(main.place(kinds[i], spots[i]), "placed " + kinds[i])
+			n += 1
+		check(main.scrap == 20 and not main.place("glue", spots[0]), "paid 50, and one trap to a square")
+		var before: int = main.scrap
+		check(main.place("glue", Vector2i(2, 5)), "a spare trap")
+		main.sell(Vector2i(2, 5))
+		check(main.scrap == before - 6, "selling gives part back")
+		main.choose("glue")
+		check(Engine.time_scale == 1.0, "no slow time while preparing")
+		main.choose("")
+	main.start_raid()
+	if how == "chain":
+		main.choose("glue")
+		check(Engine.time_scale < 1.0, "time slows while placing in a raid")
+		main.choose("")
+		check(Engine.time_scale == 1.0, "and goes back")
+	if how == "pan":
+		main.nilbog.position = way[4] + Vector3(0.6, 0, 0)
+	var ticks := 0
+	var knocked := [0]
+	main.nilbog.knocked_out.connect(func() -> void: knocked[0] += 1)
+	while main.phase == "raid" and ticks < 60 * 400:
+		await physics_frame
+		ticks += 1
+		if how == "chain" and n < kinds.size() and main.scrap >= int(main.traps_data[kinds[n]].cost):
+			main.place(kinds[n], spots[n])
+			n += 1
+		if how == "pan":
+			for h in main.heroes:
+				if h.state != "beaten" and h.position.distance_to(main.nilbog.position) < 1.6:
+					main.nilbog.facing = (h.position - main.nilbog.position).normalized()
+					main.nilbog.swing()
+					break
+	print("%s: %s after %d s, hoard %d, scrap %d, beaten %d, chain %.1f, knocked out %d" % [how, main.phase, ticks / 60, main.loot, main.scrap, main.beaten_count, main.best_chain, knocked[0]])
+	if how == "none":
+		check(main.phase == "lost", "with no traps the hoard is lost")
+	elif how == "chain":
+		check(main.phase == "won" and main.beaten_count >= 3, "chained traps win the night")
+		check(main.best_chain > 1.5, "three traps chained")
+		check(n > 3, "ants brought home scrap for more traps")
+		check(ticks > 60 * 45, "the raid takes a while")
+	else:
+		check(main.beaten_count > 0, "the pan beats somebody")
 	main.title()
 	await process_frame
-	check(main.stock.get_child_count() == 0 and main.phase == "title", "back to an empty title screen")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
-	print("%s: %d checks, %d failed" % [want, checked, failed])
-	quit(1 if failed or checked < 150 else 0)
+	check(main.heroes.is_empty() and main.traps.is_empty(), "the title screen is tidy")
+	print("%s: %d checks, %d failed" % [how, checked, failed])
+	quit(1 if failed or checked < 10 else 0)
 
-func give(main: Node, who: Customer, item: Item) -> void:
-	main.player.drop()
-	main.player.looking_at = item
-	main.player.use()
-	check(main.player.holding == item, "picked up " + item.id)
-	main.player.looking_at = who
-	main.player.use()
-	check(main.player.holding == null and not who.waiting, "handed over")
-
-func cursed(main: Node) -> void:
-	main.player.drop()
-	for id in ["feather", "midnight"]:
-		var item: Item = main.stock.get_node(id)
-		main.player.looking_at = item
-		main.player.use()
-		for i in 60:
-			await physics_frame
-		if id == "feather":
-			check(main.player.position.y > 0.25, "the feather lifts Nilbog, %.2f" % main.player.position.y)
-		else:
-			check(main._curse == "dark", "the bottle darkens the room")
-		main.player.drop()
+func murphy(main: Node) -> void:
+	main.watch()
+	var used := {}
+	for i in 60 * 420:
+		await physics_frame
+		for t in main.traps.values():
+			used[t.kind] = true
+		if main.murphy.nights == 2:
+			break
+	print("murphy: won %d of %d after nights, beaten %d, chain %.1f" % [main.murphy.wins, main.murphy.nights, main.beaten_count, main.best_chain])
+	check(main.murphy.nights == 2, "Murphy finishes a night and starts the next by herself")
+	check(used.size() == 3, "she uses every trap")
+	check(main.beaten_count > 0, "she beats somebody")
+	print("murphy: %d checks, %d failed" % [checked, failed])
+	quit(1 if failed or checked < 8 else 0)

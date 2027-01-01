@@ -34,3 +34,13 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - Look and sound: stone and wood shader, built customers with faces, Nilbog's hands, grumbled voices, two tunes.
 - Checked by machine: a full run for each ending. Not checked: play by a person, feel, length, a real controller.
 - Pictures in `media/2027-01-01/`.
+
+### 0.3.0: a tower defence after all
+- merlin: the game has to be a tower defence, as in the early plans. Claude Code had not read those plans and had built
+  something else. It read them after the ruling, and the desk game was taken out.
+- Done: night 1. The hall, the hoard with Henrietta, Nilbog with pan and dash, fighters who lose their pants, three
+  traps that chain, ants that haul scrap, slow time while placing, winning and losing.
+- Kept from 0.2: menus, settings, sound, surface shader, shape builder, test method. New: a browser build, and Murphy,
+  a bot who plays by herself.
+- Checked by machine: night 1 without traps (lost), with chained traps, with the pan only, and by Murphy (all won).
+- Not checked: play by a person, feel, balance, a real controller.

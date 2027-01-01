@@ -2,10 +2,12 @@
 
 An entry for Asmongold's AI Game Jam, January 2027: https://joinaigamejam.com/
 
-Status: 0.2.0, all seven nights and three endings playable from start to finish. The organizers have said the game may go on.
+Status: 0.3.0, a tower defence. Night 1 of nine is playable. (0.1 and 0.2 were a different game about a lost-property desk; they stay in the history.)
 
 Run it: open the folder in Godot 4.8 and press F5.
-Test it: `bash tests/all.sh` (plays the whole game once for each ending)
+Test it: `bash tests/all.sh` (plays night 1 four ways, one of them by the bot)
+
+Watch the bot, Murphy, play: `godot --path . -- --watch`, or `?watch` after the address of the browser build.
 
 - [DESIGN.md](DESIGN.md): the story and the plan
 - [RULING.md](RULING.md): what the organizers said about the early plans

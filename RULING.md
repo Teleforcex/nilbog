@@ -30,5 +30,6 @@ merlin could edit it before posting, so the screenshot decides what was really a
 > May I keep building this game with the same title and basic idea, or do I need to start with a different idea?
 
 ## What we hold to from here
-- The early plans are still not copied into this repo.
+- From 0.3.0 the game follows the early plans, as the ruling allows. `DESIGN.md` is drawn from them. Until then no
+  session working on the game had opened them.
 - Every commit keeps its true date. Nothing is rewritten or backdated.
