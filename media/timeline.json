@@ -2028,5 +2028,17 @@
     "A raid on night 5, with the corner map in the style of the one he draws"
    ]
   ]
+ },
+ {
+  "when": "2027-01-02 05:48",
+  "version": "0.20.2",
+  "title": "Help for whoever loses",
+  "text": "Whoever robs Nilbog feasts on it, and comes back 10% weaker for each loss, at most 50%, until he wins a night. Bots played 54 whole games in one night to find the numbers, and a fair comparison of Pan, Rock and Magic in the same houses corrected an unfair one.",
+  "pictures": [
+   [
+    "2027-01-02/0.20.2-0555-night8.jpg",
+    "Night 8, in the middle of the raid"
+   ]
+  ]
  }
 ]

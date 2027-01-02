@@ -3,6 +3,13 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## 0.20.2: Help for whoever loses
+*2027-01-02 05:48*
+
+Whoever robs Nilbog feasts on it, and comes back 10% weaker for each loss, at most 50%, until he wins a night. Bots played 54 whole games in one night to find the numbers, and a fair comparison of Pan, Rock and Magic in the same houses corrected an unfair one.
+
+![Night 8, in the middle of the raid](media/2027-01-02/0.20.2-0555-night8.jpg)
+
 ## 0.20.1: A third of the size
 *2027-01-02 03:54*
 

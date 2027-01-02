@@ -629,7 +629,7 @@ class Guide:
             ["Traps, improvements and mending"] + t.say("Metal, in the forge: {smelt:g} scrap each", "Golden eggs, at {egg_scrap:g} scrap each"),
             t.say("{start_scrap:g} to start with") + ["Beaten heroes drop it, and the ants carry it home. What still lies about after a won night is his too"]
             + t.say("Trap chains: {chain_scrap:g} for every further trap a hero walks into, {chain_pays:g} times at most", "Full house: with more than {crowd_after:g} traps standing, each one more makes the next trap {crowd:.0%} dearer", "Every won night: {night_scrap:g}, and {night_scrap_more:g} more for each night before it")
-            + given("workshop", "The ", ", a little all the time") + fetched("scrap") + ["A lost night costs %s of it, half the eggs, and the best thing in the bag until he wins again" % pct(t["robbed_scrap"]), "But whoever robs him feasts on it: every loss in a row makes the next heroes %s weaker, %s at most" % (pct(t["hangover"]), pct(t["hangover_most"]))]
+            + given("workshop", "The ", ", a little all the time") + fetched("scrap") + ["A lost night costs %s of it, half the eggs, and the best thing in the bag until he wins again" % pct(t["robbed_scrap"]), "But whoever robs him feasts on it: every loss makes the next heroes %s weaker, %s at most, until he wins again" % (pct(t["hangover"]), pct(t["hangover_most"]))]
             + (["Carry on after a lost night and you keep %s of it" % pct(t["poorer_scrap"])] if "poorer_scrap" in t else []))
         add("metal", "Metal", "Heavy and grey. There is only one kind, and the forge eats nothing else.",
             [Html('<a href="#forge">The forge</a>: new gear, and better gear')],

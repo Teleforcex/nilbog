@@ -957,8 +957,7 @@ func _poorer() -> void:
 	run.mushrooms = mushrooms
 	run.eggs = mini(eggs, int(run.eggs))
 	run.bones = bones
-	run.robbed = false
-	run.feasts = 0
+	run.robbed = false      # the heads they have from the feast they keep until he wins: else going on is the harder way
 	run.poorer = int(run.poorer) + 1
 	party_back()
 	run.step = "skill"

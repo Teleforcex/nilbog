@@ -82,7 +82,14 @@ func _go(to: Vector3, delta: float, speed := 3.2 * float(of.speed)) -> void:
 	doll.moving = true
 	if step.length() > 0.05:
 		doll.rotation.y = lerp_angle(doll.rotation.y, atan2(step.x, step.z), minf(1.0, delta * 12.0))
-		position += step.normalized() * minf(speed * delta, step.length())
+		_step(step.normalized() * minf(speed * delta, step.length()))
+
+## A straight line may cut a corner: then along the wall. Whoever is in the wall already may walk out of it.
+func _step(by: Vector3) -> void:
+	for go: Vector3 in [by, Vector3(by.x, 0, 0), Vector3(0, 0, by.z)]:
+		if not go.is_zero_approx() and (not house.solid(house.cell(position + go)) or house.solid(house.cell(position))):
+			position += go
+			return
 
 func up() -> bool:
 	return _out <= 0.0 and inside == null
@@ -208,7 +215,7 @@ func _physics_process(delta: float) -> void:
 	if doll.moving and not foe and way.length() > 2.0:
 		_go(post, delta, 2.2 * float(of.speed))
 	elif doll.moving:
-		position += way.normalized() * minf(3.2 * float(of.speed) * delta, way.length())
+		_step(way.normalized() * minf(3.2 * float(of.speed) * delta, way.length()))
 	elif foe and _wait <= 0.0:
 		_wait = 1.2
 		_side = not _side

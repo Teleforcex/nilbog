@@ -183,8 +183,8 @@
  "digs_each_night": 2,
  "digger_eggs": 2,
  "robbed_scrap": 0.3,
- "hangover": 0.08,
- "hangover_most": 0.32,
+ "hangover": 0.1,
+ "hangover_most": 0.5,
  "troll": {
   "name": "Troll",
   "prop": "troll",

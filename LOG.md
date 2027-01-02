@@ -349,9 +349,14 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: he keeps what heroes lose, and Henrietta writes it in her book. Names for his own gear.
 - merlin: more detail in everything: floors that remember, bones in the walls, cloth, coats for beasts, rings of runes, blood, boot prints, rooms that become homes, a house map in ink.
 - merlin: a review of mechanics and balance: BALANCE.md. Bots played whole games on two computers of ours; every trap was measured on its own (`tests/yard.gd`).
-  Later nights hurry; Rock was the weakest path and got stronger, Magic is still the strongest for a good player; whoever robs him has a headache the next time.
+  Later nights hurry; Rock got stronger; whoever robs him has a headache the next time.
 - Two rounds of code review by Claude Code: seventeen faults found and fixed. The bots found more, such as bone fighters raised outside the world.
 
 ### A third of the size: 0.20.1
 - 431 pictures of the timeline page had slipped into the game file since 0.19.1. They are out: the Windows build is 176 MB, no longer 591.
 - Murphy, the playtest bot, skips the first mission when she is watched; before, she stood on the road forever.
+
+### Help for whoever loses: 0.20.2
+- Heroes who robbed him are 10% weaker for each loss, at most 50%, and stay so until he wins, also when he carries on poorer. A clumsy bot now wins 5 to 8 nights in houses where she won 1 to 3.
+- A fair comparison of the three paths in the same houses. An earlier one was wrong, and BALANCE.md says so.
+- Cousins go along a wall, not through its corner.

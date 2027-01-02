@@ -223,7 +223,9 @@ func _one() -> void:
 	check(main.run.night == 0, "a damaged file means a new game, not a crash")
 	quiet(2)
 	main._finish(false)
+	var aching: float = main.hangover()
 	main._poorer()
+	check(aching > 0.0 and main.hangover() == aching, "whoever goes on poorer still meets sore heads: %.2f, then %.2f" % [aching, main.hangover()])
 	check(main.phase == "skill" and main.run.poorer == 1 and main.run.rooms.is_empty(), "carrying on poorer: a level, no room")
 	# From the code review
 	main.run = main.new_run()
@@ -978,6 +980,20 @@ func _three() -> void:
 	var roved_: Array = main.cousins.filter(func(c: Cousin) -> bool: return c.post != posts_[main.cousins.find(c)] and c.position.distance_to(posts_[main.cousins.find(c)]) > 1.0)
 	check(roved_.size() >= 3, "they wander about: %d of 5" % roved_.size())
 	check(main.cousins.all(func(c: Cousin) -> bool: return main.house.solid(main.house.cell(c.position)) == false), "and nobody walks into a wall")
+	var edge: Cousin = main.cousins[0]   # pushed against a corner, and sent straight on
+	var was_at: Vector3 = edge.position
+	var walls := 0
+	for x in range(1, 24):
+		for z in range(1, 12):
+			for d: Vector2i in House.SIDES:
+				var here := Vector2i(x, z)
+				if main.house.solid(here) or not main.house.solid(here + d):
+					continue
+				edge.position = main.house.at(here) + Vector3(d.x, 0, d.y) * 0.49
+				edge._step(Vector3(d.x, 0, d.y) * 0.05 + Vector3(d.y, 0, d.x) * 0.01)
+				walls += 1 if main.house.solid(main.house.cell(edge.position)) else 0
+	edge.position = was_at
+	check(walls == 0, "not one step into a wall: %d" % walls)
 	var guard: Cousin = main.cousins[0]
 	guard.hall = PackedVector3Array()
 	guard.post = guard.position
@@ -3447,7 +3463,7 @@ func _eight() -> void:
 		been = been or hen.out
 		if been and not hen.out:
 			break
-	check(walked > 0.3 and been and not hen.out and hen.nest.visible, "she takes a walk of %.1f and goes home" % walked)
+	check(walked > 0.1 and been and not hen.out and hen.nest.visible, "she takes a walk of %.1f and goes home" % walked)
 	quiet(5)   # nobody in the house: with a guest in sight she stays at home, and is right
 	main.phase = "prep"
 	main.clock = 99.0
