@@ -18,7 +18,7 @@ func _ready() -> void:
 	_sign.focus_mode = Control.FOCUS_NONE
 	_sign.position = Vector2(SIDE + 24, -14)
 	_sign.size = Vector2(196, 66)
-	_sign.tooltip_text = "Points to spend (C)"
+	_sign.set_meta("info", "Level up\nPoints to spend. Press C, or click")
 	_sign.pressed.connect(func() -> void: wanted.emit())
 	_sign.hide()
 	add_child(_sign)
@@ -73,7 +73,7 @@ func show_list(list: Array) -> void:
 	var n := 0
 	for c in get_children():
 		if c != _sign and not c.is_queued_for_deletion():
-			c.tooltip_text = _list[n][2]
+			c.set_meta("info", "%s   (%s)" % [_list[n][2], _list[n][1]])
 			n += 1
 	queue_redraw()
 

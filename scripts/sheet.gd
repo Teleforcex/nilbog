@@ -31,10 +31,16 @@ func open(main: Node) -> void:
 	middle.add_child(_row)
 	refresh()
 
+var must := false          # the first level: nobody leaves before every point is spent
+
+func _owes() -> bool:
+	return must and (game.powers.open() > 0 or game.stat_left() > 0)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("sheet") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		left.emit()
+		if not _owes():
+			left.emit()
 
 func _label(text: String, size_: int, color: String, wide := 0.0) -> Label:
 	var l := Label.new()
@@ -75,13 +81,17 @@ func refresh(hold := "") -> void:
 	_tiles.ui = ui
 	_him.fill(game, func(it: Dictionary, wide: int, _on: bool) -> Button:
 		var b: Button = _tiles._tile({}, wide, false) if it.is_empty() else _tiles._picture(it, wide)
-		b.pressed.connect(func() -> void: other.emit())
+		b.pressed.connect(func() -> void:
+			if not _owes():
+				other.emit())
 		return b)
 	var side := VBoxContainer.new()
 	side.add_theme_constant_override("separation", 6)
 	_row.add_child(side)
 	side.add_theme_constant_override("separation", 10)
 	side.add_child(ui.tabs(game.pages(page, func(to: String) -> void:
+		if _owes() and to not in ["stats", "skills"]:
+			return
 		if to == "things":
 			other.emit()
 			return
@@ -92,11 +102,19 @@ func refresh(hold := "") -> void:
 		side.add_child(_label("Henrietta:  “%s”" % shout, 21, "ffd060", 780))
 	var n: int = game.powers.open()
 	var s: int = game.stat_left()
+	if _owes() and hold != "" and (page == "stats" and s == 0 or page == "skills" and n == 0):   # these are spent: on to the others
+		page = "skills" if page == "stats" else "stats"
+		refresh()
+		return
 	var first: Button = _skills(side, n, hold) if page == "skills" else _helpers(side, hold) if page == "helpers" else _stats(side, n, s, hold)
 	var last := HBoxContainer.new()
 	last.add_theme_constant_override("separation", 8)
 	side.add_child(last)
-	var done: Button = ui.button(["Done (C)", func() -> void: left.emit()])
+	var owes: Array = []
+	for o: Array in [[s, "stat point"], [n, "skill point"]]:
+		if o[0] > 0:
+			owes.append("%d %s%s" % [o[0], o[1], "" if o[0] == 1 else "s"])
+	var done: Button = ui.button(["Spend %s first" % " and ".join(owes) if _owes() else "Done (C)", func() -> void: left.emit(), _owes()])
 	last.add_child(done)
 	if s > 0 and page == "stats":
 		last.add_child(ui.button(["Share the stats out for me", func() -> void:
@@ -111,9 +129,9 @@ func refresh(hold := "") -> void:
 			refresh(), not game.can_reset(what)])
 		anew.tooltip_text = "All points back in hand, to spend again. Free, but not while heroes are in the house."
 		last.add_child(anew)
-	if game.can_melt():
+	if game.can_melt() and not _owes():
 		last.add_child(ui.button(["Look in the puddle", func() -> void: _away(game.open_mirror)]))
-	if page != "helpers" and not game.run.get("taught", false) and (n > 0 or s > 0):
+	if not must and page != "helpers" and not game.run.get("taught", false) and (n > 0 or s > 0):
 		add_child(_lesson())
 	else:
 		(first if first else done).grab_focus.call_deferred()

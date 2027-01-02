@@ -8,7 +8,7 @@ signal tool_clicked(id: String)
 var over := ""          # the trap on the bar that the mouse is on
 
 var speech := Label.new()
-var prompt := Label.new()
+var info := InfoBox.new()     # all that explains something, in one place
 var till := PanelContainer.new()      # the row on top: the night, what he owns, who is coming
 var _tools := HBoxContainer.new()
 var _shade := ColorRect.new()
@@ -28,6 +28,8 @@ var portrait := Portrait.new()
 var frames := Label.new()     # how many pictures a second, if he wants to know
 var hotkeys := Hotkeys.new()
 var _life_text := Label.new()
+var _xp := ProgressBar.new()      # how far it is to the next level, right under his hit points
+var _xp_text := Label.new()
 var _pan := Label.new()
 var version := Label.new()     # in the corner of the title
 
@@ -58,12 +60,7 @@ func _ready() -> void:
 	version.offset_right = -18
 	version.offset_bottom = -12
 	version.hide()
-	_hud(prompt, 23)
-	prompt.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	prompt.offset_bottom = -96
-	prompt.offset_left = 380     # beside the bar with his hit points
-	prompt.offset_right = -12
-	prompt.add_theme_font_size_override("font_size", 21)
+	add_child(info)
 	var strip := StyleBoxFlat.new()
 	strip.bg_color = Color(0.04, 0.03, 0.04, 0.6)
 	till.add_theme_stylebox_override("panel", strip)
@@ -110,6 +107,26 @@ func _ready() -> void:
 	_life.add_theme_stylebox_override("background", _style("180808", "8a6430", 1, 2))
 	_life.add_theme_stylebox_override("fill", _style("b01818", "e05038", 1, 1))
 	_life.add_child(_life_text)
+	add_child(_xp)
+	_xp.show_percentage = false
+	_xp.step = 0.0
+	_xp.max_value = 1.0
+	_xp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_xp.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_xp.offset_left = 138
+	_xp.offset_right = 376
+	_xp.offset_top = -126
+	_xp.offset_bottom = -104
+	_xp.add_theme_stylebox_override("background", _style("141008", "8a6430", 1, 2))
+	_xp.add_theme_stylebox_override("fill", _style("a87818", "ffd060", 1, 1))
+	_xp.hide()
+	_xp.add_child(_xp_text)
+	_xp_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_xp_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_xp_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_xp_text.add_theme_font_size_override("font_size", 15)
+	_xp_text.add_theme_constant_override("outline_size", 5)
+	_xp_text.add_theme_color_override("font_outline_color", Color.BLACK)
 	add_child(hotkeys)
 	hotkeys.position = Vector2(6, 150)
 	frames.add_theme_font_size_override("font_size", 16)
@@ -217,11 +234,25 @@ func life(now: float, full: float, on: bool) -> void:
 	_life.value = now
 	_life_text.text = "Nilbog  %d / %d" % [ceili(now), roundi(full)] if now > 0.0 else "Nilbog is having a lie-down"
 
+func level(n: int, part: float, points: int, on: bool) -> void:
+	_xp.visible = on
+	_xp.value = part
+	_xp_text.text = "Level %d    %d%%" % [n, int(part * 100)] + ("    %d to spend" % points if points > 0 else "")
+
 ## The pan and the rocks, and how many blows they still want for the next rank: [[all ranks, which one, blows], ...].
 func weapon(of: Array, on: bool) -> void:
 	_pan.visible = on
 	_pan.text = "\n".join(of.filter(func(w: Array) -> bool: return w[1] > 0 or w[2] != "Magic").map(func(w: Array) -> String: return "%s %d   %s" % [w[2], w[1], w[0][w[1]].name]))
 	_pan.add_theme_color_override("font_color", Color(of[0][0][of[0][1]].color).lightened(0.35))
+
+## What the thing under the mouse is for, if it says so.
+func pointed() -> String:
+	var c := get_viewport().gui_get_hovered_control()
+	while c and c != self:
+		if c.has_meta("info"):
+			return c.get_meta("info")
+		c = c.get_parent() as Control
+	return ""
 
 const THINGS := {"hoard": "The hoard: do not let them have it", "scrap": "Scrap: buys traps", "metal": "Metal: gear. Melted from scrap",
 	"bones": "Bones: raise minions, and make bone traps", "mushrooms": "Mushrooms: healing spores and Sprouts", "eggs": "Golden eggs: hire helpers"}
@@ -265,6 +296,9 @@ func purse(first: String, list: Array, last: String) -> void:
 		till.remove_child(c)
 		c.queue_free()
 	var row := wealth(list)
+	for c: Control in row.get_children():   # in play the box below tells it
+		c.set_meta("info", c.tooltip_text)
+		c.tooltip_text = ""
 	till.add_child(row)
 	row.add_child(_number(first))
 	row.move_child(row.get_child(-1), 0)

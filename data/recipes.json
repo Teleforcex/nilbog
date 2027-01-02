@@ -1,4 +1,5 @@
 {
+ "spikes+glue": {"name": "Dirty dishes", "boost": 1.3, "says": "I was GOING to wash those."},
  "glue+shrooms": {
   "name": "Mushroom porridge",
   "boost": 1.3,

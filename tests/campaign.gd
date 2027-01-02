@@ -2,6 +2,17 @@ extends SceneTree
 ## Murphy plays some of the nights: -s tests/campaign.gd -- <seed> <from> <to> [pan|rock|hex|any] [house]
 ## A leg that starts later gets what a player has by then. Passed = she gets through without getting stuck.
 
+const MOST := 600          # seconds in one place: no raid takes that long, somebody is stuck
+
+func _report(main: Node) -> void:
+	print("FAIL STUCK in %s, night %d: loot %d, still to come %d and %d, featured %s, paused %s, card %s, Nilbog up %s at %s" % [main.phase, int(main.run.night) + 1, main.loot, main._file.size(), main._parties.size(), main._featured, paused, main.ui.card_open(), main.nilbog.up(), main.nilbog.position])
+	for h: Hero in main.heroes:
+		var of := {}
+		for p: Dictionary in h.get_property_list():
+			if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and p.type in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_STRING, TYPE_VECTOR3, TYPE_VECTOR2I, TYPE_PACKED_VECTOR3_ARRAY]:
+				of[p.name] = h.get(p.name)
+		print("   ", h.title, " up ", h.is_up(), " at ", h.position, " in rock ", main.house.grid.is_point_solid(main.house.cell(h.position)), " ", of)
+
 func _initialize() -> void:
 	_run()
 
@@ -48,9 +59,21 @@ func _run() -> void:
 	var ticks := 0
 	var told := 0
 	var total := 0
+	var in_ := 0
+	var was_ := ""
 	while ticks < 30 * 60 * 60:
 		await physics_frame
 		ticks += 1
+		in_ = in_ + 1 if main.phase == was_ else 0
+		was_ = main.phase
+		if ticks % 1800 == 0:   # a sign of life: the last one says where it was when it stopped
+			print("  . %d min: %s %ds, %d heroes, loot %d, %d nodes" % [ticks / 1800, main.phase, in_ / 30, main.heroes.size(), main.loot, get_node_count()])
+		if in_ in [30 * MOST, 30 * (MOST + 5)]:   # twice, to see who moves
+			_report(main)
+		if in_ > 30 * (MOST + 5):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(main.save_path))
+			quit(1)
+			return
 		if main.murphy.story.size() > told:
 			var s: Array = main.murphy.story[told]
 			told += 1

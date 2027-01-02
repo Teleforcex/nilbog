@@ -3,6 +3,29 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## 0.19.2: Finders Keepers
+*2027-01-01 23:57*
+
+The first mission: how Nilbog found Henrietta, the boxers and the pan, on one long road before night 1. Village, cabbages, a bridge with the first trap of his life, and a hole with potential. About fifty spoken lines. All help text now stands in one box at the lower right, experience has a bar of its own, and at the first level Henrietta fills the screen.
+
+![The king's washing cart, drawn by two geese. Something is about to fall off](media/2027-01-01/0.19.2-2357-road-cart.jpg)
+
+![A basket, a pair of boxers, and a blue hen with a label on her foot](media/2027-01-01/0.19.2-2357-road-basket.jpg)
+
+![The whole village is looking for one hen. He rolls through their legs, and sees a pan](media/2027-01-01/0.19.2-2357-road-village.jpg)
+
+![They throw their dinner, and he throws rocks back](media/2027-01-01/0.19.2-2357-road-cabbage.jpg)
+
+![The first trap of his life: porridge, then the pillow](media/2027-01-01/0.19.2-2357-road-bridge.jpg)
+
+!["It has a skeleton." "It has a skeleton AND potential."](media/2027-01-01/0.19.2-2357-road-hole.jpg)
+
+![The same evening: an empty perch, and a king with one pair left](media/2027-01-01/0.19.2-2357-road-palace.jpg)
+
+![The first level: Henrietta fills the screen](media/2027-01-01/0.19.2-2357-bawk.jpg)
+
+![Dust behind the pan, and all help text in one box](media/2027-01-01/0.19.2-2357-dust.jpg)
+
 ## 0.19.1: One point, one rank
 *2027-01-01 23:30*
 

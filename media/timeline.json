@@ -1896,5 +1896,49 @@
     "Every second level of a room brings something new"
    ]
   ]
+ },
+ {
+  "when": "2027-01-01 23:57",
+  "version": "0.19.2",
+  "title": "Finders Keepers",
+  "text": "The first mission: how Nilbog found Henrietta, the boxers and the pan, on one long road before night 1. Village, cabbages, a bridge with the first trap of his life, and a hole with potential. About fifty spoken lines. All help text now stands in one box at the lower right, experience has a bar of its own, and at the first level Henrietta fills the screen.",
+  "pictures": [
+   [
+    "2027-01-01/0.19.2-2357-road-cart.jpg",
+    "The king's washing cart, drawn by two geese. Something is about to fall off"
+   ],
+   [
+    "2027-01-01/0.19.2-2357-road-basket.jpg",
+    "A basket, a pair of boxers, and a blue hen with a label on her foot"
+   ],
+   [
+    "2027-01-01/0.19.2-2357-road-village.jpg",
+    "The whole village is looking for one hen. He rolls through their legs, and sees a pan"
+   ],
+   [
+    "2027-01-01/0.19.2-2357-road-cabbage.jpg",
+    "They throw their dinner, and he throws rocks back"
+   ],
+   [
+    "2027-01-01/0.19.2-2357-road-bridge.jpg",
+    "The first trap of his life: porridge, then the pillow"
+   ],
+   [
+    "2027-01-01/0.19.2-2357-road-hole.jpg",
+    "\"It has a skeleton.\" \"It has a skeleton AND potential.\""
+   ],
+   [
+    "2027-01-01/0.19.2-2357-road-palace.jpg",
+    "The same evening: an empty perch, and a king with one pair left"
+   ],
+   [
+    "2027-01-01/0.19.2-2357-bawk.jpg",
+    "The first level: Henrietta fills the screen"
+   ],
+   [
+    "2027-01-01/0.19.2-2357-dust.jpg",
+    "Dust behind the pan, and all help text in one box"
+   ]
+  ]
  }
 ]

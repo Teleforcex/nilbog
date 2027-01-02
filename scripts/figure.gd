@@ -30,6 +30,8 @@ const WEARS := {
 	"eldritch": {"kind": "men", "on": ["heavy_armor", "heavy_boots", "heavy_gloves", "heavy_helmet", "head_default", "knight", "cape"], "tint": {"heavy": "!24202e", "knight": "!40187c", "cape": "!4a1c88"}, "extra": "runes"},
 	"spellthief": {"kind": "women", "wide": 0.95, "on": ["medium_armor", "medium_boots", "medium_gloves", "medium_helmet", "head_default", "cape"], "tint": {"medium": "!342e4c", "cape": "!1c6a70"}, "extra": "thiefeyes"},
 	"warden": {"kind": "men", "wide": 1.18, "on": ["light_armor_2", "light_boots_2", "heavy_gloves", "head_6", "hair_4", "beard", "knight", "cape"], "tint": {"light": "!6a4c28", "knight": "!4a3c1a", "heavy": "!54401f", "beard": "5a7030", "hair": "5a7030", "cape": "!34481c"}, "extra": "greatantlers"},
+	"villager": {"kind": "men", "on": ["light_armor_2", "light_boots_2", "hands_default", "head_4", "hair_2"], "tint": {"light_armor": "9a7a58"}},
+	"woman": {"kind": "women", "on": ["light_armor_3", "light_boots", "hands_default", "head_2", "hair_2"], "tint": {"light_armor": "a06a5a", "light_boots": "6a4a34"}},
 	"king": {"kind": "men", "on": ["hands_default", "feet_default", "head_5", "hair_2", "kingcrown", "kingrobe", "kingbeard"], "tint": {}},
 }
 ## Not two of them come in the same things.
@@ -235,6 +237,23 @@ func _extra(what: String, times: float) -> void:
 
 func _held_thing(tool: String) -> void:
 	match tool:
+		"none":
+			pass
+		"pitchfork":
+			var stick := CylinderMesh.new()
+			stick.top_radius = 0.016
+			stick.bottom_radius = 0.02
+			stick.height = 1.5
+			_iron(stick, Vector3(0, 0.2, 0), "6a4a2a")
+			for x: float in [-0.09, 0.0, 0.09]:
+				var tine := CylinderMesh.new()
+				tine.top_radius = 0.003
+				tine.bottom_radius = 0.011
+				tine.height = 0.3
+				_iron(tine, Vector3(x, 1.1, 0), "8a8478")
+			var bar := BoxMesh.new()
+			bar.size = Vector3(0.2, 0.025, 0.025)
+			_iron(bar, Vector3(0, 0.95, 0), "8a8478")
 		"axe":
 			var haft := CylinderMesh.new()
 			haft.top_radius = 0.024
@@ -467,7 +486,29 @@ func _mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 		out.off = (a.get("off", b.off) as Vector3).lerp(b.off, t)
 	return out
 
+var is_bare := false        # empty hands: before he found the pan
+
+func empty_hands(on: bool) -> void:
+	is_bare = on
+	_pan.visible = not on
+	_move = {}
+
+## Before he found the boxers he wore a flour sack with two holes in it.
+func sackcloth(on: bool) -> void:
+	var sack: StandardMaterial3D = null
+	if on:
+		sack = StandardMaterial3D.new()
+		sack.albedo_texture = preload("res://models/goblin_linen.jpg")
+		sack.albedo_color = Color("b08c5c")
+		sack.roughness = 1.0
+	for m: MeshInstance3D in _meshes:
+		if m.name == "boxers":
+			m.material_override = sack
+
 func _swing_on(delta: float) -> void:
+	if is_bare:
+		_much = 0.0
+		return
 	if _dead or _own > 0.0 and _pan == null:
 		_much = 0.0
 		_move = {}
@@ -1007,8 +1048,42 @@ func _whirl(delta: float) -> void:
 			var at := Vector3(cos(a) * r, tall * (0.5 + 0.38 * sin(t * 0.7 + w * 1.9)), sin(a) * r)
 			_aura.multimesh.set_instance_transform(w * TAIL + k, Transform3D(Basis.from_scale(Vector3.ONE * tall * (0.25 - 0.022 * k)), at))
 
+## Running he drags the pan behind him, and it ploughs up the dirt.
+var _dust: CPUParticles3D
+
+func _plough() -> void:
+	if _pan == null:
+		return
+	if _dust == null:
+		if not moving:
+			return
+		_dust = CPUParticles3D.new()
+		_dust.amount = 44
+		_dust.lifetime = 0.9
+		_dust.local_coords = false
+		_dust.mesh = QuadMesh.new()
+		_dust.mesh.size = Vector2.ONE * 0.5
+		_dust.material_override = Cave.fog()
+		_dust.direction = Vector3.UP
+		_dust.spread = 55.0
+		_dust.gravity = Vector3(0, 0.25, 0)
+		_dust.initial_velocity_min = 0.2
+		_dust.initial_velocity_max = 0.7
+		_dust.angle_max = 360.0
+		_dust.scale_amount_min = 0.5
+		_dust.scale_amount_max = 1.5
+		var thin := Gradient.new()
+		thin.set_color(0, Color(0.6, 0.47, 0.32, 0.8))
+		thin.set_color(1, Color(0.5, 0.4, 0.28, 0.0))
+		_dust.color_ramp = thin
+		_body.add_child(_dust)
+	var tip := _pan.transform * Vector3(0, _pole + _far * 0.7, 0)
+	_dust.position = Vector3(tip.x, 0.06, tip.z)
+	_dust.emitting = moving and not is_bare and _move.is_empty() and _rolls <= 0.0 and tip.y < 0.35
+
 func _process(delta: float) -> void:
 	_whirl(delta)
+	_plough()
 	if _head != Vector3.ONE:
 		_bones.set_bone_pose_scale(_limbs.head, _head)   # hats, ears and eyes hang on it and go along
 	_swing_on(0.0 if _still > 0.0 else delta)

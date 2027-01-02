@@ -43,7 +43,7 @@
   "Walk it off. Find some trousers.",
   "Blessed are the bruised."
  ],
- "ending": "He goes down the hill in heart boxers, in the sunrise, at a run.\n\nAnd round the corner by the pub, forty people with forty maps are waiting for him. Brannick has a list. Petra has the cart. Sister Maud has brought sandwiches.\n\n\"REFUND!\" they shout, and the chase begins, and it goes twice round the palace.\n\nThat evening Nilbog takes the map down from over the fireplace. He rubs out the ring, and the X, and the word TREASURE, and he writes HOME, and spells it wrong.\n\n\"It says ROYAL HEARTBREAKERS on the label,\" he says, after a while. \"On his, and on mine.\"\n\n\"Yours are nicer, dear,\" says Henrietta.\n\nAnd she moves over, and makes room.",
+ "ending": "He goes down the hill in heart boxers, in the sunrise, at a run.\n\nAnd round the corner by the pub, forty people with forty maps are waiting for him. Brannick has a list. Petra has the cart. Sister Maud has brought sandwiches.\n\n\"REFUND!\" they shout, and the chase begins, and it goes twice round the palace.\n\nThat evening Nilbog takes the map down from over the fireplace. He rubs out the ring, and the X, and the word TREASURE, and he writes HOME, and spells it wrong.\n\n\"It says ROYAL HEARTBREAKERS on the label,\" he says, after a while. \"On his, and on mine.\"\n\n\"Yours are nicer, dear,\" says Henrietta.\n\n\"He's gone,\" says Nilbog. \"You could go anywhere. Where do you WANT to be?\"\n\nNobody has ever asked her that.\n\n\"Found, dear,\" says Henrietta. And she moves over, and makes room.",
  "possessed": [
   "I know what you did, dears. ALL of it.",
   "BK-KAW, said the abyss.",
@@ -315,6 +315,7 @@
   "Who leaves that in a hallway?",
   "Round it. ROUND it."
  ],
+ "levelup": "BAWK! Nilbog! You LEVELLED UP! Spend your points, dear, and get better.",
  "level": [
   "NILBOG! You have LEARNED something! Nobody is more surprised than me. SPEND IT!",
   "LEVEL! LEVEL! Put the pan down and THINK, for once!",

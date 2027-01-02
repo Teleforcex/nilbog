@@ -2546,6 +2546,210 @@ def bell():
 
 # what to make, how many triangles are too few to be real, and the room it may
 # fill: (half width, lowest top, highest top)
+
+# ---- the road of the first mission: out of doors, and nothing of it is his yet ---------------
+
+
+def wheel(nd, x, r, z):
+    ring = [(x, r * math.cos(a), z + r * math.sin(a)) for a in [2 * math.pi * k / 22 for k in range(22)]]
+    nd.add(tube(ring, [(0.035, 0.045)] * 22, 6, loop=True), "wood", "5a3a1e")
+    nd.add(tube([(x + 0.0, p[1] * 1.06, z + (p[2] - z) * 1.06) for p in ring], [(0.04, 0.012)] * 22, 5, loop=True), "rust", "6a5444")
+    for k in range(8):
+        nd.add(box(0.035, 0.05, r * 0.95, 0.006), "wood", "7a5430", place((x, 0, z)) @ Matrix.Rotation(k * math.pi / 4, 4, "X") @ Matrix.Translation((0, 0, r * 0.47)))
+    nd.add(lathe([(0.0, -0.07), (0.07, -0.07), (0.085, 0.0), (0.07, 0.07), (0.0, 0.07)], 10), "wood", "4a2e18", place((x, 0, z), (0, 90, 0)))
+
+
+def cart():
+    """The king's washing, on its way home. The wheels are "moves"."""
+    still, moves = Node("still"), Node("moves")
+    for i in range(6):
+        still.add(box(0.19, 2.1, 0.05, 0.01, 4, 0.006, i), "wood", "7a5430", place((-0.5 + i * 0.2, 0.1, 0.62)))
+    for x in (-0.6, 0.6):
+        for z in (0.78, 0.98):
+            still.add(box(0.05, 2.1, 0.15, 0.01, 4, 0.006, x + z), "wood", "6a2c3c", place((x, 0.1, z)))
+        for y in (-0.9, 0.1, 1.1):
+            still.add(box(0.07, 0.07, 0.5, 0.01), "wood", "4a2e18", place((x, y, 0.84)))
+        still.add(tube([(x * 0.8, -0.9, 0.6), (x * 0.7, -1.5, 0.55), (x * 0.55, -2.2, 0.5)], [0.035] * 3, 7), "wood", "5a3a1e")
+    for z in (0.78, 0.98):
+        still.add(box(1.2, 0.05, 0.15, 0.01), "wood", "6a2c3c", place((0, -0.95, z)))
+    still.add(tube([(-0.75, 0, 0.45), (0.75, 0, 0.45)], [0.04, 0.04], 7), "wood", "4a2e18")
+    still.add(box(1.0, 0.36, 0.07, 0.01), "wood", "6a2c3c", place((0, -0.86, 1.1)))
+    tones = ("e6dcc8", "d8c8b0", "a04050", "ece4d4", "c8a848")
+    for i in range(13):
+        a = i * 2.4
+        still.add(blob(0.56, 0.6, 0.36, 2, 0.24, i), "cloth", tones[i % 5], place((0.3 * math.cos(a), 0.2 + 0.62 * math.sin(a * 1.3), 0.86 + 0.045 * (i % 6)), (i * 31, i * 17, i * 40)))
+    still.add(tube([(0.5, 1.15, 1.0), (0.52, 1.28, 0.9), (0.5, 1.3, 0.66)], [(0.12, 0.015), (0.13, 0.015), (0.08, 0.012)], 8), "cloth", "ece4d4")
+    for x in (-0.68, 0.68):  # a crown on both sides, so that everybody knows
+        still.add(box(0.02, 0.3, 0.09, 0.004), "gold", GOLD, place((x * 0.94, 0.1, 0.86)))
+        for y in (-0.1, 0.1, 0.3):
+            still.add(box(0.02, 0.06, 0.12, 0.004), "gold", GOLD, place((x * 0.94, y, 0.95)))
+        wheel(moves, x * 1.14, 0.45, 0.45)
+    return [moves, still]
+
+
+def basket():
+    still, moves = Node("still"), Node("moves")
+    still.add(lathe([(0, 0.01), (0.26, 0.01), (0.32, 0.1), (0.37, 0.24), (0.39, 0.34), (0.36, 0.35), (0.33, 0.24), (0.27, 0.1), (0, 0.08)], 22, 0.03, 2), "cloth", lambda p: mix("7a5426", "b88a4a", 0.5 + 0.5 * math.sin(p.z * 110) * math.sin(math.atan2(p.y, p.x) * 11)), uv=4)
+    ring = [(0.385 * math.cos(a), 0.385 * math.sin(a), 0.35 + 0.008 * math.sin(a * 11)) for a in [2 * math.pi * k / 24 for k in range(24)]]
+    still.add(tube(ring, [0.022] * 24, 6, loop=True), "cloth", "a87a3c")
+    for i in range(6):
+        still.add(blob(0.3, 0.32, 0.14, 2, 0.25, i), "cloth", ("ece4d4", "dccfb8")[i % 2], place((0.16 * math.cos(i), 0.16 * math.sin(i), 0.2)))
+    arc = [(0.385 * math.cos(a), 0, 0.34 + 0.34 * math.sin(a)) for a in [math.pi * k / 12 for k in range(13)]]
+    moves.add(tube(arc, [0.02] * 13, 6), "cloth", "a87a3c")
+    return [moves, still]
+
+
+def bucket():
+    still, moves = Node("still"), Node("moves")
+    still.add(lathe([(0, 0.01), (0.2, 0.01), (0.27, 0.36), (0.245, 0.37), (0.22, 0.28), (0, 0.27)], 16, 0.01), "wood", lambda p: mix("5a3a1e", "8a6234", 0.5 + 0.5 * math.sin(math.atan2(p.y, p.x) * 14)))
+    for z, r in ((0.08, 0.219), (0.28, 0.258)):
+        still.add(tube([(r * math.cos(a), r * math.sin(a), z) for a in [2 * math.pi * k / 18 for k in range(18)]], [(0.008, 0.02)] * 18, 5, loop=True), "rust", "7a6450")
+    still.add(blob(0.46, 0.46, 0.14, 2, 0.2, 3), "wet", "c8b48c", place((0, 0, 0.32)))
+    still.add(blob(0.05, 0.03, 0.15, 2, 0.2, 5), "wet", "c8b48c", place((0.24, 0.05, 0.27)))
+    moves.add(tube([(-0.26, 0, 0.33), (-0.24, -0.16, 0.42), (0, -0.24, 0.45), (0.24, -0.16, 0.42), (0.26, 0, 0.33)], [0.01] * 5, 6), "rust", "6a5a50")
+    return [moves, still]
+
+
+def cottage():
+    """One of the village. It turns its back on him, like all of it."""
+    still, moves = Node("still"), Node("moves")
+    still.add(box(4.0, 3.0, 2.3, 0.03, 7, 0.03, 2), "cloth", lambda p: mix("b8a482", "857050", 0.4 + 1.2 * wob(p, 1.5, 3)), place((0, 0, 1.15)), uv=0.8)
+    beams = [(-2, 0), (2, 0), (-0.95, 0), (0.75, 0)]
+    for y in (-1.5, 1.5):
+        for x, _ in beams:
+            still.add(box(0.17, 0.12, 2.3, 0.02, 3, 0.012, x), "wood", "3e2817", place((x, y, 1.15)))
+        for z in (0.1, 1.5, 2.25):
+            still.add(box(4.15, 0.13, 0.17, 0.02, 5, 0.012, z), "wood", "3e2817", place((0, y, z)))
+        still.add(box(0.13, 0.11, 1.5, 0.02, 3, 0.01), "wood", "3e2817", place((-1.48, y, 0.8), (0, 36, 0)))
+        still.add(box(0.13, 0.11, 1.5, 0.02, 3, 0.01), "wood", "3e2817", place((1.38, y, 0.8), (0, -38, 0)))
+    for x in (-2, 2):
+        for y in (-0.5, 0.5):
+            still.add(box(0.1, 0.15, 2.3, 0.02, 3, 0.012), "wood", "3e2817", place((x, y, 1.15)))
+        gable = bmesh.new()
+        ends = [[gable.verts.new((x * (0.97 if k else 0.99), y, z)) for y, z in ((-1.5, 2.25), (1.5, 2.25), (0, 3.75))] for k in (0, 1)]
+        gable.faces.new(ends[0])
+        gable.faces.new(reversed(ends[1]))
+        still.add(gable, "wood", "5a3c22")
+    for s in (-1, 1):  # thatch, in rows that overlap
+        for row in range(6):
+            t = row / 5
+            still.add(box(4.7, 0.62, 0.2, 0.05, 9, 0.05, row + s), "plume", lambda p: mix("6e5628", "a58a4a", 0.5 + 1.4 * wob(p, 4, 6)), place((0, s * (1.84 - 1.72 * t), 2.16 + 1.62 * t), (s * -43, 0, 0)), uv=3)
+    still.add(tube([(-2.35, 0, 3.92), (0, 0, 3.86), (2.35, 0, 3.92)], [0.17, 0.16, 0.17], 8), "plume", "7a6232")
+    still.add(box(0.6, 0.6, 1.7, 0.03, 4, 0.05, 4), "hide", "6e5e50", place((1.2, 0.5, 3.6)))
+    moves.add(box(0.9, 0.08, 1.75, 0.015, 4, 0.006), "wood", "6a4424", place((-0.1, -1.54, 0.88)))
+    for z in (0.45, 1.35):
+        moves.add(box(0.82, 0.03, 0.07, 0.006), "rust", "5a4a3c", place((-0.1, -1.6, z)))
+    moves.add(blob(0.04, 0.04, 0.04, 1), "gold", BRASS, place((0.24, -1.62, 0.9)))
+    for x in (-1.45, 1.35):
+        moves.add(box(0.62, 0.05, 0.6, 0.01), "egg", "e0a040", place((x, -1.53, 1.85 if x > 9 else 1.02)))
+        for d in (-0.16, 0.16):
+            moves.add(box(0.04, 0.08, 0.64, 0.005), "wood", "3e2817", place((x + d, -1.56, 1.02)))
+        moves.add(box(0.72, 0.09, 0.05, 0.005), "wood", "3e2817", place((x, -1.56, 1.02)))
+        moves.add(box(0.8, 0.16, 0.07, 0.01), "wood", "3e2817", place((x, -1.58, 0.68)))
+    return [moves, still]
+
+
+def fence():
+    still, moves = Node("still"), Node("moves")
+    for x in (-0.95, 0.0, 0.95):
+        still.add(tube([(x, 0, 0), (x + 0.02, 0.01, 0.5), (x - 0.02, 0, 0.98 + 0.06 * x)], [0.055, 0.05, 0.03], 7), "wood", "5a4228")
+    for z, lean in ((0.4, 0.05), (0.74, -0.04)):
+        moves.add(tube([(-1.02, -0.05, z - lean), (0, -0.06, z + 0.02), (1.02, -0.05, z + lean)], [(0.03, 0.05)] * 3, 7), "wood", "6a4e30")
+    return [moves, still]
+
+
+def leaves(nd, at, wide, many, seed):
+    """Single leaves, each where it likes, in a ball that is a little flat."""
+    rng = random.Random(seed)
+    for _ in range(many):
+        d = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 0.7))).normalized() * wide * rng.uniform(0.25, 1.0) ** 0.6
+        leaf = bmesh.new()
+        w, h = rng.uniform(0.09, 0.15), rng.uniform(0.15, 0.24)
+        leaf.faces.new([leaf.verts.new(p) for p in ((-w, 0, 0), (0, -h, 0.02), (w, 0, 0), (0, h, 0.02))])
+        nd.add(leaf, "plume", mix("3e4a1a", rng.choice(("b0641c", "8a3a14", "7a7a24")), rng.random()), place(Vector(at) + d, (rng.uniform(-70, 70), rng.uniform(-70, 70), rng.uniform(0, 360))))
+
+
+def tree():
+    still, moves = Node("still"), Node("moves")
+    still.add(tube([(0, 0, 0), (0.05, 0.02, 0.5), (-0.08, 0.05, 1.3), (0.1, 0, 2.2), (0.0, -0.06, 3.2), (0.12, 0, 4.0)], [0.34, 0.2, 0.17, 0.14, 0.09, 0.03], 9), "wood", "3c2a1c")
+    for i in range(7):
+        a = i * 2.4
+        z = 1.5 + i * 0.3
+        far = 1.35 - i * 0.1
+        tip = (far * math.cos(a), far * math.sin(a), z + 0.9)
+        still.add(tube([(0, 0, z), (far * 0.5 * math.cos(a + 0.2), far * 0.5 * math.sin(a + 0.2), z + 0.35), tip], [0.07, 0.05, 0.02], 6), "wood", "3c2a1c")
+        leaves(moves, tip, 0.85, 62, i)
+    leaves(moves, (0.1, 0, 4.0), 0.9, 80, 9)
+    return [moves, still]
+
+
+def teapot():
+    """It has no lid. That is how one knows it."""
+    still, moves = Node("still"), Node("moves")
+    still.add(lathe([(0, 0.0), (0.09, 0.0), (0.16, 0.07), (0.17, 0.14), (0.12, 0.22), (0.085, 0.235), (0.07, 0.22), (0.12, 0.13), (0, 0.06)], 18), "wet", "b8482c")
+    moves.add(tube([(0.15, 0, 0.1), (0.23, 0, 0.14), (0.27, 0, 0.23), (0.31, 0, 0.25)], [0.035, 0.026, 0.02, 0.022], 8), "wet", "b8482c")
+    moves.add(tube([(-0.13, 0, 0.2), (-0.23, 0, 0.2), (-0.26, 0, 0.13), (-0.15, 0, 0.07)], [0.016] * 4, 7), "wet", "b8482c")
+    return [moves, still]
+
+
+def leftboot():
+    still, moves = Node("still"), Node("moves")
+    boot(still, place(), "5a3a22")
+    moves.add(tube([(-0.05, -0.08, 0.12), (0.06, -0.1, 0.13), (0.1, -0.16, 0.05)], [0.011] * 3, 14), "hide", "a08050")
+    return [moves, still]
+
+
+def goodspoon():
+    still, moves = Node("still"), Node("moves")
+    still.add(tube([(0, 0.2, 0.03), (0, 0.0, 0.035), (0, -0.16, 0.03)], [0.016, 0.01, 0.014], 12), "iron", "c8b894")
+    moves.add(blob(0.1, 0.15, 0.035, 2), "iron", "d8c8a0", place((0, -0.23, 0.03)))
+    return [moves, still]
+
+
+def cabbage():
+    still, moves = Node("still"), Node("moves")
+    still.add(blob(0.25, 0.25, 0.24, 3, 0.1, 2), "plume", "8aa848", place((0, 0, 0.12)))
+    for i in range(7):
+        a = i * 0.9
+        moves.add(blob(0.19, 0.05, 0.2, 2, 0.2, i), "plume", "5c8030", place((0.11 * math.cos(a), 0.11 * math.sin(a), 0.11), (18, 0, math.degrees(a) + 90)))
+    return [moves, still]
+
+
+def bridge():
+    """Six metres of it, along x."""
+    still, moves = Node("still"), Node("moves")
+    for i in range(17):
+        x = -3.2 + i * 0.4
+        moves.add(box(0.36, 3.3 + 0.1 * math.sin(i * 5), 0.08, 0.015, 3, 0.012, i), "wood", lambda p: mix("5a4630", "8a6c46", 0.5 + wob(p, 4, 2)), place((x, 0.04 * math.sin(i * 3), 0.06), (0, 0, 1.5 * math.sin(i * 7))))
+    for y in (-1.66, 1.66):
+        for x in (-3.1, -1.0, 1.0, 3.1):
+            still.add(tube([(x, y, 0), (x, y, 1.0)], [0.08, 0.06], 7), "wood", "4a3420")
+        still.add(tube([(-3.2, y, 0.9), (0, y, 0.86), (3.2, y, 0.9)], [0.045] * 3, 7), "wood", "6a4e30")
+        still.add(tube([(-3.2, y, 0.5), (0, y, 0.48), (3.2, y, 0.5)], [0.035] * 3, 7), "wood", "6a4e30")
+    return [moves, still]
+
+
+def board():
+    """LOST & FOUND goes on it. The words come from the game."""
+    still, moves = Node("still"), Node("moves")
+    for x in (-0.55, 0.55):
+        still.add(tube([(x, 0, 0), (x * 1.02, 0, 1.35)], [0.05, 0.04], 7), "wood", "4a3420")
+    for i, z in enumerate((0.78, 0.99, 1.2)):
+        moves.add(box(1.5 - 0.08 * i, 0.06, 0.2, 0.012, 5, 0.008, i), "wood", "7a5a34", place((0.02 * i, -0.06, z), (0, 2 * math.sin(i * 2), 0)))
+    return [moves, still]
+
+
+def perch():
+    """Where a hen used to sit: gold, and empty."""
+    still, moves = Node("still"), Node("moves")
+    still.add(lathe([(0, 0), (0.3, 0), (0.26, 0.06), (0.06, 0.1), (0.04, 0.5), (0.055, 0.56), (0.035, 0.62), (0.035, 1.15), (0, 1.18)], 14), "gold", GOLD)
+    still.add(tube([(-0.38, 0, 1.15), (0, 0, 1.17), (0.38, 0, 1.15)], [0.028] * 3, 8), "gold", GOLD)
+    still.add(blob(0.5, 0.3, 0.12, 2, 0.1), "cloth", "8a2040", place((0, 0, 1.2)))
+    moves.add(tube([(0.3, 0, 1.14), (0.32, 0.01, 0.96), (0.29, 0, 0.8)], [0.006] * 3, 5), "gold", GOLD)
+    moves.add(box(0.14, 0.01, 0.09, 0.004), "cloth", "d8c8a0", place((0.29, 0, 0.75)))
+    return [moves, still]
+
+
 PROPS = {
     "spikes": (spikes, (0.46, 0.35, 0.65)),
     "glue": (glue, (0.46, 0.2, 0.45)),
@@ -2561,6 +2765,19 @@ PROPS = {
     "henrietta": (henrietta, (0.46, 0.9, 1.05)),
     **{f"pan{i}": (lambda i=i: greatpan(i), (0.56, 1.05, 1.62)) for i in range(10)},
     "hoard": (hoard, (0.42, 0.4, 0.58)),
+    "cart": (cart, (2.3, 1.0, 1.6)),
+    "basket": (basket, (0.46, 0.6, 0.75)),
+    "bucket": (bucket, (0.35, 0.4, 0.5)),
+    "cottage": (cottage, (2.6, 3.9, 4.7)),
+    "fence": (fence, (1.15, 0.9, 1.1)),
+    "tree": (tree, (2.3, 4.0, 5.2)),
+    "teapot": (teapot, (0.36, 0.2, 0.3)),
+    "leftboot": (leftboot, (0.3, 0.3, 0.45)),
+    "goodspoon": (goodspoon, (0.36, 0.03, 0.1)),
+    "cabbage": (cabbage, (0.25, 0.2, 0.32)),
+    "bridge": (bridge, (3.6, 0.9, 1.1)),
+    "board": (board, (0.85, 1.2, 1.45)),
+    "perch": (perch, (0.45, 1.1, 1.3)),
 }
 
 
@@ -2682,7 +2899,7 @@ def check(prop, folder):
             )
         if lo[2] < (-0.12 if prop[:3] == "pan" else -0.02):
             wrong.append(f"{name} goes {-lo[2]:.3f} m under the floor")
-        if name not in ("moves", "runes") and lo[2] > 0.02 and (prop != "henrietta" or name == "nest"):
+        if name not in ("moves", "runes") and prop != "cart" and lo[2] > 0.02 and (prop != "henrietta" or name == "nest"):
             wrong.append(f"{name} floats {lo[2]:.3f} m up")
         if prop == "hoard" and not low <= hi[2] <= high:
             wrong.append(f"{name} is {hi[2]:.2f} m high, not {low} to {high}")

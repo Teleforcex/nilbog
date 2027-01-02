@@ -140,6 +140,7 @@ License: GPL-2+
 <p id="none" role="status" hidden>Nothing. Not even pants.</p>
 <section id="how"><h2>How to play</h2>
 <p class="intro">Heroes want the hoard. Make them trip, again and again.</p>
+<p class="intro">A new game begins on the road, with Finders Keepers: how Nilbog found Henrietta, the boxers and the pan. It teaches the keys one by one. Esc skips it.</p>
 <p class="intro">There are 9 nights. First you lay traps, then the heroes come, and in between Nilbog digs rooms, learns, and hires helpers.</p>
 <p class="intro">The night is lost when the whole hoard is out of the door, or when somebody carries Henrietta out. On the last one also when the king walks out unbeaten. Then you can try it again.</p>
 <div class="cards">
@@ -192,6 +193,7 @@ License: GPL-2+
 <p class="intro">Any two that fit will do. These pairs have a name, and hurt more than the two of them would.</p>
 <p class="intro">The first time he makes one, Nilbog learns something (12 points).</p>
 <div class="cards">
+<article class="card combo" id="combo-spikes-glue"><header><span class="pair"><span class="pic small"><img src="pictures/trap-spikes.png" alt="Fork drawer" loading="lazy" width="256" height="256"></span><b>+</b><span class="pic small"><img src="pictures/trap-glue.png" alt="Old porridge" loading="lazy" width="256" height="256"></span></span><div><h3>Dirty dishes</h3></div></header><dl><div><dt>Both hurt</dt><dd>+30%</dd></div><div><dt>From night</dt><dd>1</dd></div></dl><p><a href="#trap-spikes">Fork drawer</a> + <a href="#trap-glue">Old porridge</a></p><p class="tip">“I was GOING to wash those.”</p></article>
 <article class="card combo" id="combo-glue-shrooms"><header><span class="pair"><span class="pic small"><img src="pictures/trap-glue.png" alt="Old porridge" loading="lazy" width="256" height="256"></span><b>+</b><span class="pic small"><img src="pictures/trap-shrooms.png" alt="Bad mushrooms" loading="lazy" width="256" height="256"></span></span><div><h3>Mushroom porridge</h3></div></header><dl><div><dt>Both hurt</dt><dd>+30%</dd></div><div><dt>From night</dt><dd>4</dd></div></dl><p><a href="#trap-glue">Old porridge</a> + <a href="#trap-shrooms">Bad mushrooms</a></p><p class="tip">“Breakfast and REGRET.”</p></article>
 <article class="card combo" id="combo-shrooms-chili"><header><span class="pair"><span class="pic small"><img src="pictures/trap-shrooms.png" alt="Bad mushrooms" loading="lazy" width="256" height="256"></span><b>+</b><span class="pic small"><img src="pictures/trap-chili.png" alt="Chili barrel" loading="lazy" width="256" height="256"></span></span><div><h3>The Forbidden Stew</h3></div></header><dl><div><dt>Both hurt</dt><dd>+20%</dd></div><div><dt>From night</dt><dd>6</dd></div></dl><p><a href="#trap-shrooms">Bad mushrooms</a> + <a href="#trap-chili">Chili barrel</a></p><p class="tip">“You never mix those two! ...I mixed those two.”</p></article>
 <article class="card combo" id="combo-spikes-floor"><header><span class="pair"><span class="pic small"><img src="pictures/trap-spikes.png" alt="Fork drawer" loading="lazy" width="256" height="256"></span><b>+</b><span class="pic small"><img src="pictures/trap-floor.png" alt="Loose floorboard" loading="lazy" width="256" height="256"></span></span><div><h3>Pit of forks</h3></div></header><dl><div><dt>Both hurt</dt><dd>+80%</dd></div><div><dt>From night</dt><dd>3</dd></div></dl><p><a href="#trap-spikes">Fork drawer</a> + <a href="#trap-floor">Loose floorboard</a></p><p class="tip">“It&#x27;s a hole. With CUTLERY.”</p></article>
@@ -213,10 +215,10 @@ License: GPL-2+
 <section id="upgrades"><h2>Trap upgrades</h2>
 <p class="intro">Click a trap to improve it. 2 improvements each at most, never the same twice: 20 scrap, then 40 scrap.</p>
 <div class="cards">
-<article class="card " id="upgrade-quick"><header><div><h3>Self-resetting</h3></div></header><p>Twice as fast, and sets itself again when disarmed</p></article>
-<article class="card " id="upgrade-brutal"><header><div><h3>Brutal</h3></div></header><p>Half as much again</p></article>
-<article class="card " id="upgrade-hidden"><header><div><h3>Hidden</h3></div></header><p>Rogues mostly miss it</p></article>
-<article class="card " id="upgrade-chaining"><header><div><h3>Chaining</h3></div></header><p>Counts double in a chain</p></article>
+<article class="card " id="upgrade-quick"><header><div><h3>Self-resetting</h3></div></header><p>Ready again twice as fast. Unhooked by a rogue, it sets itself again</p></article>
+<article class="card " id="upgrade-brutal"><header><div><h3>Brutal</h3></div></header><p>Half as much harm and fright again</p></article>
+<article class="card " id="upgrade-hidden"><header><div><h3>Hidden</h3></div></header><p>Heroes do not see it, so nobody steps round it. Rogues unhook it a third as often</p></article>
+<article class="card " id="upgrade-chaining"><header><div><h3>Chaining</h3></div></header><p>Counts as two traps in a chain, so every trap after it hits harder</p></article>
 </div>
 </section>
 <section id="enemies"><h2>Enemies</h2>
@@ -337,7 +339,7 @@ License: GPL-2+
 <section id="nilbog"><h2>Nilbog</h2>
 <p class="intro">He fights by himself: the pan up close, rocks from afar. Point at a hero and he goes first.</p>
 <p class="intro">Every level is one skill point, for pan, rock or magic and 2 for what he is made of. Beating heroes teaches him, and so does every trap that goes off in a chain.</p>
-<p class="intro">A new level in the middle of a fight stops the game: Henrietta screams, the skills page opens by itself, and Nilbog is whole again.</p>
+<p class="intro">The first level stops the game: Henrietta fills the screen, and every point has to be spent before it goes on. After that the golden star beside the C tells you. With every level Nilbog is whole again.</p>
 <p class="intro">In the house a golden star flashes beside the C as long as he has points to spend, skill and stat points counted together: press C or click it.</p>
 <p class="intro">He cannot stay dead while Henrietta is near. But falling has a price: 5 seconds on the floor, and 3 more with each fall of that night. He gets up with part of his health, and part of his scrap falls out. Heroes pick that up.</p>
 <p class="intro">From fall number 3 on, a hero who is near takes a piece of what he wears. Beat that hero and it comes back. While somebody carries Henrietta off, he lies there twice as long.</p>

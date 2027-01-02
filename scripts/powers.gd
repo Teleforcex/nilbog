@@ -191,7 +191,7 @@ func cloud() -> bool:
 	game.sound.play("splosh", 0.6)
 	game.sound.play("slam", 1.3)
 	game._shake = maxf(game._shake, 0.3)
-	_gas(at, {"left": float(game.tuning.cloud_seconds), "size": wide, "linger": 1.5, "spell": true, "fire": false}, Color(0.2, 0.34, 0.07, 0.62))
+	_gas(at, {"left": float(game.tuning.cloud_seconds), "size": wide, "linger": 1.5, "spell": true, "fire": false}, Color(0.2, 0.34, 0.07, 0.86))
 	var gas: Node3D = _clouds[-1].node
 	gas.scale = Vector3.ONE * 0.2
 	gas.create_tween().tween_property(gas, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -252,10 +252,10 @@ func _gas(at: Vector3, cloud_is: Dictionary, color: Color) -> void:
 		p.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
 		p.emission_points = spots
 		p.material_override = Cave.fog()
-		p.amount = 90
+		p.amount = 170
 		p.lifetime = 3.0
 		p.preprocess = 2.0
-		p.mesh.size = Vector2.ONE * 1.15
+		p.mesh.size = Vector2.ONE * 1.35
 		p.gravity = Vector3(0, 0.03, 0)
 		p.angle_max = 360.0
 		p.scale_amount_min = 0.7

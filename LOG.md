@@ -314,3 +314,16 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: on the title he stands still, and nobody pushes him about.
 - merlin: the page for play testing can take all help away, start the same night again without it, and end the test.
 - A wave from the best pan that killed somebody did not put him into a rage. Now it does.
+
+### Finders Keepers: 0.19.2
+- merlin asked for the first mission, as laid out in `DESIGN.md`: Henrietta was lost, he found her, he will not give her back.
+- Done: six places on one road, before night 1. He finds a boot, a spoon, a teapot, a hen, the boxers and the pan, and learns to walk,
+  roll, hit, throw and lay traps on the way. Fifty spoken lines. Esc skips it, and the second time the game asks. New models by script:
+  cart, basket, cottage, fence, tree, bridge, board and some lost things. At the end of the game she is asked where she wants to be.
+- merlin: all help text stands in one dark box at the lower right, which can be moved.
+- merlin: only the first level stops the game. Henrietta fills the screen, and every point has to be spent. Experience has a bar under his hit points.
+- merlin: dust behind the pan, thicker stink, trap upgrades that say what they do in numbers, "Dirty dishes" for porridge and forks.
+- Found by the new test: whoever laid both traps at once hung the story. Fixed.
+- Twice the release check held this version back: one of the bot's games never came to an end. 84 more games on three machines and a whole new release check did not show it again, so the cause is not known. The bot now writes down where she is every minute, and a game that hangs is stopped and says in which line.
+  runs as fast as 0.19.1; the limit was too short for three tries at a long night, and is now seven minutes.
+- Checked by machine: the whole mission from the first boot to the king's map. Not checked: play by a person.

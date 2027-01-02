@@ -212,6 +212,7 @@ class Guide:
             rows = "".join("<li>%s</li>" % (" ".join("<kbd>%s</kbd>" % escape(k) if k != "-" else "to" for k in keys if len(k) > 1 or k == "-" or k in live) + (" " if keys else "") + escape(first_up(text) if not keys else text)) for keys, text in d["lines"])
             cards.append(self.card("how", i + 1, re.sub(r"^(\d+) +", r"\1. ", d["name"]), body=[Html("<ul class=\"how\">%s</ul>" % rows)]))
         intro = ["Heroes want the hoard. Make them trip, again and again.",
+                 "A new game begins on the road, with Finders Keepers: how Nilbog found Henrietta, the boxers and the pan. It teaches the keys one by one. Esc skips it.",
                  "There are %d nights. First you lay traps, then the heroes come, and in between Nilbog digs rooms, learns, and hires helpers." % len(self.nights),
                  "The night is lost when the whole hoard is out of the door, or when somebody carries Henrietta out. On the last one also when the king walks out unbeaten. Then you can try it again."]
         self.section("how", "How to play", intro, cards)
@@ -293,7 +294,7 @@ class Guide:
         self.section("combos", "Trap combinations", intro, cards)
 
     def page_upgrades(self):
-        cards = [self.card("upgrade", k, name_of(d, k), body=[d.get("text", "")]) for k, d in self.upgrades.items()]
+        cards = [self.card("upgrade", k, name_of(d, k), body=[re.sub(r"\{\w+\}", "", d.get("text", ""))]) for k, d in self.upgrades.items()]
         t = self.tuning
         intro = []
         if "upgrade_cost" in t and "upgrades_most" in t:
@@ -515,7 +516,7 @@ class Guide:
         stones = [self.card("rocks", i, d["name"], "", facts=[("Points in Rock", num(d["points"])), ("Damage", "+" + pct(d["damage"]))], body=["They " + d["does"] + "."] if "does" in d else [], color="#" + d["color"], kind="rank") for i, d in enumerate(self.rocks)]
         intro = ["He fights by himself: the pan up close, rocks from afar. Point at a hero and he goes first."]
         intro += t.say("Every level is one skill point, for pan, rock or magic%s. Beating heroes teaches him, and so does every trap that goes off in a chain." % (" and %s for what he is made of" % num(t["stat_points"]) if "stat_points" in t else ""))
-        intro += ["A new level in the middle of a fight stops the game: Henrietta screams, the skills page opens by itself, and Nilbog is whole again."]
+        intro += ["The first level stops the game: Henrietta fills the screen, and every point has to be spent before it goes on. After that the golden star beside the C tells you. With every level Nilbog is whole again."]
         if "LEVEL UP!" in self._script("hotkeys"):
             intro += ["In the house a golden star flashes beside the C as long as he has points to spend, skill and stat points counted together: press C or click it."]
         intro += t.say("He cannot stay dead while Henrietta is near. But falling has a price: {knocked_out_seconds:g} seconds on the floor, and {knocked_out_more:g} more with each fall of that night. He gets up with part of his health, and part of his scrap falls out. Heroes pick that up.",

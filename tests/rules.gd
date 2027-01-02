@@ -1422,6 +1422,15 @@ func _six() -> void:
 				var less_: float = main.more(gift_)
 				main.run.rooms = {room_: int(at_level)}
 				check(main.more(gift_) > less_, "%s level %s: %s" % [room_, at_level, gift_])
+	# Every improvement says what it does, in numbers
+	quiet(4)
+	main.place("spikes", main.house.cell(main.house.routes[0][6]))
+	for imp_: Trap in main.traps.values():
+		for up_: String in main.upgrades:
+			check(main.up_says(imp_, up_).length() > 25 and not "{" in main.up_says(imp_, up_), "%s: %s" % [up_, main.up_says(imp_, up_)])
+		check(" to " in main.up_says(imp_, "brutal"), "brutal in numbers: " + main.up_says(imp_, "brutal"))
+		break
+	check(not main.traps.is_empty(), "and there was one to look at")
 	# Helpers can be hired in the middle of a raid, and start at once
 	quiet(4)
 	main.eggs = 40
@@ -1680,6 +1689,9 @@ func _four() -> void:
 	main._draw_map()
 	main.mapper.use(Plan.from_map(main.maps[1]))
 	main.mapper.accept()
+	check(main.phase == "road", "first of all, the road")
+	main._road_done()
+	await process_frame
 	check(main.phase == "card" and main.run.map.rooms.workshop[1] == 9 and main.house.plots.workshop[1] == 9, "he moves in")
 	check(main.scrap == int(main.tuning.start_scrap) and main.mushrooms == 3 and main.eggs == 1, "with something in his pockets")
 	check(main.run.hired == {"cousin": 1} and is_equal_approx(main.house_pays(), 1.0), "the long way is easy, and has a cousin in it")
@@ -1842,12 +1854,37 @@ func _four() -> void:
 	main.powers.gain(2000.0 * main.powers.earned())
 	for i in 90:
 		await process_frame
+	var bawk_: Array = main.ui.get_children().filter(func(c: Node) -> bool: return c is Bawk and not c.is_queued_for_deletion())
+	check(paused and bawk_.size() == 1, "the first level: the game stands still, and Henrietta fills the screen")
+	if bawk_.size() == 1:
+		bawk_[0].go_on.emit()
+	await process_frame
 	var pages_: Array = main.ui.get_children().filter(func(c: Node) -> bool: return c is Sheet and not c.is_queued_for_deletion())
-	check(paused and pages_.size() == 1 and pages_[0].page == "skills" and pages_[0].shout != "", "a new level: the game stands still, and she screams")
+	check(pages_.size() == 1 and pages_[0].page == "stats" and pages_[0].shout != "" and pages_[0]._owes(), "then the page to spend it")
 	if pages_.size() == 1:
-		pages_[0].left.emit()
+		var sheet_: Sheet = pages_[0]
+		var key_ := InputEventAction.new()
+		key_.action = "pause"
+		key_.pressed = true
+		sheet_._unhandled_input(key_)
+		await process_frame
+		check(paused and is_instance_valid(sheet_), "he may not leave before all is spent")
+		main.share_stats()
+		sheet_.refresh("stat x")
+		check(sheet_.page == "skills" or main.powers.open() == 0, "stats spent: on to the skills")
+		for i in 40:
+			for path_: String in main.paths:
+				if main.powers.open() > 0:
+					main.learn(path_)
+		sheet_.refresh()
+		check(not sheet_._owes() or main.powers.open() > 0, "all spent: now he may go")
+		sheet_.left.emit()
 	await process_frame
 	check(not paused, "and on it goes")
+	main.powers.gain(4000.0 * main.powers.earned())
+	for i in 90:
+		await process_frame
+	check(not paused, "the next level does not stop him: the golden star says it")
 	paused = false
 	main.level_stops = false
 
@@ -2364,7 +2401,20 @@ func _eight() -> void:
 	main.dig("farm")
 	check(main.phase == "skill" and not main.hire_diggers(), "and that is that")
 	# Every trap says what its harm does
-	check(main.ui.prompt.offset_left >= main.ui._life.offset_right, "and not across his hit points")
+	var box_: InfoBox = main.ui.info
+	box_.tell(main._about("spikes"))
+	await process_frame
+	check(box_.visible and box_.lock and box_.get_rect().end.x > box_.get_viewport_rect().size.x - 20 and box_.get_rect().end.y < box_.get_viewport_rect().size.y - 90, "the box with the help text sits at the lower right, above the traps: %s" % box_.get_rect())
+	check(box_.position.x >= main.ui._life.offset_right, "and not across his hit points")
+	check(box_.mouse_filter == Control.MOUSE_FILTER_IGNORE, "locked, a click goes through it")
+	for k: String in main.traps_data:
+		box_.tell(main._about(k))
+		check(box_.size.y < 300.0, "what it says of %s fits, %d" % [k, box_.size.y])
+	box_.set_lock(false)
+	box_.put(Vector2(0.5, 0.5))
+	check(box_.get_rect().end.distance_to(box_.get_viewport_rect().size * 0.5) < 2.0, "it can be put anywhere")
+	box_.put(Vector2(-1, -1))
+	box_.set_lock(true)
 	for k: String in main.traps_data:
 		check(main.traps_data[k].name in main._about(k) and (not main.traps_data[k].has("kind") or main.damage[main.traps_data[k].kind].does in main._about(k)), "%s explains itself" % k)
 	main.ui.close()

@@ -59,6 +59,9 @@ def pages():
         out[name] = pieces
     for i, talk in enumerate(json.loads((HERE / "data/words.json").read_text())["idle"], 1):
         out[f"idle{i}"] = [(who, text) for who, text in talk]
+    out["levelup"] = [("henrietta", json.loads((HERE / "data/words.json").read_text())["levelup"])]
+    for name, (who, text) in json.loads((HERE / "data/road.json").read_text()).items():  # the first mission, line by line
+        out[f"road_{name}"] = [(who, text)]
     return out
 
 

@@ -39,7 +39,7 @@ var words: Dictionary = read_json("res://data/words.json")
 var save_path := "user://save.json"
 const NEAR := 0.55   # how close and how far the camera goes; 1 is as it was made
 const FAR := 1.7
-var settings := {"all": 1.0, "sound": 1.0, "music": 0.7, "voice": 1.0, "shake": 1.0, "zoom": 1.0, "chart": true, "music_mode": "all", "music_at": 0, "frames": false, "read_on": true}
+var settings := {"all": 1.0, "sound": 1.0, "music": 0.7, "voice": 1.0, "shake": 1.0, "info": [], "road": false, "zoom": 1.0, "chart": true, "music_mode": "all", "music_at": 0, "frames": false, "read_on": true}
 var _turned := TURN     # where the camera is going
 var _yaw := TURN        # and where it is
 var _eye := Vector3.ZERO   # what it looks at
@@ -178,6 +178,9 @@ func _ready() -> void:
 	add_child(nilbog)
 	nilbog.swung.connect(_on_swung)
 	nilbog.threw.connect(func(from: Vector3, way: Vector3) -> void:
+		if road:
+			road.threw(way)
+			return
 		sound.play("throw", 1.3)
 		powers.throw_rock(from, way))
 	_glint.albedo_color = Color(0.5, 0.32, 0.1)
@@ -207,10 +210,15 @@ func _ready() -> void:
 	_lamp.position.y = 2.0
 	nilbog.add_child(_lamp)
 	ui.pause_asked.connect(_pause)
+	ui.info.moved.connect(func(at: Vector2) -> void:
+		settings.info = [] if at.x < 0.0 else [at.x, at.y]
+		_save())
 	ui.hotkeys.wanted.connect(func() -> void:
 		get_tree().paused = true
 		open_sheet(_resume, "skills" if powers.open() > 0 else "stats"))
 	ui.tool_clicked.connect(func(id: String) -> void:
+		if road:
+			road.choose(id)
 		if phase in ["prep", "raid"] and id in offers() and not murphy:
 			choose(id))
 	_load()
@@ -265,6 +273,7 @@ func _chatter(delta: float) -> void:
 	_tell("idle%d" % (n + 1))
 
 func title() -> void:
+	_leave_road()
 	_clear(true)
 	phase = "title"
 	sound.song("night")
@@ -389,12 +398,13 @@ func go_on() -> void:
 		"dig": _dig()
 		"skill": level_up()
 		"end": _ending()
+		"road": start_road()
 		_: start_night()
 
 func _sure() -> void:
 	ui.card("Start over?", "You are on night %d. That game will be gone." % (int(run.night) + 1), [["Keep it", title], ["Start over", draw_house]])
 
-func new_game(map := {}, him := {}) -> void:
+func new_game(map := {}, him := {}, tale := false) -> void:
 	run = new_run()
 	run.face = him
 	run.map = map
@@ -404,7 +414,52 @@ func new_game(map := {}, him := {}) -> void:
 		"kitchen": run.rooms.kitchen = 1
 		"cousin": run.hired.cousin = 1
 		"purse": run.scrap = int(tuning.start_scrap) + int(tuning.gift_purse)
+	if tale:
+		run.step = "road"
+		_save()
+		_ask_road()
+	else:
+		start_night()
+
+# --- the first mission ---
+
+var road: Road = null
+
+## Whoever has seen it may go straight to his house.
+func _ask_road() -> void:
+	if settings.road:
+		ui.card("Finders Keepers", "How Nilbog found Henrietta. You have seen it: once more, or straight to the first night?", [["To the first night", _road_done], ["Once more", start_road]])
+	else:
+		start_road()
+
+func start_road() -> void:
+	_clear()
+	ui.close()
+	phase = "road"
+	house.hide()
+	sound.song("home")
+	_turned = 0.0
+	_yaw = 0.0
+	road = Road.new()
+	road.game = self
+	road.over.connect(_road_done)
+	add_child(road)
+
+func _road_done() -> void:
+	_leave_road()
+	settings.road = true
+	run.step = ""
+	_save()
 	start_night()
+
+func _leave_road() -> void:
+	if road == null:
+		return
+	road.leave()
+	road = null
+	house.show()
+	_turned = TURN
+	_yaw = TURN
 
 # --- the map table ---
 
@@ -426,7 +481,7 @@ func _draw_map(before := {}) -> void:
 		title())
 	mapper.done.connect(func(map: Dictionary) -> void:
 		var him: Dictionary = run.face
-		new_game(map, him))
+		new_game(map, him, true))
 
 ## Between two nights he may dig a little further.
 func redraw_house() -> void:
@@ -565,7 +620,7 @@ var level_stops := true      # a new level stops the game, and she screams
 var _shout := 0.0
 
 func levelled() -> void:
-	if level_stops and not murphy and phase == "raid":
+	if level_stops and not murphy and phase == "raid" and not run.get("screamed", false):   # only the first time: from then on the golden star says it
 		_shout = 0.7          # the blow that did it is still to be seen
 
 ## The game stands still, Henrietta screams, and the page to spend it lies open.
@@ -573,12 +628,22 @@ func _scream() -> void:
 	if not nilbog.up() or ui.card_open() or get_tree().paused:
 		_shout = 0.3
 		return
+	run.screamed = true
 	choose("")
 	get_tree().paused = true
-	sound.speak("BAWK BAWK BAWK", 2.1)
 	sound.play("honk", 1.7)
+	sound.tell("levelup")
 	house.henrietta.talk(2.0)
-	open_sheet(_resume, "skills", words.level.pick_random())
+	run.taught = true
+	_save_bag()
+	var all := Bawk.new()
+	all.process_mode = Node.PROCESS_MODE_ALWAYS
+	all.words = words.levelup
+	all.points = [maxi(0, powers.open()), maxi(0, stat_left())]
+	all.go_on.connect(func() -> void:
+		all.queue_free()
+		open_sheet(_resume, "stats", words.level.pick_random(), true))
+	ui.add_child(all)
 
 ## Something better in his hands, and everybody hears of it.
 func _better(path: String) -> void:
@@ -1154,11 +1219,12 @@ func learn(id: String) -> bool:
 func pages(now: String, go: Callable) -> Array:
 	return [["stats", "Levels and stats"], ["skills", "Skills"], ["things", "His things"], ["helpers", "Helpers"]].map(func(p: Array) -> Array: return [p[1], Callable() if p[0] == now else go.bind(p[0])])
 
-func open_sheet(back: Callable, page := "stats", shout := "") -> void:
+func open_sheet(back: Callable, page := "stats", shout := "", must := false) -> void:
 	ui.close()
 	var s := Sheet.new()
 	s.page = page
 	s.shout = shout
+	s.must = must
 	s.process_mode = Node.PROCESS_MODE_ALWAYS
 	s.left.connect(func() -> void:
 		s.queue_free()
@@ -1199,6 +1265,17 @@ func _ending() -> void:
 		title()]], tally)
 
 func _pause() -> void:
+	if phase == "road":
+		if get_tree().paused:
+			_resume()
+			return
+		get_tree().paused = true
+		ui.card("Hold on", "", [["Go on", _resume], ["Skip the story\nto the first night", func() -> void:
+			get_tree().paused = false
+			_road_done()], ["Settings", _settings.bind(_reopen_pause)], ["Main menu", func() -> void:
+			get_tree().paused = false
+			title()]])
+		return
 	if phase not in ["prep", "raid"]:
 		return
 	if get_tree().paused:
@@ -1298,6 +1375,7 @@ func _apply_settings() -> void:
 	sound.volume("Voice", settings.voice)
 	sound.choose(String(settings.music_mode), int(settings.music_at))
 	ui.frames.visible = settings.frames
+	ui.info.put(Vector2(settings.info[0], settings.info[1]) if settings.info.size() == 2 else Vector2(-1, -1))
 	settings.zoom = clampf(float(settings.zoom), NEAR, FAR)
 
 func _save() -> void:
@@ -2190,6 +2268,15 @@ func improve(t: Trap, id: String) -> bool:
 	sound.play("coin")
 	return true
 
+## What an improvement does to this very trap, in numbers.
+func up_says(t: Trap, id: String) -> String:
+	var wait := float(t.data.reset)
+	var facts := []
+	for k: Array in [["damage", "harm"], ["morale", "nerve"]]:
+		if float(t.data[k[0]]) > 0.0:
+			facts.append("%s %d to %d" % [k[1], roundi(float(t.data[k[0]])), roundi(float(t.data[k[0]]) * 1.5)])
+	return String(upgrades[id].text).format({"quick": ": %s s, not %s s" % [snappedf(wait / 2.0, 0.1), snappedf(wait, 0.1)], "brutal": ":\n" + ", ".join(facts) if facts else ""})
+
 ## The small menu on a trap. The raid goes on, slowly.
 func trap_menu(t: Trap) -> void:
 	_menu_trap = t
@@ -2212,7 +2299,7 @@ func trap_menu(t: Trap) -> void:
 		var cost := up_cost(t)
 		for id in upgrades:
 			if id not in t.ups:
-				buttons.append(["%s   %d scrap\n%s" % [upgrades[id].name, cost, upgrades[id].text], func() -> void: again.call(improve(t, id)), scrap < cost])
+				buttons.append(["%s   %d scrap\n%s" % [upgrades[id].name, cost, up_says(t, id)], func() -> void: again.call(improve(t, id)), scrap < cost])
 	buttons.append(["Take it away   +%d scrap" % sale(t), func() -> void:
 		_close_menu()
 		sell(t.cell), phase == "raid" and t.state == "set" and t.wait > 0.0])
@@ -3378,6 +3465,9 @@ func _drop_scrap(where: Vector3, amount: int, fell := false) -> void:
 	scraps.add_child(s)
 
 func _on_swung(from: Vector3, way: Vector3, blow := 0) -> void:
+	if road:
+		road.swung(way, blow)
+		return
 	sound.play("swish", 0.8 if blow == 2 else 1.1)
 	var heavy := blow == 2
 	var spin := heavy and powers.has("pan", 3)
@@ -3553,10 +3643,12 @@ func _process(delta: float) -> void:
 	var goal := nilbog.position + Vector3(0, 11.2, 8.5).rotated(Vector3.UP, _yaw) * _zoom
 	if phase == "title":   # down in the dirt, with him and the hoard in front
 		goal = _film(delta)
-	else:
+	elif phase != "road":
 		camera.rotation = Vector3(-0.92, _yaw, 0)
 	# It swings around him; only his walking is followed softly
-	if phase in ["title", "card"]:
+	if phase == "road":
+		pass   # the road has its own
+	elif phase in ["title", "card"]:
 		camera.position = goal
 	else:
 		_eye = _eye.lerp(nilbog.position, minf(1.0, delta * 4.0))
@@ -3578,28 +3670,32 @@ func _process(delta: float) -> void:
 			say(t[0], t[1])
 	var on := phase in ["prep", "raid"]
 	ui.till.visible = on
-	ui.life(nilbog.health if nilbog.up() else 0.0, nilbog.full, on)
+	ui.life(nilbog.health if nilbog.up() else 0.0, nilbog.full, on or phase == "road" and road.part >= 3 and nilbog.active)
 	if on:
 		ui.hotkeys.show_list(_actions())
 		ui.hotkeys.due(maxi(0, powers.open()) + maxi(0, stat_left()))
+	ui.level(powers.earned() + 1, powers.part_way(), maxi(0, powers.open()) + maxi(0, stat_left()), on)
 	ui.weapon([[pans, pan_rank(), "Pan"], [rocks, rock_rank(), "Rock"], [spells, rank_of("spells"), "Magic"]], on)
 	var boss: Array = heroes.filter(func(h: Hero) -> bool: return (h.data.has("king") or h.data.has("epic") and not h.unseen()) and h.is_up()) if on else []
 	if boss.is_empty():
 		ui.boss("", 0.0)
 	else:
 		ui.boss(boss[0].title, boss[0].health / boss[0].health_full)
-	ui.prompt.visible = on and not ui.menu_open()
+	if not on or ui.menu_open():
+		ui.info.tell("")
 	var list := []
 	if on:
 		for g: Array in bar():
 			list.append([g[0], g[1].map(func(k: String) -> Dictionary: return {"id": k, "cost": price(k)[1], "pay": price(k)[0], "can": can_pay(k), "on": k == chosen,
 				"kind": traps_data[k].get("kind", "") if traps_data.has(k) else "", "wall": on_wall(k)})])
+	elif phase == "road":
+		list = road.tools()
 	ui.tools(list)
 	if not on:
 		return
 	var left := "They come in %d" % ceili(clock) if phase == "prep" else "Raid: %d to come" % (_file.size() + _parties.reduce(func(n: int, p: Array) -> int: return n + p.size(), 0) + int(not _featured) + heroes.size())
-	ui.purse("Night %d" % (int(run.night) + 1), [["hoard", "%d of %d" % [loot, tuning.loot]], ["scrap", scrap], ["bones", bones], ["mushrooms", mushrooms], ["eggs", eggs]], "Level %d (%d%%)      %s" % [powers.earned() + 1, int(powers.part_way() * 100), left])
-	ui.prompt.text = _hint()
+	ui.purse("Night %d" % (int(run.night) + 1), [["hoard", "%d of %d" % [loot, tuning.loot]], ["scrap", scrap], ["bones", bones], ["mushrooms", mushrooms], ["eggs", eggs]], left)
+	ui.info.tell("" if ui.menu_open() else _hint())
 	for s: Sprout in sprouts.values():
 		s.ring.visible = chosen == "sprout" or s.cell == aim()
 	if chosen != "":
@@ -3691,22 +3787,47 @@ func _feel(kind: String, such: Callable) -> String:
 
 func _about(k: String) -> String:
 	if k == "sprout":
-		return "Sprout, %s: sets disarmed traps again and hurries the rest. Hides from heroes." % price_text(k)
+		return "Sprout, %s\nSets disarmed traps again and hurries the rest. Hides from heroes." % price_text(k)
 	if k == "spores":
-		return "Healing spores, %s: mend Nilbog and his cousins fast, whoever is near.\nThey hold %d hit points." % [price_text(k), int(tuning.spores_hold)]
+		return "Healing spores, %s\nMend Nilbog and his cousins fast, whoever is near.\nThey hold %d hit points." % [price_text(k), int(tuning.spores_hold)]
 	var d: Dictionary = traps_data[k]
 	var harm: Dictionary = damage[d.get("kind", "plain")]
 	var facts := ([] if int(d.damage) == 0 else ["%d harm" % d.damage]) + ["%d nerve" % d.morale, "ready again in %s s" % str(snappedf(float(d.reset), 0.1)).trim_suffix(".0")]
-	return "%s, %s: %s\n%s%s" % [d.name, price_text(k), d.tip, "%s %s. %s  " % [harm.name, harm.does, good_against(d.get("kind", "plain"))] if harm.has("does") else "", "   ".join(facts + (["dearer, for %d traps stand already" % traps.size()] if crowded() > 1.0 and price(k)[0] == "scrap" else []))]
+	return "%s, %s\n%s\n%s%s" % [d.name, price_text(k), d.tip, "%s %s. %s\n" % [harm.name, harm.does, good_against(d.get("kind", "plain"))] if harm.has("does") else "", "   ".join(facts + (["dearer, for %d traps stand already" % traps.size()] if crowded() > 1.0 and price(k)[0] == "scrap" else []))]
 
 func _hint() -> String:
 	if ui.over != "" and ui.over in offers():
 		return _about(ui.over)
-	if chosen != "" and phase == "raid":
+	if ui.pointed() != "":
+		return ui.pointed()
+	if chosen != "":
 		return _about(chosen)
-	if phase == "prep":
-		return _about(chosen) if chosen != "" else "1 to 5: take a trap      Click one that lies there: combine or improve it      Enter: let them in"
-	return ""
+	var who := _under_mouse()
+	if who:
+		return _about_him(who)
+	var lies := trap_here()
+	if lies:
+		return "%s\n%s\nClick: combine, improve or move it" % [lies.data.name, {"set": "Ready", "disarmed": "Unhooked: walk over it", "broken": "Broken: click to mend it"}.get(lies.state, "")]
+	return "Before they come\n1 to 5: take a trap\nClick one that lies there: combine or improve it\nEnter: let them in" if phase == "prep" else ""
+
+func _under_mouse() -> Hero:
+	var at := aim_at()
+	for h in heroes:
+		if h.is_up() and not h.unseen() and h.position.distance_to(at) < 0.7:
+			return h
+	return null
+
+## Who he is, what he shrugs off and what hurts him.
+func _about_him(h: Hero) -> String:
+	var hard := []
+	var soft := []
+	for k: String in h.data.get("resist", {}):
+		var much := float(h.data.resist[k])
+		if much < 1.0:
+			hard.append(String(damage[k].name).to_lower())
+		elif much > 1.0:
+			soft.append(String(damage[k].name).to_lower())
+	return "%s\n%s%s%d of %d hit points" % [h.title, "Hurt most by: %s\n" % ", ".join(soft) if soft else "", "Shrugs off: %s\n" % ", ".join(hard) if hard else "", ceili(h.health), ceili(h.health_full)]
 
 ## What the left wall shows: [picture, key, what it does, seconds left, seconds in all, can he].
 func _actions() -> Array:
@@ -3725,6 +3846,9 @@ func _input(event: InputEvent) -> void:
 		mouse = event.position
 
 func _unhandled_input(event: InputEvent) -> void:
+	if phase == "road":
+		road.key(event)
+		return
 	if phase not in ["prep", "raid"]:
 		return
 	if event.is_action_pressed("zoom_in", true):
@@ -3803,7 +3927,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		start_raid()
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and phase in ["prep", "raid"] and not get_tree().paused:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and phase in ["prep", "raid", "road"] and not get_tree().paused:
 		_pause()
 
 func _keys() -> void:
