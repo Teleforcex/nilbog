@@ -2,7 +2,7 @@ class_name Portrait
 extends Control
 ## Nilbog's picture beside his health: his own face and what he wears, painted. Drawn anew only when one of them changes.
 
-const SIZE := Vector2(96, 116)
+const SIZE := Vector2(112, 136)
 const EDGE := 7.0
 var him: Figure
 var _eye: Camera3D
@@ -15,13 +15,13 @@ func _ready() -> void:
 	custom_minimum_size = SIZE
 	size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_view.size = Vector2i((SIZE - Vector2.ONE * EDGE * 2.0) * 2.0)
+	_view.size = Vector2i((SIZE - Vector2.ONE * EDGE * 2.0) * 3.0)
 	_view.own_world_3d = true
 	_view.transparent_bg = true
 	_view.msaa_3d = Viewport.MSAA_4X
 	_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(_view)
-	for l in [[Vector3(-0.5, 0.9, 0), "ffd09a", 2.0], [Vector3(-0.2, -2.3, 0), "ff8a3c", 1.3], [Vector3(-0.1, -0.5, 0), "6a80c0", 0.25]]:
+	for l in [[Vector3(-0.6, 0.85, 0), "ffd6a4", 2.3], [Vector3(-0.35, -2.5, 0), "ff9a48", 2.6], [Vector3(-0.3, 2.6, 0), "58a0c8", 1.1], [Vector3(0.1, -0.6, 0), "6a80c0", 0.22]]:
 		var light := DirectionalLight3D.new()
 		light.rotation = l[0]
 		light.light_color = Color(l[1])
@@ -89,6 +89,12 @@ func _draw() -> void:
 		draw_circle(c, 8.0, Color("2a1a0c"), true, -1.0, true)
 		draw_circle(c, 6.5, Color("a87a34"), true, -1.0, true)
 		draw_circle(c - Vector2(1.5, 1.5), 3.0, Color("f0cf86"), true, -1.0, true)
+	for side in 4:   # notches in the gold, as if somebody had beaten it by hand
+		var along := SIZE.x if side < 2 else SIZE.y
+		for k in range(16, int(along) - 14, 7):
+			var at := Vector2(k, 4.0 if side == 0 else SIZE.y - 4.0) if side < 2 else Vector2(4.0 if side == 2 else SIZE.x - 4.0, k)
+			draw_circle(at, 1.5, Color("5a3a18"), true, -1.0, true)
+			draw_circle(at - Vector2(0.5, 0.5), 0.7, Color("ffe0a0"), true, -1.0, true)
 	var h := Vector2(SIZE.x / 2.0, SIZE.y - 5.0)
 	draw_circle(h, 10.0, Color("2a1a0c"), true, -1.0, true)
 	draw_circle(h, 8.5, Color("a87a34"), true, -1.0, true)

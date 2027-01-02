@@ -109,9 +109,10 @@ func _physics_process(delta: float) -> void:
 				return
 			if game.can_raise() and game.nearest(6.0):
 				game.raise_bones()
-			var foe: Hero = game.nearest(game.tuning.cloud_reach)
+			var foe: Hero = game.nearest(8.0)
 			if foe:
-				game.powers.cloud(foe.position)
+				if foe.position.distance_to(game.nilbog.position) < 2.0:
+					game.powers.cloud()
 				game.powers.possess()
 			_build()
 		"won" when game.room:
@@ -132,7 +133,7 @@ func _physics_process(delta: float) -> void:
 		"skill":
 			_wait = 1.0
 			if game.powers.open() > 0:
-				game.grow(path if game.powers.points(path) < 8 else _second)
+				game.grow(path if game.powers.points(path) < 9 else _second)
 			elif _minds and _shop():
 				_wait = 0.3
 			else:

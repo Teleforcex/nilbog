@@ -196,7 +196,7 @@ func _one() -> void:
 
 	# Skills, rooms, clothes, saving
 	quiet(4)
-	check(not main.powers.cloud(Vector3.ZERO) and not main.powers.possess(), "no spells before they are learned")
+	check(not main.powers.cloud() and not main.powers.possess(), "no spells before they are learned")
 	main.run.paths = {"pan": 4}
 	main.run.rooms = {"kitchen": 2}
 	main.own("helmet")
@@ -399,7 +399,7 @@ func _one() -> void:
 	# What the powers do, each with and without
 	for with in [false, true]:
 		quiet(0)
-		main.run.paths = {"pan": 8, "rock": 8, "hex": 8} if with else {}
+		main.run.paths = {"pan": 9, "rock": 9, "hex": 9} if with else {}
 		var near: Hero = main.enter("fighter", "rookie")
 		var behind: Hero = main.enter("fighter", "rookie")
 		for q: Hero in [near, behind]:
@@ -415,7 +415,7 @@ func _one() -> void:
 		near.health = 1.0
 		main._on_swung(main.nilbog.position, Vector3.LEFT, 2)
 		check(near.slain and (main.nilbog.rage > 0.0) == with, "rage %s" % with)
-		check(main.powers.cloud(behind.position) == with, "stink cloud %s" % with)
+		check(main.powers.cloud() == with, "stink cloud %s" % with)
 		await ticks(5)
 		check((behind.cursed > 0.0) == with and (behind._fear > 0.0) == with, "curse and dread %s" % with)
 		check(main.powers.possess() == with, "Henrietta possessed %s" % with)
@@ -426,6 +426,66 @@ func _one() -> void:
 			check(not main.at_home(), "nobody can carry her off meanwhile")
 			await ticks(500)
 			check(main.at_home(), "then she is herself again")
+	# A perk every two points, in every skill, and the ranks come with them
+	for list_: Array in [main.pans, main.rocks]:
+		for i in range(1, list_.size()):
+			check((1.0 + list_[i].damage) / (1.0 + list_[i - 1].damage) >= 1.25, "%s: a better one is felt" % list_[i].name)
+	for id_: String in main.paths:
+		check(main.paths[id_].powers.keys() == ["1", "3", "5", "7", "9"], "%s: something new every two points" % id_)
+	check(main.pans.map(func(p: Dictionary) -> int: return int(p.points)) == [0, 1, 3, 5, 7, 9] and main.rocks.map(func(p: Dictionary) -> int: return int(p.points)) == [0, 1, 3, 5, 7, 9], "pans and rocks too")
+	for with in [false, true]:
+		quiet(0)
+		main.run.paths = {"pan": 1, "rock": 1} if with else {}
+		var front_: Hero = main.enter("fighter", "rookie")
+		var back_: Hero = main.enter("fighter", "rookie")
+		for q: Hero in [front_, back_]:
+			q.health = 400.0
+			q.set_physics_process(false)
+		main.nilbog.position = Vector3(3, 0, 4)
+		front_.position = Vector3(4, 0, 4)
+		back_.position = Vector3(5.1, 0, 4)
+		main._on_swung(main.nilbog.position, Vector3.RIGHT, 0)
+		check(front_.health < 400.0 and (back_.health < 400.0) == with, "the blow goes on into the next one %s" % with)
+	var falls_ := []
+	for pan_ in [8, 9]:
+		quiet(0)
+		main.run.paths = {"pan": pan_}
+		main._dress()
+		main.nilbog.health = 5.0
+		main.nilbog.hurt(500.0)
+		await ticks(8)
+		falls_.append(main.nilbog.up())
+	main.nilbog.hurt(5000.0)
+	await ticks(8)
+	check(falls_ == [false, true] and not main.nilbog.up(), "at 9 he gets up again, once: %s" % [falls_])
+	var hits_ := []
+	for full_ in [true, false]:
+		quiet(0)
+		main.run.paths = {"rock": 1}
+		var man_: Hero = main.enter("knight", "rookie")
+		man_.set_physics_process(false)
+		if not full_:
+			man_.health -= 1.0
+		man_.position = Vector3(4, 0, 4)
+		var had_: float = man_.health
+		main.powers.throw_rock(Vector3(2, 0, 4), Vector3.RIGHT)
+		await ticks(40)
+		hits_.append(had_ - man_.health)
+	check(hits_[0] > hits_[1] * 1.3 and hits_[1] > 0.0, "the first rock at somebody unhurt hits harder: %s" % [hits_])
+	# The stink cloud bursts out of him, bigger with every point, and a skull for each
+	var wide_ := []
+	for many_ in [1, 9]:
+		quiet(0)
+		main.run.paths = {"hex": many_}
+		main.nilbog.position = Vector3(3, 0, 4)
+		main.mouse = Vector2(5, 5)
+		main.powers.cloud()
+		var gas_: Dictionary = main.powers._clouds[-1]
+		check(gas_.node.position.distance_to(Vector3(3, 0.4, 4)) < 0.2, "the cloud stands where he stands")
+		check(gas_.node.find_children("*", "Skulls", false, false)[0].many == many_, "%d skulls" % many_)
+		wide_.append(float(gas_.size))
+		main.powers.clear()
+	check(wide_[1] > wide_[0] * 1.5, "and it grows: %s" % [wide_])
 	quiet(0)
 	main.run.paths = {"rock": 3}
 	h = main.enter("fighter", "rookie")
@@ -437,7 +497,7 @@ func _one() -> void:
 	main.powers.throw_rock(Vector3(1, 0, 4), Vector3.RIGHT)
 	await ticks(60)
 	check(h.health < h.health_full and second.health < second.health_full, "a rock bounces on")
-	main.run.paths = {"rock": 8}
+	main.run.paths = {"rock": 7}
 	main.powers.throw_rock(main.house.loot_at, Vector3.LEFT)
 	await ticks(400)
 	check(h.health < h.health_full - 10.0 or not h.is_up(), "a boulder rolls down the whole hall")
@@ -743,6 +803,11 @@ func _two() -> void:
 	main.choose("")
 	# Bones, and a hoard that grows
 	quiet(0)
+	main.bones = 99
+	check(not main.can_raise(), "no minion without magic")
+	main.run.paths = {"hex": 5}
+	check(main.can_raise(), "magic 5 wakes the dead")
+	main.bones = 0
 	check(not main.can_raise(), "no minion without bones")
 	for i in 3:
 		h = main.enter("fighter", "rookie")
@@ -1032,7 +1097,7 @@ func _three() -> void:
 	check(main.house.blown and main.house.grid.get_point_data_in_region(main.house.grid.region).filter(func(p: Dictionary) -> bool: return p.solid).size() == earth_, "the door is gone, and every wall stands")
 	await ticks(200)
 	check(not main.heroes.is_empty(), "then they come")
-	main.run.paths = {"hex": 8}
+	main.run.paths = {"hex": 9}
 	main.powers.fury_wait = 0.0
 	check(main.powers.possess(), "Henrietta possessed")
 	var was_: House = main.house
@@ -1060,7 +1125,7 @@ func _three() -> void:
 	check(main.more("prep") == 10.0, "and it does something")
 	main.own("hood")
 	check(main.worn_in("head").id == "pointy" and main.spare().size() == 1, "a second hat goes in the bag")
-	main.run.paths = {"hex": 8}
+	main.run.paths = {"hex": 9}
 	main._dress()
 	check("hex3_skull" not in main.nilbog.doll.worn() and "hex5_ribs" in main.nilbog.doll.worn(), "a stolen hat instead of the skull, the rest stays")
 	var missing := []
@@ -1581,7 +1646,7 @@ func _four() -> void:
 		main._on_swung(main.nilbog.position, Vector3.RIGHT)
 		hurt.append(full - h.health)
 		check(main.run.pan == uses + 1, "a blow that lands counts")
-	check(is_equal_approx(hurt[1] / hurt[0], 2.2), "the mythical one hits more than twice as hard, %.2f" % (hurt[1] / hurt[0]))
+	check(hurt[1] / hurt[0] >= 4.0, "the mythical one hits four times as hard, %.2f" % (hurt[1] / hurt[0]))
 	main._on_swung(Vector3(3, 0, 5), Vector3.LEFT)
 	check(main.run.pan == 100, "thin air does not")
 	quiet(0)
@@ -1726,6 +1791,7 @@ func _five() -> void:
 	main.nilbog.rise()
 	await ticks(8)
 	main.bones = 999
+	main.run.paths = {"hex": 5}
 	main.run.graves = {"knight": 1, "rogue": 1}
 	check(main.next_undead() in ["knight", "rogue"], "whoever lies there")
 	main.raise_bones()
@@ -2867,7 +2933,7 @@ func _eight() -> void:
 	var silent := InputMap.get_actions().filter(func(a: StringName) -> bool: return not a.begins_with("ui_") and not a.begins_with("spatial") and not told.has(String(a)))
 	check(silent == [&"accept", &"tester"], "no key is left out: %s" % [silent])
 	# What is on the screen: no key for two things, no card bigger than the window
-	main.run.paths = {"hex": 8}
+	main.run.paths = {"hex": 9}
 	main.bones = 30
 	var said := {}
 	var twice := []

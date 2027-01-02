@@ -19,7 +19,7 @@ func _run() -> void:
 	main.run.night = night - 1
 	main.run.scrap = 110 * night
 	main.run.mushrooms = 4
-	main.run.paths = {"hex": 8}
+	main.run.paths = {"hex": 9}
 	for i in night - 1:
 		main.run.rooms[main.rooms.keys()[i % 4]] = 1 + i / 4
 		main.own(main.nights[i].gear, int(main.tuning.prize_rarity[i]))
@@ -342,7 +342,9 @@ func _run() -> void:
 						main._keg_wait = 0.05
 					for i in 12:
 						await process_frame
-				"sheet": main.open_sheet(func() -> void: pass)
+				"sheet":
+					main.run.taught = true
+					main.open_sheet(func() -> void: pass)
 				"helpers":
 					main.phase = "skill"
 					main.run.taught = true

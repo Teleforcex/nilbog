@@ -1800,5 +1800,25 @@
     "Night 9: the king does not knock"
    ]
   ]
+ },
+ {
+  "when": "2027-01-01 21:49",
+  "version": "0.18.3",
+  "title": "Something new every two points",
+  "text": "Every two points in Pan, Rock or Magic bring something new, bone minions come with Magic 5, the stink cloud bursts out of Nilbog with black skulls in it, better pans and rocks hit much harder, and the panaxe looks half melted again.",
+  "pictures": [
+   [
+    "2027-01-01/0.18.3-2149-sheet.jpg",
+    "C: levels, stats and powers on one screen"
+   ],
+   [
+    "2027-01-01/0.18.3-2149-den.jpg",
+    "Kobolds, the nest, a false hoard and a mimic"
+   ],
+   [
+    "2027-01-01/0.18.3-2149-skills.jpg",
+    "The tree of skills"
+   ]
+  ]
  }
 ]

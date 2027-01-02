@@ -95,7 +95,7 @@ var _boxers_wait := 20.0
 var _work_wait := 0.0
 var _shake := 0.0
 var _found: Array[Node3D] = []   # clothes on the floor
-var _rose := false     # a cleric's blessing works once a night
+var _rose := 0     # a cleric's blessing works once a night
 var _taken := false    # Henrietta is out of the door
 
 static func read_json(path: String) -> Variant:
@@ -181,8 +181,8 @@ func _ready() -> void:
 	powers.game = self
 	add_child(powers)
 	nilbog.knocked_out.connect(func() -> void:
-		if more("revive") > 0.0 and not _rose:
-			_rose = true
+		if _rose < int(more("revive") > 0.0) + int(powers.has("pan", 9)):   # the holy things, and plain stubbornness
+			_rose += 1
 			nilbog.rise()
 			sound.play("good", 0.8)
 			pop("Not done yet!", nilbog.position, "f0e0a0")
@@ -364,7 +364,7 @@ func _film(delta: float) -> Vector3:
 	return at
 
 func _how(back: Callable) -> void:
-	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: roll\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\nB: raise a bone minion, for %d bones of heroes you struck down\nC: who he is: levels, stats, what he wears, and the bag\n\nMouse wheel: closer or further away      Q and E, or drag with the middle button: turn      M: the small map\n\n1 to 5: take a trap. The same key again: the next of its kind      Tab: through all of them\n     Hold left click: lay it      Right click: put it back\nClick a trap: combine it with the one in your hand, improve it or move it\nEnter: let them in early      Esc: pause" % int(tuning.minion_bones), [["Good", back]])
+	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: roll\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\nB: raise a bone minion, for %d bones of heroes you struck down (Magic 5)\nC: who he is: levels, stats, what he wears, and the bag\n\nMouse wheel: closer or further away      Q and E, or drag with the middle button: turn      M: the small map\n\n1 to 5: take a trap. The same key again: the next of its kind      Tab: through all of them\n     Hold left click: lay it      Right click: put it back\nClick a trap: combine it with the one in your hand, improve it or move it\nEnter: let them in early      Esc: pause" % int(tuning.minion_bones), [["Good", back]])
 
 var controls: Array = read_json("res://data/controls.json")
 
@@ -820,7 +820,7 @@ func _show_riches() -> void:
 # --- bones ---
 
 func can_raise() -> bool:
-	return phase == "raid" and nilbog.up() and bones >= minion_price() and minions < minions_most()
+	return phase == "raid" and powers.has("hex", 5) and nilbog.up() and bones >= minion_price() and minions < minions_most()
 
 func raise_bones() -> bool:
 	if not can_raise():
@@ -1238,7 +1238,7 @@ func _clear(at_title := false) -> void:
 	_talk.clear()
 	ui.speech.text = ""
 	_taken = false
-	_rose = false
+	_rose = 0
 	nilbog.falls = 0
 	powers.clear()
 	scrap = int(tuning.start_scrap) if int(run.scrap) < 0 else int(run.scrap)
@@ -2570,14 +2570,16 @@ func _make_beam() -> void:
 	bead.radial_segments = 8
 	bead.rings = 4
 	_beam.multimesh.mesh = bead
-	_beam.multimesh.instance_count = 70
-	_beam.material_override = Shapes.material("e89a18", 1.1)
+	_beam.multimesh.instance_count = 34
+	_beam.material_override = Cave.glow().duplicate()   # a breath of gold, no lamp
+	_beam.material_override.albedo_color = Color(0.9, 0.62, 0.2, 0.28)
 	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_beam.custom_aabb = AABB(Vector3.ONE * -60, Vector3.ONE * 120)
 	_beam.hide()
 	add_child(_beam)
 	_halo.light_color = Color("ffd070")
-	_halo.omni_range = 2.6
+	_halo.omni_range = 2.0
+	_halo.light_energy = 0.45
 	_beam.add_child(_halo)
 
 ## A thread of light from her nest to him: so one sees why he gets up again.
@@ -3403,11 +3405,11 @@ func _actions() -> Array:
 		["roll", "Space", "Roll, right through people", nilbog._dash_wait, float(tuning.dash_every), nilbog.up()]]
 	if pan_ready():
 		out.append(["pan", "U", "Work on the pan", 0.0, 0.0, true])
-	if int(run.bones) > 0 or bones > 0 or minions > 0:
+	if powers.has("hex", 5):
 		out.append(["bones", "B", "Raise a %s, for %d bones" % [String(undead[next_undead()].name).to_lower(), minion_price()], 0.0, 0.0, bones >= minion_price() and minions < minions_most()])
 	if powers.has("hex", 1):
-		out.append(["cloud", "F", "Stink cloud, where the mouse points", powers.cloud_wait, float(tuning.cloud_every) * (1.0 - minf(0.7, more("cloud_rest"))), nilbog.up()])
-	if powers.has("hex", 8):
+		out.append(["cloud", "F", "Stink cloud, all round him", powers.cloud_wait, float(tuning.cloud_every) * (1.0 - minf(0.7, more("cloud_rest"))), nilbog.up()])
+	if powers.has("hex", 9):
 		out.append(["henrietta", "V", "Henrietta, possessed", powers.fury_wait, float(tuning.fury_every), at_home()])
 	return out
 
@@ -3494,8 +3496,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("dash"):
 		nilbog.dash()
 	elif event.is_action_pressed("cloud"):
-		var foe := nearest(tuning.cloud_reach) if pads else null
-		powers.cloud(foe.position if foe else aim_at())
+		powers.cloud()
 	elif event.is_action_pressed("possess"):
 		powers.possess()
 	elif event.is_action_pressed("begin"):

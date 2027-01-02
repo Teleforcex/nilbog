@@ -1924,6 +1924,10 @@ PANS = [
 ]
 
 
+def rank_of(how):
+    return how[0] * 40
+
+
 def pan_blade(nd, r, high, how, chips, tone, side):
     """An axe's edge round one side of the pan."""
     wide, low, top = how
@@ -1934,13 +1938,20 @@ def pan_blade(nd, r, high, how, chips, tone, side):
         t = k / n
         a = math.radians(low + (top - low) * t)
         chip = chips * max(0.0, math.sin(k * 2.7) + 0.5 * math.sin(k * 5.3))
-        out = r + 0.02 + wide * (0.3 + 0.7 * math.sin(math.pi * t) ** 0.6) + (0.05 * wide / 0.11) * abs(2 * t - 1) ** 4 - chip
+        # Poured on while the pan was half molten: it runs out of the rim and back into it, and was ground sharp afterwards
+        melt = 0.03 * wide * math.sin(k * 1.9 + rank_of(how)) + 0.014 * wide * math.sin(k * 4.1)
+        out = r + 0.03 + wide * math.sin(math.pi * t) ** 0.72 + melt * math.sin(math.pi * t) - chip
         x, z = math.cos(a) * side, math.sin(a)
         mid = (r + 0.02 + out) / 2
-        rings.append([(x * r * 0.97, -0.018, z * r * 0.97), (x * mid, -0.012, z * mid), (x * out, 0, z * out), (x * mid, 0.012, z * mid), (x * r * 0.97, 0.018, z * r * 0.97)])
+        rings.append([(x * r * 0.96, -0.026, z * r * 0.96), (x * mid, -0.016, z * mid), (x * out, 0, z * out), (x * mid, 0.016, z * mid), (x * r * 0.96, 0.026, z * r * 0.96)])
     bm = stitch(bm, rings) or bm
     far = r + wide * 0.62
     nd.add(bm, "iron", lambda p: mix(tone[0], tone[1], max(0.0, min(1.0, (Vector((p.x, 0, p.z - high)).length - far) * 22 + 0.35))), place((0, 0, high)))
+    for k in range(9):  # drops that set where they ran
+        a = math.radians(low + (top - low) * (k + 0.5) / 9 + 5 * math.sin(k * 7))
+        n_ = 0.016 + 0.012 * abs(math.sin(k * 3.3))
+        for q in (-1, 1):
+            nd.add(blob(n_ * 1.5, 0.014, n_, 1, 0.1), "iron", mix(tone[0], tone[1], 0.2), place((math.cos(a) * side * (r + 0.012), q * 0.02, high + math.sin(a) * (r + 0.012)), (0, -math.degrees(a) * side, 0)))
 
 
 def greatpan(rank=0):

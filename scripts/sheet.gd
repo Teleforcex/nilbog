@@ -148,7 +148,7 @@ func _stats(side: Control, n: int, s: int, hold: String) -> Button:
 			first = b
 	return first
 
-const STEPS := [1, 3, 5, 8, 11]
+const STEPS := [1, 3, 5, 7, 9]
 
 ## Three trees that grow downwards: a knot for every step, lit up to where he is.
 func _skills(side: Control, n: int, hold: String) -> Button:
@@ -174,9 +174,9 @@ func _skills(side: Control, n: int, hold: String) -> Button:
 		for i in STEPS.size():
 			var gives := []
 			if id == "pan":
-				gives.append(["Pan: " + game.pans[i + 1].name, game.pans[i + 1].does])
+				gives.append([game.pans[i + 1].name, ""])
 			elif id == "rock":
-				gives.append(["Rocks: " + game.rocks[i + 1].name, game.rocks[i + 1].does])
+				gives.append([game.rocks[i + 1].name, ""])
 			if d.powers.has(str(STEPS[i])):
 				gives.append(d.powers[str(STEPS[i])])
 			if not gives.is_empty():
@@ -204,7 +204,8 @@ func _knot(at: int, has: int, gives: Array, tone: String, top: bool) -> Control:
 	row.add_child(words)
 	for g: Array in gives:
 		words.add_child(_label(g[0], 16, tone if got else "9c8c76", 200))
-		words.add_child(_label(g[1], 13, "c8b898" if got else "75685a", 200))
+		if g[1] != "":
+			words.add_child(_label(g[1], 13, "c8b898" if got else "75685a", 200))
 	return row
 
 ## Who works for him, and what her golden eggs buy. Hired by day: at night everybody is busy.

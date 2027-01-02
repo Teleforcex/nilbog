@@ -102,7 +102,7 @@ func _ready() -> void:
 	_life.step = 0.0
 	_life.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_life.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_life.offset_left = 122
+	_life.offset_left = 138
 	_life.offset_right = 376
 	_life.offset_top = -156
 	_life.offset_bottom = -128
@@ -126,7 +126,7 @@ func _ready() -> void:
 	_hud(_pan, 17)
 	_pan.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_pan.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_pan.offset_left = 124
+	_pan.offset_left = 140
 	_pan.offset_right = 540
 	_pan.offset_top = -208
 	_pan.offset_bottom = -158

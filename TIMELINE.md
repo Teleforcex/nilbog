@@ -3,6 +3,17 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## Something new every two points
+*2027-01-01 21:49, 0.18.3*
+
+Every two points in Pan, Rock or Magic bring something new, bone minions come with Magic 5, the stink cloud bursts out of Nilbog with black skulls in it, better pans and rocks hit much harder, and the panaxe looks half melted again.
+
+![C: levels, stats and powers on one screen](media/2027-01-01/0.18.3-2149-sheet.jpg)
+
+![Kobolds, the nest, a false hoard and a mimic](media/2027-01-01/0.18.3-2149-den.jpg)
+
+![The tree of skills](media/2027-01-01/0.18.3-2149-skills.jpg)
+
 ## More from the play test
 *2027-01-01 21:35, 0.18.2*
 

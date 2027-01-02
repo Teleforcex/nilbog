@@ -3,6 +3,8 @@
 
 import math
 
+from PIL import Image, ImageDraw, ImageFilter
+
 from resource_icons import OUT, blank, finish
 
 
@@ -78,7 +80,31 @@ def map_():
     finish(im, "map")
 
 
+def skull():
+    """A face in black smoke, with eyes that glow a little."""
+    n = 192
+    im = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(im)
+    d.ellipse([42, 18, 150, 122], fill=235)
+    d.rounded_rectangle([66, 96, 126, 146], 12, fill=225)
+    for k in range(5):   # the smoke it trails
+        d.ellipse([58 + k * 13, 132 + (k % 2) * 14, 82 + k * 13, 176 + (k % 2) * 10], fill=110)
+    im = im.filter(ImageFilter.GaussianBlur(5))
+    holes = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(holes)
+    d.ellipse([58, 62, 90, 96], fill=255)
+    d.ellipse([102, 62, 134, 96], fill=255)
+    d.polygon([(96, 92), (87, 112), (105, 112)], fill=255)
+    for x in (78, 90, 102, 114):
+        d.line([(x, 122), (x, 146)], fill=200, width=4)
+    holes = holes.filter(ImageFilter.GaussianBlur(2))
+    dark = Image.new("RGB", (n, n), (7, 9, 6))
+    glow = Image.composite(Image.new("RGB", (n, n), (120, 190, 40)), dark, holes)
+    glow.putalpha(im)
+    glow.save(OUT.parent / "skull.png")
+
+
 if __name__ == "__main__":
-    for f in (roll, cloud, henrietta, goblin, pan, shovel, map_):
+    for f in (roll, cloud, henrietta, goblin, pan, shovel, map_, skull):
         f()
-    print("seven pictures in", OUT)
+    print("eight pictures in", OUT)

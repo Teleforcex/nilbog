@@ -34,9 +34,14 @@ void fragment() {
 	// Behind him: a dark, warm wall, lighter at his shoulder, in broad strokes
 	vec2 p = UV - vec2(0.68, 0.38);
 	float strokes = sin(UV.x * 21.0 + UV.y * 34.0 + sin(UV.y * 13.0) * 1.7) * 0.5 + 0.5;
-	vec3 wall = mix(vec3(0.34, 0.19, 0.09), vec3(0.045, 0.03, 0.035), smoothstep(0.0, 0.75, length(p))) * (0.86 + 0.14 * strokes);
+	vec3 wall = mix(vec3(0.50, 0.27, 0.10), vec3(0.045, 0.03, 0.035), smoothstep(0.0, 0.75, length(p))) * (0.86 + 0.14 * strokes);
 	vec3 c = mix(wall, best / max(there, 0.001) * smoothstep(0.0, 1.0, there) + wall * (1.0 - there) * 0.0, smoothstep(0.15, 0.85, there));
-	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.12);
+	// The sharp lines come back through the paint (eyes, teeth, buckles), then deep darks and a thread of canvas
+	vec4 sharp = texture(TEXTURE, UV);
+	c = mix(c, sharp.rgb / max(sharp.a, 0.001), 0.38 * step(0.95, sharp.a) * step(0.95, there));
+	c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, 1.16);
+	c = mix(c, c * c * (3.0 - 2.0 * c), 0.45);
+	c *= 0.97 + 0.03 * sin(UV.x * 410.0) * sin(UV.y * 500.0);
 	c *= 1.0 - 0.55 * smoothstep(0.35, 0.78, length(UV - vec2(0.5, 0.45)));
 	float edge = smoothstep(0.62 - 0.3 * hurt, 0.95, length((UV - 0.5) * vec2(1.25, 1.1)) + 0.05 * strokes);
 	c = mix(c, vec3(0.42, 0.01, 0.0), edge * hurt * 0.9);

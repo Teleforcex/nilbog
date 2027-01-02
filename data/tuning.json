@@ -67,7 +67,7 @@
  "burn": 2.5,
  "poison": 2.5,
  "cloud_every": 11,
- "cloud_reach": 8,
+ "cloud_each": 0.09,
  "cloud_size": 1.9,
  "boulder_every": 12,
  "boulder_damage": 16,
@@ -202,5 +202,6 @@
  "rumour_most": 0.5,
  "hoard_blows": 5,
  "ant_gear_after": 12,
- "trap_thief": 0.15
+ "trap_thief": 0.15,
+ "seconds_reach": 1.3
 }

@@ -268,3 +268,12 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: light falls through the front door into a dusty room.
 - merlin: on the title the camera also walks through the house, and Nilbog always shows his good side.
 - merlin: story pages are tidier: names on the left, what the night brought in a row of its own.
+
+### Something new every two points: 0.18.3
+- merlin: every two points in a skill bring something new, at 1, 3, 5, 7 and 9. New ones: a blow that goes on into the next hero, getting up again once a night, a harder first rock, and two rocks at once.
+- merlin: bone minions come with 5 points in Magic.
+- merlin: the panaxe looks half melted again, with a sharpened edge, in all six ranks.
+- merlin: a better pan or rock hits much harder: the best does about four times what the first does, before it was about twice.
+- merlin: the stink cloud bursts out of Nilbog where he stands. It grows with every point of Magic, and a black skull of smoke goes through it for each.
+- merlin: Henrietta's golden light is softer.
+- merlin: the portrait is bigger and sharper, in a beaten gold frame.

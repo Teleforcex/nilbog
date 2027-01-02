@@ -58,14 +58,14 @@ func _run() -> void:
 		main.lay_gear("mitre", Vector3(6, 0, 9))
 		await ticks(20)
 	elif a[1] == "hex":
-		main.run.paths = {"hex": 8, "pan": 3}
+		main.run.paths = {"hex": 9, "pan": 3}
 		main._dress()
 		main.start_raid()
 		main._party_wait = 999.0
 		main._file.clear()
 		for i in 3:
 			main.enter("fighter", "rookie").position = Vector3(7.0 + 0.8 * i, 0, 7.6 + i * 0.5)
-		main.powers.cloud(Vector3(7.6, 0, 8))
+		main.powers.cloud()
 		main.powers.possess()
 		await ticks(45)
 	elif a[1] == "menu":

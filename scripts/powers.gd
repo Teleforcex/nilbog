@@ -67,19 +67,33 @@ func text(path: String) -> String:
 
 # --- pan ---
 
+var _on := false            # a blow that has gone on already does not go on again
+
 func after_blow(h: Hero, heavy: bool) -> void:
+	if has("pan", 1) and not _on:
+		var away: Vector3 = (h.position - game.nilbog.position).slide(Vector3.UP).normalized()
+		for other: Hero in game.heroes.duplicate():
+			var to: Vector3 = (other.position - h.position).slide(Vector3.UP)
+			if other != h and other.is_up() and to.length() < float(game.tuning.seconds_reach) and (to.length() < 0.2 or to.normalized().dot(away) > 0.4):
+				_on = true
+				Hero.by = "pan"
+				other.flinch(0.16)
+				game.bleed(other.position, away, 0.6)
+				other.hurt(float(game.tuning.pan_damage) * 0.5 * (1.0 + game.more("pan_damage")), float(game.tuning.pan_morale) * 0.5)
+				_on = false
+				break
 	if has("pan", 5) and h.is_up():
 		Hero.by = "pan"
 		h.ail(float(game.tuning.burn), 3.0, "fire")
 		game.spray(h.position + Vector3.UP, Vector3.UP, Color("ff7020"), 10, true)
-	if heavy and h.slain and has("pan", 8):
+	if heavy and h.slain and has("pan", 7):
 		game.nilbog.rage = 5.0
 
 # --- rock ---
 
 func throw_rock(from: Vector3, way: Vector3) -> void:
 	_throws += 1
-	if has("rock", 8) and _boulder_wait <= 0.0:
+	if has("rock", 7) and _boulder_wait <= 0.0:
 		_boulder_wait = game.tuning.boulder_every
 		var b := Boulder.new()
 		b.position = from
@@ -94,6 +108,8 @@ func throw_rock(from: Vector3, way: Vector3) -> void:
 		game.things.add_child(b)
 		return
 	_rock(from + way * 0.3, way, null, has("rock", 5) and _throws % 4 == 0)
+	if has("rock", 9) and _throws % 3 == 0:   # the other one goes a little aside
+		_rock(from + way * 0.3, way.rotated(Vector3.UP, 0.12), null)
 
 func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
 	var t: Dictionary = game.tuning
@@ -124,6 +140,8 @@ func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
 		h.flinch(0.14)
 		Hero.by = "rock"
 		var harm: float = float(t.rock_damage) * (1.0 + game.more("rock_damage") + float(game.rocks[game.rock_rank()].damage))
+		if has("rock", 1) and h.health >= h.health_full - 0.01:
+			harm *= 1.5
 		var push: float = game.rank_gives("rocks", "push")
 		var daze: float = game.rank_gives("rocks", "stun")
 		var burst: float = game.rank_gives("rocks", "burst")
@@ -159,18 +177,32 @@ func _burst(at: Vector3) -> void:
 
 # --- hex ---
 
-func cloud(at: Vector3) -> bool:
+## It bursts out of him, all round, and a black skull of smoke goes through it for every point he has in magic.
+func cloud() -> bool:
 	if game.phase != "raid" or not has("hex", 1) or cloud_wait > 0.0 or not game.nilbog.up():
 		return false
-	at.y = 0
-	var me: Vector3 = game.nilbog.position
-	if at.distance_to(me) > game.tuning.cloud_reach:
-		at = me + (at - me).normalized() * float(game.tuning.cloud_reach)
+	var at: Vector3 = game.nilbog.position.slide(Vector3.UP)
 	cloud_wait = float(game.tuning.cloud_every) * (1.0 - minf(0.7, game.more("cloud_rest")))
-	var wide: float = float(game.tuning.cloud_size) * (1.0 + game.more("cloud"))
+	var wide: float = float(game.tuning.cloud_size) * (1.0 + game.more("cloud") + float(game.tuning.cloud_each) * (points("hex") - 1))
 	game.sound.play("splosh", 0.6)
+	game.sound.play("slam", 1.3)
+	game._shake = maxf(game._shake, 0.3)
 	_gas(at, {"left": 5.0, "size": wide, "linger": 1.0, "spell": true, "fire": false}, Color(0.16, 0.3, 0.04, 0.5))
-	if has("hex", 5):
+	var gas: Node3D = _clouds[-1].node
+	gas.scale = Vector3.ONE * 0.2
+	gas.create_tween().tween_property(gas, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var skulls := Skulls.new()
+	skulls.many = points("hex")
+	skulls.wide = wide
+	gas.add_child(skulls)
+	for i in 20:   # a ring that runs out along the floor
+		var way := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 20.0)
+		game.spray(at + way * 0.4 + Vector3.UP * 0.15, way, Color("8ac030"), 3, true)
+	for h: Hero in game.heroes:
+		if h.is_up() and h.position.distance_to(at) < wide:
+			h.flinch(0.25)
+			h.shove(0.5)
+	if has("hex", 7):
 		for h: Hero in game.heroes:
 			if h.position.distance_to(at) < wide:
 				h.scare(2.5)
@@ -250,7 +282,7 @@ func _boom(at: Vector3) -> void:
 			h.shove(1.0)
 
 func possess() -> bool:
-	if game.phase != "raid" or not has("hex", 8) or fury_wait > 0.0 or not game.at_home():
+	if game.phase != "raid" or not has("hex", 9) or fury_wait > 0.0 or not game.at_home():
 		return false
 	fury_wait = game.tuning.fury_every
 	fury = 10.0

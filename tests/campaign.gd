@@ -33,7 +33,7 @@ func _run() -> void:
 		var points := int(from * 1.3)
 		for i in points:
 			main.run.xp += Powers.need(i)
-		main.run.paths[main.murphy.path] = mini(points, 8)
+		main.run.paths[main.murphy.path] = mini(points, 9)
 		main.share_stats()
 		main.run.eggs = 4 * (from - 1)
 		while main.murphy._shop():
