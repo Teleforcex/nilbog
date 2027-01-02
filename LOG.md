@@ -213,3 +213,10 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: Henrietta gets off her nest and walks about the hoard room. When somebody comes near she runs back.
 - merlin: his arms fold into his body. Measured: up to 11 cm deep, because the grip was further away than his arm is long. Now he holds the pan at his chest, the left hand slides to where it can reach, and elbows go round the belly. A check keeps it so.
 - Checked by machine only. Not yet played by a person.
+
+### His portrait, and a gate before every release: 0.16.1
+- merlin: a portrait beside his health bar, in the style of the old role-playing games. His own face and what he wears, turned into brush strokes by a shader; it is painted anew when he changes. It reddens when he is hurt and goes grey when he is out cold.
+- merlin: check the data and the code before every release. `tests/release.sh` runs the lot: every name in the data leads somewhere, no forgotten code, nothing private, the jam's limits, all rules, and nine nights played. Twelve faults were planted to prove that it finds them.
+- Read through by Claude Code as well. Small find: a Spellthief with a mushroom in her pocket lost it when she took eggs; now it falls out and is yours again.
+- A check of Henrietta's walk failed now and then. She was right to stay at home, somebody was in the house; the check now empties it first.
+- Checked by machine only. Not yet played by a person.

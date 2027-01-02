@@ -1395,6 +1395,7 @@ func _dress() -> void:
 	nilbog.health = minf(nilbog.health, nilbog.full)
 	nilbog.doll.outfit(outfit())
 	nilbog.doll.face(face())
+	ui.portrait.sit(outfit(), face())
 
 # --- traps ---
 
@@ -2243,6 +2244,7 @@ func _on_loot(who: Hero) -> void:
 		say("henrietta", words.grabbed.pick_random())
 		return
 	if who.data.get("wants", "") == "eggs" and eggs > 0:
+		_give_back(who)   # a mushroom falls out: her hands are full
 		who.pocket = {"what": "golden egg", "many": mini(eggs, int(who.data.epic.eggs))}
 		eggs -= who.pocket.many
 		house.show_eggs(eggs)

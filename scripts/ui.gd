@@ -24,6 +24,7 @@ var _boss := ProgressBar.new()
 var _boss_name := Label.new()
 var _centre := CenterContainer.new()
 var _life := ProgressBar.new()
+var portrait := Portrait.new()
 var _life_text := Label.new()
 var _pan := Label.new()
 var version := Label.new()     # in the corner of the title
@@ -58,7 +59,7 @@ func _ready() -> void:
 	_hud(prompt, 23)
 	prompt.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	prompt.offset_bottom = -96
-	prompt.offset_left = 300     # beside the bar with his hit points
+	prompt.offset_left = 412     # beside the bar with his hit points
 	prompt.offset_right = -12
 	prompt.add_theme_font_size_override("font_size", 21)
 	var strip := StyleBoxFlat.new()
@@ -100,13 +101,19 @@ func _ready() -> void:
 	_life.step = 0.0
 	_life.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_life.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_life.offset_left = 20
-	_life.offset_right = 290
+	_life.offset_left = 154
+	_life.offset_right = 408
 	_life.offset_top = -156
 	_life.offset_bottom = -128
 	_life.add_theme_stylebox_override("background", _style("180808", "8a6430", 1, 2))
 	_life.add_theme_stylebox_override("fill", _style("b01818", "e05038", 1, 1))
 	_life.add_child(_life_text)
+	add_child(portrait)
+	portrait.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	portrait.offset_left = 20
+	portrait.offset_right = 20 + Portrait.SIZE.x
+	portrait.offset_bottom = -124
+	portrait.offset_top = -124 - Portrait.SIZE.y
 	_life_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_life_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_life_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -116,8 +123,8 @@ func _ready() -> void:
 	_hud(_pan, 17)
 	_pan.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_pan.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_pan.offset_left = 22
-	_pan.offset_right = 420
+	_pan.offset_left = 156
+	_pan.offset_right = 540
 	_pan.offset_top = -208
 	_pan.offset_bottom = -158
 	_shade.color = Color(0.03, 0.02, 0.03, 0.8)
@@ -184,6 +191,8 @@ func boss(who: String, part: float) -> void:
 
 func life(now: float, full: float, on: bool) -> void:
 	_life.visible = on
+	portrait.visible = on
+	portrait.mood(now / maxf(1.0, full))
 	_life.max_value = full
 	_life.value = now
 	_life_text.text = "Nilbog  %d / %d" % [ceili(now), roundi(full)] if now > 0.0 else "Nilbog is having a lie-down"

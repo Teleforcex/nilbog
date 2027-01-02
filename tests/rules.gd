@@ -2301,6 +2301,7 @@ func _eight() -> void:
 		if been and not hen.out:
 			break
 	check(walked > 0.8 and been and not hen.out and hen.nest.visible, "she takes a walk of %.1f and goes home" % walked)
+	quiet(5)   # nobody in the house: with a guest in sight she stays at home, and is right
 	main.phase = "prep"
 	main.clock = 99.0
 	main.house._rest = 0.0
@@ -2315,6 +2316,34 @@ func _eight() -> void:
 	check(not hen.out, "somebody comes: back on the nest")
 	quiet(5)
 	iced = main.enter("knight", "rookie")
+	# Found by a cleric, she can be seen and hit for a while, and then she is gone again
+	quiet(5)
+	main.phase = "raid"
+	var found: Hero = main.enter("spellthief", "rookie")
+	var mender: Hero = main.enter("cleric", "rookie")
+	mender.stun(30.0)
+	found.stun(30.0)
+	mender.position = found.position + Vector3(0.5, 0, 0)
+	found.hurt(0.0, 99999.0)
+	check(found.risen and found.is_up(), "a cleric gets her up again")
+	check(not found.unseen() and found.doll.visible and found._name.visible, "mended, she can be seen and hit")
+	found._seen_for = 0.01
+	await ticks(3)
+	check(found.unseen() and not found.doll.visible and not found._name.visible, "and then she is gone again")
+	quiet(5)
+	# His picture beside his health
+	var pic: Portrait = main.ui.portrait
+	var sat: Figure = pic.him
+	main._dress()
+	check(sat != null and pic.him == sat, "the same looks need no new picture")
+	main.run.face = {"skin": 3}
+	main._dress()
+	check(pic.him != sat and pic._of == str(main.outfit(), main.face()), "another skin, another picture")
+	main.ui.life(10.0, 40.0, true)
+	check(pic.visible and pic._paint.get_shader_parameter("hurt") > 0.5 and pic._paint.get_shader_parameter("out_cold") == 0.0, "it shows that he is hurt")
+	main.ui.life(0.0, 40.0, true)
+	check(pic._paint.get_shader_parameter("out_cold") == 1.0, "and that he is out cold")
+	check(main.ui._life.offset_left >= pic.offset_right, "the bar begins where the picture ends")
 	# His arms go round his belly, not through it
 	var goblin := Figure.new()
 	root.add_child(goblin)

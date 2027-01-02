@@ -1,7 +1,7 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
-0.16.0 on `main`: epic heroes (`"epic"` in `data/heroes.json`, `_invite()` and `_epics()` in main.gd, `unseen()` and `blink()` in hero.gd), their gear (`"epic"` in `data/gear.json`),
+0.16.1 on `main`: his portrait (`scripts/portrait.gd`, `shaders/painted.gdshader`) and `bash tests/release.sh`: nothing goes out unless it says MAY GO. 0.16.0: epic heroes (`"epic"` in `data/heroes.json`, `_invite()` and `_epics()` in main.gd, `unseen()` and `blink()` in hero.gd), their gear (`"epic"` in `data/gear.json`),
 names (`Hero._name`), the gate (`House._gateway()`), Henrietta's walks (`House._stroll()`).
 0.15.0 on `main`: balance bots (`tools/balance.py run`, skills in `scripts/murphy.gd`, ledger in `Hero.note()`), `data/made.json` (Steel, Cloth, Hide, Dead; `dressed()`), the front door
 (`Plan.put_door()`, `House.way_out`), `scripts/him.gd` (left half of the two pages about him), `scripts/hen.gd`, false gold (`Trap.hp`, `Hero.smash()`, `_rumour()`), gear carried by ants.
@@ -22,16 +22,21 @@ Voices: Henrietta = bf_emma, King = bm_george; Nilbog = 8C (bm_lewis, treated in
 
 ## Next
 What merlin asked for and is not built yet, in the order planned (2027-01-01):
-1. 0.17, asked for on 2027-01-01:
-   - Draw house: a cleaner screen; every layout gets a difficulty rating; harder houses pay better; the ready-made ones each bring something of their own.
-   - The cave gets character: low eerie fog, bones stuck in the walls, rats and mice, gems that give light in places instead of torches.
-   - Bone fighters get better with the levels of Magic.
-   - A portrait of Nilbog beside his health bar, in the style of the old role-playing games: his own face, and it changes with his looks and his gear.
-   - Nobody stands inside anybody else: heroes, cousins, hirelings and the undead have room of their own. Ants do not. Nilbog gets past with a roll, or slowly, or with a magic item.
-   - Heroes look where they walk and try to go round traps; an epic hero may roll past one, no more.
-   - The story of how he came by the heart boxers.
-   - A spider hatchery for golden eggs instead of bought spiders: small ones on a timer, and they grow while they live. Perhaps the same for kobolds. Perhaps as an upgrade of the nursery.
-   - "Maybe item renaming": ask whether the player renames his things, or the names themselves should change.
+1. 0.17, answered by merlin on 2027-01-01:
+   - Nobody stands inside anybody else (ants may); they push each other aside slowly, so a full hall never locks.
+   - The dash becomes a roll that goes through people. Walking squeezes through slowly. A magic item, Greased boxers, lets him pass freely.
+   - A hero who sees a trap may step round it when there is room: rookies rarely, veterans often. Hidden traps are never seen.
+   - Level screen: a minus beside every plus, for points spent since it was opened. The first time, it is explained.
+   - What falling costs Nilbog: asked on the questions page. Now he gets up fully healed, which is wrong.
+   - Epic heroes roll past one trap, once. The Eldritch Knight keeps his blink instead.
+2. 0.18, answered the same day:
+   - Spider hatchery, an upgrade of the nursery for golden eggs: one every 25 seconds, up to 4, three sizes as they live. Replaces buying spiders. Kobolds stay as they are.
+   - Draw house: three clear parts, a rating in skulls, harder houses pay up to 30% more scrap.
+   - Gifts: the Old House has a kitchen, the Long Way one cousin, the Ring cheaper traps and upgrades.
+   - Bone fighters: one kind of magic each, at random; more health and harder hits too. Each level of Magic gives a small chance of a stronger one, a larger bone golem.
+   - Cave: low fog, bones in the walls, rats that run from Nilbog, glowing gems instead of some torches.
+   - Names: the player can name his own gear, and the characters and things that carry the story get better names. Agreed: King Osbert the Nearly Solvent (was Aldric the Radiant), the Royal Heartbreakers (the boxers), the Map of Certain Profit. Nilbog, Henrietta and the ranks of the panaxe stay. New names too for the heroes who lead a night. The night pages need to be read aloud again.
+   - Heart boxers: a royal set of two. He took one pair off the palace washing line on his first raid, and Henrietta sat in the basket. So he got both, and that is why the King comes on night 9. Told in the first mission.
 2. The first mission: Nilbog and Henrietta run through a village they have just robbed, arguing whether it is a good
    neighbourhood. Teaches walking, dashing, hitting and the first trap; ends at the hole that becomes their house.
 3. The whole story as a page with voices, that first mission included.

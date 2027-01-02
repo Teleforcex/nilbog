@@ -9,7 +9,8 @@ out=$(mktemp -d); trap 'rm -r "$out"' EXIT
 run() {
   local name=$1; shift
   : > "$out/$name"
-  timeout "${TEST_SECONDS:-110}" godot --headless --path . --fixed-fps 60 "$@" > "$out/$name" 2>&1 & local p=$!
+  local most_s=110; [[ "$name" == campaign* ]] && most_s=220   # two long nights, if she loses the first
+  timeout "${TEST_SECONDS:-$most_s}" godot --headless --path . --fixed-fps 60 "$@" > "$out/$name" 2>&1 & local p=$!
   while kill -0 $p 2>/dev/null; do
     grep -q "SCRIPT ERROR" "$out/$name" && { kill $p; break; }
     sleep 0.5

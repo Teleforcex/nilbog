@@ -3,6 +3,77 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## His portrait
+*2027-01-01 18:07, 0.16.1*
+
+Nilbog's own face in a gold frame beside his health: painted in brush strokes, in whatever he wears, red when he is hurt and grey when he is out cold. From now on nothing goes out before one command has checked the data, the code, the rules and nine whole nights.
+
+![The title](media/2027-01-01/0.16.1-1807-title.jpg)
+
+![Nilbog draws his own house](media/2027-01-01/0.16.1-1807-map2.jpg)
+
+![The same hall with the camera turned](media/2027-01-01/0.16.1-1807-turned.jpg)
+
+![Nilbog looks in a puddle: everybody makes his own](media/2027-01-01/0.16.1-1807-puddle.jpg)
+
+![The forge in the workshop](media/2027-01-01/0.16.1-1807-forge.jpg)
+
+![C: levels, stats and powers on one screen](media/2027-01-01/0.16.1-1807-sheet.jpg)
+
+![Every key on one page](media/2027-01-01/0.16.1-1807-controls.jpg)
+
+![The four of whom there are songs](media/2027-01-01/0.16.1-1807-epics.jpg)
+
+![Kobolds, the nest, a false hoard and a mimic](media/2027-01-01/0.16.1-1807-den.jpg)
+
+![A bomb goes off](media/2027-01-01/0.16.1-1807-blast.jpg)
+
+![Elf, ranger, axe and knife throwers, a bomb tosser and a dwarf](media/2027-01-01/0.16.1-1807-throwers.jpg)
+
+![Sorcerer, summoner, necromancer, druid and beast caller](media/2027-01-01/0.16.1-1807-casters.jpg)
+
+![Wolf, bear and ghost, against two cellar spiders](media/2027-01-01/0.16.1-1807-beasts.jpg)
+
+![A golem, fire and ice. Trap buttons show their kind of damage](media/2027-01-01/0.16.1-1807-elements.jpg)
+
+![Blows with weight: drawn back, landing, following through](media/2027-01-01/0.16.1-1807-swings.jpg)
+
+![Healing spores in front of the farm, a cousin with a club, and a mender](media/2027-01-01/0.16.1-1807-spores.jpg)
+
+![Spear gun and dart pipe](media/2027-01-01/0.16.1-1807-walltraps.jpg)
+
+![Nilbog's things: rarities, sets, and what would change](media/2027-01-01/0.16.1-1807-bag.jpg)
+
+![The bone armour, earned by raising five of every kind](media/2027-01-01/0.16.1-1807-bonearmour.jpg)
+
+![Undead of every kind, bone spikes and a bone shooter](media/2027-01-01/0.16.1-1807-undead.jpg)
+
+![The Mythical Panaxe](media/2027-01-01/0.16.1-1807-pan5.jpg)
+
+![Night 5, played by the bot](media/2027-01-01/0.16.1-1807-n5.jpg)
+
+![Traps](media/2027-01-01/0.16.1-1807-gas.jpg)
+
+![Traps on the walls, and a spoon that throws over them](media/2027-01-01/0.16.1-1807-walls.jpg)
+
+![Heroes look around in the rooms](media/2027-01-01/0.16.1-1807-snoop.jpg)
+
+![The hoard has grown, and the eggs pile up](media/2027-01-01/0.16.1-1807-hoard3.jpg)
+
+![Bone minions](media/2027-01-01/0.16.1-1807-bones.jpg)
+
+![Two traps on one square](media/2027-01-01/0.16.1-1807-combine.jpg)
+
+![Nilbog hides in the sack, a cousin guards the hall](media/2027-01-01/0.16.1-1807-sack.jpg)
+
+![What he is made of](media/2027-01-01/0.16.1-1807-stats.jpg)
+
+![Helpers, paid in golden eggs](media/2027-01-01/0.16.1-1807-helpers.jpg)
+
+![The rooms Nilbog dug](media/2027-01-01/0.16.1-1807-rooms.jpg)
+
+![The king](media/2027-01-01/0.16.1-1807-king.jpg)
+
 ## The four of whom there are songs
 *2027-01-01 17:43, 0.16.0*
 
