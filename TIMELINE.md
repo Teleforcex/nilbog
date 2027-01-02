@@ -3,6 +3,13 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## 0.20.3: The house is the choice
+*2027-01-02 07:41*
+
+How hard the game is, the player decides by choosing the house: Easy, Normal, Hard or Brutal now stands beside the skulls, and four buttons dig a fresh house that is just so hard.
+
+![Draw Your House, with a word for every house and four buttons to have one dug](media/2027-01-02/0.20.3-0755-choose.jpg)
+
 ## 0.20.2: Help for whoever loses
 *2027-01-02 05:48*
 

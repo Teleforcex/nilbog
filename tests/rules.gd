@@ -1000,8 +1000,13 @@ func _three() -> void:
 	h = main.enter("fighter", "rookie")
 	h.position = guard.post + Vector3(0.4, 0, 0)
 	plant(h)
+	var own_full: float = guard.full
+	guard.full = 400.0      # he must live long enough: the question is who hits, not who wins
+	guard.health = 400.0
 	await ticks(150)
-	check(h.health < h.health_full and guard.health < guard.full, "a cousin hits, and gets hit")
+	check(h.health < h.health_full and guard.health < guard.full, "a cousin hits, and gets hit: %.0f of %.0f, %.0f of %.0f" % [h.health, h.health_full, guard.health, guard.full])
+	guard.full = own_full
+	guard.health = minf(guard.health, 1.0)
 	h.health = 9999.0
 	h.morale = 9999.0
 	await ticks(900)
@@ -2106,6 +2111,19 @@ func _four() -> void:
 	check(low > 8 and low < 32, "%d of 40 take the other way" % low)
 	# Moving in, and digging further between two nights
 	main._draw_map()
+	for how_hard_: String in ["Easy", "Normal", "Hard", "Brutal"]:
+		var clock_ := Time.get_ticks_msec()
+		for i in 5:
+			main.mapper.by_chance(how_hard_)
+			check(Plan.word(main.mapper.plan.rated()) == how_hard_ and main.mapper.trouble() == "", "a house dug to order: %s" % how_hard_)
+		print("  %s: %d ms a house" % [how_hard_, (Time.get_ticks_msec() - clock_) / 5])
+	await ticks(3)
+	var page_: Node = main.mapper._go      # a window without a screen is as high as it likes: so how high is the page itself
+	while not page_.get_parent() is CenterContainer:
+		page_ = page_.get_parent()
+	var high_: float = (page_ as Control).get_combined_minimum_size().y
+	check(high_ > 300.0 and high_ <= 720.0, "the whole page fits on the screen, with the button to move in: %.0f of 720" % high_)
+	check([1, 2, 3, 4, 5].map(Plan.word) == ["Easy", "Easy", "Normal", "Hard", "Brutal"], "a word for the skulls")
 	main.mapper.by_chance()
 	check(main.mapper.plan.rooms.size() == 4 and main.mapper.plan.rooms.keys().all(func(r_: String) -> bool: return not main.rooms[r_].has("won")), "a house by chance has the first four rooms only")
 	main.mapper.use(Plan.from_map(main.maps[1]))

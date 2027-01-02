@@ -192,6 +192,22 @@ func skulls(ways: Array) -> int:
 	var short := clampf((45.0 - ways[0].size()) / 25.0, 0.0, 1.0) * 2.2
 	return clampi(1 + roundi(short + 0.8 * (ways.size() - 1) + (0.6 if gape > 3 else 0.0)), 1, 5)
 
+const WORDS := ["Easy", "Easy", "Normal", "Hard", "Brutal"]   # for one to five skulls
+
+static func word(many: int) -> String:
+	return WORDS[clampi(many, 1, 5) - 1]
+
+func rated() -> int:
+	return skulls(routes(grid(), door, middle()))
+
+## A house by chance that is just so hard.
+static func random_of(how_hard: String, ids: Array, names: Dictionary, rng: RandomNumberGenerator) -> Plan:
+	for attempt in 200:
+		var p := random(ids, names, rng)
+		if p and word(p.rated()) == how_hard:
+			return p
+	return null
+
 ## What is still wrong with it, in words; nothing when it will do.
 func problem(names: Dictionary, most: int) -> String:
 	if dug.size() > most:

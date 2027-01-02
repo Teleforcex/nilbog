@@ -157,6 +157,7 @@ On Nilbog's side (`data/kin.json`): goblins, hobgoblins (every second fighter: b
 ## How hard it gets (0.20.0)
 Each night has tougher heroes than the last, and the step itself grows; later nights also send them quicker and closer together (`data/tuning.json`).
 After a lost night the heroes feast, and come back with a headache: 10% weaker for each loss, at most 50%. Only a win ends it, not carrying on poorer.
+There is no setting for it: the house is the choice. One or two skulls are Easy, three Normal, four Hard, five Brutal (`Plan.word()`).
 The measurements are in `BALANCE.md`.
 
 ## The first mission: "Finders Keepers" (laid out 2027-01-01, built in 0.19.2)

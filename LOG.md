@@ -360,3 +360,8 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - Heroes who robbed him are 10% weaker for each loss, at most 50%, and stay so until he wins, also when he carries on poorer. A clumsy bot now wins 5 to 8 nights in houses where she won 1 to 3.
 - A fair comparison of the three paths in the same houses. An earlier one was wrong, and BALANCE.md says so.
 - Cousins go along a wall, not through its corner.
+
+### The house is the choice: 0.20.3
+- merlin: the player chooses how hard it is by choosing the house. A word stands beside the skulls (Easy, Normal, Hard, Brutal) and beside the three ready-made houses,
+  and four buttons dig a fresh house that is just so hard.
+- merlin: bone fighters stay at 5 points of Magic.

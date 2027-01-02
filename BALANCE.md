@@ -57,7 +57,7 @@ Tried and not kept: a smaller trap bonus for Magic (3.5% a point), a weaker curs
 ## What it says
 1. **The house matters more than the path**, and the skulls are right about it: 2 skulls are easy for everybody, 5 are hard for everybody.
 2. No path is best everywhere. Magic does best with 3 and 4 skulls, Pan with 5. Rock comes last in both hard houses.
-3. A good player with Magic or Pan hardly ever loses in a 3 skull house; with Rock a few nights. Whoever wants it harder can draw a harder house; the game could say that more clearly.
+3. A good player with Magic or Pan hardly ever loses in a 3 skull house; with Rock a few nights. Whoever wants it harder draws a harder house; since 0.20.3 the page says Easy, Normal, Hard or Brutal.
 4. Won nights mostly end with nearly the whole hoard: a night is won outright or lost outright, with little between.
 5. Late in the game there is more scrap than there is to buy.
 6. No person has played it from start to end. That counts for more than all of this.

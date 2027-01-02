@@ -2040,5 +2040,17 @@
     "Night 8, in the middle of the raid"
    ]
   ]
+ },
+ {
+  "when": "2027-01-02 07:41",
+  "version": "0.20.3",
+  "title": "The house is the choice",
+  "text": "How hard the game is, the player decides by choosing the house: Easy, Normal, Hard or Brutal now stands beside the skulls, and four buttons dig a fresh house that is just so hard.",
+  "pictures": [
+   [
+    "2027-01-02/0.20.3-0755-choose.jpg",
+    "Draw Your House, with a word for every house and four buttons to have one dug"
+   ]
+  ]
  }
 ]

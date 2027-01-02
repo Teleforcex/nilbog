@@ -86,7 +86,7 @@ func open(screen: Screen, p: Plan, room_names: Dictionary, maps: Array, squares:
 	left_.add_child(_about)
 	var side := VBoxContainer.new()
 	side.custom_minimum_size.x = WIDE
-	side.add_theme_constant_override("separation", 7)
+	side.add_theme_constant_override("separation", 5)
 	side.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(side)
 	var n := 1
@@ -94,11 +94,19 @@ func open(screen: Screen, p: Plan, room_names: Dictionary, maps: Array, squares:
 		var pick := _part(side, "%d  Pick a house" % n)
 		n += 1
 		for m: Dictionary in presets:
-			pick.add_child(_choice(m.name, m.gift, func() -> void: use(Plan.from_map(m))))
-		pick.add_child(_choice("Dig it for me", "purse", by_chance))
+			pick.add_child(_choice("%s: %s" % [m.name, Plan.word(Plan.from_map(m).rated()).to_lower()], m.gift, func() -> void: use(Plan.from_map(m))))
+		pick.add_child(_line("Or I dig one for you, with 60 scrap under the floor:", 17, Color("d8c8a8")))
+		var four := HBoxContainer.new()
+		four.add_theme_constant_override("separation", 6)
+		pick.add_child(four)
+		for how_hard: String in ["Easy", "Normal", "Hard", "Brutal"]:
+			var b: Button = ui.button([how_hard, by_chance.bind(how_hard)])
+			b.custom_minimum_size = Vector2((WIDE - 42) / 4.0, 33)
+			b.add_theme_font_size_override("font_size", 17)
+			four.add_child(b)
 	var dig := _part(side, "%d  Change it" % n)
 	n += 1
-	dig.add_child(_line("Left button digs, right button fills in. Drag the rooms%s.\nThe path must reach every room." % ("" if late else ", hoard and front door"), 17, Color("d8c8a8")))
+	dig.add_child(_line("Left button digs, right button fills in. Drag the\nrooms%s. The path must reach them all." % ("" if late else ", hoard and door"), 17, Color("d8c8a8")))
 	var some := GridContainer.new()
 	some.columns = 2
 	some.add_theme_constant_override("h_separation", 6)
@@ -106,7 +114,7 @@ func open(screen: Screen, p: Plan, room_names: Dictionary, maps: Array, squares:
 	dig.add_child(some)
 	var tool_ := func(text: String, go: Callable) -> Button:
 		var b: Button = ui.button([text, go])
-		b.custom_minimum_size = Vector2((WIDE - 30) / 2.0, 36)
+		b.custom_minimum_size = Vector2((WIDE - 30) / 2.0, 33)
 		some.add_child(b)
 		return b
 	var spade: Button = tool_.call("", func() -> void: pass)
@@ -161,17 +169,21 @@ func _part(side: Control, head: String) -> VBoxContainer:
 ## A house to start from, and what comes with it.
 func _choice(text: String, gift: String, go: Callable) -> Button:
 	var b: Button = ui.button(["", go])
-	b.custom_minimum_size = Vector2(WIDE - 24, 36)
+	b.custom_minimum_size = Vector2(WIDE - 24, 33)
 	var both := HBoxContainer.new()
 	both.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(both)
 	both.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 10)
+	both.offset_top = 0
+	both.offset_bottom = -3
 	for t: Array in [[text, 19, "fff2d8"], [GIFTS[gift], 17, "a8d878"]]:
 		var l := Label.new()
 		l.text = t[0]
 		l.add_theme_font_size_override("font_size", t[1])
 		l.add_theme_color_override("font_color", Color(t[2]))
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		both.add_child(l)
 	both.get_child(1).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -189,8 +201,11 @@ func _draw_skulls() -> void:
 			_skulls.draw_circle(at + Vector2(s * 4.2, 1), 3.0, Color("1e1510"))
 		for x in [-2, 2]:
 			_skulls.draw_line(at + Vector2(x, 9), at + Vector2(x, 14), Color("1e1510"), 1.2)
-	var words := "" if many == 0 else "Heroes carry %s%% more scrap" % str(snappedf((many - 1) * pays * 100.0, 0.5)).trim_suffix(".0") if many > 1 else "An easy house: the usual scrap"
-	_skulls.draw_string(ui.letters(), Vector2(160, 21), words, HORIZONTAL_ALIGNMENT_RIGHT, WIDE - 186, 17, Color("a8d878") if many > 1 else Color("d8c8a8"))
+	if many == 0:
+		return
+	_skulls.draw_string(ui.letters(), Vector2(160, 21), Plan.word(many), HORIZONTAL_ALIGNMENT_LEFT, -1, 21, [Color("a8d878"), Color("a8d878"), Color("f2e6cc"), Color("ffb060"), Color("ff6a4c")][many - 1])
+	var more_ := "the usual scrap" if many == 1 else "%s%% more scrap" % str(snappedf((many - 1) * pays * 100.0, 0.5)).trim_suffix(".0")
+	_skulls.draw_string(ui.letters(), Vector2(226, 21), more_, HORIZONTAL_ALIGNMENT_RIGHT, WIDE - 252, 17, Color("d8c8a8"))
 
 func _line(text: String, size_: int, color: Color, old := false) -> Label:
 	var l := Label.new()
@@ -203,8 +218,8 @@ func _line(text: String, size_: int, color: Color, old := false) -> Label:
 		ui.old_letters(l)
 	return l
 
-func by_chance() -> void:
-	var p := Plan.random(Plan.FIRST, names, _rng)   # the other four are won, not dug
+func by_chance(how_hard := "Normal") -> void:
+	var p := Plan.random_of(how_hard, Plan.FIRST, names, _rng)   # the other four are won, not dug
 	if p:
 		use(p)
 
