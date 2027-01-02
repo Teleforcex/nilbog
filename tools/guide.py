@@ -567,7 +567,7 @@ class Guide:
         add("scrap", "Scrap", "What everything is made of.",
             ["Traps, improvements and mending"] + t.say("Iron, in the forge: {smelt[iron][scrap]} scrap a bar", "Golden eggs, at {egg_scrap:g} scrap each"),
             t.say("{start_scrap:g} to start with") + ["Beaten heroes drop it, and the ants carry it home. What still lies about after a won night is his too"]
-            + t.say("Trap chains: {chain_scrap:g} for every further trap a hero walks into, {chain_pays:g} times at most", "Every won night: {night_scrap:g}, and {night_scrap_more:g} more for each night before it")
+            + t.say("Trap chains: {chain_scrap:g} for every further trap a hero walks into, {chain_pays:g} times at most", "Full house: with more than {crowd_after:g} traps standing, each one more makes the next trap {crowd:.0%} dearer", "Every won night: {night_scrap:g}, and {night_scrap_more:g} more for each night before it")
             + given("workshop", "The ", ", a little all the time") + ["A lost night costs %s of it, half the eggs, and the best thing in the bag until he wins again" % pct(t["robbed_scrap"])]
             + (["Carry on after a lost night and you keep %s of it" % pct(t["poorer_scrap"])] if "poorer_scrap" in t else []))
         add("metal", "Metal", "Iron, steel and moonsilver, in that order.",

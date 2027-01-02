@@ -953,6 +953,8 @@ func _clear(at_title := false) -> void:
 	_dress()
 	nilbog.doll.pan_look(pans[pan_rank()])
 	nilbog.health = nilbog.full
+	nilbog._out = 0.0   # floored last night? Up with him
+	nilbog.doll.play("")
 	nilbog.position = house.standing(house.loot_at + Vector3(-1.2, 0, -2.5))
 	for box in [things, scraps]:
 		for c in box.get_children():
@@ -1403,7 +1405,11 @@ func offers() -> Array:
 func price(kind: String) -> Array:
 	if kind in ["sprout", "spores"]:
 		return ["mushrooms", int(tuning[kind + "_cost"])]
-	return ["bones", int(traps_data[kind].bones)] if traps_data[kind].has("bones") else ["scrap", int(traps_data[kind].cost)]
+	return ["bones", int(traps_data[kind].bones)] if traps_data[kind].has("bones") else ["scrap", roundi(int(traps_data[kind].cost) * crowded())]
+
+## The more traps stand in the house, the dearer the next one.
+func crowded() -> float:
+	return 1.0 + float(tuning.crowd) * maxi(0, traps.size() - int(tuning.crowd_after))
 
 func price_text(kind: String) -> String:
 	return "%d %s" % [price(kind)[1], price(kind)[0]]
@@ -2870,7 +2876,7 @@ func _about(k: String) -> String:
 	var d: Dictionary = traps_data[k]
 	var harm: Dictionary = damage[d.get("kind", "plain")]
 	var facts := ([] if int(d.damage) == 0 else ["%d harm" % d.damage]) + ["%d nerve" % d.morale, "ready again in %s s" % str(snappedf(float(d.reset), 0.1)).trim_suffix(".0")]
-	return "%s, %s: %s\n%s%s" % [d.name, price_text(k), d.tip, "%s %s. %s  " % [harm.name, harm.does, good_against(d.get("kind", "plain"))] if harm.has("does") else "", "   ".join(facts)]
+	return "%s, %s: %s\n%s%s" % [d.name, price_text(k), d.tip, "%s %s. %s  " % [harm.name, harm.does, good_against(d.get("kind", "plain"))] if harm.has("does") else "", "   ".join(facts + (["dearer, for %d traps stand already" % traps.size()] if crowded() > 1.0 and price(k)[0] == "scrap" else []))]
 
 func _hint() -> String:
 	if ui.over != "" and ui.over in offers():

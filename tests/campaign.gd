@@ -28,7 +28,7 @@ func _run() -> void:
 	main.new_game(map)
 	if from > 1:
 		main.run.night = from - 1
-		main.run.scrap = 90 * from
+		main.run.scrap = 90 + 300 * (from - 1)   # as much as his traps would be worth by now
 		main.run.mushrooms = 4
 		var points := int(from * 1.3)
 		for i in points:

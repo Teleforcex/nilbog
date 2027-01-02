@@ -4,73 +4,73 @@ The tower defence from its first version on. Made by `tools/progress.py`; the en
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
 ## Steel, Cloth and Hide
-*2027-01-01 17:06, 0.15.0*
+*2027-01-01 17:28, 0.15.0*
 
-Every hero shows what he is made of and what hurts it most. Two ice traps. The front door can go into any side of the house. His things and his levels lie side by side. Nilbog holds the panaxe with both hands, Henrietta is alive, and there are more skins, heads and builds. False hoards can be broken, ants bring home lost gear, and three bots now test the balance.
+Every hero shows what he is made of and what hurts it most. Two ice traps. The front door can go into any side of the house. His things and his levels lie side by side. Nilbog holds the panaxe with both hands, Henrietta is alive and sapphire blue, and there are more skins, heads and builds. False hoards can be broken, ants bring home lost gear, and three bots now test the balance.
 
-![The title](media/2027-01-01/0.15.0-1706-title.jpg)
+![The title](media/2027-01-01/0.15.0-1728-title.jpg)
 
-![Nilbog draws his own house](media/2027-01-01/0.15.0-1706-map2.jpg)
+![Nilbog draws his own house](media/2027-01-01/0.15.0-1728-map2.jpg)
 
-![The same hall with the camera turned](media/2027-01-01/0.15.0-1706-turned.jpg)
+![The same hall with the camera turned](media/2027-01-01/0.15.0-1728-turned.jpg)
 
-![Nilbog looks in a puddle: everybody makes his own](media/2027-01-01/0.15.0-1706-puddle.jpg)
+![Nilbog looks in a puddle: everybody makes his own](media/2027-01-01/0.15.0-1728-puddle.jpg)
 
-![The forge in the workshop](media/2027-01-01/0.15.0-1706-forge.jpg)
+![The forge in the workshop](media/2027-01-01/0.15.0-1728-forge.jpg)
 
-![C: levels, stats and powers on one screen](media/2027-01-01/0.15.0-1706-sheet.jpg)
+![C: levels, stats and powers on one screen](media/2027-01-01/0.15.0-1728-sheet.jpg)
 
-![Every key on one page](media/2027-01-01/0.15.0-1706-controls.jpg)
+![Every key on one page](media/2027-01-01/0.15.0-1728-controls.jpg)
 
-![Kobolds, the nest, a false hoard and a mimic](media/2027-01-01/0.15.0-1706-den.jpg)
+![Kobolds, the nest, a false hoard and a mimic](media/2027-01-01/0.15.0-1728-den.jpg)
 
-![A bomb goes off](media/2027-01-01/0.15.0-1706-blast.jpg)
+![A bomb goes off](media/2027-01-01/0.15.0-1728-blast.jpg)
 
-![Elf, ranger, axe and knife throwers, a bomb tosser and a dwarf](media/2027-01-01/0.15.0-1706-throwers.jpg)
+![Elf, ranger, axe and knife throwers, a bomb tosser and a dwarf](media/2027-01-01/0.15.0-1728-throwers.jpg)
 
-![Sorcerer, summoner, necromancer, druid and beast caller](media/2027-01-01/0.15.0-1706-casters.jpg)
+![Sorcerer, summoner, necromancer, druid and beast caller](media/2027-01-01/0.15.0-1728-casters.jpg)
 
-![Wolf, bear and ghost, against two cellar spiders](media/2027-01-01/0.15.0-1706-beasts.jpg)
+![Wolf, bear and ghost, against two cellar spiders](media/2027-01-01/0.15.0-1728-beasts.jpg)
 
-![A golem, fire and ice. Trap buttons show their kind of damage](media/2027-01-01/0.15.0-1706-elements.jpg)
+![A golem, fire and ice. Trap buttons show their kind of damage](media/2027-01-01/0.15.0-1728-elements.jpg)
 
-![Blows with weight: drawn back, landing, following through](media/2027-01-01/0.15.0-1706-swings.jpg)
+![Blows with weight: drawn back, landing, following through](media/2027-01-01/0.15.0-1728-swings.jpg)
 
-![Healing spores in front of the farm, a cousin with a club, and a mender](media/2027-01-01/0.15.0-1706-spores.jpg)
+![Healing spores in front of the farm, a cousin with a club, and a mender](media/2027-01-01/0.15.0-1728-spores.jpg)
 
-![Spear gun and dart pipe](media/2027-01-01/0.15.0-1706-walltraps.jpg)
+![Spear gun and dart pipe](media/2027-01-01/0.15.0-1728-walltraps.jpg)
 
-![Nilbog's things: rarities, sets, and what would change](media/2027-01-01/0.15.0-1706-bag.jpg)
+![Nilbog's things: rarities, sets, and what would change](media/2027-01-01/0.15.0-1728-bag.jpg)
 
-![The bone armour, earned by raising five of every kind](media/2027-01-01/0.15.0-1706-bonearmour.jpg)
+![The bone armour, earned by raising five of every kind](media/2027-01-01/0.15.0-1728-bonearmour.jpg)
 
-![Undead of every kind, bone spikes and a bone shooter](media/2027-01-01/0.15.0-1706-undead.jpg)
+![Undead of every kind, bone spikes and a bone shooter](media/2027-01-01/0.15.0-1728-undead.jpg)
 
-![The Mythical Panaxe](media/2027-01-01/0.15.0-1706-pan5.jpg)
+![The Mythical Panaxe](media/2027-01-01/0.15.0-1728-pan5.jpg)
 
-![Night 5, played by the bot](media/2027-01-01/0.15.0-1706-n5.jpg)
+![Night 5, played by the bot](media/2027-01-01/0.15.0-1728-n5.jpg)
 
-![Traps](media/2027-01-01/0.15.0-1706-gas.jpg)
+![Traps](media/2027-01-01/0.15.0-1728-gas.jpg)
 
-![Traps on the walls, and a spoon that throws over them](media/2027-01-01/0.15.0-1706-walls.jpg)
+![Traps on the walls, and a spoon that throws over them](media/2027-01-01/0.15.0-1728-walls.jpg)
 
-![Heroes look around in the rooms](media/2027-01-01/0.15.0-1706-snoop.jpg)
+![Heroes look around in the rooms](media/2027-01-01/0.15.0-1728-snoop.jpg)
 
-![The hoard has grown, and the eggs pile up](media/2027-01-01/0.15.0-1706-hoard3.jpg)
+![The hoard has grown, and the eggs pile up](media/2027-01-01/0.15.0-1728-hoard3.jpg)
 
-![Bone minions](media/2027-01-01/0.15.0-1706-bones.jpg)
+![Bone minions](media/2027-01-01/0.15.0-1728-bones.jpg)
 
-![Two traps on one square](media/2027-01-01/0.15.0-1706-combine.jpg)
+![Two traps on one square](media/2027-01-01/0.15.0-1728-combine.jpg)
 
-![Nilbog hides in the sack, a cousin guards the hall](media/2027-01-01/0.15.0-1706-sack.jpg)
+![Nilbog hides in the sack, a cousin guards the hall](media/2027-01-01/0.15.0-1728-sack.jpg)
 
-![What he is made of](media/2027-01-01/0.15.0-1706-stats.jpg)
+![What he is made of](media/2027-01-01/0.15.0-1728-stats.jpg)
 
-![Helpers, paid in golden eggs](media/2027-01-01/0.15.0-1706-helpers.jpg)
+![Helpers, paid in golden eggs](media/2027-01-01/0.15.0-1728-helpers.jpg)
 
-![The rooms Nilbog dug](media/2027-01-01/0.15.0-1706-rooms.jpg)
+![The rooms Nilbog dug](media/2027-01-01/0.15.0-1728-rooms.jpg)
 
-![The king](media/2027-01-01/0.15.0-1706-king.jpg)
+![The king](media/2027-01-01/0.15.0-1728-king.jpg)
 
 ## One job each
 *2027-01-01 16:21, 0.14.0*

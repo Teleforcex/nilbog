@@ -169,7 +169,7 @@ func _one() -> void:
 	h = main.enter("knight", "rookie")
 	main._on_loot(h)
 	check(h.henrietta and not main.at_home(), "a knight takes Henrietta")
-	h.hurt(999, 999)
+	h.hurt(99999, 999)
 	check(main.at_home(), "beaten, he lets her go")
 	h = main.enter("knight", "rookie")
 	main._on_loot(h)
@@ -488,6 +488,8 @@ func _one() -> void:
 		q[0].position = Vector3(q[1], 0, 4)
 		q[0].stun(60.0)
 	var patch: Trap = main._add_trap("shrooms", Vector2i(3, 4))
+	sick.health_full = 999.0   # he has to last
+	sick.health = 999.0
 	main._spring(patch, sick)
 	check(not patch.ready_to_go() and main.powers._clouds.size() == 1, "the mushrooms breathe out")
 	var felt: float = sick.health
@@ -2190,6 +2192,11 @@ func _eight() -> void:
 	await ticks(3)
 	check(hen.carried and not hen.nest.visible and main.house._nest.visible, "the nest stays when she goes")
 	# A grip for two hands
+	quiet(5)
+	main._hit_him(9999.0, "plain")
+	check(not main.nilbog.up(), "he can be floored")
+	quiet(5)
+	check(main.nilbog.up() and not main.nilbog.doll._dead, "and is on his feet again the next night")
 	var doll_: Figure = main.nilbog.doll
 	await ticks(30)
 	var l_: Limbs = doll_._limbs
@@ -2203,6 +2210,13 @@ func _eight() -> void:
 	check(l_.sk.get_bone_pose_scale(l_.head).x > 1.2 and doll_._model.scale.x > doll_._plain.x * 1.3, "an enormous head on a round goblin")
 	main.run.face = {}
 	main._dress()
+	# The next trap is dearer when the house is full of them
+	quiet(5)
+	var plain_price: int = main.price("spikes")[1]
+	for i in 24:
+		main._add_trap("glue", Vector2i(2 + i % 8, 20 + i / 8))
+	check(plain_price == int(main.traps_data.spikes.cost) and main.price("spikes")[1] == roundi(plain_price * 1.3), "ten traps too many: %d instead of %d" % [main.price("spikes")[1], plain_price])
+	quiet(5)
 	# The controls page tells of every key there is, and by its right name
 	var told := {}
 	for g: Dictionary in main.controls:

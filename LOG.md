@@ -193,12 +193,12 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 
 ### Steel, Cloth and Hide: 0.15.0
 - merlin asked for bots that test the balance. Three now play whole games: good, average and clumsy (`tools/balance.py`, `tests/balance.gd`). Plain script, no AI. The report says who loses where, what does the work, and which traps nobody needs.
-- What they found: traps did only 6% of the harm for two of the three, and every chain paid scrap without end. Traps are stronger now, the pan weaker and slower to rank up, a chain pays three times per hero at most, and heroes get tougher faster the later it gets.
+- What they found: traps did only 6% of the harm for two of the three, and every chain paid scrap without end. Traps are stronger now, the pan weaker and slower to rank up, a chain pays three times per hero at most, and heroes get tougher faster the later it gets. With more than 14 traps standing the next one costs more, the second night has two guests fewer, and a won night pays a little more: a clumsy player hangs on, a good one is not bored.
 - Agreed with merlin: everybody is made of Steel (ice cracks it), Cloth (poison soaks in) or Hide (burns). A badge beside the bar says which, and what hurts most. Two new ice traps: a frozen puddle and a snowman with a grudge.
 - merlin: the map table has more room, a front door that goes into any side, three or five wide, and a wider spade.
 - merlin: his things and his levels lie side by side, with what the gear adds to every number.
 - merlin: his arms were wrong. He holds the panaxe with both hands now.
-- merlin: Henrietta is alive: she looks about, tilts her head, pecks, settles on her eggs, watches intruders and flaps when they are close.
+- merlin: Henrietta is alive: she looks about, tilts her head, pecks, settles on her eggs, watches intruders and flaps when they are close. And merlin found her too white: she is sapphire blue now.
 - merlin: thirteen skins, nine eyes, five heads and five builds.
 - merlin: false hoards have hit points, draw more heroes the more there are, and can be broken. Ants bring home the gear he leaves lying.
 - merlin: a controls page on the title and the pause screen.
