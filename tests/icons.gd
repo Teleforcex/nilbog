@@ -53,7 +53,7 @@ func _run() -> void:
 		await _shoot(view, "%s/%s.png" % [to, id])
 	him.queue_free()
 	await process_frame
-	var pan := Shapes.prop("pan")
+	var pan := Shapes.prop("pan1")
 	view.add_child(pan)
 	pan.rotation = Vector3(0, 0.5, -0.6)
 	_frame(eye, AABB(Vector3(-0.55, -0.05, -0.3), Vector3(1.1, 1.3, 0.6)), false)

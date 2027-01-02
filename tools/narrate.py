@@ -25,26 +25,8 @@ CAST = {
     "petra": ("bf_isabella", 1.05, 0),
     "maud": ("bf_alice", 0.95, 0),
 }
-# Who speaks each quotation, in the order of the page. A page without quotations is all story.
-WHO = {
-    "n1_won": ["henrietta"],
-    "n2_card": ["henrietta", "nilbog", "henrietta"],
-    "n2_won": ["nilbog", "henrietta"],
-    "n3_card": ["nilbog"],
-    "n3_won": ["wizard", "nilbog", "henrietta"],
-    "n3_lost": ["wizard"],
-    "n4_card": ["maud", "nilbog", "henrietta"],
-    "n4_won": ["maud", "maud"],
-    "n5_card": ["nilbog", "henrietta"],
-    "n5_won": ["man", "nilbog", "man"],
-    "n6_card": ["man", "nilbog", "henrietta"],
-    "n6_won": ["nilbog", "henrietta", "nilbog"],
-    "n7_card": ["henrietta", "nilbog", "henrietta"],
-    "n7_won": ["petra", "petra"],
-    "n8_card": ["nilbog", "henrietta"],
-    "n8_won": ["henrietta", "nilbog"],
-    "n9_card": ["king", "nilbog"],
-}
+# Who speaks each quotation, in the order of the page: the same list the page itself is drawn from.
+WHO = {k: [w[0] for w in v] for k, v in json.loads((HERE / "data/speakers.json").read_text())["pages"].items()}
 
 
 def pages():
@@ -58,7 +40,7 @@ def pages():
     out = {}
     for name, text in texts.items():
         pieces = []
-        who = iter(WHO.get(name, ENDING if name == "ending" else []))
+        who = iter(WHO.get(name, []))
         for part in text.split("\n\n"):
             last = None
             for quote, plain in re.findall(r'"([^"]*)"|([^"]+)', part):
@@ -78,9 +60,6 @@ def pages():
     for i, talk in enumerate(json.loads((HERE / "data/words.json").read_text())["idle"], 1):
         out[f"idle{i}"] = [(who, text) for who, text in talk]
     return out
-
-
-ENDING = ["man", "nilbog", "henrietta"]
 
 
 def say_it(t):

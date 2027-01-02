@@ -30,7 +30,7 @@ func _run() -> void:
 	if a[1] in ["map", "map2"]:
 		main._draw_map()
 		if a[1] == "map2":
-			main.mapper.use(Plan.from_map(main.maps[2]))
+			main.mapper.use(Plan.from_map(main.maps[4]))
 	elif a[1] != "title":
 		main.start_night()
 	if a[1] == "dig":
@@ -43,7 +43,7 @@ func _run() -> void:
 		if a[1] == "stats":
 			main.open_stats(main.title)
 		elif a[1] == "helpers":
-			main.open_market(main.title)
+			main.open_sheet(main.title, "helpers")
 		else:
 			main.level_up()
 	elif a[1] not in ["title", "card", "map", "map2"]:
@@ -84,7 +84,7 @@ func _run() -> void:
 			main._spring(main._add_trap("shrooms", Vector2i(3, 4)), who)
 			for i in 22:
 				await process_frame
-		if a[1] in ["sack", "cousins"]:
+		if a[1] == "cousins":
 			main.run.hired = {"cousin": 2}
 			main.murphy.queue_free()
 			main.murphy = null
@@ -97,10 +97,6 @@ func _run() -> void:
 			var spot: Vector3 = main.cousins[0].post
 			main.nilbog.position = spot + Vector3(-1.5, 0, 1.2)
 			main.nilbog.health = main.nilbog.full * 0.7
-			if a[1] == "sack":
-				main.nilbog.health = main.nilbog.full
-				main.nilbog.wish = Vector3.ZERO
-				main.hide_him()
 			for k in 3:
 				var who: Hero = main.enter(["fighter", "rogue", "wizard"][k], "adventurer")
 				who.position = spot + Vector3(0.9 + k * 0.5, 0, -0.6 - k * 1.1)
@@ -108,7 +104,8 @@ func _run() -> void:
 			for i in 10:
 				await process_frame
 		if a[1].begins_with("pan"):
-			main.run.pan = int(main.pans[int(a[1].right(1))].hits)
+			main.run.beaten = {"pan": int(a[1].right(1))}
+			main.run.pan_ways = ["heavy", "heavy", "heavy", "heavy", "heavy"]
 		if a[1] == "beard" or a[1].begins_with("pan"):
 			main.settings.zoom = main.NEAR
 			main._clear()
@@ -306,7 +303,7 @@ func _run() -> void:
 			main.turn_by(PI if a[1] == "turned4" else PI / 2)
 			for i in 30:
 				await process_frame
-		if a[1] in ["forge", "sheet", "controls", "puddle", "blast", "den"]:
+		if a[1] in ["forge", "sheet", "controls", "puddle", "blast", "den", "skills", "helpers", "tester", "keg", "breach"]:
 			main.murphy.queue_free()
 			main.murphy = null
 			main.nilbog.steer = Vector2.ZERO
@@ -326,10 +323,34 @@ func _run() -> void:
 			main.choose("")
 			match a[1]:
 				"forge": main.forge.open(func() -> void: pass)
+				"keg", "breach":
+					main.ui.close()
+					main.run.night = 8
+					main.settings.zoom = 0.6
+					main.nilbog.position = main.house.at(main.house.door_cell) + Vector3(4.4, 0, 1.0)
+					for z in 3:
+						main._add_trap("spikes", main.house.door_cell + Vector2i(3, z - 1))
+					main._light_keg()
+					if a[1] == "breach":
+						main._keg_wait = 0.05
+					for i in 12:
+						await process_frame
 				"sheet": main.open_sheet(func() -> void: pass)
+				"helpers":
+					main.phase = "skill"
+					main.run.taught = true
+					main.run.eggs = 9
+					main.open_sheet(func() -> void: pass, "helpers")
+				"tester":
+					Tester.known = true
+					Tester.open(main)
+				"skills":
+					main.run.taught = true
+					main.run.xp = 2400.0
+					main.open_sheet(func() -> void: pass, "skills")
 				"controls": main._controls(func() -> void: pass)
 				"puddle":
-					main.run.face = {"skin": 1, "ears": 3, "nose": 3, "eyes": 2, "pupils": 1, "scars": 0}
+					main.run.face = main.look(0)
 					main.open_mirror(func() -> void: pass)
 				_:
 					main.ui.close()

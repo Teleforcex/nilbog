@@ -393,7 +393,8 @@ func _one() -> void:
 	main.grow("hex")
 	check(main.powers.spent() == 2 and main.powers.points("hex") == 0, "no third point")
 	var had: int = main._purse()
-	main.forget()
+	main.reset("paths")
+	main.reset("stats")
 	check(main.powers.open() == 2 and main._purse() == had, "forgetting is free and gives the points back")
 	# What the powers do, each with and without
 	for with in [false, true]:
@@ -473,7 +474,7 @@ func _one() -> void:
 			var b: Transform3D = fig._pan.global_transform
 			for p in 16:   # the rim, the edge of the axe and the end of the pole
 				var a := p * TAU / 16
-				lowest = minf(lowest, (b * Vector3(cos(a) * 0.37, 0.92 + sin(a) * 0.37, 0)).y)
+				lowest = minf(lowest, (b * Vector3(cos(a) * fig._far, fig._pole + sin(a) * fig._far, 0)).y)
 			lowest = minf(lowest, (b * Vector3.ZERO).y)
 	fig.play("")
 	fig.moving = false
@@ -909,36 +910,67 @@ func _three() -> void:
 	main._finish(true)
 	check(main.run.tonight.is_empty() and main.nilbog.full < plain, "breakfast is for one night")
 	check(int(main.run.hired.cousin) == 3 - lost, "the others stay")
-	# The best trap in the house
+	# A snowman turns to whom he throws at
 	quiet(0)
-	main.nilbog.position = Vector3(3, 0, 4)
-	check(main.hide_him() and main.nilbog.lurking and not main.nilbog.seen(), "into the sack")
-	h = main.enter("fighter", "veteran")
-	h.position = Vector3(5.2, 0, 4)
-	h.stun(0.5)
-	second = main.enter("fighter", "veteran")
-	second.position = Vector3(9, 0, 4)
-	second.stun(30.0)
-	await ticks(20)
-	check(main.nilbog.lurking and h.health == h.health_full, "he waits, and does not fight meanwhile")
-	h.position = Vector3(4.2, 0, 4)
+	var snow: Trap = main._add_trap("snowman", Vector2i(3, 4))
+	var cold_: Hero = main.enter("fighter", "rookie")
+	var right_ := true
+	for off: Vector3 in [Vector3(4, 0, 0), Vector3(-2, 0, 0)]:
+		cold_.position = Vector3(3, 0, 4) + off
+		cold_.health = 999.0
+		cold_.stun(9.0)
+		await ticks(60)
+		right_ = right_ and Vector3.BACK.rotated(Vector3.UP, snow.rotation.y).dot(off.normalized()) > 0.9
+	check(right_, "a snowman turns to whom he throws at")
+	# A wall trap goes beside the one that hangs there, and a click near it does not open the other
+	quiet(0)
+	main.chosen = "glove"
+	var hang: Array = main.house.wall_near(Vector3(5, 0, 2), 9.0)
+	main._add_trap("glove", hang[0], hang[1])
+	var beside: Array = main.house.wall_near(main.house.hook(hang[0], hang[1]), 1.8, Vector3.ZERO, main._used())
+	check(not beside.is_empty() and beside[0] != hang[0] and main.fits("glove", beside[0], beside[1]), "the next place on the wall, not the taken one")
+	main.mouse = main.camera.unproject_position(main.house.hook(beside[0], beside[1]) + Vector3.UP * 0.75)
+	check(main.trap_here() == null, "there is nothing in the way there")
+	main.mouse = main.camera.unproject_position(main.traps[hang[0]].position + Vector3.UP * 0.75)
+	check(main.trap_here() == main.traps[hang[0]], "pointing right at the other one still opens it, to combine")
+	main.chosen = ""
+	# The king does not knock
+	main.run.map = main.ready_made()[1]
+	main.run.night = 8
+	main.run.traps = []
+	main._clear()
+	main.phase = "prep"
+	var door_: Vector2i = main.house.door_cell
+	var near_: Vector2i = door_ - main.house.way_out * 3
+	main._add_trap("spikes", near_)
+	var far_ := Vector2i.ZERO
+	for step_: Vector3 in main.house.routes[0]:
+		if step_.distance_to(main.house.at(door_)) > 9.0 and main.is_free(main.house.cell(step_)):
+			far_ = main.house.cell(step_)
+	main._add_trap("spikes", far_)
+	main.nilbog.position = main.house.at(far_)
+	main.start_raid()
+	check(is_instance_valid(main._keg) and main.heroes.is_empty(), "a keg at the door, and nobody yet")
+	await ticks(int(60 * float(main.tuning.blast_fuse)) + 20)
+	check(main.traps[near_].state == "broken" and main.traps[far_].state == "set", "what lay by the door is ruined, what lay deeper is not")
+	check(main.house.blown.size() >= 4 and main.house.blown.all(func(c: Vector2i) -> bool: return main.house.can_place(c)), "the hall is wider: %d squares" % main.house.blown.size())
+	await ticks(200)
+	check(not main.heroes.is_empty(), "then they come")
+	main.run.paths = {"hex": 8}
+	main.powers.fury_wait = 0.0
+	check(main.powers.possess(), "Henrietta possessed")
+	var was_: House = main.house
+	main._clear()
+	check(main.house != was_ and main.house.blown.is_empty(), "the next time there is a door again")
 	await ticks(3)
-	check(not main.nilbog.lurking and h.health < h.health_full - 20.0 and second.health == second.health_full, "SURPRISE")
-	check(not main.hide_him(), "not again at once")
-	main._ambush_wait = 0.0
-	main.nilbog.steer = Vector2.ZERO
-	h.stun(30.0)
-	h.position = Vector3(9, 0, 1)
-	check(main.hide_him(), "but later")
-	main.nilbog.steer = Vector2.RIGHT
-	await ticks(3)
-	check(not main.nilbog.lurking and main.nilbog.doll.visible, "walking gets him out")
-	main.nilbog.steer = null
-	main._ambush_wait = 0.0
-	await ticks(2)
-	main.hide_him()
-	main.nilbog.hurt(5.0)
-	check(not main.nilbog.lurking, "and so does a fireball")
+	main.phase = "raid"
+	main.powers.fury_wait = 0.0
+	check(main.powers.possess() and main.house.henrietta.is_ancestor_of(main.powers._light), "and she can do it again in the new house")
+	main.powers._calm()
+	main.run.paths = {}
+	main.run.map = {}
+	main.run.night = 0
+	quiet(0)
 	# What heroes drop
 	main.run.bag = []
 	main.run.worn = {}
@@ -1045,14 +1077,14 @@ func _six() -> void:
 	var fig: Figure = me.doll
 	var l: Limbs = fig._limbs
 	var fist := fig._body.to_global(l.at(l.arms.R[2]))
-	check(fist.distance_to(fig._pan.to_global(Vector3.UP * Figure.GRIP)) < 0.06, "standing, the pan is in his hand: %.2f" % fist.distance_to(fig._pan.to_global(Vector3.UP * Figure.GRIP)))
+	check(fist.distance_to(fig._pan.to_global(Vector3.UP * float(fig._pose.get("grip", Figure.GRIP)))) < 0.06, "standing, the pan is in his hand: %.2f" % fist.distance_to(fig._pan.to_global(Vector3.UP * float(fig._pose.get("grip", Figure.GRIP)))))
 	var ways := []
 	me.swing()
 	for i in 24:
 		await process_frame
 		ways.append(fig._pose.q * Vector3.UP)
 		fist = fig._body.to_global(l.at(l.arms.R[2]))
-		if fist.distance_to(fig._pan.to_global(Vector3.UP * Figure.GRIP)) > 0.06:
+		if fist.distance_to(fig._pan.to_global(Vector3.UP * float(fig._pose.get("grip", Figure.GRIP)))) > 0.06:
 			check(false, "the pan slips out of his hand")
 			break
 	check(ways.any(func(v: Vector3) -> bool: return v.x < -0.5) and ways.any(func(v: Vector3) -> bool: return v.z > 0.9) and ways.any(func(v: Vector3) -> bool: return v.x > 0.5), "it goes back, round, and through")
@@ -1380,7 +1412,50 @@ func _four() -> void:
 	main.mapper.use(Plan.from_map(main.maps[1]))
 	main.mapper.accept()
 	check(main.phase == "card" and main.run.map.rooms.workshop[1] == 9 and main.house.plots.workshop[1] == 9, "he moves in")
-	check(main.scrap == 100 and main.mushrooms == 3 and main.eggs == 1, "with something in his pockets")
+	check(main.scrap == int(main.tuning.start_scrap) and main.mushrooms == 3 and main.eggs == 1, "with something in his pockets")
+	check(main.run.hired == {"cousin": 1} and is_equal_approx(main.house_pays(), 1.0), "the long way is easy, and has a cousin in it")
+	for made: Dictionary in main.ready_made():
+		var big := Plan.from_map(made)
+		var goes: Array = Plan.routes(big.grid(), big.door, big.middle())
+		check(big.problem(main.rooms, Plan.SQUARES) == "" and big.dug.size() >= 170 and goes[0].size() >= 35 and big.behind() >= 15, "%s is roomy: %d squares, %d steps, %d for the hoard %s" % [made.name, big.dug.size(), goes[0].size(), big.behind(), big.problem(main.rooms, Plan.SQUARES)])
+	check(main.ready_made().size() == 3, "three houses to choose from")
+	var tells := Mapper.new()
+	tells.plan = Plan.from_map(main.ready_made()[1])
+	tells.names = main.rooms
+	var heard := {}
+	for z in range(-6, 17):
+		for x in 32:
+			heard[tells.about(Vector2i(x, z))] = true
+	check(heard.size() == 9 and not heard.has(""), "everything on the map says what it is for, %d things" % heard.size())
+	tells.free()
+	# Each house has its own gift, and a hard one pays more
+	main.new_game(main.maps[0])
+	check(int(main.run.rooms.get("kitchen", 0)) == 1 and main.run.hired.is_empty(), "the old house has a kitchen")
+	main.new_game({})
+	var dear: Array = [main.price("spikes")[1], int(main.house_pays() * 1000)]
+	main.new_game(main.maps[2])
+	var cheap: int = main.price("spikes")[1]
+	check(cheap < dear[0] and main.house_pays() > 1.1 and main.house_pays() <= 1.3, "the ring is cheap and pays well: %d for %d, %.3f" % [cheap, dear[0], main.house_pays()])
+	main.ui.close()
+	main.start_prep()
+	main.scrap = 500
+	var purse: int = main.scrap
+	for n in 5:
+		var spot := Vector2i(6, 1)
+		main.choose("spikes")
+		main.place("spikes", spot)
+		if not main.traps.has(spot):
+			check(false, "a trap in the ring")
+			break
+		main.scrap += main.sale(main.traps[spot])
+		main.traps[spot].free()
+		main.traps.erase(spot)
+	check(main.scrap <= purse, "nobody gets rich by buying and selling, %d" % (main.scrap - purse))
+	var hard := Plan.from_map(main.maps[2])
+	hard.put_door(hard.door, 5)
+	check(hard.skulls(Plan.routes(hard.grid(), hard.door, hard.middle())) > hard.skulls([Plan.routes(hard.grid(), hard.door, hard.middle())[0]]), "more ways in, more skulls")
+	check(hard.copy().gift == "cheap" and Plan.blank(["kitchen"]).gift == "purse", "the gift stays with the house")
+	main.new_game(main.maps[1])
 	main.ui.close()
 	main.start_prep()
 	main.scrap = 500
@@ -1417,11 +1492,13 @@ func _four() -> void:
 	quiet(0)
 	check(main.pan_rank() == 0 and main.pans[0].name.begins_with("Rusty") and main.pans[-1].name.begins_with("Mythical"), "rust first, myth last")
 	for i in range(1, main.pans.size()):
-		check(main.pans[i].hits > main.pans[i - 1].hits and main.pans[i].damage > main.pans[i - 1].damage, "%s is better" % main.pans[i].name)
+		check(main.pans[i].points > main.pans[i - 1].points and main.pans[i].damage > main.pans[i - 1].damage, "%s is better" % main.pans[i].name)
 	var hurt := []
-	for uses in [0, int(main.pans[5].hits)]:
+	for uses in [0, 99]:
 		quiet(0)
 		main.run.pan = uses
+		main.run.beaten = {"pan": 5 if uses > 0 else 0}
+		main.run.pan_ways = ["light", "light", "light", "light", "light"]
 		var h: Hero = main.enter("knight", "rookie")
 		h.position = main.nilbog.position + Vector3(0.8, 0, 0)
 		var full: float = h.health
@@ -1430,10 +1507,36 @@ func _four() -> void:
 		check(main.run.pan == uses + 1, "a blow that lands counts")
 	check(is_equal_approx(hurt[1] / hurt[0], 2.2), "the mythical one hits more than twice as hard, %.2f" % (hurt[1] / hurt[0]))
 	main._on_swung(Vector3(3, 0, 5), Vector3.LEFT)
-	check(main.run.pan == int(main.pans[5].hits) + 1, "thin air does not")
-	main.run.pan = int(main.pans[1].hits) - 1
-	main.use_weapon("pan", 1)
-	check(main.pan_rank() == 1, "enough blows take the rust off")
+	check(main.run.pan == 100, "thin air does not")
+	quiet(0)
+	main.run.pan_ways = []
+	main.run.beaten = {}
+	main.run.paths = {}
+	main.run.xp = 99999.0
+	main._dress()
+	check(main.pan_rank() == 0 and not main.pan_ready(), "rust to begin with")
+	main.learn("pan")
+	check(main.pan_rank() == 0 and main.pan_ready(), "a point for the pan, and it is ready; it does nothing by itself")
+	main.open_pan(main.ui.close)
+	check(main.ui.card_open() and main.pan_rank() == 0, "he is asked how he wants it")
+	main.ui.close()
+	var soft: float = main.more("pan_damage")
+	main.make_pan("heavy")
+	check(main.pan_rank() == 1 and not main.pan_ready() and is_equal_approx(main.more("pan_damage"), soft + 0.1), "hammered heavy: the next rank, and harder blows")
+	main.learn("pan")
+	check(main.pan_rank() == 1 and main._grown("pan") > 1.02 and is_equal_approx(main.nilbog.doll._grown, main._grown("pan")), "every point shows: the pan grows a little")
+	main.learn("pan")
+	main.make_pan("light")
+	check(main.pan_rank() == 2 and is_equal_approx(main.nilbog.quick, 1.08), "ground light: quicker")
+	main.learn("rock")
+	check(main.rock_rank() == 1, "rocks get better with their points")
+	check(main.nilbog.doll._wisps == 0, "no magic, no light round him")
+	for n in 3:
+		main.learn("hex")
+	check(main.nilbog.doll._wisps == 3 and main.nilbog.doll._aura.multimesh.instance_count == 27, "three points of magic, three wisps")
+	main.run.paths = {"pan": 1}
+	check(main.pan_rank() == 1, "points taken back: so is the rank")
+	main.run.pan_ways = []
 
 ## What he wears: rarity, sets, the bag; then the undead, their armour, and traps made of bones.
 func _five() -> void:
@@ -1821,27 +1924,45 @@ func _eight() -> void:
 	check(f.temper(worn) and Items.gives(worn).health > was * 1.1 and f.temper(worn) and f.temper(worn) and not f.temper(worn), "improved three times, and no more")
 	check(is_equal_approx(main._wears.health, Items.total(main.worn).health), "and he feels it at once")
 	for what: String in ["pan", "rocks"]:
-		run.merge({"pan": 5, "rocks": 5, "iron": 0, "steel": 99, "moonsilver": 99}, true)
-		check(not f.beat(what) and run[what] == 5, "no iron, no better %s" % what)
+		run.merge({"paths": {}, "beaten": {}, "pan_ways": [], "iron": 0, "steel": 99, "moonsilver": 99}, true)
+		check(not f.beat(what) and main.rank_of(what) == 0, "no iron, no better %s" % what)
 		run.iron = 99
 		var n := 0
 		while f.beat(what):
 			n += 1
+			if what == "pan":
+				main.make_pan("heavy")
 		check(n == 5 and main.rank_of(what) == 5 and f.next_of(what).is_empty(), "%s: five ranks, and then it is done" % what)
 	check(run.iron < 99 and run.steel < 99 and run.moonsilver < 99, "every metal is good for something")
 	var back := [0]
 	f.open(func() -> void: back[0] += 1)
-	check(main.ui.card_open(), "the forge opens")
-	f._slots(func() -> void: pass)
-	f._blends(func() -> void: pass)
-	f._wearing(func() -> void: pass)
-	main.ui.close()
+	await ticks(3)
+	var anvil: Anvil = main.ui.get_children().filter(func(c: Node) -> bool: return c is Anvil)[0]
+	check(anvil._all.size.x <= 1280.0 and anvil._all.size.y <= 720.0, "the forge fits on one page: %s" % anvil._all.size)
+	run.iron = 20
+	run.steel = 0
+	run.moonsilver = 0
+	run.scrap = 400
+	run.bag = []
+	anvil.refresh()
+	var press := func(text: String, nth := 0) -> void:
+		anvil.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == text and not b.disabled)[nth].pressed.emit()
+	anvil.ui._open_at = 0
+	press.call("1")
+	check(run.iron == 21 and "glowing" in anvil.news, "one press, one bar of iron")
+	press.call(str(f.make_price("iron")), -1)
+	check(run.bag.size() == 1 and anvil.hot == run.bag[0], "one press, one new thing, and there it is to see")
+	press.call("Done")
+	check(back[0] == 1, "and back again")
+	await ticks(2)
 
 	# What the ranks do: the same blow with a rusty pan and a mythical one, the same throw with a pebble and a moon rock
 	var harm := {}
 	for at in [0, 99999]:
 		quiet(0)
 		main.run.pan = at
+		main.run.beaten = {"pan": 5, "rocks": 5} if at > 0 else {}
+		main.run.pan_ways = ["light", "light", "light", "light", "light"] if at > 0 else []
 		main.run.rocks = at
 		var near: Hero = main.enter("knight", "rookie")
 		var aside: Hero = main.enter("knight", "rookie")
@@ -2112,6 +2233,15 @@ func _eight() -> void:
 	check(main.run.bag.size() == bagged and main._found.size() == 1, "ten seconds it is left to Nilbog")
 	await ticks(1800)
 	check(main.run.bag.size() == bagged + 1 and main._found.is_empty(), "then an ant brings it home")
+	# The cave lives
+	var cave: Cave = main.house._cave
+	check(cave.rats.size() == 7 and cave.fires.size() > 3 and cave._gems.size() > 1, "rats, %d torches and %d gems" % [cave.fires.size(), cave._gems.size()])
+	check(cave.find_children("*", "", true, false).filter(func(n: Node) -> bool: return n.name.begins_with("relic")).size() > 5, "old bones in the walls")
+	var rat: Rat = cave.rats[0]
+	rat._scared = 0.0
+	rat._way = PackedVector3Array()
+	rat.scare(rat.position + Vector3(0.5, 0, 0))
+	check(rat._scared > 0.0 and not rat._way.is_empty(), "a rat runs from him")
 	# His own face
 	main.run.face = {"ears": 3, "nose": 3, "skin": 2, "eyes": 1, "pupils": 2, "scars": 1}
 	main._dress()
@@ -2125,6 +2255,36 @@ func _eight() -> void:
 	main._dress()
 	check(body.mesh == body.get_meta("plain"), "and back to how he was")
 	main.open_mirror(func() -> void: pass)
+	var pool: Puddle = main.ui.get_children().filter(func(n: Node) -> bool: return n is Puddle)[0]
+	await ticks(3)
+	var places := func() -> Array: return pool._lists.values().map(func(l: OptionButton) -> Rect2: return l.get_global_rect())
+	var before_: Array = places.call()
+	for id: String in pool._lists:
+		for n in main.faces[id].of.size():
+			main.run.face[id] = n
+		pool._show()
+	await ticks(3)
+	check(places.call() == before_, "whatever he chooses, nothing on the page moves")
+	var page: Vector2 = pool.get_child(1).get_child(0).size
+	check(page.y <= 720.0 and page.x <= 1280.0, "and all of it fits the window: %s" % page)
+	check(main.faces.skin.of.size() >= 50 and main.face_of("skin") != main.faces.skin.of[0], "fifty skins")
+	for n in main.looks.size():
+		var as_: Dictionary = main.look(n)
+		check(as_.size() == main.looks[n].face.size(), "%s is all there" % main.looks[n].name)
+	main.run.face = main.look(0)
+	main._dress()
+	check(main.face_of("skin")[0] == "Frog" and body.get_surface_override_material(0).next_pass != null, "the first of them is green as a frog, with spots")
+	main.run.face = {"hair": 2}
+	main.run.worn = {}
+	main.run.bag = []
+	main._dress()
+	var bare: bool = main.nilbog.doll._wig.visible
+	main.own("bucket")
+	check(bare and not main.nilbog.doll._wig.visible, "his hair goes under his hat")
+	main.run.bag = []
+	main.run.face = {}
+	main._dress()
+	pool.queue_free()
 	main.ui.close()
 	# Ghosts leave something, bombs go off, and C shows who he is
 	quiet(6)
@@ -2156,12 +2316,71 @@ func _eight() -> void:
 	await process_frame
 	var things: Bag = main.ui.get_children().filter(func(c: Node) -> bool: return c is Bag and not c.is_queued_for_deletion())[0]
 	check(not is_instance_valid(sheet), "his things are one click from his levels")
-	things.other.emit()
+	things.other.emit("skills")
 	await process_frame
 	sheet = main.ui.get_children().filter(func(c: Node) -> bool: return c is Sheet)[0]
+	check(sheet.page == "skills" and sheet.find_children("*", "Button", true, false).any(func(b: Button) -> bool: return b.text == "Reset skills"), "the tree of skills has a page of its own")
+	for k: String in ["stats", "skills", "helpers"]:
+		sheet.page = k
+		sheet.refresh()
+		await process_frame
+		await process_frame
+		check(sheet._row.size.y <= 720.0 and sheet._row.size.x <= 1280.0, "page %s about him fits: %s" % [k, sheet._row.size])
+	main.phase = "raid"
+	check(not main.reset("paths"), "no second thoughts while heroes are in the house")
+	main.phase = "skill"
+	main.run.pan_ways = []
+	main.learn("pan")
+	var spare_: int = main.powers.open()
+	check(main.reset("paths") and main.powers.open() > spare_ and main.powers.points("rock") == 0 and main.pan_rank() == 0, "all skill points back in hand")
+	check(main.reset("stats") and main.stat_left() == main.powers.earned() * 2 and not main.reset("stats"), "and all stat points")
 	sheet.left.emit()
 	await process_frame
 	check(closed[0] == 1 and not is_instance_valid(sheet), "and it closes")
+	# The page for play tests
+	var mine: String = main.save_path
+	Tester.open(main)
+	await process_frame
+	var t_: Tester = main.ui.get_children().filter(func(c: Node) -> bool: return c is Tester)[0]
+	check(not Tester.known and not t_.say_word("please") and t_.say_word(" Heartbreakers "), "the page wants to hear the word")
+	await process_frame
+	await process_frame
+	check(t_._box.size.y <= 720.0, "the test page fits: %s" % t_._box.size)
+	t_.jump(6)
+	await process_frame
+	check(main.run.night == 6 and main.phase == "card" and main.save_path != mine and main.powers.earned() == 12 and not paused, "straight to night 7, in a save of its own")
+	main.start_prep()
+	main.scrap = 0
+	main.nilbog.health = 1.0
+	Tester.safe = true
+	await ticks(2)
+	check(main.scrap >= Tester.PURSE and main.nilbog.health == main.nilbog.full, "full pockets, whole skin")
+	Tester.open(main)
+	await process_frame
+	t_ = main.ui.get_children().filter(func(c: Node) -> bool: return c is Tester and not c.is_queued_for_deletion())[0]
+	t_._who = "fighter"
+	t_.send(2)
+	check(main.phase == "raid" and main.heroes.size() == 2, "two on order")
+	Tester.open(main)
+	await process_frame
+	t_ = main.ui.get_children().filter(func(c: Node) -> bool: return c is Tester and not c.is_queued_for_deletion())[0]
+	t_.finish(true)
+	check(main.phase == "won", "and the night is won")
+	Tester.on = false
+	Tester.safe = false
+	Tester.known = false
+	main.save_path = mine
+	main.ui.close()
+	quiet(0)
+	# A raid has three songs, and they take turns
+	main.sound.first(0)
+	main.sound._song = ""
+	main.sound.song("night")
+	var heard_ := {}
+	for k in 3:
+		heard_[main.sound._music.stream.resource_path] = true
+		main.sound._next_song()
+	check(heard_.size() == 3, "three songs, one after the other")
 	# Steel, Cloth, Hide: a ring in which each is good against one and poor against the next
 	var made: Dictionary = main.read_json("res://data/made.json")
 	for id: String in main.heroes_data:
@@ -2527,7 +2746,8 @@ func _eight() -> void:
 	await ticks(30)
 	var l_: Limbs = doll_._limbs
 	var pole: Basis = doll_._pan.transform.basis.orthonormalized()
-	for side: String in ["R", "L"]:
+	check(l_.at(l_.arms.L[2]).x > 0.08, "standing, his other hand is on his hip")
+	for side: String in ["R"]:
 		var off: Vector3 = l_.at(l_.arms[side][2]) - doll_._pan.transform.origin
 		check((off - pole.y * off.dot(pole.y)).length() < 0.16, "his hand %s is on the pole: %.2f beside it" % [side, (off - pole.y * off.dot(pole.y)).length()])
 	main.run.face = {"head": 3, "build": 3}
@@ -2553,23 +2773,34 @@ func _eight() -> void:
 				if key is InputEventKey and not InputMap.action_get_events(a).any(func(e: InputEvent) -> bool: return e is InputEventMouseButton):
 					check(OS.get_keycode_string(key.physical_keycode) in l[0].replace("Esc", "Escape") or a.begins_with("zoom"), "the page has the right key for %s" % a)
 	var silent := InputMap.get_actions().filter(func(a: StringName) -> bool: return not a.begins_with("ui_") and not a.begins_with("spatial") and not told.has(String(a)))
-	check(silent == [&"accept"], "no key is left out: %s" % [silent])
+	check(silent == [&"accept", &"tester"], "no key is left out: %s" % [silent])
 	# What is on the screen: no key for two things, no card bigger than the window
 	main.run.paths = {"hex": 8}
 	main.bones = 30
 	var said := {}
 	var twice := []
 	main.choose("")
-	for w: String in main._hint().replace("\n", "      ").split("      ", false):
-		var k := w.strip_edges().get_slice(":", 0)
+	for act_: Array in main._actions():
+		var k: String = act_[1]
 		if said.has(k):
 			twice.append(k)
 		said[k] = true
-	check(said.size() > 3 and twice.is_empty(), "every key in the hint once: %s, twice %s" % [said.keys(), twice])
+	check(said.size() > 3 and twice.is_empty(), "every key on the left wall once: %s, twice %s" % [said.keys(), twice])
 	main.run.rooms.workshop = 1
 	main.run.hired = {"kobold": 6}
 	main.run.eggs = 30
-	for card: Callable in [main.open_market, main.open_trips, main.open_mirror, main._controls, main.forge.open, main.forge._slots, main.forge._blends, main.forge._wearing, main.forge._metals, main.forge._makes, main.level_up]:
+	# Every page of the story, as long as it gets, fits and says who speaks
+	var who_: Dictionary = main.ui._who.pages
+	for n in main.nights.size():
+		for k: String in ["card", "won", "lost"]:
+			var id := "n%d_%s" % [n + 1, k]
+			var text: String = main.nights[n][k]
+			var said_: int = Array(text.split("\n\n")).filter(func(t: String) -> bool: return "\"" in t).size()
+			main.ui.page("The Hoard Is Safe", id, text + "\n\nNilbog puts on the longest name there is (legendary).\n\nPants collected: 100     Best chain: x9.9     Golden eggs: 30", [["Dig a room", main.ui.close]])
+			await process_frame
+			await process_frame
+			check(main.ui._panel.size.y <= 720.0 and said_ == who_.get(id, []).size(), "%s: %d speak, %d named, %d high" % [id, said_, who_.get(id, []).size(), main.ui._panel.size.y])
+	for card: Callable in [main.open_trips, main._controls, main.level_up]:
 		card.call(func() -> void: pass)
 		await process_frame
 		await process_frame

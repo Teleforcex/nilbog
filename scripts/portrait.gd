@@ -2,8 +2,8 @@ class_name Portrait
 extends Control
 ## Nilbog's picture beside his health: his own face and what he wears, painted. Drawn anew only when one of them changes.
 
-const SIZE := Vector2(128, 160)
-const EDGE := 9.0
+const SIZE := Vector2(96, 116)
+const EDGE := 7.0
 var him: Figure
 var _eye: Camera3D
 var _view := SubViewport.new()
@@ -28,9 +28,9 @@ func _ready() -> void:
 		light.light_energy = l[2]
 		_view.add_child(light)
 	var c := Camera3D.new()
-	c.position = Vector3(0.0, 0.9, 2.6)
+	c.position = Vector3(0.0, 0.84, 2.6)
 	c.rotation.x = -0.03
-	c.fov = 13.5
+	c.fov = 19.5
 	_view.add_child(c)
 	_eye = c
 	_paint.shader = preload("res://shaders/painted.gdshader")

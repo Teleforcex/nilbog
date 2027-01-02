@@ -41,6 +41,8 @@ var _model: Node3D
 const HOLDS := [0.13, 0.11, 0.15, 0.09, 0.17]   # his left hand below his right one, in metres
 var _rolls := 0.0          # so long he is still head over heels
 var _roll_for := 1.0
+var _ran := false
+var _grown := 1.0           # how big the pan is for its rank
 var _grip := 1.0            # of his left hand, on the pole
 var _slid := 0.13
 var _plain := Vector3.ONE     # its size before he is anybody in particular
@@ -55,7 +57,8 @@ var _meshes: Array = []
 var _bones: Skeleton3D
 var _hand := -1
 var _pan: Node3D
-var _shine: OmniLight3D     # what a better pan throws on the ground
+var _pole := 0.86          # how far up the middle of the pan is, and how far its edge reaches from there
+var _far := 0.29
 var _casts := false
 var _orb := "70b8ff"
 static var _dyed := {}
@@ -124,7 +127,7 @@ func build(d: Dictionary) -> void:
 	_bones = model.find_children("*", "Skeleton3D", true, false)[0]
 	_hand = _bones.find_bone(k.hand)
 	if d.get("tool", "") == "pan":
-		_pan = Shapes.prop("pan")
+		_pan = Shapes.prop("pan0")
 		_body.add_child(_pan)
 	else:
 		var hand := BoneAttachment3D.new()
@@ -433,10 +436,16 @@ func drop() -> void:
 func attacking() -> bool:
 	return not _move.is_empty()
 
+## Standing: the pan planted beside him, one fist on the pole, the other on his hip. Running: it drags behind, and the free arm swings.
 func _rest() -> Dictionary:
-	var up := Vector3(-0.72, 0.66, -0.05).normalized()
-	var side := up.cross(Vector3(0.2, 0, 1)).normalized()
-	return {"hand": Vector3(-0.14, -0.2, 0.72), "q": Basis(side, up, side.cross(up)).get_rotation_quaternion(), "turn": 0.0, "bend": 0.0}
+	var up := Vector3(-0.28, -0.42, -1.0).normalized() if moving else Vector3(-0.1, 1.0, 0.03).normalized()
+	var side := up.cross(Vector3(0.0, 1.0, 0.0) if moving else Vector3(0.35, 0, 1)).normalized()
+	var out := {"hand": Vector3(-0.62, -0.72, -0.1) if moving else Vector3(-0.78, -0.28, 0.5), "q": Basis(side, up, side.cross(up)).get_rotation_quaternion(), "turn": 0.0, "bend": 0.0, "grip": 0.12 if moving else 0.54}
+	if moving:
+		out.one = true
+	else:
+		out.off = Vector3(0.66, -0.86, 0.12)
+	return out
 
 func _v(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
@@ -451,6 +460,9 @@ func _key(k: Dictionary) -> Dictionary:
 
 func _mix(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 	var out := {"hand": (a.hand as Vector3).lerp(b.hand, t), "q": (a.q as Quaternion).slerp(b.q, t), "turn": lerpf(a.turn, b.turn, t), "bend": lerpf(a.bend, b.bend, t)}
+	out.grip = lerpf(a.get("grip", GRIP), b.get("grip", GRIP), t)
+	if b.has("one"):
+		out.one = true
 	if b.has("off"):
 		out.off = (a.get("off", b.off) as Vector3).lerp(b.off, t)
 	return out
@@ -484,15 +496,49 @@ func _swing_on(delta: float) -> void:
 			_when = 0.0
 		_much = minf(1.0, _much + delta * 14.0)
 	elif _pan:
+		if moving != _ran:   # from one way of carrying it to the other
+			_ran = moving
+			_from = _pose
+			_when = 0.0
 		_when += delta
 		_pose = _mix(_from, _rest(), smoothstep(0.0, 1.0, _when / 0.28)) if _from else _rest()
 		_much = 1.0
 	else:
 		_much = maxf(0.0, _much - delta * 5.0)
 	_body.position.z = lerpf(_body.position.z, step * 0.1 * tall, minf(1.0, delta * 25.0))
+	_weigh_in(delta)
 	if _much <= 0.0 or _pose.is_empty():
 		return
 	_bend()
+
+## All of him goes into a blow with the pan: he winds up, throws his hips round and is carried on by the weight of it. The heavy one is a hop.
+func _weigh_in(delta: float) -> void:
+	if _pan == null:
+		return
+	var yaw := 0.0
+	var high := 0.0
+	var lean := 0.0
+	if _move.has("body"):
+		var m: Array = _move.body   # [yaw far back, as it lands, at the end, how high he hops]
+		var draw := _lands * 0.68
+		if _when < draw:
+			var t := smoothstep(0.0, 1.0, _when / draw)
+			yaw = lerpf(0.0, m[0], t)
+			high = float(m[3]) * t
+			lean = -0.16 * t if m[3] > 0.0 else 0.0
+		elif _when < _lands:
+			var t := (_when - draw) / (_lands - draw)
+			yaw = lerpf(m[0], m[1], t * t)
+			high = float(m[3]) * (1.0 - t * t)
+			lean = lerpf(-0.16, 0.07, t) if m[3] > 0.0 else 0.0
+		else:
+			var t := minf(1.0, (_when - _lands) / maxf(0.01, (_lasts - _lands) * 0.75))
+			yaw = lerpf(m[1], m[2], 1.0 - (1.0 - t) * (1.0 - t))
+			lean = 0.07 * (1.0 - t) if m[3] > 0.0 else 0.0
+		_body.rotation = Vector3(lean, yaw, 0)
+	else:   # and back again
+		_body.rotation = _body.rotation.lerp(Vector3.ZERO, minf(1.0, delta * 12.0))
+	_body.position.y = lerpf(_body.position.y, high * tall, minf(1.0, delta * 30.0))
 
 func _bend() -> void:
 	var l := _limbs
@@ -511,7 +557,9 @@ func _bend() -> void:
 	else:
 		l.point("R", l.sk.get_bone_global_pose(l.arms.R[2]).basis * _tip, b.y)
 	l.end(l.arms.R, _much)
-	if _pan and not _pose.has("off") and _own <= 0.0 or _move.has("left"):   # a great axe takes both: his left hand is at the end of the pole
+	if _pose.has("one") or _pose.has("off"):
+		_grip = 0.0
+	if _pan and not _pose.has("off") and not _pose.has("one") and _own <= 0.0 or _move.has("left"):   # a great axe takes both: his left hand is at the end of the pole
 		var on: Vector3 = held + b.y * (-0.17 * tall / 1.02 if _pan else float(_move.left))
 		if _pan:
 			# It takes the pole where it can reach it. Nowhere? Then that arm keeps the balance until he can have it back.
@@ -531,6 +579,9 @@ func _bend() -> void:
 		if not _pan or _grip > 0.6:
 			l.across("L", b.y)
 		l.end(l.arms.L, _much)
+	elif _pose.has("one"):   # the free arm swings as he runs, but beside his belly and not through it
+		l.grab("L", l.clear(l.at(l.arms.L[2]), 0.03), Vector3(0.9, -0.4, -0.3))
+		l.end(l.arms.L, _much)
 	elif _pose.has("off") and _much > 0.3:
 		l.grab("L", l.chest() + (_pose.off as Vector3) * l.reach, Vector3(0.7, -0.2, -0.5))
 		l.end(l.arms.L, _much)
@@ -545,39 +596,46 @@ func _hold_pan(b: Basis, at: Vector3) -> Vector3:
 		flat = flat.normalized() if flat.length() > 0.05 else Vector3(0, 0, 1)
 		b = Basis(Quaternion(b.y.normalized(), b.y.normalized().slerp(flat, 0.3) if b.y.normalized().dot(flat) > -0.99 else flat)) * b
 	at.y += maxf(0.0, 0.03 - _pan_low(b, at))
-	_pan.transform = Transform3D(b, at - b.y * GRIP)
+	_pan.transform = Transform3D(b * _grown, at - b.y * float(_pose.get("grip", GRIP)))
 	return at
 
-## Rust first, and something that glows in the end. Only the iron changes, not the pole.
-func pan_look(rank: Dictionary) -> void:
+## Every rank is a tool of its own: another model, another size, and some of them shine.
+func pan_look(rank: Dictionary, grown := 1.0) -> void:
 	if _pan == null:
 		return
-	for m: MeshInstance3D in _pan.find_children("*", "MeshInstance3D", true, false):
-		for i in m.mesh.get_surface_count():
-			var mat := m.mesh.surface_get_material(i) as StandardMaterial3D
-			if mat == null or mat.metallic < 0.05:
-				continue
-			var n: StandardMaterial3D = mat.duplicate()
-			n.vertex_color_use_as_albedo = false   # painted nearly black, it would swallow every colour
-			n.albedo_color = Color(rank.color).darkened(0.45 if mat.resource_name == "rust" else 0.0)
-			n.metallic = 0.2   # nothing down here for it to mirror
-			n.emission_enabled = rank.has("glow")
-			n.emission = Color(rank.color)
-			n.emission_energy_multiplier = float(rank.get("glow", 0.0))
-			m.set_surface_override_material(i, n)
-	if _shine == null:
-		_shine = OmniLight3D.new()
-		_shine.position.y = 0.92
-		_shine.omni_range = 2.2
-		_pan.add_child(_shine)
-	_shine.visible = rank.has("glow")
-	_shine.light_color = Color(rank.color)
-	_shine.light_energy = 3.0 * float(rank.get("glow", 0.0))
+	_pole = float(rank.pole) * grown
+	_far = float(rank.far) * grown
+	_grown = grown
+	if _pan.get_meta("model", "") == rank.model:
+		return
+	var was := _pan
+	_pan = Shapes.prop(rank.model)
+	_pan.set_meta("model", rank.model)
+	_pan.transform = was.transform
+	_body.add_child(_pan)
+	was.queue_free()
+	if not rank.has("glow"):
+		return
+	var shine := OmniLight3D.new()
+	shine.position.y = _pole
+	shine.omni_range = 2.2
+	shine.light_color = Color(rank.color)
+	shine.light_energy = 3.0 * float(rank.glow)
+	_pan.add_child(shine)
+	for m: MeshInstance3D in _pan.find_child("runes").find_children("*", "MeshInstance3D", true, false) + ([_pan.find_child("runes")] if _pan.find_child("runes") is MeshInstance3D else []):
+		for n in m.mesh.get_surface_count():
+			var mat := (m.mesh.surface_get_material(n) as StandardMaterial3D).duplicate() as StandardMaterial3D
+			mat.albedo_texture = null
+			mat.emission_enabled = true
+			mat.emission = Color(rank.get("light", rank.color))
+			mat.emission_energy_multiplier = 1.3
+			m.set_surface_override_material(n, mat)
 
 ## How low the lowest point of the pan is.
 func _pan_low(b: Basis, hand: Vector3) -> float:
-	var middle := hand.y + b.y.y * (0.92 - GRIP)
-	return minf(middle - 0.37 * sqrt(maxf(0.0, 1.0 - b.z.y * b.z.y)) - 0.09 * absf(b.z.y), hand.y - b.y.y * GRIP - 0.03)
+	var grip: float = _pose.get("grip", GRIP)
+	var middle := hand.y + b.y.y * (_pole - grip)
+	return minf(middle - _far * sqrt(maxf(0.0, 1.0 - b.z.y * b.z.y)) - 0.09 * absf(b.z.y), hand.y - b.y.y * grip - 0.03)
 
 ## Without the "human_male_" in front.
 func _piece(m: Node) -> String:
@@ -662,6 +720,7 @@ func outfit(pieces: Array) -> void:
 		for path in ["pan", "rock", "hex", "king", "gear"]:
 			if m.name.begins_with(path):
 				m.visible = String(m.name) in pieces
+	_comb()
 
 static var _shaped := {}     # meshes with other ears and noses, made once
 
@@ -677,14 +736,120 @@ func face(f: Dictionary) -> void:
 		match String(m.name):
 			"scars": m.visible = float(f.scars) > 0.5
 			"Eyes": _tint(m, "eyes", Color(f.eyes))
+			"Ear" when f.get("ring", "x") == "":
+				m.hide()
 			"Body", "Ear", "pupils":
-				var key := "%s %s %s %s" % [m.name, f.ears, f.nose, f.pupils]
+				var marked := m.name == "Body" and int(f.get("mark", 0)) > 0
+				var key := "%s %s %s %s %s" % [m.name, f.ears, f.nose, f.pupils, marked]
+				m.show()
 				if not m.has_meta("plain"):
 					m.set_meta("plain", m.mesh)
 				if not _shaped.has(key):
-					_shaped[key] = _shape(m.get_meta("plain"), String(m.name), float(f.ears), float(f.nose), float(f.pupils))
+					_shaped[key] = _shape(m.get_meta("plain"), String(m.name), float(f.ears), float(f.nose), float(f.pupils), marked)
 				m.mesh = _shaped[key]
+				if m.name == "Ear" and f.has("ring"):
+					_tint(m, "gold", Color(f.ring))
 		_tint(m, "skin", Color(f.skin))
+		if m.name == "Body":
+			_mark(m, int(f.get("mark", 0)), Color(f.get("paint", "000000")))
+	_hair(f.get("hair", ""), f.get("dye", "000000"))
+
+static var _grey := {}       # his skin without its green, so that any colour comes out as it is
+
+func _greyed(from: Texture2D) -> Texture2D:
+	if not _grey.has(from):
+		var i := from.get_image()
+		if i == null:
+			return from
+		i = i.duplicate()
+		if i.is_compressed():
+			i.decompress()
+		i.convert(Image.FORMAT_RGB8)
+		var sum := 0.0
+		for y in range(0, i.get_height(), 8):
+			for x in range(0, i.get_width(), 8):
+				sum += i.get_pixel(x, y).get_luminance()
+		var mean := sum * 64.0 / (i.get_width() * i.get_height())
+		i.adjust_bcs(minf(2.4, 0.82 / maxf(0.1, mean)), 1.0, 0.0)
+		i.generate_mipmaps()
+		_grey[from] = ImageTexture.create_from_image(i)
+	return _grey[from]
+
+## Spots, stripes, war paint: a second coat over his skin.
+func _mark(m: MeshInstance3D, kind: int, paint: Color) -> void:
+	for i in m.mesh.get_surface_count():
+		var own := m.get_surface_override_material(i) as StandardMaterial3D
+		if own == null or own.resource_name != "skin":
+			continue
+		if kind == 0:
+			own.next_pass = null
+			continue
+		var coat := ShaderMaterial.new()
+		coat.shader = preload("res://shaders/markings.gdshader")
+		coat.set_shader_parameter("kind", kind)
+		coat.set_shader_parameter("paint", paint)
+		coat.set_shader_parameter("skin", own.albedo_texture)
+		own.next_pass = coat
+
+var _wig: BoneAttachment3D
+
+func _hair(style: String, color: String) -> void:
+	if _wig:
+		_wig.queue_free()
+		_wig = null
+	if style == "":
+		return
+	_wig = BoneAttachment3D.new()
+	_wig.bone_idx = _limbs.head
+	_bones.add_child(_wig)
+	var n := Node3D.new()
+	_wig.add_child(n)
+	n.transform = Transform3D(_bones.get_bone_global_rest(_limbs.head).basis.orthonormalized().inverse().scaled(Vector3.ONE * KINDS.goblin.high / 1.02), Vector3.ZERO)
+	n.transform = n.transform.translated_local(Vector3(0, 0, 0.0 if style == "tufts" else 0.06))
+	var bits := []
+	match style:
+		"one":
+			for i in 5:
+				bits.append({"shape": "sphere", "size": [0.016, 0.05, 0.016], "at": [0.012 * i * i * 0.5, 0.255 + 0.036 * i, 0.0], "tilt": -14.0 * i})
+		"mohawk":
+			for i in 7:
+				bits.append({"shape": "cone", "size": [0.04, 0.2 - absf(i - 2.5) * 0.014, 0.085], "at": [0, 0.33 - 0.0065 * i * i, 0.05 - i * 0.046], "tilt": 0.0})
+		"tufts":
+			for s in [-1, 1]:
+				for i in 4:
+					bits.append({"shape": "cone", "size": [0.05, 0.16 - 0.02 * i, 0.05], "at": [s * (0.13 + 0.012 * i), 0.19 - 0.03 * i, -0.01 - 0.03 * i], "tilt": -s * (48.0 + 14.0 * i)})
+		"topknot":
+			bits.append({"shape": "sphere", "size": [0.1, 0.09, 0.1], "at": [0, 0.27, -0.01]})
+			for i in 5:
+				bits.append({"shape": "cone", "size": [0.035, 0.15, 0.035], "at": [(i - 2) * 0.032, 0.36 - absf(i - 2) * 0.016, -0.01], "tilt": -(i - 2) * 24.0})
+		"mop":
+			for i in 14:
+				var a := i * TAU / 14.0
+				bits.append({"shape": "sphere", "size": [0.085, 0.13 if i % 3 else 0.17, 0.085], "at": [sin(a) * 0.125, 0.205, cos(a) * 0.115 - 0.02], "tilt": -sin(a) * 26.0})
+			bits.append({"shape": "sphere", "size": [0.25, 0.12, 0.25], "at": [0, 0.25, -0.02]})
+		"shrooms":
+			for i in 5:
+				var a := i * 2.4
+				var at := [sin(a) * 0.022 * i, 0.262 - 0.007 * i, cos(a) * 0.022 * i - 0.02]
+				var big := 0.1 - 0.011 * i
+				bits.append({"shape": "cylinder", "size": [big * 0.3, big, big * 0.3], "at": at, "color": "e8dcc0"})
+				bits.append({"shape": "sphere", "size": [big, big * 0.62, big], "at": [at[0], at[1] + big * 0.5, at[2]], "color": "c8281c"})
+				bits.append({"shape": "sphere", "size": [big * 0.24, big * 0.1, big * 0.24], "at": [at[0] + big * 0.1, at[1] + big * 0.79, at[2] + big * 0.1], "color": "f4ecd8"})
+		"feather":
+			bits.append({"shape": "sphere", "size": [0.065, 0.3, 0.02], "at": [0.07, 0.33, -0.06], "color": "1c48c0", "tilt": -24.0})
+			bits.append({"shape": "sphere", "size": [0.03, 0.12, 0.024], "at": [0.105, 0.41, -0.06], "color": "60a0ff", "tilt": -28.0})
+			bits.append({"shape": "cylinder", "size": [0.008, 0.34, 0.03], "at": [0.06, 0.31, -0.06], "color": "e0e4f0", "tilt": -24.0})
+	for b: Dictionary in bits:
+		b.merge({"color": color, "tilt": 0.0})
+		n.add_child(Shapes.part(b))
+	_comb()
+
+## Under a hat there is no hair.
+func _comb() -> void:
+	if _wig:
+		_wig.visible = not _meshes.any(func(m: MeshInstance3D) -> bool:
+			var w := String(m.name)
+			return m.visible and (w in ["king_crown", "hex3_skull"] or "helm" in w or w.begins_with("gear_") and Items.all.get(w.trim_prefix("gear_"), {}).get("slot", "") == "head"))
 
 func _tint(m: MeshInstance3D, what: String, color: Color) -> void:
 	for i in m.mesh.get_surface_count():
@@ -692,10 +857,14 @@ func _tint(m: MeshInstance3D, what: String, color: Color) -> void:
 		if mat and mat.resource_name == what:
 			var own: StandardMaterial3D = mat.duplicate()
 			own.albedo_color = color
+			if what == "skin" and color != Color.WHITE and own.albedo_texture:   # white: his own green
+				own.albedo_texture = _greyed(own.albedo_texture)
+			if what == "skin":
+				own.vertex_color_use_as_albedo = false   # those say where a point is: see _mark
 			m.set_surface_override_material(i, own)
 
-static func _shape(from: ArrayMesh, piece: String, ears: float, nose: float, pupils: float) -> ArrayMesh:
-	if is_equal_approx(ears, 1.0) and is_equal_approx(nose, 1.0) and is_equal_approx(pupils, 1.0):
+static func _shape(from: ArrayMesh, piece: String, ears: float, nose: float, pupils: float, marked := false) -> ArrayMesh:
+	if not marked and is_equal_approx(ears, 1.0) and is_equal_approx(nose, 1.0) and is_equal_approx(pupils, 1.0):
 		return from
 	var out := ArrayMesh.new()
 	for i in from.get_surface_count():
@@ -714,6 +883,12 @@ static func _shape(from: ArrayMesh, piece: String, ears: float, nose: float, pup
 				var bridge := Vector3(0, 9.9, 3.5)
 				p = p.lerp(bridge + (p - bridge) * nose, smoothstep(3.5, 4.3, p.z))
 			v[n] = p
+		if marked:   # where every point was at rest, for the paint
+			var at := PackedColorArray()
+			at.resize(v.size())
+			for n in v.size():
+				at[n] = Color((v[n].x + 8.0) / 16.0, (v[n].y + 1.0) / 16.0, (v[n].z + 8.0) / 16.0)
+			a[Mesh.ARRAY_COLOR] = at
 		a[Mesh.ARRAY_VERTEX] = v
 		out.add_surface_from_arrays(from.surface_get_primitive_type(i), a, [], {}, from.surface_get_format(i) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS)
 		out.surface_set_material(i, from.surface_get_material(i))
@@ -741,7 +916,47 @@ func _roll_on(delta: float) -> void:
 	if _rolls <= 0.0:
 		_body.transform = Transform3D.IDENTITY
 
+## Magic goes round him: a wisp more for every point he has in it.
+var _aura: MultiMeshInstance3D
+var _wisps := 0
+var _turned := 0.0
+const TAIL := 9
+const MAGIC := ["58c040", "40d0a0", "8060ff", "c050ff"]
+
+func aura(points: int) -> void:
+	_wisps = mini(points, 8)
+	if _aura == null:
+		if _wisps == 0:
+			return
+		_aura = MultiMeshInstance3D.new()
+		_aura.multimesh = MultiMesh.new()
+		_aura.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		_aura.multimesh.use_colors = true
+		_aura.multimesh.mesh = QuadMesh.new()
+		_aura.material_override = Cave.glow()
+		_aura.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_aura)
+	_aura.multimesh.instance_count = _wisps * TAIL
+	for i in _wisps * TAIL:
+		var c := Color(MAGIC[mini(3, (i / TAIL + points) / 4)])
+		_aura.multimesh.set_instance_color(i, Color(c.r, c.g, c.b) * (1.0 - float(i % TAIL) / TAIL) * 1.0)
+
+func _whirl(delta: float) -> void:
+	if _aura == null:
+		return
+	_turned += delta
+	_aura.visible = _rolls <= 0.0 and not _dead
+	for w in _wisps:
+		var way := 1.0 if w % 2 == 0 else -1.0
+		for k in TAIL:
+			var t := _turned * (1.5 + 0.13 * w) - k * 0.15
+			var a := w * 2.4 + t * way
+			var r := tall * (0.42 + 0.1 * sin(t * 0.9 + w))
+			var at := Vector3(cos(a) * r, tall * (0.5 + 0.38 * sin(t * 0.7 + w * 1.9)), sin(a) * r)
+			_aura.multimesh.set_instance_transform(w * TAIL + k, Transform3D(Basis.from_scale(Vector3.ONE * tall * (0.25 - 0.022 * k)), at))
+
 func _process(delta: float) -> void:
+	_whirl(delta)
 	if _head != Vector3.ONE:
 		_bones.set_bone_pose_scale(_limbs.head, _head)   # hats, ears and eyes hang on it and go along
 	_swing_on(0.0 if _still > 0.0 else delta)

@@ -3,7 +3,7 @@ extends Control
 ## The paper doll: Nilbog in the middle, a place for everything around him, and the rest in the bag.
 
 signal left
-signal other   # to the page with his levels
+signal other(page: String)   # to a page about him
 
 var game: Node
 var ui: Screen
@@ -35,9 +35,7 @@ func open(main: Node) -> void:
 	side.custom_minimum_size.x = 780
 	side.add_theme_constant_override("separation", 10)
 	row.add_child(side)
-	var title := _label("Nilbog's Things", 38, "e6b45c")
-	ui.old_letters(title)
-	side.add_child(ui.tabs(title, "His things", "Levels and stats", func() -> void: other.emit()))
+	side.add_child(ui.tabs(game.pages("things", func(to: String) -> void: other.emit(to))))
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(780, 212)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -70,12 +68,9 @@ func open(main: Node) -> void:
 	(last.get_child(0) as Button).grab_focus()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("things") or event.is_action_pressed("pause"):
+	if event.is_action_pressed("sheet") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		left.emit()
-	elif event.is_action_pressed("sheet"):
-		get_viewport().set_input_as_handled()
-		other.emit()
 
 func _label(text: String, size_: int, color: String) -> Label:
 	var l := Label.new()

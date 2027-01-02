@@ -32,7 +32,7 @@ ACTIONS = {
     "forward": "Walk up the screen", "back": "Walk down the screen", "left": "Walk left", "right": "Walk right",
     "dash": "Roll, right through a crowd. Nothing hurts him while he does", "begin": "Let them in early", "pause": "Pause",
     "accept": "Press the button that is lit on a card", "trap#": "Take a trap in hand: Hold, Hurt, Shoot, Shove or Brew. Again: the next of its kind", "trap_sprout": "Take a Sprout in hand",
-    "cloud": "Stink cloud, once he knows how (Magic)", "sack": "Hide in the sack. Move to get out",
+    "cloud": "Stink cloud, once he knows how (Magic)",
     "raise": "Raise a bone minion", "things": "What he wears, and the bag", "sheet": "Who he is: levels, stats, powers", "possess": "Henrietta, possessed (Magic)",
     "next_trap": "Next trap", "turn_left": "Turn the camera left", "turn_right": "Turn the camera right", "chart": "The small map, on or off", "zoom_in": "Closer",
     "zoom_out": "Further away", "zoom_step": "Closer or further, in steps", "trap_menu": "Open the menu of a trap; sell a Sprout",
@@ -496,8 +496,8 @@ class Guide:
                 "<td>+%s</td>" % (pct(v * n / (n + half)) if g in self.parts else num(round(v * n / (n + half), 1))) for n in (5, 10, 20, 40))) for g, v in d.get("gives", {}).items())
             made.append(self.card("stat", k, name_of(d, k), d.get("text", ""), body=[Html('<table><thead><tr><th>Points</th><th>5</th><th>10</th><th>20</th><th>40</th></tr></thead><tbody>%s</tbody></table>' % rows)]))
         for i, d in enumerate(self.pans):
-            pans.append(self.card("pan", i, name_of(d, i), "", self.picture("pan-%d" % i, name_of(d, i)), [("Heroes hit", num(d.get("hits", 0))), ("Damage", "+" + pct(d.get("damage", 0)))], [d["does"].capitalize() + "."] if "does" in d else [], color="#" + d.get("color", "e6b45c"), kind="rank"))
-        stones = [self.card("rocks", i, d["name"], "", facts=[("Heroes hit", num(d["hits"])), ("Damage", "+" + pct(d["damage"]))], body=["They " + d["does"] + "."] if "does" in d else [], color="#" + d["color"], kind="rank") for i, d in enumerate(self.rocks)]
+            pans.append(self.card("pan", i, name_of(d, i), "", self.picture("pan-%d" % i, name_of(d, i)), [("Points in Pan", num(d.get("points", 0))), ("Damage", "+" + pct(d.get("damage", 0)))], [d["does"].capitalize() + "."] if "does" in d else [], color="#" + d.get("color", "e6b45c"), kind="rank"))
+        stones = [self.card("rocks", i, d["name"], "", facts=[("Points in Rock", num(d["points"])), ("Damage", "+" + pct(d["damage"]))], body=["They " + d["does"] + "."] if "does" in d else [], color="#" + d["color"], kind="rank") for i, d in enumerate(self.rocks)]
         intro = ["He fights by himself: the pan up close, rocks from afar. Point at a hero and he goes first."]
         intro += t.say("Every level is one point for a path%s. Beating heroes teaches him, and so does every trap that goes off in a chain." % (" and %s for what he is made of" % num(t["stat_points"]) if "stat_points" in t else ""))
         intro += t.say("He cannot stay dead while Henrietta is near. But falling has a price: {knocked_out_seconds:g} seconds on the floor, and {knocked_out_more:g} more with each fall of that night. He gets up with part of his health, and part of his scrap falls out. Heroes pick that up.",
@@ -587,7 +587,7 @@ class Guide:
         add("bones", "Bones", "Previous owners no longer need them.",
             [Html('<a href="#minions">Minions</a>%s' % (", for %s each" % num(t["minion_bones"]) if "minion_bones" in t else ""))] + ([self.links("Traps: ", "trap", bony)] if bony else []),
             t.say("{bones_each:g} from every hero struck down for good")
-            + ["That takes the heavy third blow of the pan, the sack, a cousin, a minion, a boulder or Henrietta. Whoever runs from a trap takes his bones with him"])
+            + ["That takes the heavy third blow of the pan, a cousin, a minion, a boulder or Henrietta. Whoever runs from a trap takes his bones with him"])
         self.section("resources", "Resources", [], cards)
 
     def page_controls(self):

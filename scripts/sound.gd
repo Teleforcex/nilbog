@@ -8,6 +8,8 @@ var _players: Array[AudioStreamPlayer] = []
 var _music := AudioStreamPlayer.new()
 var _teller := AudioStreamPlayer.new()   # reads the night pages
 var _song := ""
+const NIGHTS := ["slow", "night", "fast"]   # slow, middling, fast
+var _turn := 0
 var _left := 0
 var _pitch := 1.0
 var _wait := 0.0
@@ -27,6 +29,7 @@ func _ready() -> void:
 		_players.append(p)
 	_music.bus = "Music"
 	add_child(_music)
+	_music.finished.connect(_next_song)
 	_teller.bus = "Voice"
 	add_child(_teller)
 
@@ -46,11 +49,27 @@ func song(what: String) -> void:
 	if what == _song:
 		return
 	_song = what
+	if what == "night":   # a raid has three, one after the other
+		_start(NIGHTS[_turn % NIGHTS.size()])
+		return
 	var s: AudioStreamWAV = load("res://sounds/%s.wav" % what)
 	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	s.loop_end = int(s.get_length() * s.mix_rate)
 	_music.stream = s
 	_music.play()
+
+func _start(what: String) -> void:
+	_music.stream = load("res://sounds/%s.wav" % what)
+	_music.play()
+
+func _next_song() -> void:
+	if _song == "night":
+		_turn += 1
+		_start(NIGHTS[_turn % NIGHTS.size()])
+
+## Which of the three begins tonight.
+func first(n: int) -> void:
+	_turn = n
 
 ## Reads a page aloud, if there is a reading of it. The music steps back meanwhile.
 func tell(page: String) -> void:

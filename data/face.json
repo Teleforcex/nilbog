@@ -1,257 +1,176 @@
 {
- "skin": {
-  "name": "Skin",
-  "of": [
-   [
-    "Swamp",
-    "ffffff"
-   ],
-   [
-    "Moss",
-    "b8ff90"
-   ],
-   [
-    "Mud",
-    "e0a878"
-   ],
-   [
-    "Ash",
-    "c8ccd8"
-   ],
-   [
-    "Plum",
-    "d898e8"
-   ],
-   [
-    "Frog",
-    "80ffc0"
-   ],
-   [
-    "Rust",
-    "ff9a70"
-   ],
-   [
-    "Bilge",
-    "78b8c8"
-   ],
-   [
-    "Mustard",
-    "ffe060"
-   ],
-   [
-    "Coal",
-    "70747c"
-   ],
-   [
-    "Beet",
-    "ff7898"
-   ],
-   [
-    "Toadstool",
-    "ff5848"
-   ],
-   [
-    "Sky",
-    "90b8ff"
-   ]
-  ]
- },
- "eyes": {
-  "name": "Eyes",
-  "of": [
-   [
-    "Amber",
-    "ffc440"
-   ],
-   [
-    "Toad",
-    "90ff50"
-   ],
-   [
-    "Ember",
-    "ff5030"
-   ],
-   [
-    "Ghost",
-    "b0f0ff"
-   ],
-   [
-    "Violet",
-    "c880ff"
-   ],
-   [
-    "Blood",
-    "ff2018"
-   ],
-   [
-    "Ice",
-    "60a8ff"
-   ],
-   [
-    "Gold",
-    "fff088"
-   ],
-   [
-    "Nothing",
-    "383838"
-   ]
-  ]
- },
- "pupils": {
-  "name": "Look",
-  "of": [
-   [
-    "Round",
-    1.0
-   ],
-   [
-    "Tiny",
-    0.55
-   ],
-   [
-    "Enormous",
-    1.5
-   ]
-  ]
- },
- "ears": {
-  "name": "Ears",
-  "of": [
-   [
-    "As they are",
-    1.0
-   ],
-   [
-    "Small",
-    0.6
-   ],
-   [
-    "Big",
-    1.35
-   ],
-   [
-    "Ridiculous",
-    1.75
-   ]
-  ]
- },
- "nose": {
-  "name": "Nose",
-  "of": [
-   [
-    "As it is",
-    1.0
-   ],
-   [
-    "Button",
-    0.55
-   ],
-   [
-    "Proud",
-    1.4
-   ],
-   [
-    "Legendary",
-    1.9
-   ]
-  ]
- },
- "scars": {
-  "name": "Scars",
-  "of": [
-   [
-    "Two good ones",
-    1
-   ],
-   [
-    "None, he says",
-    0
-   ]
-  ]
- },
- "head": {
-  "name": "Head",
-  "of": [
-   [
-    "Goblin",
-    [
-     1,
-     1,
-     1
-    ]
-   ],
-   [
-    "Long",
-    [
-     0.88,
-     1.2,
-     0.94
-    ]
-   ],
-   [
-    "Flat",
-    [
-     1.16,
-     0.84,
-     1.06
-    ]
-   ],
-   [
-    "Enormous",
-    [
-     1.25,
-     1.25,
-     1.25
-    ]
-   ],
-   [
-    "Pea",
-    [
-     0.8,
-     0.8,
-     0.8
-    ]
-   ]
-  ]
- },
- "build": {
-  "name": "Build",
-  "of": [
-   [
-    "Wiry",
-    [
-     1,
-     1
-    ]
-   ],
-   [
-    "Lanky",
-    [
-     0.86,
-     1.1
-    ]
-   ],
-   [
-    "Stocky",
-    [
-     1.18,
-     0.92
-    ]
-   ],
-   [
-    "Round",
-    [
-     1.34,
-     0.96
-    ]
-   ],
-   [
-    "Runt",
-    [
-     0.84,
-     0.84
-    ]
-   ]
-  ]
- }
+ "skin": {"name": "Skin", "of": [
+  ["Swamp", "ffffff"],
+  ["Moss", "7fa83a"],
+  ["Mud", "8a6240"],
+  ["Ash", "9a9ea6"],
+  ["Plum", "8a4a94"],
+  ["Frog", "6fd23c"],
+  ["Rust", "b8532e"],
+  ["Bilge", "4a7f88"],
+  ["Mustard", "d0a82a"],
+  ["Coal", "3c3f46"],
+  ["Beet", "a82c56"],
+  ["Toadstool", "d0372c"],
+  ["Sky", "6a9ae0"],
+  ["Lime", "b4e636"],
+  ["Tree frog", "2fbf5a"],
+  ["Bullfrog", "5c7a2c"],
+  ["Olive", "7c7a34"],
+  ["Pea soup", "94c45a"],
+  ["Mint", "8fe0b0"],
+  ["Jade", "2f9c78"],
+  ["Emerald", "128a4a"],
+  ["Pond", "2f6a58"],
+  ["Teal", "1f9aa0"],
+  ["Turquoise", "3fd0c4"],
+  ["Ice", "b4e0ee"],
+  ["Storm", "5a6e8c"],
+  ["Ink", "2c3a66"],
+  ["Sapphire", "2450b4"],
+  ["Lavender", "b49ae0"],
+  ["Grape", "5e2f86"],
+  ["Orchid", "cf6fd0"],
+  ["Bubblegum", "f08ab8"],
+  ["Salmon", "f09a84"],
+  ["Ham", "d8747c"],
+  ["Blood", "8e1a1c"],
+  ["Ember", "e0602a"],
+  ["Pumpkin", "f0892a"],
+  ["Carrot", "e8a04a"],
+  ["Cheese", "f2cf5a"],
+  ["Butter", "f0e2a0"],
+  ["Sand", "cfb27c"],
+  ["Clay", "b27a52"],
+  ["Chestnut", "6a3a22"],
+  ["Mole", "54423a"],
+  ["Bone", "e6dcc4"],
+  ["Milk", "f4f0ea"],
+  ["Pewter", "70777e"],
+  ["Midnight", "1e2028"],
+  ["Gold", "d8a41e"],
+  ["Copper", "c06a3a"]
+ ]},
+ "mark": {"name": "Markings", "of": [
+  ["None", 0],
+  ["Frog spots", 1],
+  ["Tiger stripes", 2],
+  ["Robber's mask", 3],
+  ["War paint", 4],
+  ["Half and half", 5],
+  ["Dipped in something", 6],
+  ["Rings", 7],
+  ["Skull face", 8],
+  ["Down his back", 9],
+  ["Freckles", 10],
+  ["Pale belly", 11]
+ ]},
+ "paint": {"name": "Their colour", "of": [
+  ["Moss green", "2c4a14"],
+  ["Soot", "141414"],
+  ["Chalk", "f0ece0"],
+  ["Blood red", "a81418"],
+  ["Royal blue", "1c3ca8"],
+  ["Yolk", "f0b020"],
+  ["Mud", "5a3a1e"],
+  ["Purple", "6a1e9a"],
+  ["Turquoise", "18b0a8"],
+  ["Pink", "f070a8"],
+  ["Orange", "f07018"],
+  ["Gold", "d8a020"]
+ ]},
+ "eyes": {"name": "Eyes", "of": [
+  ["Amber", "ffc440"],
+  ["Toad", "90ff50"],
+  ["Ember", "ff5030"],
+  ["Ghost", "b0f0ff"],
+  ["Violet", "c880ff"],
+  ["Blood", "ff2018"],
+  ["Ice", "60a8ff"],
+  ["Gold", "fff088"],
+  ["Nothing", "383838"],
+  ["Poison", "b8ff20"],
+  ["Rose", "ff80b0"],
+  ["Sea", "20d0c0"],
+  ["Milk", "f4f4f4"],
+  ["Pumpkin", "ff8a18"],
+  ["Midnight", "2030a0"],
+  ["Copper", "c86a30"]
+ ]},
+ "pupils": {"name": "Look", "of": [
+  ["Round", 1.0],
+  ["Tiny", 0.55],
+  ["Enormous", 1.5],
+  ["Startled", 0.35]
+ ]},
+ "ears": {"name": "Ears", "of": [
+  ["As they are", 1.0],
+  ["Small", 0.6],
+  ["Big", 1.35],
+  ["Ridiculous", 1.75],
+  ["Nibbled", 0.8],
+  ["Bat", 1.5]
+ ]},
+ "nose": {"name": "Nose", "of": [
+  ["As it is", 1.0],
+  ["Button", 0.55],
+  ["Proud", 1.4],
+  ["Legendary", 1.9],
+  ["Short", 0.75],
+  ["Carrot", 1.2],
+  ["Two hands long", 2.3]
+ ]},
+ "head": {"name": "Head", "of": [
+  ["Goblin", [1, 1, 1]],
+  ["Long", [0.88, 1.2, 0.94]],
+  ["Flat", [1.16, 0.84, 1.06]],
+  ["Enormous", [1.25, 1.25, 1.25]],
+  ["Pea", [0.8, 0.8, 0.8]],
+  ["Egg", [0.94, 1.1, 1.0]],
+  ["Anvil", [1.3, 0.92, 1.0]],
+  ["Turnip", [1.12, 1.08, 1.12]]
+ ]},
+ "build": {"name": "Build", "of": [
+  ["Wiry", [1, 1]],
+  ["Lanky", [0.86, 1.1]],
+  ["Stocky", [1.18, 0.92]],
+  ["Round", [1.34, 0.96]],
+  ["Runt", [0.84, 0.84]],
+  ["Barrel", [1.5, 0.9]],
+  ["Beanpole", [0.78, 1.18]],
+  ["Big for his age", [1.12, 1.12]]
+ ]},
+ "hair": {"name": "Hair", "of": [
+  ["Bald and proud", ""],
+  ["The one hair", "one"],
+  ["Mohawk", "mohawk"],
+  ["Tufts", "tufts"],
+  ["Topknot", "topknot"],
+  ["Bad haircut", "mop"],
+  ["Mushrooms", "shrooms"],
+  ["Henrietta's feather", "feather"]
+ ]},
+ "dye": {"name": "Its colour", "of": [
+  ["Ginger", "c8481a"],
+  ["Soot", "181614"],
+  ["Straw", "d8b85a"],
+  ["Swamp weed", "3a6a24"],
+  ["Plum", "7a2a8a"],
+  ["White", "ece8e0"],
+  ["Blue", "2858c8"],
+  ["Pink", "f060a0"],
+  ["Mud", "5a3a22"]
+ ]},
+ "ring": {"name": "Earring", "of": [
+  ["Gold", "cc8020"],
+  ["Silver", "c8d0d8"],
+  ["Rust", "8a4020"],
+  ["Bone", "e8dcc0"],
+  ["Sapphire", "2858e0"],
+  ["Lost it", ""]
+ ]},
+ "scars": {"name": "Scars", "of": [
+  ["Two good ones", 1],
+  ["None, he says", 0]
+ ]}
 }

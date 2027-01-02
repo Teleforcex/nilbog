@@ -1913,40 +1913,102 @@ def henrietta():
     return [nest, feet, hen, head, tail, wings[-1], wings[1]]
 
 
-def greatpan():
-    """Nilbog's frying pan, on a pole. The handle starts at 0 and goes up; the pan looks along -Y."""
-    nd = Node("pan")
-    high, r = 0.92, 0.235
+# Six tools, not one in six colours. r: the pan; blade: how far out, from and to which angle; tone: dark and bright metal
+PANS = [
+    {"r": 0.205, "blade": (0.055, -40, 46), "chips": 0.022, "tone": ("5a3626", "9a6a48"), "back": None, "grip": "rope", "pole": 0.86},
+    {"r": 0.235, "blade": (0.11, -58, 58), "chips": 0.006, "tone": ("45474c", "85888e"), "back": "spike", "grip": "hide", "pole": 0.92},
+    {"r": 0.235, "blade": (0.17, -76, 68), "chips": 0.0, "tone": ("7c848e", "dfe6ee"), "back": "hook", "grip": "hide", "pole": 1.0},
+    {"r": 0.25, "blade": (0.12, -52, 52), "chips": 0.0, "tone": ("39465a", "8fb0d0"), "back": "hammer", "grip": "hide", "pole": 0.95, "runes": "58b8ff"},
+    {"r": 0.25, "blade": (0.16, -66, 66), "chips": 0.0, "tone": ("a87820", "ffe09a"), "back": "blade", "grip": "gold", "pole": 0.98, "heart": "e01828"},
+    {"r": 0.26, "blade": (0.19, -72, 72), "chips": 0.0, "tone": ("3a2456", "c9a0ff"), "back": "blade", "grip": "gold", "pole": 1.02, "runes": "c060ff", "horns": True, "teeth": True},
+]
 
-    def iron(p):
-        return mix("3c3e44", "6a4630", 2.2 * wob(p, 9) - 0.25)
 
-    nd.add(tube([(0, 0, 0), (0, 0, 0.2), (0.006, 0, 0.45), (0, 0, high - r + 0.03)], [0.026, 0.023, 0.022, 0.026], 9), "wood", "6b4526", uv=3)
-    for k in range(13):  # leather where the hands go
-        z = 0.1 + k * 0.022 + (0.16 if k > 6 else 0)
-        nd.add(lathe([(0.024, 0), (0.033, 0.006), (0.033, 0.014), (0.024, 0.02)], 9), "hide", "4a2c18", place((0, 0, z), (random.uniform(-9, 9), random.uniform(-9, 9), 0)))
-    nd.add(lathe([(0, -0.012), (0.03, -0.008), (0.042, 0.016), (0.03, 0.045), (0.024, 0.05)], 10), "iron", "54565c")
-    bowl = lathe([(0, 0.0), (r * 0.78, 0.0), (r * 0.93, 0.02), (r, 0.075), (r * 1.05, 0.08), (r * 1.05, 0.094), (r * 0.97, 0.092), (r * 0.88, 0.035), (r * 0.74, 0.02), (0, 0.018)], 26, 0.012, 3)
-    nd.add(bowl, "iron", iron, place((0, 0.045, high), (90, 0, 0)))
-    for s in (-1, 1):  # straps that hold the pan to the pole
-        nd.add(box(0.034, 0.012, 0.3, 0.004, 1, 0.002), "rust", "7a6a58", place((0, s * 0.028, high - r + 0.02)))
-        for k in range(3):
-            nd.add(blob(0.011, 0.008, 0.011, 1), "iron", "8a8c92", place((0, s * 0.036, high - r - 0.08 + k * 0.08)))
-    # The edge of an axe on one side, a spike on the other
+def pan_blade(nd, r, high, how, chips, tone, side):
+    """An axe's edge round one side of the pan."""
+    wide, low, top = how
     bm = bmesh.new()
     rings = []
-    n = 14
+    n = 20
     for k in range(n + 1):
-        a = math.radians(-58 + 116 * k / n)
-        out = r + 0.03 + 0.11 * math.cos(math.radians(-90 + 180 * k / n)) ** 0.7 + 0.006 * math.sin(k * 2.7)
-        x, z = math.cos(a), math.sin(a)
+        t = k / n
+        a = math.radians(low + (top - low) * t)
+        chip = chips * max(0.0, math.sin(k * 2.7) + 0.5 * math.sin(k * 5.3))
+        out = r + 0.02 + wide * (0.3 + 0.7 * math.sin(math.pi * t) ** 0.6) + (0.05 * wide / 0.11) * abs(2 * t - 1) ** 4 - chip
+        x, z = math.cos(a) * side, math.sin(a)
         mid = (r + 0.02 + out) / 2
-        rings.append([(x * r * 0.97, -0.016, z * r * 0.97), (x * mid, -0.012, z * mid), (x * out, 0, z * out), (x * mid, 0.012, z * mid), (x * r * 0.97, 0.016, z * r * 0.97)])
+        rings.append([(x * r * 0.97, -0.018, z * r * 0.97), (x * mid, -0.012, z * mid), (x * out, 0, z * out), (x * mid, 0.012, z * mid), (x * r * 0.97, 0.018, z * r * 0.97)])
     bm = stitch(bm, rings) or bm
-    nd.add(bm, "iron", lambda p: mix("45474c", "85888e", max(0.0, min(1.0, (Vector((p.x, 0, p.z - high)).length - r - 0.06) * 18))), place((0, 0, high)))
-    nd.add(lathe([(0, 0), (0.045, 0), (0.03, 0.05), (0, 0.15)], 7), "iron", "9a9ca2", place((-r * 0.98, 0, high), (0, -90, 0)))
-    nd.add(blob(0.05, 0.004, 0.035, 2, 0.3), "wet", "5a0d08", place((0.08, -0.0, high + 0.07)))
-    return [nd]
+    far = r + wide * 0.62
+    nd.add(bm, "iron", lambda p: mix(tone[0], tone[1], max(0.0, min(1.0, (Vector((p.x, 0, p.z - high)).length - far) * 22 + 0.35))), place((0, 0, high)))
+
+
+def greatpan(rank=0):
+    """Nilbog's frying pan, on a pole. The handle starts at 0 and goes up; the pan looks along -Y."""
+    d = PANS[rank]
+    nd = Node("pan")
+    light = Node("runes")
+    high, r, tone = d["pole"], d["r"], d["tone"]
+
+    def iron(p):
+        return mix(tone[0], "6a4630" if rank < 2 else mix(tone[0], "101014", 0.45), 2.2 * wob(p, 9) - (-0.35 if rank == 0 else 0.25))
+
+    bend = 0.02 if rank == 0 else 0.006
+    nd.add(tube([(0, 0, 0), (-bend, 0, 0.2), (bend, 0, 0.45), (0, 0, high - r + 0.03)], [0.026, 0.023, 0.022, 0.026], 9), "wood", ["6b4526", "6b4526", "4a3424", "30303c", "5a2018", "201628"][rank], uv=3)
+    for k in range(13):  # what the hands hold
+        z = 0.1 + k * 0.022 + (0.16 if k > 6 else 0)
+        m = place((0, 0, z), (random.uniform(-9, 9), random.uniform(-9, 9), 0))
+        ring = lathe([(0.024, 0), (0.033, 0.006), (0.033, 0.014), (0.024, 0.02)], 9)
+        if d["grip"] == "gold" and k % 6 == 0:
+            nd.add(ring, "gold", tone[1] if rank == 4 else "b9a6d8", m)
+        else:
+            nd.add(ring, "hide", {"rope": "9a8258", "hide": "4a2c18", "gold": "3a1420" if rank == 4 else "2a1a3c"}[d["grip"]], m)
+    nd.add(lathe([(0, -0.012), (0.03, -0.008), (0.042, 0.016), (0.03, 0.045), (0.024, 0.05)], 10), "iron", tone[0])
+    if rank == 2:
+        nd.add(lathe([(0, -0.1), (0.014, -0.05), (0.02, -0.01)], 8), "iron", tone[1])
+    bowl = lathe([(0, 0.0), (r * 0.78, 0.0), (r * 0.93, 0.02), (r, 0.075), (r * 1.05, 0.08), (r * 1.05, 0.094), (r * 0.97, 0.092), (r * 0.88, 0.035), (r * 0.74, 0.02), (0, 0.018)], 26, 0.045 if rank == 0 else 0.006, 3)
+    nd.add(bowl, "rust" if rank == 0 else "iron", iron, place((0, 0.045, high), (90, 0, 0)))
+    for s in (-1, 1):  # straps that hold the pan to the pole
+        nd.add(box(0.034, 0.012, 0.3, 0.004, 1, 0.002), "rust" if rank < 2 else "iron", "7a6a58" if rank < 2 else tone[0], place((0, s * 0.028, high - r + 0.02)))
+        for k in range(3):
+            nd.add(blob(0.011, 0.008, 0.011, 1), "iron", tone[1], place((0, s * 0.036, high - r - 0.08 + k * 0.08)))
+    if rank == 0:  # the first one is held together by rope
+        for k in range(5):
+            nd.add(lathe([(0.032, 0), (0.042, 0.007), (0.042, 0.013), (0.032, 0.02)], 9), "hide", "a08a5c", place((0, 0, high - r - 0.1 + k * 0.021), (random.uniform(-14, 14), random.uniform(-14, 14), 0)))
+    pan_blade(nd, r, high, d["blade"], d["chips"], tone, 1)
+    back = d["back"]
+    if back == "blade":
+        pan_blade(nd, r, high, (d["blade"][0] * 0.72, d["blade"][1], d["blade"][2]), 0.0, tone, -1)
+    elif back == "spike":
+        nd.add(lathe([(0, 0), (0.045, 0), (0.03, 0.05), (0, 0.15)], 7), "iron", tone[1], place((-r * 0.98, 0, high), (0, -90, 0)))
+    elif back == "hook":  # pulls them closer, if it must
+        nd.add(tube([(-r * 0.95, 0, high + 0.05), (-r - 0.1, 0, high + 0.07), (-r - 0.17, 0, high), (-r - 0.16, 0, high - 0.1)], [0.03, 0.026, 0.018, 0.003], 7), "iron", tone[1])
+    elif back == "hammer":  # a square head, for dazing
+        nd.add(box(0.13, 0.13, 0.17, 0.012, 1, 0.003), "iron", tone[0], place((-r - 0.07, 0, high)))
+        nd.add(box(0.03, 0.15, 0.19, 0.008, 1, 0.002), "iron", tone[1], place((-r - 0.14, 0, high)))
+    if "runes" in d:  # signs cut into both sides of the pan, and they shine
+        for side in (-1, 1):
+            for k in range(7):
+                a = math.radians(k * 360 / 7 + 12)
+                where = (math.cos(a) * r * 0.55, 0.05 if side > 0 else 0.018, high + math.sin(a) * r * 0.55)
+                for q in range(3):
+                    turn = math.degrees(a) + (0, 52, -52)[q]
+                    light.add(box(0.008, 0.008, 0.06 if q == 0 else 0.032, 0.002, 1, 0.001), "iron", d["runes"], place((where[0] + 0.011 * (q - 1), where[1], where[2] + 0.012 * (q - 1)), (0, turn, 0)))
+    if "heart" in d:  # it heals him: a heart that is not only painted on
+        for s in (-1, 1):
+            light.add(blob(0.05, 0.02, 0.052, 2, 0.02), "wet", d["heart"], place((s * 0.034, 0.02, high + 0.03), (0, s * 32, 0)))
+        light.add(lathe([(0, -0.085), (0.062, 0.0), (0, 0.03)], 4, 0.0), "wet", d["heart"], place((0, 0.02, high + 0.012)) @ Matrix.Diagonal((1, 0.3, 1, 1)))
+    if "horns" in d:
+        for s in (-1, 1):
+            nd.add(tube([(s * 0.06, 0, high + r * 0.98), (s * 0.15, 0, high + r + 0.1), (s * 0.13, 0, high + r + 0.2), (s * 0.05, 0, high + r + 0.26)], [0.034, 0.028, 0.017, 0.002], 8), "iron", "e8dcc4")
+        light.add(blob(0.04, 0.03, 0.04, 2, 0.02), "wet", d["runes"], place((0, 0, high + r + 0.07)))
+    if "teeth" in d:  # the rim bites
+        for k in range(14):
+            a = math.radians(k * 360 / 14)
+            nd.add(lathe([(0.016, 0), (0.011, 0.02), (0, 0.055)], 6), "iron", "e8dcc4", place((math.cos(a) * r * 0.98, -0.045, high + math.sin(a) * r * 0.98), (90, 0, 0)))
+    if rank < 2:
+        nd.add(blob(0.05, 0.004, 0.035, 2, 0.3), "wet", "5a0d08", place((0.08, -0.0, high + 0.07)))
+    return [nd, light] if light.mats else [nd]
 
 
 GOLD, BRASS, SILVER, COPPER = "d09a2c", "a87b34", "a9a69c", "9a5a34"
@@ -2306,14 +2368,14 @@ PROPS = {
     "goose": (goose, (0.47, 0.7, 1.1)),
     "cauldron": (cauldron, (0.46, 3.2, 3.6)),
     "henrietta": (henrietta, (0.46, 0.9, 1.05)),
-    "pan": (greatpan, (0.46, 1.1, 1.25)),
+    **{f"pan{i}": (lambda i=i: greatpan(i), (0.56, 1.05, 1.62)) for i in range(6)},
     "hoard": (hoard, (0.42, 0.4, 0.58)),
 }
 
 
 def names_of(prop):
-    if prop == "pan":
-        return [prop]
+    if prop.startswith("pan"):
+        return ["pan"] + ["runes"] * (int(prop[3]) >= 3)
     if prop == "henrietta":
         return ["nest", "feet", "body", "head", "tail", "left", "right"]
     if prop == "goose":
@@ -2406,7 +2468,7 @@ def check(prop, folder):
             red, green, blue = paint.reshape(-1, 4)[:, :3].mean(axis=0)
             if (
                 red < 0.02 or max(red, green) - blue < 0.01
-            ) and prop != "henrietta":  # everything here is warm or green, except her
+            ) and prop != "henrietta" and prop[:3] != "pan":  # everything here is warm or green, except her and steel
                 wrong.append(
                     f"{name} has black or grey paint: {red:.3f} {green:.3f} {blue:.3f}"
                 )
@@ -2425,9 +2487,9 @@ def check(prop, folder):
             wrong.append(
                 f"{name} sticks out of its square: {lo[0]:.3f} {lo[1]:.3f} to {hi[0]:.3f} {hi[1]:.3f}"
             )
-        if lo[2] < -0.02:
+        if lo[2] < (-0.12 if prop[:3] == "pan" else -0.02):
             wrong.append(f"{name} goes {-lo[2]:.3f} m under the floor")
-        if name != "moves" and lo[2] > 0.02 and (prop != "henrietta" or name == "nest"):
+        if name not in ("moves", "runes") and lo[2] > 0.02 and (prop != "henrietta" or name == "nest"):
             wrong.append(f"{name} floats {lo[2]:.3f} m up")
         if prop == "hoard" and not low <= hi[2] <= high:
             wrong.append(f"{name} is {hi[2]:.2f} m high, not {low} to {high}")

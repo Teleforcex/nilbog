@@ -10,6 +10,5 @@
  "cheaper": 0.05,
  "night_scrap": 6,
  "prep": 5,
- "dash": 0.1,
- "ambush": 0.12
+ "dash": 0.1
 }

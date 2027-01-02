@@ -32,12 +32,11 @@ var _want := 0.0           # a press a moment too early still counts
 var chilled := 0.0         # ice: slower for so long
 var sick := 0.0            # poison: so many seconds more
 var sick_rate := 0.0
+var quick := 1.0           # a pan that was ground light swings faster
 var rage := 0.0            # so long he swings twice as fast
 var throws := 1.0          # how fast he throws
 var _want_rock := 0.0
 var _rock_wait := 0.0
-var lurking := false       # in the sack: heroes take him for loot
-var _sack: Node3D
 var _life: Node3D
 var wish := Vector3.ZERO   # where he is being sent
 
@@ -52,10 +51,6 @@ func setup(t: Dictionary) -> void:
 	add_child(col)
 	add_child(doll)
 	doll.build({"figure": "goblin", "height": 1.02, "tool": "pan"})
-	_sack = Shapes.prop("sack")
-	_sack.scale = Vector3.ONE * 2.0
-	_sack.hide()
-	add_child(_sack)
 	_life = Shapes.part({"shape": "box", "size": [0.9, 0.08, 0.02], "at": [0, 1.75, 0], "color": "50c040", "glow": 0.6})
 	_life.rotation.y = Shapes.yaw
 	_life.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -66,12 +61,7 @@ func up() -> bool:
 
 ## Can a hero see him?
 func seen() -> bool:
-	return up() and not lurking
-
-func lurk(on: bool) -> void:
-	lurking = on
-	_sack.visible = on
-	doll.visible = not on
+	return up()
 
 ## Through a crowd he only gets slowly; a roll goes between their legs, and grease helps.
 var squeezed := 0.0        # 0 nobody touches him, 1 as tight as it gets
@@ -82,7 +72,6 @@ func hurt(amount: float) -> void:
 	if not up() or _dash > 0.0:
 		return
 	health -= amount
-	lurk(false)
 	if health <= 0.0:
 		falls += 1
 		_out = (float(tuning.knocked_out_seconds) + float(tuning.knocked_out_more) * (falls - 1)) * (1.0 if helped else 2.0)
@@ -114,6 +103,8 @@ func _fight(delta: float) -> void:
 	rage -= delta
 	if rage > 0.0:
 		delta *= 2.0
+	if _blow >= 0 and _blow != THROW:
+		delta *= quick
 	_want -= delta
 	_want_rock -= delta
 	_rock_wait -= delta
@@ -129,7 +120,7 @@ func _fight(delta: float) -> void:
 		else:
 			return
 		_blow_time = 0.0
-		var fast := 0.5 if rage > 0.0 else 1.0
+		var fast := (0.5 if rage > 0.0 else 1.0) / (quick if _blow != THROW else 1.0)
 		if _blow == THROW:   # with the free hand
 			doll.play("right", 2.1 / fast)
 		else:
@@ -180,16 +171,9 @@ func _physics_process(delta: float) -> void:
 	wish = way
 	if chilled > 0.0:
 		way *= float(tuning.chill)
-	_life.visible = active and health < full - 0.5 and not lurking
+	_life.visible = active and health < full - 0.5
 	_life.rotation.y = Shapes.yaw
 	_life.scale.x = 0.9 * clampf(health / full, 0.02, 1.0)
-	if lurking:
-		_sack.rotation.z = sin(Time.get_ticks_msec() * 0.02) * 0.02   # he giggles
-		if way.length() > 0.1 or not active:
-			lurk(false)
-		else:
-			_want = 0.0
-			_want_rock = 0.0
 	_fight(delta)
 	if way.length() > 0.1 and _blow < 0:
 		facing = way.normalized()

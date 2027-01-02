@@ -10,7 +10,7 @@ var _throws := 0
 var _boulder_wait := 0.0
 var _peck := 0.0
 var _clouds: Array = []    # {node, left, rate, size, linger, spell}
-var _light := OmniLight3D.new()
+var _light: OmniLight3D      # on Henrietta, and gone with the house she sat in
 
 # --- experience ---
 
@@ -106,7 +106,8 @@ func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
 	r.house = game.house
 	r.not_him = not_him
 	r.pot = pot
-	r.looks = game.rocks[game.rock_rank()]
+	r.looks = game.rocks[game.rock_rank()].duplicate()
+	r.looks.size *= game._grown("rocks")
 	r.through = int(game.rank_gives("rocks", "through")) if not_him == null else 0
 	r.broke.connect(func(at: Vector3) -> void:
 		if pot:
@@ -254,10 +255,11 @@ func possess() -> bool:
 	fury_wait = game.tuning.fury_every
 	fury = 10.0
 	game.house.flying = true
-	_light.light_color = Color("b050ff")
-	_light.omni_range = 4.0
-	_light.light_energy = 2.5
-	if _light.get_parent() == null:
+	if not is_instance_valid(_light) or _light.is_queued_for_deletion() or not game.house.henrietta.is_ancestor_of(_light):
+		_light = OmniLight3D.new()
+		_light.light_color = Color("b050ff")
+		_light.omni_range = 4.0
+		_light.light_energy = 2.5
 		game.house.henrietta.add_child(_light)
 	_light.show()
 	game.say("henrietta", game.words.possessed.pick_random())
@@ -272,7 +274,8 @@ func clear() -> void:
 
 func _calm() -> void:
 	fury = 0.0
-	_light.hide()
+	if is_instance_valid(_light):
+		_light.hide()
 	game.house.flying = false
 
 func _physics_process(delta: float) -> void:

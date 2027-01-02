@@ -1,0 +1,31 @@
+{
+ "names": {
+  "nilbog": ["Nilbog", "3e6b1e"],
+  "henrietta": ["Henrietta", "1f3f9a"],
+  "king": ["A voice outside", "8a1a5a"],
+  "wizard": ["Oswin", "5a2a8a"],
+  "petra": ["Petra", "7a4a12"],
+  "maud": ["Sister Maud", "6a5a2a"],
+  "man": ["Somebody", "6a2a1a"]
+ },
+ "pages": {
+  "n1_won": [["henrietta"]],
+  "n2_card": [["henrietta"], ["nilbog"], ["henrietta"]],
+  "n2_won": [["nilbog"], ["henrietta"]],
+  "n3_card": [["nilbog"]],
+  "n3_won": [["wizard"], ["nilbog"], ["henrietta"]],
+  "n3_lost": [["wizard"]],
+  "n4_card": [["maud"], ["nilbog"], ["henrietta"]],
+  "n4_won": [["maud"], ["maud"]],
+  "n5_card": [["nilbog"], ["henrietta"]],
+  "n5_won": [["man", "Brannick"], ["nilbog"], ["man", "Brannick"]],
+  "n6_card": [["man", "The king's man"], ["nilbog"], ["henrietta"]],
+  "n6_won": [["nilbog"], ["henrietta"], ["nilbog"]],
+  "n7_card": [["henrietta"], ["nilbog"], ["henrietta"]],
+  "n7_won": [["petra"], ["petra"]],
+  "n8_card": [["nilbog"], ["henrietta"]],
+  "n8_won": [["henrietta"], ["nilbog"]],
+  "n9_card": [["king"], ["nilbog"]],
+  "ending": [["man", "Forty people"], ["nilbog"], ["henrietta"]]
+ }
+}

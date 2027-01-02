@@ -158,7 +158,7 @@ func hook(c: Vector2i, face: Vector2i) -> Vector3:
 	return at(c) + Vector3(face.x, 0, face.y) * 0.54
 
 ## The bit of wall nearest to a point: [square, face], or nothing.
-func wall_near(p: Vector3, reach: float, look := Vector3.ZERO) -> Array:
+func wall_near(p: Vector3, reach: float, look := Vector3.ZERO, taken := {}) -> Array:
 	var best := []
 	var m := cell(p)
 	for y in range(m.y - 2, m.y + 3):
@@ -168,7 +168,7 @@ func wall_near(p: Vector3, reach: float, look := Vector3.ZERO) -> Array:
 				var far := hook(c, f).distance_to(Vector3(p.x, 0, p.z))
 				if Vector3(f.x, 0, f.y).dot(look) > 0.0:
 					far += 0.45   # its back: only when nothing else is near
-				if far < reach and can_hang(c, f):
+				if far < reach and not taken.has(c) and can_hang(c, f):
 					best = [c, f]
 					reach = far
 	return best
@@ -294,7 +294,7 @@ func show_rooms(rooms: Dictionary, names: Dictionary) -> void:
 	_open = open
 	_open_floor(rooms)
 	_grow_spores(rooms)
-	_cave.dig(_open + _hall)
+	_cave.dig(_open + _hall + blown)
 
 var _floor := {}                    # squares of dug rooms one can walk on
 var looks_at := {}                  # room -> where somebody stands who has a look around
@@ -363,7 +363,7 @@ func grow_hoard(step: int) -> void:
 		c.queue_free()
 	_hall.clear()
 	_hall.assign(_hole.keys().slice(0, DEEP[step]))
-	_cave.dig(_open + _hall)
+	_cave.dig(_open + _hall + blown)
 	var n := mini(HEAPS[step], _hall.size() / 2)
 	for i in n:
 		var heap: Node3D = Shapes.prop("hoard")
@@ -465,11 +465,40 @@ func _light() -> void:
 
 ## Where they come in: a gate of old beams, two lamps, the moon behind it, a sign, and arrows on the floor.
 var _arrows: Array[MeshInstance3D] = []
+var _gate: Node3D
+var blown: Array[Vector2i] = []      # earth that the king's powder took away
+
+## The king does not knock: no more gate, and the hall behind it is wider on both sides.
+func blow_door() -> void:
+	var into := -way_out
+	var side := Vector2i(absi(into.y), absi(into.x))
+	var kept: Array = plots.values().map(func(r: Array) -> Rect2i: return Rect2i(int(r[0]) - 1, int(r[1]) - 5, 6, 6))
+	for deep in range(1, 5):
+		for wide in range(-5, 6):
+			var c: Vector2i = door_cell + into * deep + side * wide
+			var far := Vector2(deep - 1.5, wide).length()
+			if far < 4.3 and area.grow(-1).has_point(c) and grid.is_point_solid(c) and not kept.any(func(r: Rect2i) -> bool: return r.has_point(c)):
+				blown.append(c)
+	for c in blown:
+		grid.set_point_solid(c, false)
+		_floor[c] = ""
+	_wall_in()
+	_cave.dig(_open + _hall + blown)
+	for b in _gate.get_children():
+		if b is MeshInstance3D and not b.material_override is ShaderMaterial or b is Label3D:
+			b.queue_free()
+	_arrows.clear()
+	for i in 11:   # what is left of it
+		var bit := Shapes.part({"shape": "box", "size": [randf_range(0.5, 1.3), 0.12, 0.16], "at": [0, 0, 0], "color": "2c1e14" if i % 2 else "4c321c"})
+		bit.position = Vector3(randf_range(-2.2, 2.2), 0.07, randf_range(-3.6, -0.3))
+		bit.rotation = Vector3(0, randf() * TAU, randf_range(-0.12, 0.12))
+		_gate.add_child(bit)
 
 func _gateway(doors: Array[Vector2i]) -> void:
 	var gate := Node3D.new()
 	var mid := (at(doors[0]) + at(doors[-1])) / 2.0
 	gate.name = "gateway"
+	_gate = gate
 	gate.position = mid + Vector3(way_out.x, 0, way_out.y) * 0.45
 	gate.rotation.y = atan2(way_out.x, way_out.y)   # its z points out into the night
 	add_child(gate)
@@ -490,6 +519,22 @@ func _gateway(doors: Array[Vector2i]) -> void:
 	moon.light_energy = 1.1
 	moon.omni_range = 4.0 + half
 	gate.add_child(moon)
+	# Moonlight falls in, and now and then somebody walks past outside.
+	for i in 4:
+		var beam := MeshInstance3D.new()
+		beam.mesh = QuadMesh.new()
+		beam.mesh.size = Vector2(half * 2.0 - 0.1, 5.2) if i == 0 else Vector2(0.5, 4.6)
+		beam.material_override = ShaderMaterial.new()
+		beam.material_override.shader = preload("res://shaders/moonlight.gdshader")
+		beam.material_override.set_shader_parameter("shaft", i > 0)
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if i == 0:   # on the floor
+			beam.rotation.x = -PI / 2
+			beam.position = Vector3(0, 0.07, -2.5)
+		else:        # and in the dusty air
+			beam.rotation = Vector3(-1.13, 0, 0)
+			beam.position = Vector3((i - 2) * half * 0.62, 1.0, -1.75)
+		gate.add_child(beam)
 	var l := Label3D.new()
 	l.text = "Front door"
 	l.font_size = 64

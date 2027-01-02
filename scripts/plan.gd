@@ -14,6 +14,7 @@ var door := Vector2i(0, 2)          # the middle of the front door, in any side 
 var gape := 3                       # how wide it is, 3 or 5
 var dug := {}                       # square -> true
 var hoard := Vector2i(19, 6)        # its top left square
+var gift := "purse"                 # what came with the house: see GIFTS in mapper.gd
 var rooms := {}                     # id -> [x, row of the wall, square of the way in]
 
 static func blank(ids: Array) -> Plan:
@@ -35,6 +36,7 @@ static func from_map(map: Dictionary) -> Plan:
 				at.append(c)
 			elif map.rows[y][x] == "L" and p.hoard.x == 99:
 				p.hoard = c
+	p.gift = map.get("gift", "")
 	p.gape = at.size()
 	p.door = at[at.size() / 2]
 	for id in map.rooms:
@@ -53,7 +55,7 @@ func to_map() -> Dictionary:
 	var where := {}
 	for id in rooms:
 		where[id] = [rooms[id][0], rooms[id][1], gate(id)]
-	return {"rows": rows, "top": AREA.position.y, "rooms": where}
+	return {"rows": rows, "top": AREA.position.y, "rooms": where, "gift": gift}
 
 ## The squares of the front door.
 func doors() -> Array[Vector2i]:
@@ -180,6 +182,13 @@ static func routes(g: AStarGrid2D, from: Vector2i, to: Vector2i) -> Array:
 	for c in worn:
 		g.set_point_weight_scale(c, 1.0)
 	return found
+
+## One to five skulls: a short way, several ways in and a wide door make a house hard to keep.
+func skulls(ways: Array) -> int:
+	if ways.is_empty():
+		return 1
+	var short := clampf((45.0 - ways[0].size()) / 25.0, 0.0, 1.0) * 2.2
+	return clampi(1 + roundi(short + 0.8 * (ways.size() - 1) + (0.6 if gape > 3 else 0.0)), 1, 5)
 
 ## What is still wrong with it, in words; nothing when it will do.
 func problem(names: Dictionary, most: int) -> String:

@@ -23,6 +23,7 @@ var _sub := false
 var _touch := 0.0
 var _swing := 9.0         # seconds since the log came down
 var _lid := 0.0
+var watch := Vector3.INF
 var _moves := Node3D.new()
 var _still := Node3D.new()
 var _wings: Array[Node3D] = []
@@ -153,6 +154,8 @@ func _physics_process(delta: float) -> void:
 	_moves.visible = state != "broken"
 	_flag.visible = state != "set" and not _sub
 	_flag.rotation.y += delta * 2.0
+	if watch.is_finite() and state == "set":   # snowman and spoon turn to whom they throw at
+		rotation.y = lerp_angle(rotation.y, atan2(watch.x - position.x, watch.z - position.z), minf(1.0, delta * 7.0))
 	match kind:
 		"log":   # waits under the roof, comes down, swings out
 			_swing += delta

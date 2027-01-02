@@ -54,6 +54,56 @@ def belly(p):
     return p
 
 
+def crown(p):
+    """A round top: the plain goblin's is cut off flat. Before the hats are made, so they fit."""
+    if p.z > 12.2:
+        near = math.exp(-((p.x / 1.25) ** 2) - (((p.y + 1.3) / 1.5) ** 2))
+        p.z += 0.26 * near * min(1.0, (p.z - 12.2) / 0.5)
+    return p
+
+
+def _apply(o, kind, **how):
+    """A modifier, before the skeleton gets hold of him."""
+    m = o.modifiers.new("once", kind)
+    for k, v in how.items():
+        setattr(m, k, v)
+    bpy.context.view_layer.objects.active = o
+    while o.modifiers[0] != m:
+        bpy.ops.object.modifier_move_up(modifier=m.name)
+    bpy.ops.object.modifier_apply(modifier=m.name)
+
+
+def smooth(body, done):
+    """Last of all, so that clothes are still cut from the simple body: round him off, and sew the boxers properly."""
+    _apply(body, "SUBSURF", levels=1, subdivision_type="CATMULL_CLARK")
+    for o in done:
+        if o.name == "gear_redbeard":
+            _apply(o, "DECIMATE", ratio=0.32)
+        if o.name in ("gear_boneribs", "rock5_jerkin", "hex5_ribs"):   # the file may not be larger than 5 MB
+            _apply(o, "DECIMATE", ratio=0.75)
+        if o.name == "boxers":
+            _apply(o, "SUBSURF", levels=1, subdivision_type="CATMULL_CLARK")
+            uv = o.data.uv_layers.active.data
+            for p in o.data.polygons:   # cut flat in front and behind, and a strip down each side
+                if "boxers" not in o.data.materials[p.material_index].name:
+                    continue
+                side = abs(p.normal.x) > 0.88
+                for k in p.loop_indices:
+                    c = o.data.vertices[o.data.loops[k].vertex_index].co
+                    uv[k].uv = ((c.y if side else c.x) * 0.215 + 0.125, c.z * 0.215 + 0.02)
+            for v in o.data.vertices:
+                c = v.co
+                low = max(0.0, min(1.0, (5.3 - c.z) / 1.8))
+                round_ = math.atan2(c.y + 0.6, c.x)
+                out = Vector((c.x, c.y + 0.6, 0)).normalized()
+                fold = 0.075 * low * math.sin(round_ * 15) + 0.045 * (1 - low) * math.sin(round_ * 26)   # wide below, gathered above
+                c += out * (0.1 * low + fold)
+    for o in [body, *done]:
+        if o.name in ("Body", "boxers"):
+            for p in o.data.polygons:
+                p.use_smooth = True
+
+
 def reshape(body, others):
     """others: everything that sits on him."""
     for o in [body, *others]:
@@ -67,8 +117,9 @@ def reshape(body, others):
     for o in [body, *others]:
         move(o, HEAD, grow(NECK, BIG, BIG, BIG))
         move(o, TORSO, belly)
+        move(o, HEAD, crown)
     for side, s in (("L", 1), ("R", -1)):
-        move(body, [f"foot_{side}", f"toe_{side}"], grow(Vector((s * 1.36, 0.3, -0.14)), 1.35, 1.5, 1.2))
+        move(body, [f"foot_{side}", f"toe_{side}"], grow(Vector((s * 1.36, 0.3, -0.14)), 1.4, 1.28, 1.45))
         hand = [g.name for g in body.vertex_groups if g.name.endswith("_" + side) and g.name.startswith(("hand", "index", "pinky", "thumb"))]
         move(body, hand, grow(Vector((s * 4.15, -0.57, 6.92)), 1.0, 1.0, 1.0))
 
@@ -349,6 +400,14 @@ def dress(body, arm, surface, hearts):
         [((0, 0, 3.25), up), ((0, 0, 5.95), up)],
         lambda c: 0.13 + 0.16 * max(0.0, min(1.0, (5.2 - c.z) / 1.9)),
     )
+    band = surface("waistband", color=(0.5, 0.012, 0.02, 1), rough=0.8)
+    thread = surface("button", color=(0.8, 0.74, 0.6, 1), rough=0.4)
+    for lo, hi, off in ((5.62, 5.98, 0.24), (5.76, 5.84, 0.3)):   # elastic, and the seam along it
+        t.shell("band", band if off < 0.3 else thread, lambda c, lo=lo, hi=hi: lo < c.z < hi and abs(c.x) < 2.6, [((0, 0, lo), up), ((0, 0, hi), up)], lambda c, off=off: off)
+    for z in (5.25, 4.85):   # the fly has two buttons. One is left
+        y = t.front(0.0, z)
+        if y is not None and z > 5:
+            t.solid("button", "skin", thread, "ball", (0.06, y - 0.27, z), (0.11, 0.05, 0.11))
     done.append(t.join("boxers"))
     done.append(beard(t, surface, gold, dark))
     # Scars: one on the forehead, one stitched across the belly

@@ -19,7 +19,7 @@ var _way: PackedVector3Array
 var _sick := false
 
 ## Three players. think: looks around every so many steps; flees: goes to heal below this; plan: lays traps where they belong, or anywhere;
-## improve: uses the trap menu; shop: how often she minds the shops; tricks: sack, cloud and minions; thieves: knows who matters.
+## improve: uses the trap menu; shop: how often she minds the shops; tricks: cloud and minions; thieves: knows who matters.
 const SKILLS := {
 	"good": {"think": 6, "flees": 0.4, "plan": 1.0, "improve": true, "shop": 1.0, "tricks": 1.0, "thieves": true},
 	"average": {"think": 14, "flees": 0.25, "plan": 0.65, "improve": true, "shop": 0.6, "tricks": 0.4, "thieves": true},
@@ -88,7 +88,7 @@ func _physics_process(delta: float) -> void:
 		"map":   # a ready-made house or one by chance, and she looks at it first
 			if game.mapper.trouble() != "":
 				if randf() < 0.5:
-					game.mapper.use(Plan.from_map(game.maps.pick_random()))
+					game.mapper.use(Plan.from_map(game.ready_made().pick_random()))
 				else:
 					game.mapper.by_chance()
 				_wait = 3.0
@@ -98,6 +98,8 @@ func _physics_process(delta: float) -> void:
 			game.start_prep()
 		"prep":
 			_wait = 0.9
+			if game.pan_ready():
+				game.make_pan(["heavy", "light"].pick_random())
 			if not _build() and not _improve():
 				game.start_raid()
 		"raid":
@@ -107,8 +109,6 @@ func _physics_process(delta: float) -> void:
 				return
 			if game.can_raise() and game.nearest(6.0):
 				game.raise_bones()
-			if _bag_it():
-				game.hide_him()
 			var foe: Hero = game.nearest(game.tuning.cloud_reach)
 			if foe:
 				game.powers.cloud(foe.position)
@@ -161,14 +161,6 @@ func _build() -> bool:
 	var next: Array = _plan.pop_front()
 	return game.place(next[0], next[1], next[2])
 
-## Somebody is on his way, but not here yet.
-func _bag_it() -> bool:
-	var near := 99.0
-	for h: Hero in game.heroes:
-		if h.is_up() and not h.carrying():
-			near = minf(near, h.position.distance_to(game.nilbog.position))
-	return near > 2.2 and near < 6.0 and game._ambush_wait <= 0.0 and not game.nilbog.lurking
-
 func _shop() -> bool:
 	if not game.spare().is_empty():
 		game.wear_best()
@@ -220,8 +212,6 @@ func _improve() -> bool:
 func _walk() -> void:
 	var me: Nilbog = game.nilbog
 	me.steer = Vector2.ZERO
-	if me.lurking:
-		return
 	var goal: Vector3 = game.house.standing(game.house.loot_at + Vector3(-1, 0, -3))
 	var foe: Hero = null
 	for h: Hero in game.heroes:

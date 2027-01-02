@@ -15,6 +15,9 @@ var _noise := FastNoiseLite.new()
 var _rock: Mesh
 var _stone: ShaderMaterial
 var _time := 0.0
+var _gems: Array[OmniLight3D] = []
+var rats: Array[Rat] = []
+const GEMS := ["40e0d0", "a060ff", "60ff90", "ff5090"]
 
 func build(house: House, doors: Array[Vector2i], torches: Array) -> void:
 	_house = house
@@ -29,9 +32,24 @@ func build(house: House, doors: Array[Vector2i], torches: Array) -> void:
 	_stone.set_shader_parameter("rock_rough", preload("res://textures/rock_face_03-Rough.jpg"))
 	_ground()
 	_props()
-	for t in torches:
+	var lit: Array[Vector3] = []
+	for i in torches.size():
+		var t: Array = torches[i]
 		var at := Vector3(t[0], 0, t[1])
-		_torch(at, Vector3(t[2], 0, t[3]) if t.size() > 2 else Vector3(_house.area.get_center().x, 0, _house.area.get_center().y) - at)
+		var in_ := Vector3(t[2], 0, t[3]) if t.size() > 2 else Vector3(_house.area.get_center().x, 0, _house.area.get_center().y) - at
+		lit.append(at)
+		if i % 3 == 2:
+			_gem(at, in_, Color(GEMS[i / 3 % GEMS.size()]))
+		else:
+			_torch(at, in_)
+	_relics(lit)
+	_mist()
+	for i in 7:
+		var r := Rat.new()
+		r.house = _house
+		r.luck.seed = 40 + i
+		add_child(r)
+		rats.append(r)
 
 ## Opens these squares as well, and only these.
 func dig(cells: Array[Vector2i]) -> void:
@@ -182,6 +200,83 @@ func _post(where: Vector3, along: Vector3, rng: RandomNumberGenerator) -> void:
 	var beam := Shapes.part({"shape": "box", "size": [0.15 + absf(along.x) * 0.9, 0.14, 0.15 + absf(along.z) * 0.9], "at": [where.x, 1.6, where.z], "color": "2e1e12"})
 	add_child(beam)
 
+## Old bones in the walls: whoever lived here before, and what lived here before them.
+func _relics(lit: Array[Vector3]) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var taken := lit.duplicate()
+	var eye := _house.loot_at + Vector3(0.5, 0, -2.5)   # the title is seen from there
+	var ways: Array = _house.plots.values().map(func(r: Array) -> Vector3: return Vector3(r[2], 0, r[1]))
+	var spots := []
+	for z in range(_house.area.position.y, _house.area.end.y):
+		for x in _house.area.size.x:
+			if _solid(x, z) > 0.0:
+				continue
+			for side: Vector2i in [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN, Vector2i.RIGHT]:
+				if _solid(x + side.x, z + side.y) > 0.0:
+					spots.append([Vector3(x, 0, z), Vector3(side.x, 0, side.y)])
+	for i in spots.size():   # shuffled, and every time the same
+		var j := rng.randi_range(i, spots.size() - 1)
+		var s: Array = spots[i]
+		spots[i] = spots[j]
+		spots[j] = s
+	var many := 0
+	for s: Array in spots:
+		var at: Vector3 = s[0] + s[1] * 0.6
+		if many >= 14 or at.distance_to(eye) < 3.2 or taken.any(func(t: Vector3) -> bool: return t.distance_to(at) < 1.9) or ways.any(func(w: Vector3) -> bool: return w.distance_to(at) < 1.6):
+			continue
+		taken.append(at)
+		var n := Shapes.prop("relic%d" % (many % 3))
+		n.position = at + Vector3.UP * rng.randf_range(-0.1, 0.08)
+		n.rotation = Vector3(rng.randf_range(-0.05, 0.12), atan2(-s[1].x, -s[1].z) + rng.randf_range(-0.25, 0.25), rng.randf_range(-0.2, 0.2))
+		n.scale = Vector3.ONE * rng.randf_range(0.9, 1.1)
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(n)
+		many += 1
+
+## Low mist that creeps along the floor. The torches colour it.
+func _mist() -> void:
+	for i in 2:
+		var m := MeshInstance3D.new()
+		var sheet := PlaneMesh.new()
+		sheet.size = Vector2(_house.area.size) + Vector2(4, 4)
+		m.mesh = sheet
+		var c := Vector2(_house.area.position) + Vector2(_house.area.size) / 2.0
+		m.position = Vector3(c.x, 0.16 + 0.2 * i, c.y)
+		var fog := ShaderMaterial.new()
+		fog.shader = preload("res://shaders/mist.gdshader")
+		fog.set_shader_parameter("drift", Vector2(0.05, 0.03) if i == 0 else Vector2(-0.035, 0.05))
+		fog.set_shader_parameter("thick", 0.34 if i == 0 else 0.22)
+		m.material_override = fog
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(m)
+
+func _gem(where: Vector3, inward: Vector3, color: Color) -> void:
+	where.y = clampf(height(where.x, where.z), 0.0, 0.9) * 0.5
+	var n := Shapes.prop("gems")
+	n.position = where - inward.normalized() * 0.1
+	n.rotation.y = atan2(inward.x, inward.z)
+	for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for i in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(i) as StandardMaterial3D
+			if mat and mat.resource_name == "gem":
+				var own: StandardMaterial3D = mat.duplicate()
+				own.albedo_color = color.darkened(0.25)
+				own.emission_enabled = true
+				own.emission = color
+				own.emission_energy_multiplier = 0.9
+				m.set_surface_override_material(i, own)
+	add_child(n)
+	var l := OmniLight3D.new()
+	l.position = where + Vector3.UP * 0.9 + inward.normalized() * 0.4
+	l.light_color = color.lightened(0.25)
+	l.omni_range = 5.0
+	l.omni_attenuation = 1.3
+	add_child(l)
+	_gems.append(l)
+
 func _torch(where: Vector3, inward: Vector3) -> void:
 	where.y = clampf(height(where.x, where.z), 0.0, 0.9)
 	add_child(Shapes.part({"shape": "cylinder", "size": [0.07, 0.7, 0.07], "at": [where.x, where.y + 0.3, where.z], "color": "3a2414", "tilt": 8}))
@@ -241,3 +336,5 @@ func _process(delta: float) -> void:
 	_time += delta
 	for i in fires.size():
 		fires[i].light_energy = 1.15 + 0.18 * sin(_time * (8 + i)) + 0.1 * sin(_time * 19.0 + i)
+	for i in _gems.size():   # these breathe
+		_gems[i].light_energy = 0.95 + 0.2 * sin(_time * 0.9 + i * 1.7)

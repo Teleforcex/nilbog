@@ -436,7 +436,7 @@
   "name": "The ring of nobody at all",
   "slot": "ring",
   "gives": {
-   "ambush": 0.25,
+   "hex": 0.25,
    "walk": 0.3
   },
   "from": "spellthief",

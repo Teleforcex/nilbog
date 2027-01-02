@@ -231,3 +231,23 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: a minus beside every plus on the level screen, until the next night starts, and Henrietta explains it the first time.
 - merlin: a Sprout can be picked up and put down elsewhere for nothing, and a ring shows how far it reaches.
 - Checked by machine only. Not yet played by a person.
+
+### The polish round: 0.18.0
+- merlin: polish what is there before building more. Nearly everything here answers a note from merlin's play test of 0.16.1.
+- merlin: making a goblin no longer moves the screen: lists, fifty skins, markings, hair, eight goblins to start from. The frog-green one is the standard Nilbog.
+- merlin: Draw Your House has three steps, and whatever one points at says what it is for. The ready-made houses are bigger: 35 steps or more to the hoard. Each comes with a gift, and a harder house pays better.
+- merlin: the cave has low mist, old bones in the walls, glowing gems, and rats that run from Nilbog. Moonlight falls in at the front door, with shadows walking by outside.
+- merlin: the pan changes with every point, and the next rank is made by the player, heavy or light. Rocks change with their points. Magic puts an aura round him.
+- merlin: he carries the pan properly, and throws his whole body into a blow.
+- merlin: C holds everything about him: levels and stats, a tree of skills, his things, his helpers. Stats and skills can be reset for free by day.
+- merlin: the forge is one page: what goes in, an arrow, what comes out.
+- merlin: small pictures with their keys along the left side. One volume slider for everything. Three raid songs: slow, middling, fast.
+- merlin: wall traps go beside what hangs there already, and a click no longer opens the neighbour.
+- merlin: hiding in the sack is gone. Rocks were always the better idea.
+- merlin: the first nights are gentler: weaker heroes for three nights, 130 scrap instead of 100, half as long again before the first raid.
+- merlin: the king does not knock. His night begins with a keg: the door flies in, the hall behind it gets wider, and every trap close to it is ruined.
+- merlin: story pages say who speaks. New names: King Osbert the Nearly Solvent, the Royal Heartbreakers, the Map of Certain Profit, and others.
+- merlin: snowmen and spoons turn to whom they throw at.
+- Fixed: after the house had been redrawn, calling Henrietta's magic a second time stopped the game. Found by the release check; 0.17.0 has it too.
+- merlin: a page for play tests (F10): any night, full pockets, whoever one wants to meet. It has a save of its own.
+- Checked by machine only. Not yet played by a person.

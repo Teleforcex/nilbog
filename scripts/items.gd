@@ -9,7 +9,7 @@ static var extras: Dictionary = _read("extras")
 static var _text: Dictionary = _read("words").gives
 
 const SLOTS := {"head": "Head", "face": "Face", "neck": "Neck", "body": "Body", "back": "Back", "hands": "Hands", "ring": "Ring", "feet": "Feet", "boxers": "Boxers"}
-const PARTS := ["dash", "rock_haste", "rock_damage", "pan_damage", "hex", "trap_damage", "cheaper", "ambush", "cloud", "cloud_rest", "luck", "minion_power", "reset", "chain"]   # shown as a percentage
+const PARTS := ["dash", "rock_haste", "rock_damage", "pan_damage", "hex", "trap_damage", "cheaper", "cloud", "cloud_rest", "luck", "minion_power", "reset", "chain"]   # shown as a percentage
 
 const TEMPER := 0.12        # so much stronger for each time in the forge
 

@@ -115,6 +115,7 @@ if kind == "goblin":
     nilbog_body.reshape(parts[0], parts[1:])
     for o in nilbog_body.dress(parts[0], arm, surface, hearts()):
         keep[o.name] = None
+    nilbog_body.smooth(parts[0], [o for o in bpy.data.objects if o.name in keep and o is not parts[0]])
     # The idle of the file is one long take; the short pieces are enough.
     keep_actions(
         {

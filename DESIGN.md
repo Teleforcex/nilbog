@@ -6,7 +6,7 @@ December 31, which the organizers cleared (RULING.md). It replaces the desk game
 ## Who
 - **Nilbog**, goblin hoarder, proud enough to be a goblin twice. Frying pan, dash, heart boxers. Knocked out, he gets up.
 - **Henrietta**, a calm know-it-all chicken on a nest on the hoard. Lays golden eggs, guides, and is the real prize.
-- **King Aldric the Radiant**, broke, sells fake treasure maps, wants Henrietta. Under the royal pants: matching boxers.
+- **King Osbert the Nearly Solvent**, broke, sells fake treasure maps, wants Henrietta. Under the royal pants: matching boxers.
 
 ## A night
 Story card, 60 seconds to prepare, raid. Parties come in single file on a timer, or sooner once the last is cleared;
@@ -40,7 +40,7 @@ and scrap. Two improvements each, of four (self-resetting, brutal, hidden, chain
 | Cleric | puts each fallen hero back up once | beat the cleric first |
 | Knight | sturdy; takes Henrietta, slowly | beat him before the door |
 | Volunteer | many and weak | area traps |
-| King Aldric | loses crown, robe, pants in turn | everything |
+| King Osbert | loses crown, robe, pants in turn | everything |
 
 ## House and helpers
 Kitchen (health), mushroom farm (mushrooms for Sprouts), workshop (scrap), nursery (ants). Ants haul dropped scrap.

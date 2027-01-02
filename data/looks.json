@@ -1,0 +1,10 @@
+[
+ {"name": "Nilbog", "text": "the one and only", "face": {"skin": "Frog", "mark": "Frog spots", "paint": "Moss green"}},
+ {"name": "Swamp Nilbog", "text": "as he used to look", "face": {}},
+ {"name": "The Burglar", "text": "nobody saw him", "face": {"skin": "Pewter", "mark": "Robber's mask", "paint": "Soot", "eyes": "Gold", "pupils": "Tiny", "build": "Lanky", "ring": "Silver"}},
+ {"name": "The Chieftain", "text": "of one goblin", "face": {"skin": "Ember", "mark": "War paint", "paint": "Chalk", "eyes": "Blood", "hair": "Mohawk", "dye": "Soot", "build": "Stocky", "head": "Anvil", "ring": "Bone"}},
+ {"name": "Old Toadstool", "text": "grew like that", "face": {"skin": "Toadstool", "mark": "Freckles", "paint": "Chalk", "hair": "Mushrooms", "build": "Round", "nose": "Proud", "eyes": "Milk"}},
+ {"name": "The Jester", "text": "nobody laughs", "face": {"skin": "Grape", "mark": "Half and half", "paint": "Yolk", "eyes": "Poison", "pupils": "Enormous", "ears": "Ridiculous", "hair": "Tufts", "dye": "Pink"}},
+ {"name": "Bonehead", "text": "rattles a little", "face": {"skin": "Coal", "mark": "Skull face", "paint": "Chalk", "eyes": "Ember", "pupils": "Tiny", "hair": "Topknot", "dye": "White", "ring": "Bone"}},
+ {"name": "Henrietta's Favourite", "text": "she picked him", "face": {"skin": "Turquoise", "mark": "Pale belly", "paint": "Yolk", "eyes": "Amber", "hair": "Henrietta's feather", "build": "Runt", "ring": "Sapphire"}}
+]

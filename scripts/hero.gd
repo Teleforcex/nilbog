@@ -142,7 +142,7 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 		if d.epic.has("at_once"):
 			_call_wait = 0.4
 		_show_or_hide()
-	if d.has("king"):   # the Radiant: he pays two men and a mirror for this
+	if d.has("king"):   # the Nearly Solvent: he pays two men and a mirror for this
 		var glory := OmniLight3D.new()
 		glory.position = Vector3(0, 3.0, 0.9)
 		glory.light_color = Color("ffd890")

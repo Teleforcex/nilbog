@@ -4,7 +4,6 @@
   ["Space", "roll, right through them", ["dash"], "A"],
   ["Nothing", "he hits by himself: pan up close, rocks from afar", [], ""],
   ["Point at a hero", "that one goes first", [], ""],
-  ["X", "hide in the sack, and hit whoever comes to look", ["sack"], "Cross down"],
   ["B", "raise a bone minion", ["raise"], "Right stick, press"],
   ["F", "stink cloud (Magic 1)", ["cloud"], "Cross left"],
   ["V", "Henrietta possessed (Magic 8)", ["possess"], "Cross right"]]},
@@ -23,8 +22,8 @@
   ["Click a trap", "improve, combine, move, take away", [], ""],
   ["T", "the same, for the trap beside him", ["trap_menu"], "Left shoulder"]]},
  {"name": "The house", "lines": [
-  ["C", "his levels and stats", ["sheet"], ""],
-  ["I", "his things", ["things"], "Back"],
+  ["C", "levels, stats and his things", ["sheet"], "Back"],
+  ["U", "work on the pan, when it is ready", ["better"], ""],
   ["Enter", "let them in early", ["begin"], "Y"],
   ["Esc", "pause", ["pause"], "Start"]]}
 ]

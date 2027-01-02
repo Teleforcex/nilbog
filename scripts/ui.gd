@@ -25,6 +25,7 @@ var _boss_name := Label.new()
 var _centre := CenterContainer.new()
 var _life := ProgressBar.new()
 var portrait := Portrait.new()
+var hotkeys := Hotkeys.new()
 var _life_text := Label.new()
 var _pan := Label.new()
 var version := Label.new()     # in the corner of the title
@@ -59,7 +60,7 @@ func _ready() -> void:
 	_hud(prompt, 23)
 	prompt.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	prompt.offset_bottom = -96
-	prompt.offset_left = 412     # beside the bar with his hit points
+	prompt.offset_left = 380     # beside the bar with his hit points
 	prompt.offset_right = -12
 	prompt.add_theme_font_size_override("font_size", 21)
 	var strip := StyleBoxFlat.new()
@@ -101,13 +102,15 @@ func _ready() -> void:
 	_life.step = 0.0
 	_life.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_life.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	_life.offset_left = 154
-	_life.offset_right = 408
+	_life.offset_left = 122
+	_life.offset_right = 376
 	_life.offset_top = -156
 	_life.offset_bottom = -128
 	_life.add_theme_stylebox_override("background", _style("180808", "8a6430", 1, 2))
 	_life.add_theme_stylebox_override("fill", _style("b01818", "e05038", 1, 1))
 	_life.add_child(_life_text)
+	add_child(hotkeys)
+	hotkeys.position = Vector2(6, 150)
 	add_child(portrait)
 	portrait.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	portrait.offset_left = 20
@@ -123,7 +126,7 @@ func _ready() -> void:
 	_hud(_pan, 17)
 	_pan.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_pan.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_pan.offset_left = 156
+	_pan.offset_left = 124
 	_pan.offset_right = 540
 	_pan.offset_top = -208
 	_pan.offset_bottom = -158
@@ -192,6 +195,7 @@ func boss(who: String, part: float) -> void:
 func life(now: float, full: float, on: bool) -> void:
 	_life.visible = on
 	portrait.visible = on
+	hotkeys.visible = on
 	portrait.mood(now / maxf(1.0, full))
 	_life.max_value = full
 	_life.value = now
@@ -200,7 +204,7 @@ func life(now: float, full: float, on: bool) -> void:
 ## The pan and the rocks, and how many blows they still want for the next rank: [[all ranks, which one, blows], ...].
 func weapon(of: Array, on: bool) -> void:
 	_pan.visible = on
-	_pan.text = "\n".join(of.map(func(w: Array) -> String: return w[0][w[1]].name + ("   %d / %d" % [w[2], int(w[0][w[1] + 1].hits)] if w[1] + 1 < w[0].size() else "")))
+	_pan.text = "\n".join(of.map(func(w: Array) -> String: return w[0][w[1]].name + ("   press U" if w.size() > 3 and w[3] else "   next: %s %d" % [w[2], int(w[0][w[1] + 1].points)] if w[1] + 1 < w[0].size() else "")))
 	_pan.add_theme_color_override("font_color", Color(of[0][0][of[0][1]].color).lightened(0.35))
 
 const THINGS := {"hoard": "The hoard: do not let them have it", "scrap": "Scrap: buys traps", "iron": "Iron: gear. Melted from scrap", "steel": "Steel: better gear. Melted from iron", "moonsilver": "Moonsilver: the best gear. Melted from steel",
@@ -314,6 +318,7 @@ func card(title: String, body: String, buttons: Array, paper := false, extra: Ar
 		l.add_theme_color_override("font_outline_color", Color.BLACK)
 	_title.text = title
 	_body.text = body
+	_body.visible = body != ""
 	_body.add_theme_font_size_override("font_size", 20 if body.length() > 650 else 24)
 	for l: Label in [_title, _body]:
 		l.add_theme_color_override("font_color", ink)
@@ -333,6 +338,32 @@ func card(title: String, body: String, buttons: Array, paper := false, extra: Ar
 	_open_at = Time.get_ticks_msec() + (900 if paper else 200)
 	_shade.show()
 	_buttons.get_child(0).grab_focus()
+
+const SPEAKERS := "res://data/speakers.json"
+var _who: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SPEAKERS))
+
+## A page of the story, like a play: whoever speaks stands beside what he says, in his own colour.
+func page(title: String, id: String, text: String, buttons: Array) -> void:
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 10 if text.length() > 520 else 16)
+	var tall := 20 if text.length() > 520 else 23
+	var left: Array = _who.pages.get(id, []).duplicate()
+	for part in text.split("\n\n"):
+		var who: Array = left.pop_front() if part.contains("\"") and not left.is_empty() else []
+		var is_: Array = _who.names[who[0]] if who else ["", "241a10"]
+		for t: Array in [[who[1] if who.size() > 1 else is_[0], 150, HORIZONTAL_ALIGNMENT_RIGHT], [part, 660, HORIZONTAL_ALIGNMENT_LEFT]]:
+			var l := Label.new()
+			l.text = t[0]
+			l.custom_minimum_size.x = t[1]
+			l.horizontal_alignment = t[2]
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			l.add_theme_font_size_override("font_size", tall)
+			l.add_theme_color_override("font_color", Color("241a10") if t[1] > 200 and not who else Color(is_[1]))
+			grid.add_child(l)
+	card(title, "", buttons, true, [grid])
 
 ## [what it says, what it does, true when it cannot be pressed].
 func button(b: Array) -> Button:
@@ -354,12 +385,19 @@ func button(b: Array) -> Button:
 			b[1].call())
 	return it
 
-## The head of one of two pages that lie side by side, with the way to the other.
-func tabs(title: Label, _this: String, that: String, go: Callable) -> Control:
+## The head of the three pages about him: [[name, how to get there], ...]; the one without a way is this one.
+func tabs(list: Array) -> Control:
 	var row := HBoxContainer.new()
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(title)
-	row.add_child(button([that, go]))
+	row.add_theme_constant_override("separation", 6)
+	for t: Array in list:
+		var b := button([t[0], t[1]])
+		b.add_theme_font_size_override("font_size", 22)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if not t[1].is_valid():
+			b.disabled = true
+			b.add_theme_color_override("font_disabled_color", Color("ffe0a0"))
+			b.add_theme_stylebox_override("disabled", _style("5a3a1c", "f2c75c", 10, 2))
+		row.add_child(b)
 	return row
 
 func old_letters(l: Label) -> void:

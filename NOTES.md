@@ -1,6 +1,9 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
+0.18.0 on `main`, the polish round: the goblin maker (`scripts/puddle.gd`, `data/face.json`, `data/looks.json`, `shaders/markings.gdshader`), Draw Your House (`scripts/mapper.gd`, gifts and skulls in `scripts/plan.gd`, `hidden` maps are for tests and the title), the cave (`scripts/cave.gd`, `scripts/rat.gd`, `tools/den.py`), who speaks (`data/speakers.json`),
+the pan by points and by hand (`open_pan()`, `run.pan_ways`, `rank_of()`), the aura (`Figure.aura()`), blows with his whole body (`"body"` in `data/attacks.json`, `Figure._weigh_in()`), four pages under C (`pages()`, `scripts/sheet.gd`, `scripts/bag.gd`), the forge on one page (`scripts/anvil.gd`; the rules stay in `forge.gd`), hotkeys on the left (`scripts/hotkeys.gd`),
+the king's keg (`_light_keg()`, `_breach()`, `House.blow_door()`), three raid songs (`Sound.NIGHTS`), and the play test page (`scripts/tester.gd`, F10, the word is in the file, own save). The sack is gone.
 0.17.0 on `main`: bodies (`scripts/crowd.gd`, `_jostle()` in main.gd), the roll (`Figure.tumble`, `Limbs.tuck`), heroes who look where they walk (`_look_out()`, `Hero.beware`, `House.path_round`), epic `"rolls"`, falling (`_fell()`, `_strip()`, `_scavenge()`, `_thread()`), taking points back (`bank()`, `take_back()`), Sprouts that move. The rules tests switch `tuning.wary` off, except where that is the question.
 0.16.1 on `main`: his portrait (`scripts/portrait.gd`, `shaders/painted.gdshader`) and `bash tests/release.sh`: nothing goes out unless it says MAY GO. 0.16.0: epic heroes (`"epic"` in `data/heroes.json`, `_invite()` and `_epics()` in main.gd, `unseen()` and `blink()` in hero.gd), their gear (`"epic"` in `data/gear.json`),
 names (`Hero._name`), the gate (`House._gateway()`), Henrietta's walks (`House._stroll()`).
@@ -22,6 +25,7 @@ Icons of gear: `tests/icons.gd -- textures/gear` (with xvfb-run), again after an
 Voices: Henrietta = bf_emma, King = bm_george; Nilbog = 8C (bm_lewis, treated in `tools/narrate.py`).
 
 ## Next
+merlin decided on 2027-01-01: polish first. 0.18 is his body, the panaxe, Draw House, the cave, names and spoken lines. 0.19 is the first mission and the story. New systems after that: races and the tavern in 0.20; trap upgrades out, three-trap combinations, stats for powers, hatchery and bone magic in 0.21. What is not done by January 14 stays out.
 What merlin asked for and is not built yet, in the order planned (2027-01-01):
 1. 0.18, answered by merlin on 2027-01-01:
    - First: his body polished, and ranks of the panaxe that feel like another tool (shape, weight, sound, a move of its own).
