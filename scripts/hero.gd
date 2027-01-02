@@ -124,13 +124,20 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 		for k: String in d.resist:
 			if float(d.resist[k]) > float(d.resist.get(worst, 1.0)):
 				worst = k
-		for i in range(0 if d.has("made") else 1, 2):
+		var best := ""
+		for k: String in d.resist:
+			if k != "plain" and float(d.resist[k]) < float(d.resist.get(best, 1.0)):
+				best = k
+		for it: Array in [["shield", -0.5, 0.3], [best, -0.5, 0.17], [worst, 0.48, 0.24]]:   # on the shield: what hardly gets through
+			if it[0] == "":
+				continue
 			var s := Sprite3D.new()
-			s.texture = load(["res://textures/made/%s.png" % d.get("made", ""), "res://textures/damage/%s.png" % worst][i])
-			s.pixel_size = 0.24 / s.texture.get_width()
-			s.position = Vector3([-0.48, 0.48][i], 0, 0.02)
+			s.texture = load("res://textures/damage/%s.png" % it[0])
+			s.pixel_size = float(it[2]) / s.texture.get_width()
+			s.position = Vector3(it[1], 0, 0.02)
 			s.no_depth_test = true
-			s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			s.render_priority = 2 if it[0] == best else 1
+			s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED if it[0] == best else SpriteBase3D.ALPHA_CUT_DISCARD   # drawn later: on top of the shield
 			_badge.add_child(s)
 	if d.has("epic"):
 		_glow = OmniLight3D.new()
@@ -341,6 +348,68 @@ func ail(rate: float, seconds: float, kind := "poison") -> void:
 	var was: Array = ails.get(kind, [0.0, 0.0, 0.0, by])
 	ails[kind] = [maxf(rate, was[0]), maxf(seconds, was[1]), was[2], by if rate >= was[0] else was[3]]
 
+var _full_of := {}          # kind of damage -> [when last, how often]
+var _soft := 0.0            # acid: for so long everything hurts more
+var _softer := 0.0
+var _frozen := 0.0
+var _block: MeshInstance3D
+
+## Every hit of the same kind soon after the last makes it likelier that it gets the better of him.
+func fills(kind: String, d: Dictionary, t: Dictionary) -> bool:
+	if not d.has("first") or soak(kind) < 0.1 or data.has("king") and kind in ["ice", "blunt", "evil"]:
+		return false
+	var was: Array = _full_of.get(kind, [-99.0, 0])
+	var n: int = was[1] + 1 if _clock - was[0] < float(t.build_seconds) else 1
+	_full_of[kind] = [_clock, n]
+	if randf() >= (float(d.first) + float(d.more) * (n - 1)) * soak(kind) * (0.5 if data.has("king") or data.has("epic") else 1.0):
+		return false
+	_full_of.erase(kind)
+	return true
+
+func soften(seconds: float, by_: float) -> void:
+	_soft = seconds
+	_softer = by_
+
+func frozen() -> bool:
+	return _frozen > 0.0
+
+## Solid: he neither walks nor hits. Strong ones thaw sooner.
+func freeze(seconds: float) -> void:
+	stun(seconds)
+	_frozen = _stun
+	if _block == null:
+		_block = MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.75, float(data.height) + 0.25, 0.7)
+		_block.mesh = b
+		_block.material_override = _ice()
+		_block.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_block.position.y = b.size.y * 0.5
+		_block.rotation.y = randf() * 0.6
+		add_child(_block)
+	_block.show()
+
+static func _ice() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.55, 0.85, 1.0, 0.42)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.08
+	m.metallic_specular = 0.9
+	m.emission_enabled = true
+	m.emission = Color("3080c0")
+	m.emission_energy_multiplier = 0.35
+	m.rim_enabled = true
+	m.rim = 0.8
+	return m
+
+func _thaw(delta: float) -> void:
+	_soft -= delta
+	if _frozen > 0.0:
+		_frozen -= delta
+		if _frozen <= 0.0 or not is_up():
+			_frozen = 0.0
+			_block.hide()
+
 func _suffer(delta: float) -> void:
 	for kind: String in ails.keys():
 		var a: Array = ails[kind]
@@ -361,7 +430,7 @@ func _suffer(delta: float) -> void:
 
 ## How much of a kind of damage gets through to him: 1 is all of it, 0 nothing, 2 twice.
 func soak(kind: String) -> float:
-	return float(data.get("resist", {}).get(kind, 1.0))
+	return float(data.get("resist", {}).get(kind, 1.0)) * (1.0 + _softer if _soft > 0.0 else 1.0)
 
 ## Runs back the way he came for a while.
 func scare(seconds: float) -> void:
@@ -592,6 +661,7 @@ func _physics_process(delta: float) -> void:
 		if _seen_for <= 0.0:
 			_show_or_hide()
 	_show_bars()
+	_thaw(delta)
 	if not ails.is_empty() and is_up():
 		_suffer(delta)
 	if data.has("calls") and is_up():

@@ -32,6 +32,8 @@ SCENES = [
     ("puddle", 5, 1, 0, "Nilbog looks in a puddle: everybody makes his own"),
     ("forge", 5, 1, 0, "The forge in the workshop"),
     ("sheet", 5, 1, 0, "C: levels, stats and powers on one screen"),
+    ("big", 8, 8, 0, "Traps on two and four squares, and somebody frozen"),
+    ("how", 5, 1, 0, "How it goes"),
     ("controls", 5, 1, 0, "Every key on one page"),
     ("epics", 6, 1, 0, "The four of whom there are songs"),
     ("den", 5, 1, 0, "Kobolds, the nest, a false hoard and a mimic"),

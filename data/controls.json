@@ -6,7 +6,7 @@
   ["Point at a hero", "that one goes first", [], ""],
   ["B", "raise a bone minion (Magic 5)", ["raise"], "Right stick, press"],
   ["F", "stink cloud (Magic 1)", ["cloud"], "Cross left"],
-  ["V", "Henrietta possessed (Magic 8)", ["possess"], "Cross right"]]},
+  ["V", "Henrietta possessed (Magic 9)", ["possess"], "Cross right"]]},
  {"name": "Camera", "lines": [
   ["Q   E", "turn the camera", ["turn_left", "turn_right"], ""],
   ["Middle button", "hold it and drag: turn", [], ""],
@@ -18,6 +18,7 @@
   ["Tab", "the next trap of all", ["next_trap"], "Right shoulder"],
   ["G", "take a Sprout", ["trap_sprout"], ""],
   ["Left button", "lay it; hold it for a row", ["act"], "X"],
+  ["R", "turn a long one", ["turn_trap"], ""],
   ["Right button", "put it back", ["cancel"], "B"],
   ["Click a trap", "improve, combine, move, take away", [], ""],
   ["T", "the same, for the trap beside him", ["trap_menu"], "Left shoulder"]]},
@@ -25,5 +26,6 @@
   ["C", "levels, stats and his things", ["sheet"], "Back"],
   ["U", "work on the pan, when it is ready", ["better"], ""],
   ["Enter", "let them in early", ["begin"], "Y"],
+  ["N", "the next piece of music", ["next_song"], ""],
   ["Esc", "pause", ["pause"], "Start"]]}
 ]

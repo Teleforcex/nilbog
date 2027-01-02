@@ -1,6 +1,6 @@
 class_name Cousin
 extends Node3D
-## Hired with golden eggs. Guards one stretch of the hall with whatever he found in the shed; the panaxe is Nilbog's alone.
+## Hired with golden eggs. Wanders about the hall and hits whoever he meets, with whatever he found in the shed; the panaxe is Nilbog's alone.
 ## Hurt, he goes to the healing spores. Felled beside them he gets up again; felled anywhere else, that was it.
 
 signal struck(who: Hero)
@@ -22,6 +22,8 @@ var _gone := false
 var inside: Trap            # the mimic he hides in
 var pushed := 0.0          # somebody has just stood in his way: see Crowd
 var _tired := false
+var hall := PackedVector3Array()   # where he may wander; empty: he stays at his post
+var _stroll := randf_range(4.0, 10.0)   # until he feels like going somewhere else
 
 func setup(number: int) -> void:
 	health = tuning.cousin_health
@@ -36,7 +38,7 @@ func setup(number: int) -> void:
 	doll.outfit([["gear_straw"], ["gear_bucket"], ["gear_hood", "gear_apron"]][number % 3])
 
 ## The long way, round corners.
-func _go(to: Vector3, delta: float) -> void:
+func _go(to: Vector3, delta: float, speed := 3.2) -> void:
 	var way := house.path(position, to)
 	var next := way[1] if way.size() > 1 else to
 	var step := next - position
@@ -44,7 +46,7 @@ func _go(to: Vector3, delta: float) -> void:
 	doll.moving = true
 	if step.length() > 0.05:
 		doll.rotation.y = lerp_angle(doll.rotation.y, atan2(step.x, step.z), minf(1.0, delta * 12.0))
-		position += step.normalized() * minf(3.2 * delta, step.length())
+		position += step.normalized() * minf(speed * delta, step.length())
 
 func up() -> bool:
 	return _out <= 0.0 and not _gone and inside == null
@@ -100,8 +102,8 @@ func _physics_process(delta: float) -> void:
 	for h in heroes:
 		if not h.is_up():
 			continue
-		if h.position.distance_to(post) < near and house.sees(position, h.position):
-			near = h.position.distance_to(post)
+		if h.position.distance_to(position) < near and house.sees(position, h.position):
+			near = h.position.distance_to(position)
 			foe = h
 	if health <= 0.0:
 		doll.moving = false
@@ -123,6 +125,11 @@ func _physics_process(delta: float) -> void:
 		else:
 			doll.moving = false
 		return
+	if foe == null and not hall.is_empty() and position.distance_to(post) < 2.0:
+		_stroll -= delta
+		if _stroll <= 0.0:
+			_stroll = float(tuning.cousin_stays) * randf_range(0.5, 1.5)
+			post = hall[randi_range(mini(8, hall.size() - 1), maxi(hall.size() - 5, 0))]
 	var goal := foe.position if foe else post
 	var way := goal - position
 	way.y = 0.0
@@ -130,7 +137,7 @@ func _physics_process(delta: float) -> void:
 	if way.length() > 0.05:
 		doll.rotation.y = lerp_angle(doll.rotation.y, atan2(way.x, way.z), minf(1.0, delta * 12.0))
 	if doll.moving and not foe and way.length() > 2.0:
-		_go(post, delta)   # back from the spores
+		_go(post, delta, 2.2)
 	elif doll.moving:
 		position += way.normalized() * minf(3.2 * delta, way.length())
 	elif foe and _wait <= 0.0:

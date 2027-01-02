@@ -3,24 +3,84 @@
   "name": "Plain",
   "color": "f4ecd8"
  },
- "poison": {
-  "name": "Poison",
-  "color": "78e048",
-  "does": "keeps hurting for a while"
+ "blunt": {
+  "name": "Blunt",
+  "color": "d8b080",
+  "does": "may daze him",
+  "pop": "Dazed!",
+  "first": 0.08,
+  "more": 0.1
+ },
+ "pierce": {
+  "name": "Piercing",
+  "color": "e8e0d0",
+  "does": "may make him bleed on",
+  "pop": "Bleeding!",
+  "first": 0.15,
+  "more": 0.12
+ },
+ "slash": {
+  "name": "Slashing",
+  "color": "ff8a80",
+  "does": "may cut twice",
+  "pop": "Twice!",
+  "first": 0.15,
+  "more": 0.1
  },
  "fire": {
   "name": "Fire",
   "color": "ff5a30",
-  "does": "burns, and sets off anything that stinks"
+  "does": "may set him alight, and sets off anything that stinks",
+  "pop": "Alight!",
+  "first": 0.15,
+  "more": 0.15
  },
  "ice": {
-  "name": "Ice",
+  "name": "Frost",
   "color": "6cc8ff",
-  "does": "slows whoever it touches"
+  "does": "slows, and may freeze him solid",
+  "pop": "Frozen!",
+  "first": 0.08,
+  "more": 0.14
  },
- "spirit": {
-  "name": "Spirit",
-  "color": "c890ff",
-  "does": "goes through armour, and hurts what is already dead"
+ "lightning": {
+  "name": "Lightning",
+  "color": "ffe860",
+  "does": "may jump to two more",
+  "pop": "Zzzap!",
+  "first": 0.35,
+  "more": 0.15
+ },
+ "acid": {
+  "name": "Acid",
+  "color": "b8e030",
+  "does": "may eat his armour, and then everything hurts more",
+  "pop": "Armour gone!",
+  "first": 0.2,
+  "more": 0.15
+ },
+ "poison": {
+  "name": "Poison",
+  "color": "78e048",
+  "does": "keeps hurting, and may make him sick and slow",
+  "pop": "Sick!",
+  "first": 0.12,
+  "more": 0.14
+ },
+ "evil": {
+  "name": "Evil",
+  "color": "c060ff",
+  "does": "goes through armour, and may send him running",
+  "pop": "Terror!",
+  "first": 0.12,
+  "more": 0.14
+ },
+ "good": {
+  "name": "Good",
+  "color": "fff0b0",
+  "does": "tears up what is dead, and may shame the living",
+  "pop": "Ashamed!",
+  "first": 0.25,
+  "more": 0.15
  }
 }

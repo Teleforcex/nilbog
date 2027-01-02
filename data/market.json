@@ -3,7 +3,7 @@
   "name": "A cousin",
   "text": "guards the hall. If he falls far from healing spores, he is gone",
   "eggs": 4,
-  "most": 3,
+  "most": 5,
   "stays": true,
   "gives": {
    "cousins": 1

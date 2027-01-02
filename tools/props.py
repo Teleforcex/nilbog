@@ -2369,6 +2369,129 @@ def hoard():
     return heaps
 
 
+# ---- traps that need more than one square -------------------------------------
+
+
+def planks(nd, wide, deep, n, slit=0.0, seed=3):
+    """A floor of boards, `n` of them side by side, with room for something in the middle."""
+    step_ = deep / n
+    for i in range(n):
+        y = -deep / 2 + step_ * (i + 0.5)
+        if slit and abs(y) < slit:
+            continue
+        nd.add(box(wide * (0.97 + 0.03 * math.sin(i * 7 + seed)), step_ * 0.92, 0.035, 0.008, 6, 0.006, i + seed), "wood", lambda p: mix("5a3c20", "8a6234", 0.5 + wob(p, 5, seed)), place((0.01 * math.sin(i * 3), y, 0.022), (0, 0, 0.8 * math.sin(i * 5))))
+
+
+def saw():
+    """Two squares: the bread knife, as long as a door, on a rail under the boards."""
+    still, moves = Node("still"), Node("moves")
+    planks(still, 1.84, 0.86, 7, 0.07)
+    for y in (-0.085, 0.085):
+        still.add(box(1.86, 0.03, 0.05, 0.006, 5, 0.003), "rust", "7a5230", place((0, y, 0.035)))
+    for x in (-0.9, 0.9):
+        still.add(box(0.07, 0.34, 0.1, 0.012, 2, 0.004), "iron", "5a5048", place((x, 0, 0.05)))
+        for y in (-0.13, 0.13):
+            still.add(blob(0.05, 0.05, 0.04, 1), "rust", "8a6030", place((x, y, 0.1)))
+    for k in range(9):
+        a = k * 2.4
+        still.add(blob(0.07, 0.05, 0.02, 1, 0.3, k), "hide", "b08040", place((0.75 * math.sin(a * 1.3), 0.3 * math.cos(a), 0.045), (0, 0, k * 40)))
+    # the blade: a back of steel, then teeth
+    edge, back = [], []
+    n = 46
+    for i in range(n + 1):
+        t = i / n
+        x = -0.78 + 1.5 * t
+        high = 0.5 - 0.26 * max(0, t - 0.72) ** 2 * 12
+        back.append((x, high - 0.16 - 0.1 * t ** 5))
+        edge.append((x, high + (0.05 if i % 2 else 0.0)))
+    rings = []
+    for (x, b), (_, e) in zip(back, edge, strict=True):
+        rings.append([(x, -0.014, b), (x, 0.014, b), (x, 0.01, (b + e) / 2), (x, 0, e), (x, -0.01, (b + e) / 2)])
+    moves.add(stitch(bmesh.new(), rings), "iron", lambda p: mix("8c8478", "e4dccb", (p.z - 0.3) * 5).lerp(rgb("7a2410"), max(0, min(0.7, 2.5 * wob(p, 5, 9) - 0.25))), None, uv=2)
+    moves.add(tube([(-0.9, 0, 0.3), (-0.84, 0, 0.36), (-0.7, 0, 0.38)], [0.05, 0.06, 0.045], 8), "wood", "6a4020")
+    for x in (-0.45, 0.35):
+        moves.add(box(0.06, 0.05, 0.3, 0.01), "iron", "5e5248", place((x, 0, 0.2)))
+    return [moves, still]
+
+
+def eels():
+    """Two squares: a tin bath with what was going to be supper."""
+    still, moves = Node("still"), Node("moves")
+    rings, n = [], 30
+    for out, z in ((0.8, 0.0), (0.86, 0.06), (0.94, 0.24), (0.97, 0.27), (0.95, 0.285), (0.9, 0.25), (0.83, 0.1)):
+        ring = []
+        for k in range(n):
+            a = math.tau * k / n
+            c, d = math.cos(a), math.sin(a)
+            ring.append((out * math.copysign(abs(c) ** 0.6, c), out * 0.47 * math.copysign(abs(d) ** 0.6, d), z))
+        rings.append(ring)
+    still.add(stitch(bmesh.new(), rings), "iron", lambda p: mix("7a7466", "a88a5a", 0.4 + 1.5 * wob(p, 4, 2)), None, uv=2)
+    still.add(puddle(0.9, 0.42, lambda t: 0.19, 6, 30, 0, 2, 0.02), "soup", lambda p: mix("1c4a3c", "3c8a5a", 0.5 + 2 * wob(p, 6, 3)), None, uv=3)
+    for x in (-0.97, 0.97):
+        still.add(tube([(x, -0.1, 0.2), (x * 1.015, -0.07, 0.27), (x * 1.015, 0.07, 0.27), (x, 0.1, 0.2)], 0.014, 6), "rust", "8a5a2c")
+    for k in range(6):   # eels: out of the water, over, and in again
+        x = -0.68 + 0.27 * k
+        y = 0.13 * (-1) ** k
+        s = 0.9 + 0.35 * math.sin(k * 2.2)
+        lean = 0.1 * math.sin(k * 1.7)
+        pts = [(x - 0.14, y, 0.14), (x - 0.11, y + lean, 0.3 * s), (x - 0.02, y + lean * 1.6, 0.44 * s), (x + 0.1, y + lean, 0.43 * s), (x + 0.17, y, 0.34 * s), (x + 0.2, y - 0.03, 0.27 * s)]
+        moves.add(tube(pts, [0.035, 0.042, 0.045, 0.045, 0.05, 0.02], 8), "soup", lambda p: mix("20382c", "6a8a3a", 0.3 + 2 * wob(p, 9, 4)).lerp(rgb("e8d850"), 0.55 * (math.sin(p.x * 60) > 0.75)))
+        for q in (-1, 1):
+            moves.add(blob(0.022, 0.022, 0.022, 1), "soup", "f0e060", place((x + 0.165, y + q * 0.042, 0.37 * s)))
+    return [moves, still]
+
+
+def pickle():
+    """Four squares: a vat let into the floor. Nobody remembers what was in it first."""
+    still, moves = Node("still"), Node("moves")
+    n = 30
+    for k in range(n):   # staves
+        a = math.tau * k / n
+        still.add(box(0.19, 0.05, 0.2 + 0.03 * math.sin(k * 5), 0.01, 1, 0.004, k), "wood", lambda p: mix("4a3018", "84602e", 0.5 + wob(p, 5, 5)), place((math.cos(a) * 0.9, math.sin(a) * 0.9, 0.1), (0, 0, math.degrees(a) + 90)))
+    for z in (0.06, 0.15):
+        still.add(tube([(math.cos(math.tau * k / 40) * 0.935, math.sin(math.tau * k / 40) * 0.935, z) for k in range(40)], [(0.012, 0.02)] * 40, 6, True), "rust", "7a4e28")
+    still.add(puddle(0.89, 0.89, lambda t: 0.12 + 0.01 * t, 8, 36, 0, 4, 0.025), "soup", lambda p: mix("5a7a08", "b8d82a", 0.5 + 2.2 * wob(p, 4, 6)), None, uv=2.5)
+    for k in range(13):   # gherkins
+        a, r = k * 2.4, 0.18 + 0.045 * k
+        r = min(r, 0.72)
+        x, y = math.cos(a) * r, math.sin(a) * r
+        b = k * 1.1
+        d = (math.cos(b) * 0.1, math.sin(b) * 0.1)
+        moves.add(tube([(x - d[0], y - d[1], 0.12), (x - d[0] * 0.6, y - d[1] * 0.6, 0.16), (x, y, 0.18), (x + d[0] * 0.6, y + d[1] * 0.6, 0.165), (x + d[0], y + d[1], 0.13)], [0.01, 0.045, 0.055, 0.045, 0.01], 8), "soup", lambda p: mix("2e4a10", "6a9020", 0.5 + 3 * wob(p, 24, 7)))
+    for k in range(16):   # bubbles
+        a, r = k * 3.9, 0.1 + 0.05 * k
+        d = 0.05 + 0.05 * abs(math.sin(k * 3))
+        moves.add(blob(d, d, d * 0.8, 2), "soup", "c8e840", place((math.cos(a) * r, math.sin(a) * r, 0.14)))
+    moves.add(tube([(-0.3, 0.45, 0.14), (-0.2, 0.52, 0.4), (-0.14, 0.56, 0.6)], [0.02, 0.018, 0.022], 6), "wood", "7a5628")   # the stirring spoon
+    return [moves, still]
+
+
+def bell():
+    """Four squares: out of the church tower. It hangs under the roof, and then it does not."""
+    still, moves = Node("still"), Node("moves")
+    for k in range(4):   # the mark it has left in the floor, and stones it has broken
+        a = math.tau * k / 4 + 0.4
+        still.add(blob(0.3, 0.2, 0.09, 2, 0.5, k), "hide", "7a6a50", place((math.cos(a) * 0.74, math.sin(a) * 0.74, 0.03), (0, 0, k * 70)))
+    still.add(tube([(math.cos(math.tau * k / 36) * 0.72, math.sin(math.tau * k / 36) * 0.72, 0.012) for k in range(36)], [(0.05, 0.012)] * 36, 6, True), "hide", "4a3a28")
+    at = place((0, 0, 2.35), (1.5, 2, 0))
+    wall = [(0, 0.98), (0.2, 0.97), (0.33, 0.9), (0.39, 0.78), (0.42, 0.6), (0.46, 0.4), (0.53, 0.22), (0.64, 0.08), (0.7, 0.0), (0.68, -0.03), (0.61, 0.0), (0.52, 0.12), (0.43, 0.3), (0.38, 0.6), (0.3, 0.82), (0, 0.88)]
+
+    def bronze(p):
+        c = mix("7a5420", "d8a850", 0.5 + 1.4 * wob(p, 4, 8))
+        return c.lerp(rgb("3a7a58"), max(0, min(0.75, 2.4 * wob(p, 6, 9) + 0.5 * (0.35 - p.z))))
+
+    moves.add(lathe(wall, 34, 0.012), "iron", bronze, at, uv=2)
+    for r, z in ((0.43, 0.56), (0.45, 0.47), (0.58, 0.17), (0.66, 0.06)):
+        moves.add(tube([(math.cos(math.tau * k / 36) * r, math.sin(math.tau * k / 36) * r, z) for k in range(36)], 0.016, 6, True), "iron", "c89a48", at)
+    for k in range(8):   # little suns all round
+        a = math.tau * k / 8
+        moves.add(blob(0.06, 0.1, 0.1, 1), "iron", "f0cc70", at @ place((math.cos(a) * 0.49, math.sin(a) * 0.49, 0.33), (0, 0, math.degrees(a))))
+    moves.add(tube([(0, 0, 0.8), (0.02, 0, 0.3), (0.03, 0, 0.02)], [0.02, 0.025, 0.03], 8), "iron", "6a5a48", at)
+    moves.add(blob(0.2, 0.2, 0.22, 2), "iron", "8a7050", at @ place((0.03, 0, -0.03)))
+    moves.add(tube([(-0.12, 0, 0.96), (-0.1, 0, 1.12), (0, 0, 1.18), (0.1, 0, 1.12), (0.12, 0, 0.96)], 0.04, 8), "iron", "a07a3c", at)
+    return [moves, still]
+
+
 # what to make, how many triangles are too few to be real, and the room it may
 # fill: (half width, lowest top, highest top)
 PROPS = {
@@ -2378,6 +2501,10 @@ PROPS = {
     "marbles": (marbles, (0.46, 0.15, 0.4)),
     "goose": (goose, (0.47, 0.7, 1.1)),
     "cauldron": (cauldron, (0.46, 3.2, 3.6)),
+    "saw": (saw, (1.0, 0.5, 0.75)),
+    "eels": (eels, (1.0, 0.35, 0.65)),
+    "pickle": (pickle, (1.0, 0.5, 0.75)),
+    "bell": (bell, (1.0, 3.4, 3.7)),
     "henrietta": (henrietta, (0.46, 0.9, 1.05)),
     **{f"pan{i}": (lambda i=i: greatpan(i), (0.56, 1.05, 1.62)) for i in range(6)},
     "hoard": (hoard, (0.42, 0.4, 0.58)),

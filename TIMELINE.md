@@ -3,6 +3,28 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## The trap round
+*2027-01-01 22:20, 0.19.0*
+
+Ten kinds of damage that build up (frost freezes, lightning jumps, acid eats armour), traps on two and four squares, harder early nights, and a cleaner first lesson.
+
+![Traps on two and four squares, and somebody frozen](media/2027-01-01/0.19.0-2220-big.jpg)
+
+![How it goes](media/2027-01-01/0.19.0-2220-how.jpg)
+
+![A golem, fire and ice. Trap buttons show their kind of damage](media/2027-01-01/0.19.0-2220-elements.jpg)
+
+## Cousins who wander, and a music switch
+*2027-01-01 21:58, 0.18.4*
+
+Up to five cousins walk about the hall, N plays the next piece of music, the forge says what is missing, and the mist is smoother.
+
+![The forge in the workshop](media/2027-01-01/0.18.4-2158-forge.jpg)
+
+![Every key on one page](media/2027-01-01/0.18.4-2158-controls.jpg)
+
+![Kobolds, the nest, a false hoard and a mimic](media/2027-01-01/0.18.4-2158-den.jpg)
+
 ## Something new every two points
 *2027-01-01 21:49, 0.18.3*
 

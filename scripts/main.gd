@@ -9,7 +9,7 @@ var tuning: Dictionary = read_json("res://data/tuning.json")
 var traps_data: Dictionary = read_json("res://data/traps.json")
 var damage: Dictionary = read_json("res://data/damage.json")   # kinds of it: colour, name
 var upgrades: Dictionary = read_json("res://data/upgrades.json")
-var heroes_data: Dictionary = dressed(read_json("res://data/heroes.json"))
+var heroes_data: Dictionary = read_json("res://data/heroes.json")
 var levels: Dictionary = read_json("res://data/levels.json")
 var nights: Array = read_json("res://data/nights.json")
 var rooms: Dictionary = read_json("res://data/rooms.json")
@@ -39,7 +39,7 @@ var words: Dictionary = read_json("res://data/words.json")
 var save_path := "user://save.json"
 const NEAR := 0.55   # how close and how far the camera goes; 1 is as it was made
 const FAR := 1.7
-var settings := {"all": 1.0, "sound": 1.0, "music": 0.7, "voice": 1.0, "zoom": 1.0, "chart": true}
+var settings := {"all": 1.0, "sound": 1.0, "music": 0.7, "voice": 1.0, "zoom": 1.0, "chart": true, "music_mode": "all", "music_at": 0, "frames": false, "read_on": true}
 var _turned := TURN     # where the camera is going
 var _yaw := TURN        # and where it is
 var _eye := Vector3.ZERO   # what it looks at
@@ -364,7 +364,7 @@ func _film(delta: float) -> Vector3:
 	return at
 
 func _how(back: Callable) -> void:
-	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: roll\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\nB: raise a bone minion, for %d bones of heroes you struck down (Magic 5)\nC: who he is: levels, stats, what he wears, and the bag\n\nMouse wheel: closer or further away      Q and E, or drag with the middle button: turn      M: the small map\n\n1 to 5: take a trap. The same key again: the next of its kind      Tab: through all of them\n     Hold left click: lay it      Right click: put it back\nClick a trap: combine it with the one in your hand, improve it or move it\nEnter: let them in early      Esc: pause" % int(tuning.minion_bones), [["Good", back]])
+	ui.card("How it goes", "Heroes want the hoard. Make them trip, again and again.", [["Good", back]], false, [ui.lesson(read_json("res://data/how.json"))])
 
 var controls: Array = read_json("res://data/controls.json")
 
@@ -784,7 +784,7 @@ func _scrap_left() -> int:
 
 ## What stands in the hall goes along to the next night.
 func _keep() -> void:
-	run.traps = traps.values().map(func(t: Trap) -> Array: return [t.kind, t.cell.x, t.cell.y, t.ups.duplicate(), t.state, t.twin.kind if t.twin else "", t.face.x, t.face.y, t.paid])
+	run.traps = traps.values().map(func(t: Trap) -> Array: return [t.kind, t.cell.x, t.cell.y, t.ups.duplicate(), t.state, t.twin.kind if t.twin else "", t.face.x, t.face.y, t.paid, t.turned])
 	run.sprouts = sprouts.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y])
 	run.patches = patches.keys().map(func(c: Vector2i) -> Array: return [c.x, c.y, patches[c].left])
 
@@ -1157,17 +1157,68 @@ func _settings(back: Callable) -> void:
 		extra.append(ui.slider(s[0], settings[s[1]], func(v: float) -> void:
 			settings[s[1]] = v
 			_apply_settings()))
+	extra.append(_jukebox())
+	var rate: Button = ui.button(["Frame rate: shown" if settings.frames else "Frame rate: hidden", func() -> void: pass])
+	rate.add_theme_font_size_override("font_size", 18)
+	rate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rate.pressed.connect(func() -> void:
+		settings.frames = not settings.frames
+		_apply_settings()
+		rate.text = "Frame rate: shown" if settings.frames else "Frame rate: hidden")
+	var on: Button = ui.button([READS[settings.read_on], func() -> void: pass])
+	on.pressed.connect(func() -> void:
+		settings.read_on = not settings.read_on
+		on.text = READS[settings.read_on])
+	on.add_theme_font_size_override("font_size", 18)
+	var two := HBoxContainer.new()
+	two.alignment = BoxContainer.ALIGNMENT_CENTER
+	two.add_theme_constant_override("separation", 8)
+	for b: Button in [on, rate]:
+		b.custom_minimum_size.x = 250
+		two.add_child(b)
+	extra.append(two)
 	ui.card("Settings", "", [["Done", func() -> void:
 		_save()
 		back.call()], ["Full screen on or off", func() -> void:
 		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if full else DisplayServer.WINDOW_MODE_FULLSCREEN)]], false, extra)
 
+const READS := {true: "Story: reads on after Next", false: "Story: stops with the page"}
+
+## Which piece plays, and what comes after it.
+func _jukebox() -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	var how: Button = ui.button([Sound.MODES[settings.music_mode], func() -> void: pass])
+	var which: Button = ui.button(["Now: " + sound.title(), func() -> void: pass])
+	how.pressed.connect(func() -> void:
+		var all: Array = Sound.MODES.keys()
+		settings.music_mode = all[(all.find(settings.music_mode) + 1) % all.size()]
+		settings.music_at = sound.at()
+		_apply_settings()
+		how.text = Sound.MODES[settings.music_mode])
+	which.pressed.connect(func() -> void:
+		_next_piece()
+		which.text = "Now: " + sound.title())
+	for b: Button in [which, how]:
+		b.add_theme_font_size_override("font_size", 18)
+		b.custom_minimum_size.x = 250
+		row.add_child(b)
+	return row
+
+func _next_piece() -> void:
+	sound.skip()
+	settings.music_at = sound.at()
+	_apply_settings()
+
 func _apply_settings() -> void:
 	sound.volume("Master", settings.all)
 	sound.volume("Sound", settings.sound)
 	sound.volume("Music", settings.music)
 	sound.volume("Voice", settings.voice)
+	sound.choose(String(settings.music_mode), int(settings.music_at))
+	ui.frames.visible = settings.frames
 	settings.zoom = clampf(float(settings.zoom), NEAR, FAR)
 
 func _save() -> void:
@@ -1228,6 +1279,7 @@ func _clear(at_title := false) -> void:
 			box.remove_child(c)
 			c.queue_free()
 	traps.clear()
+	covered.clear()
 	sprouts.clear()
 	patches.clear()
 	heroes.clear()
@@ -1258,6 +1310,7 @@ func _clear(at_title := false) -> void:
 		c.heroes = heroes
 		c.tuning = tuning
 		c.post = hall[mini(11 + 9 * i, hall.size() - 4)]
+		c.hall = hall
 		c.setup(i)
 		c.doll.face(_any_face(i))
 		c.struck.connect(func(h: Hero) -> void:
@@ -1323,7 +1376,7 @@ func _clear(at_title := false) -> void:
 	house.show_rooms(run.rooms, rooms)
 	var bare: bool = at_title and not run.map.is_empty()   # his traps hang in another house
 	for t in [] if bare else run.traps:
-		var trap := _add_trap(t[0], Vector2i(int(t[1]), int(t[2])), Vector2i(int(t[6]), int(t[7])) if t.size() > 7 else Vector2i.ZERO)
+		var trap := _add_trap(t[0], Vector2i(int(t[1]), int(t[2])), Vector2i(int(t[6]), int(t[7])) if t.size() > 7 else Vector2i.ZERO, bool(t[9]) if t.size() > 9 else null)
 		if t.size() > 5 and traps_data.has(t[5]):
 			_join(trap, t[5])
 		for u in t[3]:
@@ -1705,6 +1758,7 @@ func choose(kind: String) -> void:
 		_last_of[group_of(chosen)] = chosen
 	_menu_trap = null
 	_ghost.hide()
+	_ring(0.5)
 	ui.close_menu()
 	_last = Vector2i(-9, -9)
 	for c in _ghost.get_children():
@@ -1715,9 +1769,15 @@ func choose(kind: String) -> void:
 		t.setup(chosen, traps_data[chosen], Vector2i.ZERO)
 		t.set_physics_process(false)
 		_ghost.add_child(t)
+		if t.data.has("size"):
+			_ring(1.35)
 	elif chosen == "sprout":
 		_ghost.add_child(Sprout.circle(float(tuning.sprout_reach)))
 	_pace()
+
+func _ring(wide: float) -> void:
+	_ghost.mesh.inner_radius = wide - 0.06
+	_ghost.mesh.outer_radius = wide
 
 ## Time slows while a trap is in hand during a raid.
 func _pace() -> void:
@@ -1740,13 +1800,42 @@ func aim_at(high := 0.0) -> Vector3:
 func can_pay(kind: String) -> bool:
 	return int(get(price(kind)[0])) >= int(price(kind)[1])
 
+## The trap that lies on that square, whichever of its squares it is.
+func trap_at(c: Vector2i) -> Trap:
+	return traps.get(c, covered.get(c))
+
+func _cover(t: Trap, on: bool) -> void:
+	for c: Vector2i in t.covers():
+		if on:
+			covered[c] = t
+		else:
+			covered.erase(c)
+
+var covered := {}           # every square of the big ones -> trap; traps holds only their first
+var _long_way := false        # R: a long one in hand lies the other way
+
+## How a thing in hand can lie with its first square there: as it is turned, or the other way. Nothing if neither works.
+func _lies(kind: String, c: Vector2i) -> Variant:
+	var d: Dictionary = traps_data.get(kind, {})
+	for way: bool in [_long_way, not _long_way]:
+		if Trap.squares(d, c, way).all(func(q: Vector2i) -> bool: return is_free(q)):
+			return way
+	return null
+
+static func middle(all: Array) -> Vector3:
+	var sum := Vector2.ZERO
+	for c: Vector2i in all:
+		sum += Vector2(c)
+	sum /= all.size()
+	return Vector3(sum.x, 0, sum.y)
+
 func on_wall(kind: String) -> bool:
 	return traps_data.has(kind) and traps_data[kind].has("wall")
 
 ## Is there room for that kind here? Wall things want a wall, and a side of it to hang on.
 func fits(kind: String, c: Vector2i, face := Vector2i.ZERO) -> bool:
 	if not on_wall(kind):
-		return is_free(c)
+		return _lies(kind, c) != null
 	return not traps.has(c) and house.can_hang(c, face if face != Vector2i.ZERO else house.face_of(c))
 
 ## Where the thing in hand would go: [square, face].
@@ -1791,13 +1880,14 @@ func trap_here() -> Trap:
 			if t.face != Vector2i.ZERO and (t.position.distance_to(nilbog.position + nilbog.facing) < 0.5 if pads else camera.unproject_position(t.position + Vector3.UP * 0.75).distance_to(mouse) < 24.0):
 				return t
 		return null
-	if traps.has(aim()):
-		return traps[aim()]
+	if trap_at(aim()):
+		return trap_at(aim())
 	var near := house.wall_near(nilbog.position + nilbog.facing, 0.9) if pads else wall_at(0.7)
 	return traps.get(near[0]) if near else null
 
 func is_free(c: Vector2i) -> bool:
-	return house.can_place(c) and not traps.has(c) and not sprouts.has(c) and not patches.has(c)
+	var there := trap_at(c)
+	return house.can_place(c) and (there == null or there == _moving and there.data.has("size")) and not sprouts.has(c) and not patches.has(c)
 
 func place(kind: String, c: Vector2i, face := Vector2i.ZERO) -> bool:
 	if _moving:
@@ -1819,9 +1909,10 @@ func place(kind: String, c: Vector2i, face := Vector2i.ZERO) -> bool:
 		sound.play("drop")
 	return true
 
-func _add_trap(kind: String, c: Vector2i, face := Vector2i.ZERO) -> Trap:
+func _add_trap(kind: String, c: Vector2i, face := Vector2i.ZERO, way: Variant = null) -> Trap:
 	var t := Trap.new()
 	t.setup(kind, traps_data[kind], c)
+	t.turned = way if way != null else _lies(kind, c) == true
 	_hang(t, c, face)
 	t.haste = 1.0 + more("reset")
 	t.bitten.connect(func() -> void:
@@ -1834,7 +1925,10 @@ func _add_trap(kind: String, c: Vector2i, face := Vector2i.ZERO) -> Trap:
 
 func _hang(t: Trap, c: Vector2i, face: Vector2i) -> void:
 	t.cell = c
-	t.position = house.at(c)
+	t.position = middle(t.covers())
+	if t.data.has("size"):
+		t.rotation.y = PI / 2 if t.turned else 0.0
+		_cover(t, true)
 	if t.data.has("wall"):
 		t.face = face if face != Vector2i.ZERO else house.face_of(c)
 		t.position = house.hook(c, t.face)
@@ -1906,13 +2000,16 @@ func pick_up(t: Trap) -> void:
 	sound.play("pick")
 
 func _put_down(c: Vector2i, face := Vector2i.ZERO) -> bool:
-	if traps.has(c) and traps[c] != _moving:
-		combine_menu(traps[c])
+	if trap_at(c) and trap_at(c) != _moving:
+		combine_menu(trap_at(c))
 		return false
-	if c != _moving.cell and not fits(_moving.kind, c, face) or on_wall(_moving.kind) and not house.can_hang(c, face if face != Vector2i.ZERO else house.face_of(c)):
+	if (c != _moving.cell or _moving.data.has("size")) and not fits(_moving.kind, c, face) or on_wall(_moving.kind) and not house.can_hang(c, face if face != Vector2i.ZERO else house.face_of(c)):
 		sound.play("bad", 1.5)
 		return false
+	var lies: Variant = _lies(_moving.kind, c)
 	traps.erase(_moving.cell)
+	_cover(_moving, false)
+	_moving.turned = lies == true
 	_hang(_moving, c, face)
 	traps[c] = _moving
 	sound.play("drop")
@@ -1920,11 +2017,13 @@ func _put_down(c: Vector2i, face := Vector2i.ZERO) -> bool:
 	return true
 
 func sell(c: Vector2i) -> void:
-	if traps.has(c):
-		scrap += sale(traps[c])
-		bones += traps[c].bones()
-		traps[c].queue_free()
-		traps.erase(c)
+	var t := trap_at(c)
+	if t:
+		scrap += sale(t)
+		bones += t.bones()
+		_cover(t, false)
+		t.queue_free()
+		traps.erase(t.cell)
 		sound.play("pick")
 	elif sprouts.has(c):
 		mushrooms += int(tuning.sprout_cost) - 1
@@ -1998,7 +2097,7 @@ func _close_menu() -> void:
 	ui.close_menu()
 	_pace()
 
-const NOISES := {"spikes": "thud", "glue": "splosh", "feathers": "throw", "marbles": "hop", "goose": "honk", "shrooms": "splosh", "cauldron": "clang", "floor": "thud", "chili": "throw", "boot": "clang", "chest": "pick", "log": "swish", "thrower": "throw", "pipe": "splosh", "glove": "clang", "spoon": "throw", "wasps": "swish", "bonespikes": "gore", "boneshooter": "throw", "spear": "slam", "darts": "swish", "icicles": "gore", "snowman": "throw", "icebox": "swish", "falsehoard": "drop", "mimic": "clang"}
+const NOISES := {"spikes": "thud", "glue": "splosh", "feathers": "throw", "marbles": "hop", "goose": "honk", "shrooms": "splosh", "cauldron": "clang", "floor": "thud", "chili": "throw", "boot": "clang", "chest": "pick", "log": "swish", "thrower": "throw", "pipe": "splosh", "glove": "clang", "spoon": "throw", "wasps": "swish", "bonespikes": "gore", "boneshooter": "throw", "spear": "slam", "darts": "swish", "icicles": "gore", "snowman": "throw", "icebox": "swish", "falsehoard": "drop", "mimic": "clang", "saw": "gore", "eels": "zap", "pickle": "splosh", "bell": "bell"}
 
 func _spring(t: Trap, first: Hero) -> void:
 	t.sprung()
@@ -2032,7 +2131,7 @@ func _strike_all(t: Trap, first: Hero = null) -> void:
 			var c: Dictionary = d.cloud
 			var many := (1.5 if "brutal" in t.ups else 1.0) * float(tuning.trap_harm) * (1.0 + more("trap_damage")) * t.boost
 			Hero.by = kind
-			powers.fumes(t.position, c.seconds, c.rate * many, c.size, c.linger, c.get("fire", false))
+			powers.fumes(t.position, c.seconds, c.rate * many, c.size, c.linger, c.get("fire", false), d.get("kind", "poison"))
 		var area: float = d.get("area", 0.0)
 		for who in heroes.duplicate():
 			if who == first or area > 0.0 and who.is_up() and who.position.distance_to(t.position) < area:
@@ -2093,7 +2192,7 @@ func recipe_id(a: String, b: String) -> String:
 	return a + "+" + b if all.find(a) < all.find(b) else b + "+" + a
 
 func can_join(t: Trap, kind: String) -> bool:
-	return traps_data.has(kind) and t.twin == null and t.kind != kind and t.state == "set" and kind in unlocked() and _same_place(t.kind, kind)
+	return not t.data.has("size") and not traps_data.get(kind, {}).has("size") and traps_data.has(kind) and t.twin == null and t.kind != kind and t.state == "set" and kind in unlocked() and _same_place(t.kind, kind)
 
 func _join(t: Trap, kind: String) -> void:
 	var r: Dictionary = recipes.get(recipe_id(t.kind, kind), {})
@@ -2110,6 +2209,8 @@ func _same_place(a: String, b: String) -> bool:
 	return on_wall(a) == on_wall(b) and traps_data[a].has("range") == traps_data[b].has("range") and not traps_data[a].has("lob")
 
 func why_not(t: Trap, kind: String) -> String:
+	if t.data.has("size") or traps_data[kind].has("size"):
+		return "The big ones stand alone"
 	if t.twin:
 		return "Two on one square is the most"
 	if t.kind == kind:
@@ -2148,6 +2249,7 @@ func merge(t: Trap) -> bool:
 		scrap -= sale(it)
 		return false
 	traps.erase(it.cell)
+	_cover(it, false)
 	it.queue_free()
 	_moving = null
 	choose("")
@@ -2205,14 +2307,76 @@ func _strike(t: Trap, who: Hero, kind: String) -> void:
 	many *= t.boost * (d.get("sturdy", 1.0) if who.data.has("sturdy") else 1.0) * (1.5 if "brutal" in t.ups else 1.0) * float(tuning.trap_harm) * (1.0 + more("trap_damage")) * (2.0 if who.cursed > 0.0 else 1.0)
 	if many >= 1.6:
 		pop("CHAIN x%.1f" % many, who.position + Vector3.UP * 0.5, "ffc040")
-	if kind in ["cauldron", "goose", "log", "chest", "boot"]:
-		_shake = 0.25
+	if kind in ["cauldron", "goose", "log", "chest", "boot", "saw", "bell"]:
+		_shake = 0.5 if kind == "bell" else 0.25
 	if float(d.damage) > 0.0:
 		bleed(who.position, Vector3.UP, 1.0)
 		who.flinch(0.2)
 	who.hurt(float(d.damage) * many, nerve * many, false, d.get("kind", "plain"))
 	if d.has("shove"):
 		who.shove(d.shove)
+	if d.has("kind") and who.is_up() and who.fills(d.kind, damage[d.kind], tuning):
+		_tip_over(who, d.kind, maxf(float(d.damage), 6.0) * many)
+
+## Enough of one kind has got to him: each kind has its own way of showing it.
+func _tip_over(who: Hero, kind: String, harm: float) -> void:
+	pop(damage[kind].pop, who.position + Vector3.UP * 0.35, damage[kind].color)
+	spray(who.position + Vector3.UP * 0.8, Vector3.UP, Color(damage[kind].color), 16, true)
+	match kind:
+		"blunt":
+			who.stun(1.2)
+		"pierce":
+			who.ail(harm * 0.2, 4.0, "pierce")
+		"slash":
+			who.hurt(harm, 0.0, false, "slash")
+		"fire":
+			who.ail(harm * 0.25, 4.0, "fire")
+		"ice":
+			who.freeze(float(tuning.freeze_seconds))
+			sound.play("zap", 0.6)
+		"lightning":
+			who.stun(0.5)
+			_jump(who, harm * 0.6)
+		"acid":
+			who.soften(float(tuning.soft_seconds), float(tuning.soft))
+		"poison":
+			who.slow(0.5, 3.0)
+			who.ail(harm * 0.2, 4.0, "poison")
+		"evil":
+			who.scare(1.8)
+		"good":
+			if who.soak("good") > 1.2:
+				who.hurt(harm, 0.0, false, "good")
+			else:
+				who.hurt(0.0, 16.0, false, "good")
+
+## From him to the two nearest.
+func _jump(from: Hero, harm: float) -> void:
+	var near := heroes.filter(func(h: Hero) -> bool: return h != from and h.is_up() and h.position.distance_to(from.position) < float(tuning.arc_reach) and house.sees(from.position, h.position))
+	near.sort_custom(func(a: Hero, b: Hero) -> bool: return a.position.distance_to(from.position) < b.position.distance_to(from.position))
+	sound.play("zap", 1.2)
+	for h: Hero in near.slice(0, 2):
+		_arc(from.position + Vector3.UP * 0.8, h.position + Vector3.UP * 0.8)
+		h.hurt(harm, 3.0, false, "lightning")
+
+func _arc(a: Vector3, b: Vector3) -> void:
+	var line := MeshInstance3D.new()
+	var m := ImmediateMesh.new()
+	m.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	var up := camera.global_basis.y * 0.035
+	for i in 9:
+		var p := a.lerp(b, i / 8.0)
+		if i % 8 > 0:
+			p += Vector3(randf_range(-0.16, 0.16), randf_range(-0.16, 0.16), randf_range(-0.16, 0.16))
+		m.surface_add_vertex(p + up)
+		m.surface_add_vertex(p - up)
+	m.surface_end()
+	line.mesh = m
+	line.material_override = Shapes.material("fff6a0", 3.0).duplicate()
+	line.material_override.cull_mode = BaseMaterial3D.CULL_DISABLED
+	line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	things.add_child(line)
+	line.create_tween().tween_callback(line.queue_free).set_delay(0.16)
 
 func spray(where: Vector3, way: Vector3, color: Color, n: int, bright := false) -> void:
 	var p := CPUParticles3D.new()
@@ -2316,7 +2480,7 @@ func _look_out() -> void:
 		if not h.is_up() or h.data.has("beast") or h.data.has("boneless") or h._fear > 0.0 or h.tumbling > 0.0:
 			continue
 		for c: Vector2i in h.ahead():
-			if traps.has(c) and not h.wary.has(c) and traps[c].ready_to_go() and "hidden" not in traps[c].ups and not traps[c].data.has("range") and not traps[c].data.has("trick"):
+			if trap_at(c) and not h.wary.has(c) and trap_at(c).ready_to_go() and "hidden" not in trap_at(c).ups and not trap_at(c).data.has("range") and not trap_at(c).data.has("trick"):
 				h.beware(c, clampf((float(h.level.skill) - float(tuning.wary_from)) * float(tuning.wary), 0.0, 0.9))
 
 func _mind_traps(delta: float) -> void:
@@ -2324,9 +2488,9 @@ func _mind_traps(delta: float) -> void:
 		if not h.is_up():
 			continue
 		var c := house.cell(h.position)
-		if h.tumbling > 0.0 or not traps.has(c) or not traps[c].ready_to_go() or h.position.distance_to(house.at(c)) >= (0.5 if h.pushed > 0.0 else 0.35):
+		if h.tumbling > 0.0 or trap_at(c) == null or not trap_at(c).ready_to_go() or h.position.distance_to(house.at(c)) >= (0.5 if h.pushed > 0.0 else 0.35):
 			continue
-		var t: Trap = traps[c]
+		var t := trap_at(c)
 		if h.data.get("epic", {}).has("blink") and h.blink(float(h.data.epic.blink), int(h.data.epic.blink_far)):
 			spray(house.at(c) + Vector3.UP * 0.8, Vector3.UP, Color("a060ff"), 20, true)
 			spray(h.position + Vector3.UP * 0.8, Vector3.UP, Color("a060ff"), 20, true)
@@ -2480,6 +2644,7 @@ func _unhook(t: Trap, h: Hero) -> void:
 	h.set_meta("bag", int(h.get_meta("bag", 0)) + t.worth())
 	pop("%s: gone!" % t.data.name, t.position + Vector3.UP * 0.5, "ff8a70")
 	traps.erase(t.cell)
+	_cover(t, false)
 	t.queue_free()
 	call_out(h.title, words.pocketed.pick_random(), h.data.voice)
 
@@ -2871,7 +3036,7 @@ func _on_called(who: Hero) -> void:
 	who.stun(0.7)
 	who.doll.attack("cast", 0.35, 0.8)
 	sound.play("curse", 1.3)
-	spray(h.position + Vector3.UP * 0.5, Vector3.UP, Color(damage[who.data.get("kind", "spirit")].color), 24, true)
+	spray(h.position + Vector3.UP * 0.5, Vector3.UP, Color(damage[who.data.get("kind", "evil")].color), 24, true)
 
 func _minion_hit(h: Hero, m: Minion) -> void:
 	sound.play("hit", 1.6)
@@ -3092,7 +3257,7 @@ func _on_swung(from: Vector3, way: Vector3, blow := 0) -> void:
 			spray(h.position + Vector3.UP, -way, Color(pans[pan_rank()].color).lightened(0.3), 8 + 3 * pan_rank(), true)
 			h.flinch(0.45 if heavy else 0.16)
 			Hero.by = "pan"
-			h.hurt(float(tuning.pan_damage) * many * (1.0 + more("pan_damage") + float(pans[pan_rank()].damage)), float(tuning.pan_morale) * many * (1.0 + more("pan_morale")), heavy)
+			h.hurt(float(tuning.pan_damage) * many * (1.0 + more("pan_damage") + float(pans[pan_rank()].damage)), float(tuning.pan_morale) * many * (1.0 + more("pan_morale")), heavy, "blunt")
 			powers.after_blow(h, heavy)
 			if heavy and h.is_up():
 				h.panned(float(tuning.pan_push) + more("pan_push") + rank_gives("pan", "push"))
@@ -3115,7 +3280,7 @@ func _wave(from: Vector3, wide: float) -> void:
 	for h in heroes.duplicate():
 		if h.is_up() and h.position.distance_to(from) < wide:
 			Hero.by = "pan"
-			h.hurt(float(tuning.pan_damage) * (1.0 + more("pan_damage") + float(pans[pan_rank()].damage)), float(tuning.pan_morale), false, "spirit")
+			h.hurt(float(tuning.pan_damage) * (1.0 + more("pan_damage") + float(pans[pan_rank()].damage)), float(tuning.pan_morale), false, "evil")
 
 func say(who: String, text: String) -> void:
 	if who == "henrietta":
@@ -3258,9 +3423,10 @@ func _process(delta: float) -> void:
 	camera.v_offset = randf_range(-1, 1) * _shake * 0.5
 	_talk_left -= delta
 	_chatter(delta)
-	if _told != "" and phase != _told:
+	if _told != "" and phase != _told:   # the page is gone: he may hear the rest of it all the same
 		_told = ""
-		sound.hush()
+		if not settings.read_on or phase == "title":
+			sound.hush()
 	if _talk_left <= 0.0:
 		if _talk.is_empty():
 			ui.speech.text = ""
@@ -3295,9 +3461,11 @@ func _process(delta: float) -> void:
 	if chosen != "":
 		var at := spot()
 		var c: Vector2i = at[0]
+		var can: Variant = _lies(chosen, c) if not on_wall(chosen) else null
+		var lies: bool = can if can != null else _long_way
 		_ghost.visible = house.grid.is_in_boundsv(c) and not ui.card_open()
-		_ghost.position = (house.hook(c, at[1]) if on_wall(chosen) else house.at(c)) + Vector3.UP * 0.05
-		_ghost.rotation.y = atan2(at[1].x, at[1].y)
+		_ghost.position = (house.hook(c, at[1]) if on_wall(chosen) else middle(Trap.squares(traps_data.get(chosen, {}), c, lies))) + Vector3.UP * 0.05
+		_ghost.rotation.y = atan2(at[1].x, at[1].y) if on_wall(chosen) else PI / 2 if lies else 0.0
 		if on_wall(chosen):   # the ring lies on the floor in front of it
 			_ghost.position += Vector3(at[1].x, 0, at[1].y) * 0.4
 			_ghost.get_child(0).position.z = -0.4
@@ -3364,21 +3532,18 @@ func _auto() -> void:
 		nilbog.throw_rock()
 
 ## What a trap is and what its kind of harm does, above the bar.
-## Steel, Cloth, Hide: what they are made of says what hurts them, unless one of them has his own ways.
-static func dressed(all: Dictionary) -> Dictionary:
-	var made: Dictionary = read_json("res://data/made.json")
-	for id: String in all:
-		if all[id].has("made"):
-			all[id].resist = made[all[id].made].resist.merged(all[id].get("resist", {}), true)
-	return all
+## Whom a kind of damage hurts most, and who laughs at it: only people who are about by now.
+func good_against(kind: String) -> String:
+	var most := _feel(kind, func(a: float) -> bool: return a > 1.0)
+	var least := _feel(kind, func(a: float) -> bool: return a < 1.0)
+	return ("Good against %s. " % most if most else "") + ("Poor against %s. " % least if least else "")
 
-static func good_against(kind: String) -> String:
-	var made: Dictionary = read_json("res://data/made.json")
-	var best := made.keys().filter(func(m: String) -> bool: return float(made[m].resist.get(kind, 1.0)) > 1.0)
-	var bad := made.keys().filter(func(m: String) -> bool: return float(made[m].resist.get(kind, 1.0)) < 1.0)
-	if best.is_empty():
-		return ""
-	return "Good against %s%s. " % [" and ".join(best.map(func(m: String) -> String: return made[m].name)), ", poor against " + " and ".join(bad.map(func(m: String) -> String: return made[m].name)) if bad else ""]
+func _feel(kind: String, such: Callable) -> String:
+	var who := []
+	for id: String in heroes_data:
+		if such.call(float(heroes_data[id].get("resist", {}).get(kind, 1.0))) and not heroes_data[id].has("epic") and who.size() < 3:
+			who.append(String(heroes_data[id].name).to_lower())
+	return ", ".join(who)
 
 func _about(k: String) -> String:
 	if k == "sprout":
@@ -3497,6 +3662,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		nilbog.dash()
 	elif event.is_action_pressed("cloud"):
 		powers.cloud()
+	elif event.is_action_pressed("turn_trap"):
+		_long_way = not _long_way
+	elif event.is_action_pressed("next_song"):
+		_next_piece()
+		pop("Music: " + sound.title(), nilbog.position, "f0e0a0")
 	elif event.is_action_pressed("possess"):
 		powers.possess()
 	elif event.is_action_pressed("begin"):
@@ -3508,7 +3678,7 @@ func _notification(what: int) -> void:
 
 func _keys() -> void:
 	var keys := {"forward": [KEY_W, KEY_UP], "back": [KEY_S, KEY_DOWN], "left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "dash": [KEY_SPACE],
-		"begin": [KEY_ENTER], "pause": [KEY_ESCAPE], "accept": [KEY_E], "trap1": [KEY_1], "trap2": [KEY_2], "trap3": [KEY_3], "trap4": [KEY_4], "trap5": [KEY_5], "trap_sprout": [KEY_G], "cloud": [KEY_F], "raise": [KEY_B], "sheet": [KEY_C], "better": [KEY_U], "possess": [KEY_V], "next_trap": [KEY_TAB], "turn_left": [KEY_Q], "turn_right": [KEY_E], "chart": [KEY_M], "tester": [KEY_F10], "zoom_in": [KEY_PAGEUP], "zoom_out": [KEY_PAGEDOWN], "zoom_step": [KEY_Z], "trap_menu": [KEY_T], "act": [], "cancel": [KEY_BACKSPACE]}
+		"begin": [KEY_ENTER], "pause": [KEY_ESCAPE], "accept": [KEY_E], "trap1": [KEY_1], "trap2": [KEY_2], "trap3": [KEY_3], "trap4": [KEY_4], "trap5": [KEY_5], "trap_sprout": [KEY_G], "cloud": [KEY_F], "raise": [KEY_B], "sheet": [KEY_C], "better": [KEY_U], "possess": [KEY_V], "next_trap": [KEY_TAB], "turn_left": [KEY_Q], "turn_right": [KEY_E], "chart": [KEY_M], "next_song": [KEY_N], "turn_trap": [KEY_R], "tester": [KEY_F10], "zoom_in": [KEY_PAGEUP], "zoom_out": [KEY_PAGEDOWN], "zoom_step": [KEY_Z], "trap_menu": [KEY_T], "act": [], "cancel": [KEY_BACKSPACE]}
 	var buttons := {"dash": JOY_BUTTON_A, "act": JOY_BUTTON_X, "cancel": JOY_BUTTON_B, "next_trap": JOY_BUTTON_RIGHT_SHOULDER, "begin": JOY_BUTTON_Y, "trap_menu": JOY_BUTTON_LEFT_SHOULDER, "cloud": JOY_BUTTON_DPAD_LEFT, "raise": JOY_BUTTON_RIGHT_STICK, "sheet": JOY_BUTTON_BACK, "zoom_step": JOY_BUTTON_DPAD_UP, "possess": JOY_BUTTON_DPAD_RIGHT, "pause": JOY_BUTTON_START}
 	var sticks := {"left": [JOY_AXIS_LEFT_X, -1], "right": [JOY_AXIS_LEFT_X, 1], "forward": [JOY_AXIS_LEFT_Y, -1], "back": [JOY_AXIS_LEFT_Y, 1]}
 	for a in keys:

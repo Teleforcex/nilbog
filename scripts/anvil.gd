@@ -101,6 +101,9 @@ func _do(to: Control, text: String, can: bool, go: Callable, metal := "") -> But
 	b.add_theme_font_size_override("font_size", 17)
 	if metal != "":
 		b.icon = load("res://textures/things/%s.png" % metal)
+		if not can:   # say what is missing, and not only that something is
+			b.text = "%d of %s" % [int(game.run[metal]), text]
+			b.add_theme_color_override("font_disabled_color", Color("c86a50"))
 		b.add_theme_constant_override("icon_max_width", 22)
 	b.size_flags_vertical = SIZE_SHRINK_CENTER
 	to.add_child(b)
@@ -149,7 +152,7 @@ func _tell(text: String, it := {}) -> void:
 	hot = it
 
 func _melt(side: Control) -> void:
-	var v := _part(side, "1  Melt metal", "")
+	var v := _part(side, "1  Melt metal", "Click 1, or All.")
 	for m: String in Forge.METALS:
 		var h := _row(v)
 		var f := forge.from(m)
@@ -172,7 +175,7 @@ func _poured(m: String, n: int) -> void:
 		_tell("%d %s, still glowing." % [n, m])
 
 func _blend(side: Control) -> void:
-	var v := _part(side, "2  Three into one", "Three you don't wear become one of the next colour.")
+	var v := _part(side, "2  Three into one", "Three spare things of one colour make one of the next colour. Worn things are safe.")
 	for r in Items.ranks.size() - 1:
 		var h := _row(v)
 		var of: Array = forge.three(r)
@@ -194,7 +197,7 @@ func _blend(side: Control) -> void:
 				_tell("Out comes: %s." % Forge.named(it), it))
 
 func _weapons(side: Control) -> void:
-	var v := _part(side, "3  Pan and rocks", "Points make them better too. Metal is quicker.")
+	var v := _part(side, "3  Pan and rocks", "Pay metal and it gets better at once. Skill points do the same for free.")
 	for what: String in Forge.WEAPONS:
 		var now: Dictionary = forge.ranks_of(what)[game.rank_of(what)]
 		var next := forge.next_of(what)
@@ -229,7 +232,7 @@ func _hammer(paid: bool) -> void:
 		refresh(), paid)
 
 func _make(side: Control) -> void:
-	var v := _part(side, "4  Make something new", "What it will be is a surprise, to Nilbog too.")
+	var v := _part(side, "4  Make something new", "First choose what. Then pay: dearer metal, better luck.")
 	var slots: Array = Items.SLOTS.keys().filter(func(s: String) -> bool: return not forge._kinds(s).is_empty())
 	var grid := GridContainer.new()
 	grid.columns = 4
@@ -253,7 +256,7 @@ func _make(side: Control) -> void:
 				_tell("New: %s." % Forge.named(it), it), m)
 
 func _wear(side: Control) -> void:
-	var v := _part(side, "5  Make it stronger", "What he wears. Each time all it gives grows by %d%%, up to %d times." % [roundi(Items.TEMPER * 100), Forge.MOST])
+	var v := _part(side, "5  Make it stronger", "Only what he wears. Each time it gives %d%% more, up to %d times." % [roundi(Items.TEMPER * 100), Forge.MOST])
 	if game.worn.is_empty():
 		v.add_child(_line("He wears nothing but his boxers. Nobody hammers those.", 17, SOFT, WIDE - 20))
 	for it: Dictionary in game.worn:

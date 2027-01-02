@@ -7,6 +7,7 @@ var kind := ""
 var data: Dictionary
 var cell := Vector2i.ZERO
 var face := Vector2i.ZERO   # a trap on a wall looks this way
+var turned := false       # a long one lies the other way
 var ups: Array = []
 var paid := 0             # what the improvements cost him
 var state := "set"        # set, disarmed, broken
@@ -52,6 +53,18 @@ func setup(k: String, d: Dictionary, at: Vector2i) -> void:
 	_part("box", [0.5, 0.06, 0.08], [0, 0.5, 0], "f0c040", _flag, 45.0)
 	_part("box", [0.5, 0.06, 0.08], [0, 0.5, 0], "f0c040", _flag, -45.0)
 	_flag.hide()
+
+## The squares a trap of that kind takes up when its first one is c: one, two or four.
+static func squares(d: Dictionary, c: Vector2i, other_way := false) -> Array:
+	var size: Array = d.get("size", [1, 1])
+	var out := []
+	for x in int(size[1 if other_way else 0]):
+		for y in int(size[0 if other_way else 1]):
+			out.append(c + Vector2i(x, y))
+	return out
+
+func covers() -> Array:
+	return squares(data, cell, turned)
 
 func _part(shape: String, size: Array, at: Array, color: String, parent: Node3D = _moves, tilt := 0.0) -> void:
 	parent.add_child(Shapes.part({"shape": shape, "size": size, "at": at, "color": color, "tilt": tilt}))
@@ -196,6 +209,30 @@ func _physics_process(delta: float) -> void:
 			_moves.rotation = Vector3(0.35 * _lid * sin(_swing * 17.0) + 0.05 * sin(now * 2.3), 0.3 * sin(now * 0.9) * (1.0 - _lid) + _lid * sin(_swing * 9.0) * 0.8, 0.07 * sin(now * 2.9))
 			_moves.position = Vector3(0, 0.22 * _lid * absf(sin(_swing * 12.0)), 0.3 * _lid * sin(_swing * 9.0))
 			_moves.scale.y = lerpf(_moves.scale.y, calm, minf(1.0, delta * 5.0))
+		"saw":   # up out of the floor, and through them, and back
+			_swing += delta
+			var up := minf(1.0, _swing * 9.0) * clampf((1.3 - _swing) * 3.0, 0.0, 1.0)
+			_lid = lerpf(_lid, maxf(up, 0.12 if ready_to_go() else -0.1), minf(1.0, delta * 20.0))
+			_moves.position = Vector3(sin(_swing * 26.0) * 0.16 * up, (_lid - 1.0) * 0.52, 0)
+		"eels":
+			_swing += delta
+			var wild := clampf(1.2 - _swing, 0.0, 1.0)
+			var t_ := Time.get_ticks_msec() * 0.001
+			_moves.position = Vector3(0.05 * sin(t_ * 1.3) + 0.09 * wild * sin(_swing * 31.0), -0.06 + 0.04 * sin(t_ * 2.1) + 0.14 * wild - (0.0 if ready_to_go() else 0.2), 0.04 * sin(t_ * 1.7))
+			_spark(wild)
+		"pickle":
+			_swing += delta
+			var boil := clampf(3.0 - _swing, 0.0, 1.0)
+			var t_ := Time.get_ticks_msec() * 0.001
+			_moves.rotation.y = 0.12 * sin(t_ * 0.5) + boil * 0.3 * sin(_swing * 6.0)
+			_moves.position.y = 0.012 * sin(t_ * 1.9) + 0.05 * boil * absf(sin(_swing * 17.0)) - (0.0 if ready_to_go() else 0.05)
+		"bell":   # hangs, falls, rings, and goes up again on its rope
+			_swing += delta
+			var down := _swing < 1.6
+			for m: GeometryInstance3D in _moves.find_children("*", "GeometryInstance3D", true, false):   # up there one looks through it
+				m.transparency = lerpf(m.transparency, 0.0 if down else 0.72, minf(1.0, delta * (20.0 if down else 2.0)))
+			_moves.position.y = lerpf(_moves.position.y, -2.3 if down else 0.0, minf(1.0, delta * (26.0 if down else 1.1)))
+			_moves.rotation = Vector3(0.05, 0, 0.07) * sin(_swing * 40.0) * clampf(0.9 - _swing, 0.0, 1.0) if down else Vector3(0.02 * sin(_swing), 0, 0.02 * cos(_swing * 0.8))
 		"wasps":
 			_moves.rotation.z = sin(Time.get_ticks_msec() * 0.006) * (0.05 if ready_to_go() else 0.25)
 		"boot":   # jaws up
@@ -207,6 +244,19 @@ func _physics_process(delta: float) -> void:
 		_moves.scale.y = 1.0
 
 var _hung := 1.5
+var _flash: OmniLight3D
+
+## The water lights up while the eels are at it.
+func _spark(wild: float) -> void:
+	if _flash == null:
+		if wild <= 0.0:
+			return
+		_flash = OmniLight3D.new()
+		_flash.light_color = Color("fff080")
+		_flash.omni_range = 3.5
+		_flash.position.y = 0.6
+		add_child(_flash)
+	_flash.light_energy = wild * (2.5 if sin(_swing * 47.0) > 0.0 else 0.4)
 
 func _about(hinge: Vector3, angle: float, up: float) -> void:
 	var turn := Basis(Vector3.RIGHT, angle)

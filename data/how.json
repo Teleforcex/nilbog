@@ -1,0 +1,17 @@
+[
+ {"name": "1  Get ready", "lines": [
+  [["1", "-", "5"], "take a trap"],
+  [["Left click"], "lay it"],
+  [["Right click"], "put it back"],
+  [["Enter"], "let them in"]]},
+ {"name": "2  Fight", "lines": [
+  [["W", "A", "S", "D"], "walk"],
+  [["Space"], "roll through them"],
+  [[], "He hits and throws by himself."],
+  [[], "Point at a hero: he goes first."]]},
+ {"name": "3  Get better", "lines": [
+  [["C"], "levels, skills, things"],
+  [["Click a trap"], "improve, combine, move"],
+  [["B", "F", "V"], "spells, once learned"],
+  [["Esc"], "pause, and all keys"]]}
+]

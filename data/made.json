@@ -1,6 +1,0 @@
-{
- "steel": {"name": "Steel", "text": "Ice cracks it. Fire hardly gets through.", "resist": {"ice": 1.5, "fire": 0.5}},
- "cloth": {"name": "Cloth", "text": "Poison soaks right in. Wizards dress against the cold.", "resist": {"poison": 1.5, "ice": 0.5}},
- "hide": {"name": "Hide", "text": "Burns well. Strong stomachs, though.", "resist": {"fire": 1.5, "poison": 0.5}},
- "dead": {"name": "Dead", "text": "Spirit tears them apart. What should poison do to them?", "resist": {"spirit": 2.0, "poison": 0.0}}
-}

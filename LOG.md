@@ -277,3 +277,21 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: the stink cloud bursts out of Nilbog where he stands. It grows with every point of Magic, and a black skull of smoke goes through it for each.
 - merlin: Henrietta's golden light is softer.
 - merlin: the portrait is bigger and sharper, in a beaten gold frame.
+
+### More from the play test, second helping: 0.18.4
+- merlin: up to five cousins instead of three, and they wander about the hall.
+- merlin: N plays the next piece of music. In the settings: one after another, repeat this one, or shuffle.
+- merlin: the forge says more plainly what to do, and how much metal is missing.
+- merlin: the mist on the floor is smoother.
+- The list of keys said that Henrietta possessed comes with Magic 8. It is 9, and a test now compares the two.
+
+### The trap round: 0.19.0
+- merlin: no more rock, paper, scissors. Ten kinds of damage instead: blunt, piercing, slashing, fire, frost, lightning, acid, poison, evil and good. Every hero has his own strong side (on the shield beside his bar) and weak side.
+- merlin: every kind builds up. Each further hit of the same kind makes it likelier that it gets the better of him: frost freezes him solid, lightning jumps to two more, acid eats his armour, and so on.
+- merlin: traps on two and four squares: the bread knife, a bath full of eels, a pickle vat, and the church's bell. R turns a long one.
+- merlin: nights 1 to 6 are harder, and the first royal knight comes on night 4.
+- merlin: the story reads on after Next. The settings can stop it with the page.
+- merlin: "How it goes" is three small boxes with the keys drawn as keys.
+- merlin: the settings can show the frame rate.
+- merlin played it on a real machine: smooth, even with more than twenty knights' parties at once.
+- 0.18.4 was not given out by itself: everything in it is in here.

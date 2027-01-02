@@ -111,10 +111,6 @@ class Guide:
             setattr(self, what, {k: v for k, v in getattr(self, what).items() if isinstance(v, dict)})
         self.tuning = Tuning(self.tuning)
         blows = root / "data" / "attacks.json"   # who hits how: may not be there
-        self.made = json.loads((root / "data" / "made.json").read_text(encoding="utf-8"))
-        for d in self.heroes.values():  # as dressed() in main.gd
-            if d.get("made") in self.made:
-                d["resist"] = {**self.made[d["made"]]["resist"], **d.get("resist", {})}
         self.blows = json.loads(blows.read_text(encoding="utf-8")).get("heroes", {}) if blows.exists() else {}
         self.main = self._script("main")
         names = dict(MORE_WORDS)
@@ -308,8 +304,6 @@ class Guide:
             return ", ".join(('<img class="kind" src="pictures/kind-%s.png" alt="" width="18" height="18"> ' % k if k != "plain" else "") + escape(self.damage[k]["name"].lower()) for k in kinds)
 
         r, rows = d.get("resist", {}), []
-        if d.get("made") in self.made:
-            rows.append('<tr><th>Made of</th><td><img class="kind" src="pictures/made-%s.png" alt="" width="18" height="18"> %s</td></tr>' % (d["made"], escape(self.made[d["made"]]["name"])))
         own = d.get("bolts") or ([d["kind"]] if "kind" in d else [])
         for label, kinds in (
             ("Hurts with", own),
@@ -399,7 +393,7 @@ class Guide:
         tables += '<div><h3>How good they are</h3><table><thead><tr><th></th><th>Strength</th><th>You know them by</th></tr></thead><tbody>%s</tbody></table>' % "".join(levels)
         if "tougher_each_night" in self.tuning:
             tables += "<p>And everybody is another %s stronger with every night, and the later it gets, the more.</p>" % pct(self.tuning["tougher_each_night"])
-        self.section("enemies", "Enemies", ["Most of them bought the same map. Hit is what one blow costs Nilbog.", "Beside every bar are two small pictures: what he is made of, and what hurts that most.", "Whoever sees a trap may step round it, if there is room. Rookies hardly ever do, veterans often. Nobody sees a hidden one."] + ["%s: %s" % (m["name"], m["text"]) for m in self.made.values()], cards, tables + "</div></div>")
+        self.section("enemies", "Enemies", ["Most of them bought the same map. Hit is what one blow costs Nilbog.", "Beside every bar are two small pictures: on the shield what hardly gets through, and beside it what hurts him most.", "Every kind of damage builds up: each further hit of the same kind within %s seconds makes it likelier that it gets the better of him." % num(self.tuning["build_seconds"]), "Whoever sees a trap may step round it, if there is room. Rookies hardly ever do, veterans often. Nobody sees a hidden one."] + ["%s: %s." % (m["name"], m["does"]) for m in self.damage.values() if "does" in m], cards, tables + "</div></div>")
 
     # --- friends ---
 
@@ -638,8 +632,6 @@ class Guide:
         self.copy("panel", "textures/panel.png")
         for k in self.damage:
             self.copy("kind-" + k, "textures/damage/%s.png" % k)
-        for k in self.made:
-            self.copy("made-" + k, "textures/made/%s.png" % k)
         font, licence = self.root / "fonts/Hamlet-Cicero12.otf", self.root / "fonts/Hamlet-license.txt"
         face = ""
         if font.exists() and licence.exists():   # the licence wants to travel with the letters

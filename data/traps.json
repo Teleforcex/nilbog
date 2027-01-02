@@ -11,7 +11,8 @@
    "Cutlery! Finally useful!",
    "Forks. Not even the good forks."
   ],
-  "group": "hurt"
+  "group": "hurt",
+  "kind": "pierce"
  },
  "glue": {
   "name": "Old porridge",
@@ -42,7 +43,8 @@
    "He's a CHICKEN now! No offence, Henrietta.",
    "I sleep on nothing now. WORTH it."
   ],
-  "group": "shove"
+  "group": "shove",
+  "kind": "blunt"
  },
  "marbles": {
   "name": "Bag of marbles",
@@ -58,7 +60,8 @@
    "I have LOST my marbles! Look at them go!",
    "Back you go! Meet the forks again!"
   ],
-  "group": "shove"
+  "group": "shove",
+  "kind": "blunt"
  },
  "goose": {
   "name": "Angry goose",
@@ -73,7 +76,8 @@
    "I don't own the goose. The goose AGREED.",
    "HONK, as they say."
   ],
-  "group": "shove"
+  "group": "shove",
+  "kind": "blunt"
  },
  "floor": {
   "name": "Loose floorboard",
@@ -88,7 +92,8 @@
    "I've been meaning to fix that. I have NOT been meaning to fix that.",
    "Mind the gap! Too late. Gap."
   ],
-  "group": "hold"
+  "group": "hold",
+  "kind": "blunt"
  },
  "shrooms": {
   "name": "Bad mushrooms",
@@ -164,7 +169,8 @@
    "The other boot is LOVELY. This is not the other boot.",
    "If the boot fits... it BITES!"
   ],
-  "group": "hurt"
+  "group": "hurt",
+  "kind": "pierce"
  },
  "chest": {
   "name": "Chest with opinions",
@@ -181,7 +187,8 @@
    "You had ONE rule. Don't open the chest.",
    "She's called Mildred. She's a good girl."
   ],
-  "group": "shove"
+  "group": "shove",
+  "kind": "pierce"
  },
  "log": {
   "name": "Swinging log",
@@ -197,7 +204,8 @@
    "Everybody OUT! And then IN again, over the forks!",
    "It's a log. It swings. I'm a GENIUS."
   ],
-  "group": "shove"
+  "group": "shove",
+  "kind": "blunt"
  },
  "thrower": {
   "name": "Fork thrower",
@@ -216,7 +224,8 @@
    "Now with DELIVERY!",
    "The good forks. I take it back, these are the good forks."
   ],
-  "group": "shoot"
+  "group": "shoot",
+  "kind": "pierce"
  },
  "pipe": {
   "name": "Porridge pipe",
@@ -255,7 +264,8 @@
    "BOING!",
    "Left hook. From the LEFT WALL. That's where it's from."
   ],
-  "group": "shove"
+  "group": "shove",
+  "kind": "blunt"
  },
  "spoon": {
   "name": "Big spoon",
@@ -318,7 +328,8 @@
    "Their OWN ribs! Well. Their friends' ribs.",
    "Recycling!"
   ],
-  "group": "hurt"
+  "group": "hurt",
+  "kind": "pierce"
  },
  "boneshooter": {
   "name": "Bone shooter",
@@ -339,7 +350,7 @@
   ],
   "small": true,
   "group": "shoot",
-  "kind": "spirit"
+  "kind": "evil"
  },
  "spear": {
   "name": "Spear gun",
@@ -358,7 +369,8 @@
    "TWO! With one STICK!",
    "It was a curtain rod. Now it's a CAREER."
   ],
-  "group": "shoot"
+  "group": "shoot",
+  "kind": "pierce"
  },
  "darts": {
   "name": "Dart pipe",
@@ -481,6 +493,95 @@
   "proud": [
    "Who's a good box? WHO'S a good box?",
    "It wasn't locked! That's the clever part!"
+  ],
+  "group": "hurt",
+  "kind": "slash"
+ },
+ "saw": {
+  "name": "The bread knife",
+  "night": 4,
+  "cost": 55,
+  "size": [
+   2,
+   1
+  ],
+  "kind": "slash",
+  "damage": 24,
+  "morale": 8,
+  "area": 1.15,
+  "reset": 6.0,
+  "tip": "Two squares. As long as a door, and it saws through a whole row.",
+  "proud": [
+   "Who wants the CRUST?",
+   "Sliced! Like the good bread!"
+  ],
+  "group": "hurt"
+ },
+ "eels": {
+  "name": "Bath full of eels",
+  "night": 5,
+  "cost": 60,
+  "size": [
+   2,
+   1
+  ],
+  "kind": "lightning",
+  "damage": 12,
+  "morale": 9,
+  "area": 1.25,
+  "stun": 0.4,
+  "reset": 5.0,
+  "tip": "Two squares. It jumps from one to the next: best where they crowd.",
+  "proud": [
+   "I was going to EAT those!",
+   "They're only saying hello. Loudly."
+  ],
+  "group": "hurt"
+ },
+ "pickle": {
+  "name": "Pickle vat",
+  "night": 6,
+  "cost": 80,
+  "size": [
+   2,
+   2
+  ],
+  "kind": "acid",
+  "damage": 8,
+  "morale": 6,
+  "area": 1.4,
+  "cloud": {
+   "seconds": 6.0,
+   "rate": 9.0,
+   "size": 1.7,
+   "linger": 2.0
+  },
+  "reset": 10.0,
+  "tip": "Four squares of vinegar. Eats armour, and goes on eating.",
+  "proud": [
+   "Older than ME, those pickles!",
+   "It's not the vinegar. It's what the vinegar ATE."
+  ],
+  "group": "hurt"
+ },
+ "bell": {
+  "name": "The church's bell",
+  "night": 7,
+  "cost": 95,
+  "size": [
+   2,
+   2
+  ],
+  "kind": "good",
+  "damage": 34,
+  "morale": 20,
+  "area": 1.6,
+  "stun": 1.2,
+  "reset": 12.0,
+  "tip": "Four squares. Falls on everybody under it. What is dead stays dead this time.",
+  "proud": [
+   "BONG! That's GOB-LIN for 'mind your head'!",
+   "They said I could have it. They said OVER THEIR DEAD BODIES."
   ],
   "group": "hurt"
  }

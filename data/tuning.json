@@ -47,7 +47,15 @@
  "sprout_cost": 3,
  "revive_reach": 4.5,
  "bolt_speed": 6,
- "gentle": [0.72, 0.85, 0.95, 1.0],
+ "gentle": [
+  0.9,
+  1.05,
+  1.15,
+  1.15,
+  1.15,
+  1.1,
+  1.0
+ ],
  "blast_fuse": 5.0,
  "blast_reach": 5.0,
  "blast_hurt": 15,
@@ -89,6 +97,7 @@
  "cousin_health": 26,
  "cousin_reach": 4.5,
  "cousin_rest": 12,
+ "cousin_stays": 7,
  "cousin_damage": 2.2,
  "cousin_morale": 1.6,
  "recipe_xp": 12,
@@ -203,5 +212,10 @@
  "hoard_blows": 5,
  "ant_gear_after": 12,
  "trap_thief": 0.15,
- "seconds_reach": 1.3
+ "seconds_reach": 1.3,
+ "build_seconds": 9,
+ "freeze_seconds": 2.2,
+ "soft_seconds": 6,
+ "soft": 0.35,
+ "arc_reach": 3.2
 }

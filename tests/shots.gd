@@ -302,7 +302,7 @@ func _run() -> void:
 						var play: Array = Hero.plays.get(who.data.get("beast", who.data.get("figure")), []) if not Hero.plays.is_empty() else JSON.parse_string(FileAccess.get_file_as_string("res://data/attacks.json")).heroes[who.data.get("beast", who.data.get("figure"))]
 						who.doll.attack(play[0][0], play[0][1], play[0][1] + 0.4)
 				if i == 21:
-					var kinds := ["fire", "ice", "poison", "spirit", "plain"]
+					var kinds := ["fire", "ice", "poison", "evil", "plain"]
 					for k in all.size():
 						main.show_hit(7.0 + 3 * k, kinds[k % 5], 1.0, all[k].position)
 				await process_frame
@@ -310,7 +310,7 @@ func _run() -> void:
 			main.turn_by(PI if a[1] == "turned4" else PI / 2)
 			for i in 30:
 				await process_frame
-		if a[1] in ["forge", "sheet", "controls", "puddle", "blast", "den", "skills", "helpers", "tester", "keg", "breach"]:
+		if a[1] in ["forge", "sheet", "controls", "puddle", "blast", "den", "skills", "helpers", "tester", "keg", "breach", "big", "how"]:
 			main.murphy.queue_free()
 			main.murphy = null
 			main.nilbog.steer = Vector2.ZERO
@@ -342,6 +342,27 @@ func _run() -> void:
 						main._keg_wait = 0.05
 					for i in 12:
 						await process_frame
+				"how": main._how(func() -> void: pass)
+				"big":
+					main._parties.clear()
+					main._file.clear()
+					main.scrap = 9000
+					main.run.night = 8
+					main.settings.zoom = 0.9
+					var road: PackedVector3Array = main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)
+					var mid := road.size() / 2
+					main.nilbog.position = road[mid]
+					for n in 4:
+						for p in road.slice(mid - 7 + n * 3, mid + 12):
+							if main.fits(["saw", "pickle", "eels", "bell"][n], main.house.cell(p)):
+								main.place(["saw", "pickle", "eels", "bell"][n], main.house.cell(p))
+								break
+					for n in 4:
+						var h: Hero = main.enter("fighter", "rookie")
+						h.health = 999.0
+						h.morale = 999.0
+						h.position = road[mid + 2] + Vector3(0.7 * (n % 2), 0, 0.7 * (n / 2))
+						main._tip_over(h, ["ice", "lightning", "fire", "ice"][n], 5.0)
 				"sheet":
 					main.run.taught = true
 					main.open_sheet(func() -> void: pass)

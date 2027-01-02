@@ -237,17 +237,17 @@ func _relics(lit: Array[Vector3]) -> void:
 
 ## Low mist that creeps along the floor. The torches colour it.
 func _mist() -> void:
-	for i in 2:
+	for i in 4:   # four thin sheets: no hard line where a stone or a boot stands in one
 		var m := MeshInstance3D.new()
 		var sheet := PlaneMesh.new()
 		sheet.size = Vector2(_house.area.size) + Vector2(4, 4)
 		m.mesh = sheet
 		var c := Vector2(_house.area.position) + Vector2(_house.area.size) / 2.0
-		m.position = Vector3(c.x, 0.16 + 0.2 * i, c.y)
+		m.position = Vector3(c.x, 0.08 + 0.1 * i, c.y)
 		var fog := ShaderMaterial.new()
 		fog.shader = preload("res://shaders/mist.gdshader")
-		fog.set_shader_parameter("drift", Vector2(0.05, 0.03) if i == 0 else Vector2(-0.035, 0.05))
-		fog.set_shader_parameter("thick", 0.34 if i == 0 else 0.22)
+		fog.set_shader_parameter("drift", Vector2(0.05, 0.03) if i % 2 == 0 else Vector2(-0.035, 0.05))
+		fog.set_shader_parameter("thick", 0.42 - 0.07 * i)
 		m.material_override = fog
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(m)

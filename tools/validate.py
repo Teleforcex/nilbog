@@ -55,7 +55,7 @@ class Check:
             self.data(f.stem)
             self.ok(True, "")
         heroes, levels, gear, traps, sets = (self.data(n) for n in ("heroes", "levels", "gear", "traps", "sets"))
-        nights, damage, recipes, undead, made = (self.data(n) for n in ("nights", "damage", "recipes", "undead", "made"))
+        nights, damage, recipes, undead = (self.data(n) for n in ("nights", "damage", "recipes", "undead"))
         self.ok(len(nights) == 9, f"nine nights, not {len(nights)}")
         for n, night in enumerate(nights, 1):
             for who in [h for p in night.get("parties", []) for h in p] + [[night["featured"]["class"], night["featured"]["level"]]]:
@@ -67,16 +67,18 @@ class Check:
             self.ok(g.get("from") in heroes or g.get("from") in ("bone", "henrietta", "night"), f"gear {k}: from nobody, {g.get('from')}")
             self.ok("set" not in g or g["set"] in sets, f"gear {k}: no set {g.get('set')}")
             self.ok((self.home / f"textures/gear/{k}.png").is_file(), f"gear {k}: no picture")
+        for k in damage:
+            self.ok(k == "plain" or (self.home / f"textures/damage/{k}.png").is_file(), f"damage {k}: no picture")
         for k, t in traps.items():
             self.ok(t.get("cost", 0) > 0 or t.get("bones") or t.get("mushrooms"), f"trap {k}: costs nothing")
-            self.ok(t.get("type", "plain") in damage, f"trap {k}: no damage called {t.get('type')}")
+            self.ok(t.get("kind", "plain") in damage, f"trap {k}: no damage called {t.get('kind')}")
             self.ok(bool(t.get("name")) and bool(t.get("tip")), f"trap {k}: no name or tip")
             self.ok((self.home / f"textures/traps/{k}.png").is_file(), f"trap {k}: no picture")
         for k in recipes:
             self.ok(all(a in traps for a in k.split("+")), f"recipe {k}: no such trap")
         for k, h in heroes.items():
             self.ok(h.get("health", 0) > 0 and h.get("speed", 0) > 0 and bool(h.get("name")), f"hero {k}: no health, speed or name")
-            self.ok("made" not in h or h["made"] in made, f"hero {k}: made of {h.get('made')}")
+            self.ok(all(r in damage for r in h.get("resist", {})), f"hero {k}: resists something that does not exist")
         for k, u in undead.items():
             self.ok(u.get("health", 0) > 0 and bool(u.get("name")), f"minion {k}: no health or name")
 

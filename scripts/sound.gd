@@ -45,31 +45,66 @@ func play(what: String, pitch := 1.0) -> void:
 			p.play()
 			return
 
+## The game asks for "night" in a raid and "home" between; the player may have it otherwise, see choose().
 func song(what: String) -> void:
 	if what == _song:
 		return
 	_song = what
-	if what == "night":   # a raid has three, one after the other
-		_start(NIGHTS[_turn % NIGHTS.size()])
-		return
-	var s: AudioStreamWAV = load("res://sounds/%s.wav" % what)
-	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	s.loop_end = int(s.get_length() * s.mix_rate)
-	_music.stream = s
-	_music.play()
+	if _mode == "one":      # he likes this one
+		if not _music.playing:
+			_start(PIECES[_at])
+	elif what == "night":   # a raid has three, one after the other
+		_start(NIGHTS[_turn % NIGHTS.size()] if _mode == "all" else _other())
+	else:
+		_start(what)
 
 func _start(what: String) -> void:
+	_at = PIECES.find(what)
 	_music.stream = load("res://sounds/%s.wav" % what)
 	_music.play()
 
+func _other() -> String:
+	var rest := PIECES.filter(func(p: String) -> bool: return PIECES.find(p) != _at)
+	return rest.pick_random()
+
+## One piece is over.
 func _next_song() -> void:
-	if _song == "night":
+	if _mode == "one":
+		_start(PIECES[_at])
+	elif _mode == "mix":
+		_start(_other())
+	elif _song == "night":
 		_turn += 1
 		_start(NIGHTS[_turn % NIGHTS.size()])
+	else:
+		_start(_song)
 
 ## Which of the three begins tonight.
 func first(n: int) -> void:
 	_turn = n
+
+const PIECES := ["home", "slow", "night", "fast"]
+const TITLES := ["The hearth", "Slow and heavy", "Torchlight", "Boots on the stairs"]
+const MODES := {"all": "One after another", "one": "Repeat this one", "mix": "Shuffle"}
+var _mode := "all"
+var _at := 0
+
+func choose(mode: String, piece: int) -> void:
+	var was := _mode
+	_mode = mode if MODES.has(mode) else "all"
+	if _mode == "one" and (was != "one" or _at != piece) and piece != _at:
+		_start(PIECES[clampi(piece, 0, PIECES.size() - 1)])
+
+func skip() -> void:
+	_start(PIECES[(_at + 1) % PIECES.size()])
+	if PIECES[_at] in NIGHTS:
+		_turn = NIGHTS.find(PIECES[_at])
+
+func at() -> int:
+	return _at
+
+func title() -> String:
+	return TITLES[_at]
 
 ## Reads a page aloud, if there is a reading of it. The music steps back meanwhile.
 func tell(page: String) -> void:

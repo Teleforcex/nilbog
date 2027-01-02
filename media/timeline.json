@@ -1820,5 +1820,45 @@
     "The tree of skills"
    ]
   ]
+ },
+ {
+  "when": "2027-01-01 21:58",
+  "version": "0.18.4",
+  "title": "Cousins who wander, and a music switch",
+  "text": "Up to five cousins walk about the hall, N plays the next piece of music, the forge says what is missing, and the mist is smoother.",
+  "pictures": [
+   [
+    "2027-01-01/0.18.4-2158-forge.jpg",
+    "The forge in the workshop"
+   ],
+   [
+    "2027-01-01/0.18.4-2158-controls.jpg",
+    "Every key on one page"
+   ],
+   [
+    "2027-01-01/0.18.4-2158-den.jpg",
+    "Kobolds, the nest, a false hoard and a mimic"
+   ]
+  ]
+ },
+ {
+  "when": "2027-01-01 22:20",
+  "version": "0.19.0",
+  "title": "The trap round",
+  "text": "Ten kinds of damage that build up (frost freezes, lightning jumps, acid eats armour), traps on two and four squares, harder early nights, and a cleaner first lesson.",
+  "pictures": [
+   [
+    "2027-01-01/0.19.0-2220-big.jpg",
+    "Traps on two and four squares, and somebody frozen"
+   ],
+   [
+    "2027-01-01/0.19.0-2220-how.jpg",
+    "How it goes"
+   ],
+   [
+    "2027-01-01/0.19.0-2220-elements.jpg",
+    "A golem, fire and ice. Trap buttons show their kind of damage"
+   ]
+  ]
  }
 ]

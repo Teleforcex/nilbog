@@ -25,6 +25,7 @@ var _boss_name := Label.new()
 var _centre := CenterContainer.new()
 var _life := ProgressBar.new()
 var portrait := Portrait.new()
+var frames := Label.new()     # how many pictures a second, if he wants to know
 var hotkeys := Hotkeys.new()
 var _life_text := Label.new()
 var _pan := Label.new()
@@ -111,6 +112,21 @@ func _ready() -> void:
 	_life.add_child(_life_text)
 	add_child(hotkeys)
 	hotkeys.position = Vector2(6, 150)
+	frames.add_theme_font_size_override("font_size", 16)
+	frames.add_theme_color_override("font_color", Color("90e070"))
+	frames.add_theme_constant_override("outline_size", 5)
+	frames.add_theme_color_override("font_outline_color", Color.BLACK)
+	frames.position = Vector2(12, 8)
+	frames.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frames.hide()
+	add_child(frames)
+	var beat := Timer.new()
+	beat.wait_time = 0.5
+	beat.autostart = true
+	beat.timeout.connect(func() -> void:
+		if frames.visible:
+			frames.text = "%d frames a second" % Engine.get_frames_per_second())
+	add_child(beat)
 	add_child(portrait)
 	portrait.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	portrait.offset_left = 20
@@ -470,6 +486,61 @@ func keys(groups: Array) -> Control:
 				grid.add_child(l)
 	return row
 
+## The first lesson: three boxes side by side, every key drawn as a key, a few words beside it.
+func lesson(groups: Array) -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 14)
+	for g: Dictionary in groups:
+		var frame := PanelContainer.new()
+		frame.add_theme_stylebox_override("panel", _style("1e1510c0", "6a4a26", 12, 2))
+		row.add_child(frame)
+		var box := VBoxContainer.new()
+		box.custom_minimum_size.x = 300
+		box.add_theme_constant_override("separation", 10)
+		frame.add_child(box)
+		var head := Label.new()
+		head.text = g.name
+		head.add_theme_font_size_override("font_size", 25)
+		head.add_theme_color_override("font_color", Color("e6b45c"))
+		old_letters(head)
+		box.add_child(head)
+		for line: Array in g.lines:
+			var h := HBoxContainer.new()
+			h.custom_minimum_size.y = 32
+			h.add_theme_constant_override("separation", 4)
+			box.add_child(h)
+			for k: String in line[0]:
+				h.add_child(_key(k))
+			if not line[0].is_empty():
+				var gap := Control.new()
+				gap.custom_minimum_size.x = 6
+				h.add_child(gap)
+			var l := Label.new()
+			l.text = line[1]
+			l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			l.add_theme_font_size_override("font_size", 17)
+			l.add_theme_color_override("font_color", Color("e8dcc0"))
+			h.add_child(l)
+	return row
+
+func _key(text: String) -> Control:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 17)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if text == "-":
+		return l
+	l.custom_minimum_size = Vector2(28, 28)
+	var cap := _style("e8dcc0", "8a7450", 5, 2)
+	cap.border_width_bottom = 5
+	cap.set_corner_radius_all(5)
+	l.add_theme_stylebox_override("normal", cap)
+	l.add_theme_color_override("font_color", Color("2a1c10"))
+	return l
+
 func card_open() -> bool:
 	return _shade.visible or is_instance_valid(board)
 
@@ -508,6 +579,8 @@ func tools(list: Array) -> void:
 			c.queue_free()
 		for g: Array in list:
 			_tools.add_child(_group(g, _tools.get_child_count() + 1))
+		_tools.grow_horizontal = Control.GROW_DIRECTION_BOTH   # thirty traps are wider than the screen: all a little smaller then
+		_fit_tools.call_deferred()
 	for g in list.size():
 		var box: Control = _tools.get_child(g)
 		var of: Array = list[g][1]
@@ -516,6 +589,10 @@ func tools(list: Array) -> void:
 		box.add_theme_stylebox_override("panel", _style("2a1c12e8" if held else "140e0ad8", color.to_html(false) if held else color.darkened(0.55).to_html(false), 4, 2))
 		for i in of.size():
 			_show_tile(box.get_child(0).get_child(1).get_child(i), of[i], color)
+
+func _fit_tools() -> void:
+	_tools.scale = Vector2.ONE * minf(1.0, 1264.0 / maxf(1.0, _tools.get_combined_minimum_size().x))
+	_tools.pivot_offset = Vector2(_tools.size.x * 0.5, _tools.size.y)
 
 func _group(g: Array, n: int) -> PanelContainer:
 	var box := PanelContainer.new()

@@ -79,7 +79,7 @@ func after_blow(h: Hero, heavy: bool) -> void:
 				Hero.by = "pan"
 				other.flinch(0.16)
 				game.bleed(other.position, away, 0.6)
-				other.hurt(float(game.tuning.pan_damage) * 0.5 * (1.0 + game.more("pan_damage")), float(game.tuning.pan_morale) * 0.5)
+				other.hurt(float(game.tuning.pan_damage) * 0.5 * (1.0 + game.more("pan_damage")), float(game.tuning.pan_morale) * 0.5, false, "blunt")
 				_on = false
 				break
 	if has("pan", 5) and h.is_up():
@@ -104,7 +104,7 @@ func throw_rock(from: Vector3, way: Vector3) -> void:
 			game.bleed(h.position, Vector3.UP, 1.8)
 			h.flinch(0.5)
 			Hero.by = "boulder"
-			h.hurt(float(game.tuning.boulder_damage) * (1.0 + game.more("rock_damage")), 6.0, true))
+			h.hurt(float(game.tuning.boulder_damage) * (1.0 + game.more("rock_damage")), 6.0, true, "blunt"))
 		game.things.add_child(b)
 		return
 	_rock(from + way * 0.3, way, null, has("rock", 5) and _throws % 4 == 0)
@@ -155,8 +155,8 @@ func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
 			game.spray(at + Vector3.UP * 0.6, Vector3.UP, Color("b890ff"), 18, true)
 			for other: Hero in game.heroes.duplicate():
 				if other != h and other.is_up() and other.position.distance_to(at) < burst:
-					other.hurt(harm * 0.6, t.rock_morale, false, "spirit")
-		h.hurt(harm, t.rock_morale)
+					other.hurt(harm * 0.6, t.rock_morale, false, "evil")
+		h.hurt(harm, t.rock_morale, false, "blunt")
 		game.use_weapon("rocks", 1)
 		if has("rock", 3) and not_him == null:
 			for other: Hero in game.heroes:
@@ -173,7 +173,7 @@ func _burst(at: Vector3) -> void:
 			h.slow(0.5, 2.5)
 			h.flinch(0.3)
 			Hero.by = "porridge pot"
-			h.hurt(float(game.tuning.rock_damage) * 2.2 * (1.0 + game.more("rock_damage")), 4.0)
+			h.hurt(float(game.tuning.rock_damage) * 2.2 * (1.0 + game.more("rock_damage")), 4.0, false, "blunt")
 
 # --- hex ---
 
@@ -209,8 +209,8 @@ func cloud() -> bool:
 	return true
 
 ## What bad mushrooms breathe out: poison for everybody who walks through, and nothing more.
-func fumes(at: Vector3, seconds: float, rate: float, size: float, linger: float, fire := false) -> void:
-	_gas(at, {"left": seconds, "rate": rate, "size": size, "linger": linger, "spell": false, "fire": fire}, Color(0.75, 0.24, 0.04, 0.5) if fire else Color(0.3, 0.12, 0.34, 0.5))
+func fumes(at: Vector3, seconds: float, rate: float, size: float, linger: float, fire := false, kind := "poison") -> void:
+	_gas(at, {"left": seconds, "rate": rate, "size": size, "linger": linger, "spell": false, "fire": fire, "kind": "fire" if fire else kind}, Color(0.75, 0.24, 0.04, 0.5) if fire else Color(0.5, 0.62, 0.04, 0.5) if kind == "acid" else Color(0.3, 0.12, 0.34, 0.5))
 
 func _gas(at: Vector3, cloud_is: Dictionary, color: Color) -> void:
 	var p := CPUParticles3D.new()
@@ -252,7 +252,7 @@ func _out(c: Dictionary) -> void:
 ## What stinks, burns. Every cloud that a fire touches goes up at once, his own stink cloud too.
 func _burn() -> void:
 	for fire: Dictionary in _clouds.filter(func(c: Dictionary) -> bool: return c.fire):
-		for c: Dictionary in _clouds.filter(func(g: Dictionary) -> bool: return not g.fire):
+		for c: Dictionary in _clouds.filter(func(g: Dictionary) -> bool: return not g.fire and g.get("kind", "") != "acid"):
 			var apart: Vector3 = fire.node.position - c.node.position
 			if Vector2(apart.x, apart.z).length() < (fire.size + c.size) * 0.85:
 				_out(c)
@@ -329,7 +329,7 @@ func _physics_process(delta: float) -> void:
 			if not h.is_up() or Vector2(h.position.x - c.node.position.x, h.position.z - c.node.position.z).length() >= c.size:
 				continue
 			Hero.by = c.by
-			h.ail(float(game.tuning.poison) * (1.0 + game.more("hex")) if c.spell else c.rate, c.linger, "fire" if c.fire else "poison")
+			h.ail(float(game.tuning.poison) * (1.0 + game.more("hex")) if c.spell else c.rate, c.linger, c.get("kind", "poison"))
 			if c.spell:
 				h.slow(0.55, 0.3)
 				if has("hex", 3):
@@ -357,4 +357,4 @@ func _fight_bird(delta: float) -> void:
 		game.bleed(prey.position, Vector3.UP, 0.8)
 		prey.flinch(0.15)
 		Hero.by = "henrietta"
-		prey.hurt(float(game.tuning.fury_damage) * (1.0 + game.more("hex")), 3.0, true, "spirit")
+		prey.hurt(float(game.tuning.fury_damage) * (1.0 + game.more("hex")), 3.0, true, "evil")
