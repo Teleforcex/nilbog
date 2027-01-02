@@ -351,3 +351,7 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: a review of mechanics and balance: BALANCE.md. Bots played whole games on two computers of ours; every trap was measured on its own (`tests/yard.gd`).
   Later nights hurry; Rock was the weakest path and got stronger, Magic is still the strongest for a good player; whoever robs him has a headache the next time.
 - Two rounds of code review by Claude Code: seventeen faults found and fixed. The bots found more, such as bone fighters raised outside the world.
+
+### A third of the size: 0.20.1
+- 431 pictures of the timeline page had slipped into the game file since 0.19.1. They are out: the Windows build is 176 MB, no longer 591.
+- Murphy, the playtest bot, skips the first mission when she is watched; before, she stood on the road forever.

@@ -2016,5 +2016,17 @@
     "Capes hang, fold and trail now"
    ]
   ]
+ },
+ {
+  "when": "2027-01-02 03:54",
+  "version": "0.20.1",
+  "title": "A third of the size",
+  "text": "Pictures that did not belong in the game file are out of it: 176 MB, no longer 591. The bot who tests the game skips the first mission when somebody watches her.",
+  "pictures": [
+   [
+    "2027-01-02/0.20.1-0410-corner-map.jpg",
+    "A raid on night 5, with the corner map in the style of the one he draws"
+   ]
+  ]
  }
 ]

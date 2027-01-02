@@ -432,7 +432,7 @@ func new_game(map := {}, him := {}, tale := false) -> void:
 		"kitchen": run.rooms.kitchen = 1
 		"cousin": run.hired.cousin = 1
 		"purse": run.scrap = int(tuning.start_scrap) + int(tuning.gift_purse)
-	if tale:
+	if tale and not murphy:   # she plays nights; nobody is there to walk the road
 		run.step = "road"
 		_save()
 		_ask_road()

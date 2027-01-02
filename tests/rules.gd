@@ -1941,6 +1941,15 @@ func _six() -> void:
 				main._close_menu()
 			main.sell(c)
 	check(tried >= 4 and hung >= tried - 1, "pointed at high or low, it hangs there: %d of %d" % [hung, tried])
+	# Murphy on the page: straight to the first night, not onto a road where nobody walks
+	var run_was: Dictionary = main.run
+	var murphy_was: Murphy = main.murphy
+	main.murphy = Murphy.new()
+	main.new_game({}, {}, true)
+	check(main.phase != "road" and main.road == null, "she starts with night 1")
+	main.murphy.free()
+	main.murphy = murphy_was
+	main.run = run_was
 
 func click(at: Vector2) -> void:
 	var k := root.size.x / root.get_visible_rect().size.x

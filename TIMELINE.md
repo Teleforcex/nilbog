@@ -3,6 +3,13 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## 0.20.1: A third of the size
+*2027-01-02 03:54*
+
+Pictures that did not belong in the game file are out of it: 176 MB, no longer 591. The bot who tests the game skips the first mission when somebody watches her.
+
+![A raid on night 5, with the corner map in the style of the one he draws](media/2027-01-02/0.20.1-0410-corner-map.jpg)
+
 ## 0.20.0: The Bent Copper, and everybody in it
 *2027-01-02 03:14*
 

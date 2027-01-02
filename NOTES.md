@@ -6,6 +6,7 @@ powers that need a stat (`Powers.needs()`, `tuning.power_stat`), bone fighters w
 names for gear; Henrietta's book (`data/book.json`, `_write_down()`); four rooms won from heroes (`"won"` in `data/rooms.json`, `to_win()`, `is_won()`, `rebuild()`), bombs (`_bang()`) and the powder keg (`"room"` in `data/traps.json`);
 a guard against nights without an end (`_enough()`); the floor (`Cave._tracks()`, `shaders/cave.gdshader`), the wall behind the big pages (`scripts/backdrop.gd`), coats of beasts (`Beast.COATS`).
 How hard it gets: `tougher_each_night`, `tougher_faster`, `quicker_each_night`, `closer_each_night` in `data/tuning.json`. Measure with whole campaigns (`tests/campaign.gd`), never with a cold start in the middle; `BALANCE.md` has the last numbers.
+0.20.1: `build/`, `media/` and `guide/` stay out of the export (`exclude_filter`, and a `.gdignore` in each, by hand in `build/`): a copy of the timeline page had added 415 MB. Murphy skips the first mission (`new_game()`).
 merlin playtests the Windows build; no person has played it to the end yet.
 Before each commit of a worked day: `python3 tools/progress.py "Title" "What changed."` (pictures and timeline).
 New features stop around January 14.
