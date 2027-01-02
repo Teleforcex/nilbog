@@ -17,6 +17,8 @@ var hoard := Vector2i(19, 6)        # its top left square
 var gift := "purse"                 # what came with the house: see GIFTS in mapper.gd
 ## The rooms every house begins with.
 const FIRST := ["kitchen", "farm", "workshop", "nursery"]
+## And two places for what he learns to build later: nothing but earth until then.
+const SPARES := ["spare1", "spare2"]
 var rooms := {}                     # id -> [x, row of the wall, square of the way in]
 
 static func blank(ids: Array) -> Plan:
@@ -200,14 +202,6 @@ static func word(many: int) -> String:
 func rated() -> int:
 	return skulls(routes(grid(), door, middle()))
 
-## A house by chance that is just so hard.
-static func random_of(how_hard: String, ids: Array, names: Dictionary, rng: RandomNumberGenerator) -> Plan:
-	for attempt in 200:
-		var p := random(ids, names, rng)
-		if p and word(p.rated()) == how_hard:
-			return p
-	return null
-
 ## What is still wrong with it, in words; nothing when it will do.
 func problem(names: Dictionary, most: int) -> String:
 	if dug.size() > most:
@@ -216,7 +210,7 @@ func problem(names: Dictionary, most: int) -> String:
 	var way := g.get_id_path(door, middle())
 	if way.is_empty():
 		return "Dig a path from the door to the hoard."
-	for id: String in rooms:
+	for id: String in rooms.keys().filter(func(r: String) -> bool: return r not in SPARES):   # those can wait for their path
 		if g.get_id_path(door, Vector2i(gate(id), rooms[id][1] + 1)).is_empty():
 			return "%s: dig the path up to its door." % names[id].name
 	if way.size() < SHORTEST:
@@ -225,9 +219,9 @@ func problem(names: Dictionary, most: int) -> String:
 		return "Too long: %d steps. More than %d and they go home." % [way.size(), LONGEST]
 	return ""
 
-## A whole house by chance, always one that will do.
-static func random(ids: Array, names: Dictionary, rng: RandomNumberGenerator) -> Plan:
-	for attempt in 400:
+## A whole house by chance, always one that will do, and just so hard if that is asked for.
+static func random(ids: Array, names: Dictionary, rng: RandomNumberGenerator, how_hard := "") -> Plan:
+	for attempt in 2000:
 		var p := Plan.new()
 		p.hoard = Vector2i(rng.randi_range(8, 28), rng.randi_range(-3, 13))
 		p.put_door(Vector2i(rng.randi_range(0, 31), rng.randi_range(-5, 16)), [3, 3, 5][rng.randi() % 3])
@@ -241,9 +235,66 @@ static func random(ids: Array, names: Dictionary, rng: RandomNumberGenerator) ->
 			placed = placed and ok
 		if not placed or not p._carve(rng):
 			continue
-		if p.problem(names, SQUARES) == "" and p.behind() >= 15:
+		if p.problem(names, SQUARES) == "" and (how_hard == "" or word(p.rated()) == how_hard) and p.behind() >= 15 and p.add_spares(true):
 			return p
 	return null
+
+## Can one walk from the front door to the way into this room?
+func reaches(id: String) -> bool:
+	return not grid().get_id_path(door, Vector2i(gate(id), rooms[id][1] + 1)).is_empty()
+
+## Puts the spare places that are still missing into earth beside a path that is there already, so that nothing else changes.
+## Without such a place they go wherever there is earth, unless they must have a path. keep: squares of wall that have to stay whole.
+func add_spares(must_reach := false, width := AREA.size.x, keep: Array = []) -> bool:
+	var missing := SPARES.size() - rooms.keys().filter(func(id: String) -> bool: return id not in FIRST).size()
+	var on_foot := {}
+	var next: Array[Vector2i] = [door]
+	while not next.is_empty():
+		var c: Vector2i = next.pop_back()
+		for side: Vector2i in House.SIDES:
+			if dug.has(c + side) and not on_foot.has(c + side):
+				on_foot[c + side] = true
+				next.append(c + side)
+	var gates_ := doors()
+	for id: String in SPARES:
+		if missing <= 0:
+			break
+		if rooms.has(id):
+			continue
+		var near := []
+		var far := []
+		for x in range(1, width - ROOM.x):
+			for wall in range(AREA.position.y + ROOM.y, AREA.end.y - 2):
+				var way_in := GATES.filter(func(i: int) -> bool: return on_foot.has(Vector2i(x + i, wall + 1)) and Vector2i(x + i, wall) not in keep)
+				if way_in.is_empty() and must_reach or not can_put_room(id, x, wall):
+					continue
+				var whole := Rect2i(x - 1, wall - ROOM.y, ROOM.x + 2, ROOM.y + 1)
+				if _any_dug(whole) or gates_.any(func(d: Vector2i) -> bool: return whole.grow(1).has_point(d)):
+					continue
+				var apart := rooms.values().reduce(func(least: float, r: Array) -> float: return minf(least, Vector2(r[0] - x, r[1] - wall).length()), 99.0) as float
+				(far if way_in.is_empty() else near).append([apart, x, wall, x + (GATES[0] if way_in.is_empty() else way_in[0])])
+		var found := false
+		for some: Array in [near] if must_reach else [near, far]:
+			some.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+			for spot: Array in some:
+				rooms[id] = [spot[1], spot[2], spot[3]]
+				if behind() >= 15:       # the hoard still has room to grow
+					found = true
+					break
+				rooms.erase(id)
+			if found:
+				break
+		if not found:
+			return false
+		missing -= 1
+	return true
+
+func _any_dug(r: Rect2i) -> bool:
+	for x in range(r.position.x, r.end.x):
+		for z in range(r.position.y, r.end.y):
+			if dug.has(Vector2i(x, z)):
+				return true
+	return false
 
 ## How much earth lies against the hoard with nothing else beside it: there the hoard can grow.
 func behind() -> int:
@@ -271,11 +322,22 @@ func _carve(rng: RandomNumberGenerator) -> bool:
 	g.region = AREA
 	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	g.update()
+	# What can_dig() would say, for every square at once: asking it square by square took nearly all the time there was.
+	g.fill_solid_region(AREA)
+	g.fill_solid_region(AREA.grow(-1), false)
+	for id: String in rooms:
+		g.fill_solid_region(_walled(id).intersection(AREA))
+	g.fill_solid_region(Rect2i(hoard, HOARD))
+	var earth := {}
 	for x in AREA.size.x:
 		for z in range(AREA.position.y, AREA.end.y):
 			var c := Vector2i(x, z)
-			g.set_point_solid(c, not can_dig(c) and c not in gate_ and not Rect2i(hoard, HOARD).has_point(c))
+			if not g.is_point_solid(c):
+				earth[c] = true
 			g.set_point_weight_scale(c, rng.randf_range(1.0, 7.0))
+	g.fill_solid_region(Rect2i(hoard, HOARD), false)
+	for c in gate_:
+		g.set_point_solid(c, false)
 	var goals: Array = rooms.keys().map(func(id: String) -> Vector2i: return Vector2i(rooms[id][0] + rng.randi_range(0, 3), rooms[id][1] + 1))
 	goals.append(middle())
 	var ways := []
@@ -289,7 +351,7 @@ func _carve(rng: RandomNumberGenerator) -> bool:
 			for x in range(-1, 2):   # three wide, wherever the earth allows
 				for z in range(-1, 2):
 					var n := c + Vector2i(x, z)
-					if can_dig(n):
+					if earth.has(n):
 						dug[n] = true
 						g.set_point_weight_scale(n, 1.0)
 	# Halls here and there along the way, as long as there are squares left
@@ -299,6 +361,6 @@ func _carve(rng: RandomNumberGenerator) -> bool:
 		var wide := Rect2i(c, Vector2i(rng.randi_range(3, 5), rng.randi_range(3, 5)))
 		for x in range(wide.position.x, wide.end.x):
 			for z in range(wide.position.y, wide.end.y):
-				if dug.size() < SQUARES and can_dig(Vector2i(x, z)):
+				if dug.size() < SQUARES and earth.has(Vector2i(x, z)):
 					dug[Vector2i(x, z)] = true
 	return true

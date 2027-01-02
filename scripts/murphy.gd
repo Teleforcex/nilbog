@@ -131,9 +131,11 @@ func _physics_process(delta: float) -> void:
 			else:
 				game.start_night()
 		"dig":
-			for id: String in ["armory", "library", "infirmary", "alchemy"]:      # one of them, in place of the nursery
-				if game.is_won(id) and "nursery" in game.sites() and path == {"armory": "pan", "library": "hex", "infirmary": "pan", "alchemy": "rock"}[id]:
-					game.rebuild("nursery", id)
+			var wants: Array = {"pan": ["armory", "infirmary"], "rock": ["alchemy", "armory"], "hex": ["library", "infirmary"]}[path]
+			var free_: Array = game.spares()
+			for id: String in wants + ["infirmary", "library", "armory", "alchemy"]:      # two of them, in the spare places
+				if game.is_won(id) and not free_.is_empty():
+					game.rebuild(free_[0], id)
 					return
 			var open: Array = game.sites().filter(func(id: String) -> bool: return not game.run.rooms.has(id))
 			game.dig("farm" if "farm" in open else "workshop" if "workshop" in open else (open if not open.is_empty() else game.sites()).pick_random())

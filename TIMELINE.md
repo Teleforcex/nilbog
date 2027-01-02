@@ -3,6 +3,15 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## 0.20.4: Two spare places
+*2027-01-02 08:33*
+
+Every house has two spare places now, and the rooms he wins from heroes go there. The first four rooms always stay, and a room that is swapped out waits with its level.
+
+![The ring, with its two spare places along the upper hall](media/2027-01-02/0.20.4-0833-spare.jpg)
+
+![Six rooms to dig, before the next night](media/2027-01-02/0.20.4-0833-six.jpg)
+
 ## 0.20.3: The house is the choice
 *2027-01-02 07:41*
 

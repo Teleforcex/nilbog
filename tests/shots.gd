@@ -35,6 +35,19 @@ func _run() -> void:
 		main.start_night()
 	if a[1] == "dig":
 		main._dig()
+	elif a[1] in ["won", "won2", "six"]:   # the rooms he learns, and the spare places they go into
+		main.run.map = main.maps[3].duplicate(true)
+		main.run.rooms = {"kitchen": 3, "farm": 2, "workshop": 2, "nursery": 1}
+		main.run.beat = {"wizard": 9, "cleric": 9, "bomber": 9}
+		main._clear()
+		for both in [] if a[1] == "won" else [["spare1", "library"], ["spare2", "alchemy"]]:
+			main.run.digs = 0
+			main.phase = "dig"
+			main.rebuild(both[0], both[1])
+		main.run.digs = 0
+		main._dig()
+		if a[1] != "six":
+			main._won_rooms(main._evening)
 	elif a[1] == "perks":   # every next level is something new
 		main.run.rooms = {"kitchen": 1, "farm": 3, "workshop": 1, "nursery": 5}
 		main.run.eggs = 9
@@ -58,7 +71,7 @@ func _run() -> void:
 			main.run.rooms = {"workshop": 3, "kitchen": 2, "farm": 1}
 			main.run.hired = {"kobold": 4}
 			main.level_up()
-	elif a[1] not in ["title", "card", "map", "map2", "perks"]:
+	elif a[1] not in ["title", "card", "map", "map2", "perks", "won", "won2", "six"]:
 		main.murphy = Murphy.new()
 		main.murphy.game = main
 		main.nilbog.steer = Vector2.ZERO

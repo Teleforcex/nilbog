@@ -60,7 +60,7 @@ healers. Whoever falls is carried home and comes back after a while.
 Spider hatchery, a corner of the nursery: one every 25 seconds, up to four, in three sizes the longer they live.
 Levels give points for three paths, Pan, Rock and Magic (`data/paths.json`; in the code the third is `hex`).
 Four more rooms are won, not dug: the library (wizards and the like), the healing room (clerics, druids), the armory (fighters, knights) and the alchemy room (bombers, druids, sorcerers). Nilbog learns them by
-beating enough of those heroes. From its third level on a room is a home: more things stand in it, and somebody clearly lives there. A won room takes the place of another and keeps its level; a house has four places. The alchemy room gives his rocks a bomb now and then, and the powder keg as a trap.
+beating enough of those heroes. From its third level on a room is a home: more things stand in it, and somebody clearly lives there. The first four rooms always stay; a house has two spare places for the won ones, and one that is swapped out waits with its level. The alchemy room gives his rocks a bomb now and then, and the powder keg as a trap.
 Heroes who look into a room get something from it: soup, bandages, a better helmet, or a book they should not have opened.
 What beaten heroes leave behind goes into Henrietta's book (`data/book.json`): found, never returned.
 

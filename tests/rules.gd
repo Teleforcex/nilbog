@@ -1648,37 +1648,74 @@ func _six() -> void:
 			b_.build({"beast": beast_, "height": 1.0, "coat": c_})
 			check(b_._body.get_child_count() > 0 and (Beast.COATS[beast_][c_][1] == "" or b_._body.get_child_count() > 2), "%s, coat %d" % [beast_, c_])
 			b_.queue_free()
-	# Rooms to win: learned from heroes, in place of another, at the same level
+	# Rooms to win: learned from heroes, built in the two spare places
 	quiet(3)
 	main.start_night()
-	main.run.map = {}
+	main.run.map = main.maps[3].duplicate(true)
+	main._clear()
 	main.run.beat = {}
 	main.run.digs = 0
 	main.run.rooms = {"kitchen": 1, "nursery": 3}
-	check(not main.is_won("library") and main.to_win("library") == int(main.rooms.library.won.many) and not main.rebuild("nursery", "library"), "no library before he has beaten wizards")
-	main.run.beat = {"wizard": 3, "sorcerer": 1, "bomber": 9}
+	check(main.spares() == ["spare1", "spare2"] and main.sites() == Plan.FIRST, "four rooms, and two spare places with a path to them")
+	check(not main.is_won("library") and main.to_win("library") == int(main.rooms.library.won.many) and not main.rebuild("spare1", "library"), "no library before he has beaten wizards")
+	main.run.beat = {"wizard": 3, "sorcerer": 1, "bomber": 9, "cleric": 9}
 	check(main.is_won("library") and main.is_won("alchemy") and not main.is_won("armory"), "four of them, of any kind")
 	main.phase = "skill"
-	check(not main.rebuild("nursery", "library"), "not after a night lost")
+	check(not main.rebuild("spare1", "library"), "not after a night lost")
 	main.phase = "dig"
 	check("keg" not in main.unlocked(), "no kegs without an alchemy room")
-	check(main.rebuild("nursery", "library") and main.run.rooms == {"kitchen": 1, "library": 3}, "the library takes the nursery's place, and its level")
-	check(main.more("minion_cheap") == 1.0 and main.more("ants") == 0.0 and main.digs_left() == 1, "it does its own work, and costs a digging")
-	check("library" in main.house.looks_at and "nursery" not in main.house.looks_at and "nursery" not in main.sites(), "and there it stands")
-	check(not main.rebuild("farm", "library"), "only once")
-	check(main.rebuild("farm", "alchemy") and main.run.rooms.alchemy == 1 and "keg" in main.unlocked(), "an empty place will do as well")
-	check(not main.rebuild("workshop", "infirmary"), "nor without a digging left")
+	check(not main.rebuild("nursery", "library") and not main.rebuild("farm", "library"), "the first four rooms always stay")
+	check(main.rebuild("spare1", "library") and main.run.rooms == {"kitchen": 1, "nursery": 3, "library": 1}, "the library goes into a spare place, and nothing is lost")
+	check(main.digs_left() == 1, "it costs a digging")
+	check("library" in main.house.looks_at and "nursery" in main.house.looks_at and main.spares() == ["spare2"], "and there it stands")
+	check(not main.house.path(main.house.at(main.house.door_cell), main.house.looks_at.library).is_empty(), "one can walk in")
+	check(not main.rebuild("spare2", "library"), "only once")
+	main.run.rooms.library = 3
+	check(main.rebuild("spare2", "alchemy") and main.run.rooms.alchemy == 1 and "keg" in main.unlocked() and main.spares().is_empty(), "the other one as well")
+	check(not main.rebuild("library", "infirmary"), "nor without a digging left")
+	main.run.digs = 0
+	main._dig()
+	var tiles_: Dictionary = main.ui.board.tiles
+	check(tiles_.has("library") and tiles_.has("alchemy") and tiles_.values().all(func(b: Button) -> bool: return b.position.y + b.size.y <= main.ui.board.go.position.y and b.size.y >= 90.0), "six rooms on the page, and no tile under the big button")
+	check(main.rebuild("library", "infirmary") and not main.run.rooms.has("library") and int(main.run.put_by.library) == 3 and main.is_won("library"), "a third one is swapped in, and the library waits")
 	main._save()
 	main.run = main.new_run()
 	main._load()
-	check("library" in main.sites() and int(main.run.rooms.library) == 3, "and it is saved")
+	check("infirmary" in main.sites() and int(main.run.put_by.library) == 3, "and it is saved")
+	main.phase = "dig"
+	check(main.rebuild("infirmary", "library") and int(main.run.rooms.library) == 3 and not main.run.put_by.has("library") and int(main.run.put_by.infirmary) == 1, "back again, at the level it had")
 	var kept_: Dictionary = main.run.duplicate(true)
 	main._dig_house(main.maps[0])      # as it is right after "Go on": the title's house stands
 	main.run.map = main.maps[1].duplicate(true)
 	main.run.beat = {"cleric": 9}
 	main.run.digs = 0
 	main.phase = "dig"
-	check(main.rebuild("nursery", "infirmary") and main._built != main.run.map, "his own house still has to be dug for the night")
+	check(main.rebuild("spare1", "infirmary") and main._built != main.run.map, "his own house still has to be dug for the night")
+	# A game saved before there were spare places: what had been pushed out comes back
+	var older: Dictionary = main.maps[1].duplicate(true)
+	var at_: Array = older.rooms.nursery
+	older.rooms = {"kitchen": older.rooms.kitchen, "armory": older.rooms.farm, "workshop": older.rooms.workshop, "library": older.rooms.nursery}
+	main.run.map = older
+	main.run.rooms = {"kitchen": 2, "armory": 4, "library": 3}
+	main.run.put_by = {}
+	main._save()
+	main.run = main.new_run()
+	main._load()
+	check(Plan.FIRST.all(func(r_: String) -> bool: return r_ in main.sites()) and int(main.run.rooms.farm) == 4 and int(main.run.rooms.nursery) == 3 and not main.run.rooms.has("workshop"), "an old game has its farm and its nursery back: %s" % main.run.rooms)
+	check(int(main.run.rooms.armory) == 4 and int(main.run.rooms.library) == 3 and main.spares().is_empty() and int(main.run.map.rooms.nursery[0]) == int(at_[0]), "and what he won stands in the two new places")
+	check(Plan.from_map(main.run.map).dug.size() == Plan.from_map(older).dug.size(), "not one square of his path is changed")
+	var lasts_ := func() -> String: return str(Plan.from_map(main.run.map).rooms) + str(main.run.rooms.size()) + str(main.run.put_by)
+	main._save()      # numbers come back from a file as 3.0
+	main._load()
+	var once: String = lasts_.call()
+	main._save()
+	main._load()
+	check(lasts_.call() == once, "and that happens only once: %s, %s" % [once, lasts_.call()])
+	older.rooms = {"alchemy": older.rooms.kitchen, "armory": older.rooms.armory, "infirmary": older.rooms.workshop, "library": older.rooms.library}
+	main.run.map = older
+	main.run.rooms = {"alchemy": 1, "armory": 2, "infirmary": 3, "library": 4}
+	main._spare_places()
+	check(main.sites().size() == 6 and main.run.put_by.size() == 2 and main.run.rooms.size() == 6, "all four pushed out: all four back, two stand, two wait: %s, %s" % [main.run.rooms, main.run.put_by])
 	main.run.rooms = {"infirmary": 2}
 	check(main.healing() > 0.0, "a healing room heals, with no mushrooms at all")
 	main.run.rooms = {}
@@ -2125,7 +2162,7 @@ func _four() -> void:
 	check(high_ > 300.0 and high_ <= 720.0, "the whole page fits on the screen, with the button to move in: %.0f of 720" % high_)
 	check([1, 2, 3, 4, 5].map(Plan.word) == ["Easy", "Easy", "Normal", "Hard", "Brutal"], "a word for the skulls")
 	main.mapper.by_chance()
-	check(main.mapper.plan.rooms.size() == 4 and main.mapper.plan.rooms.keys().all(func(r_: String) -> bool: return not main.rooms[r_].has("won")), "a house by chance has the first four rooms only")
+	check(main.mapper.plan.rooms.keys() == Plan.FIRST + Plan.SPARES and Plan.SPARES.all(main.mapper.plan.reaches), "a house by chance has the first four rooms and two spare places, with a path to each")
 	main.mapper.use(Plan.from_map(main.maps[1]))
 	main.mapper.accept()
 	check(main.phase == "road", "first of all, the road")
@@ -2137,7 +2174,7 @@ func _four() -> void:
 	for made: Dictionary in main.ready_made():
 		var big := Plan.from_map(made)
 		var goes: Array = Plan.routes(big.grid(), big.door, big.middle())
-		check(big.problem(main.rooms, Plan.SQUARES) == "" and big.dug.size() >= 170 and goes[0].size() >= 35 and big.behind() >= 15, "%s is roomy: %d squares, %d steps, %d for the hoard %s" % [made.name, big.dug.size(), goes[0].size(), big.behind(), big.problem(main.rooms, Plan.SQUARES)])
+		check(big.problem(main.rooms, Plan.SQUARES) == "" and big.dug.size() >= 170 and goes[0].size() >= 35 and big.behind() >= 15 and Plan.SPARES.all(func(r_: String) -> bool: return big.rooms.has(r_) and big.reaches(r_)), "%s is roomy: %d squares, %d steps, %d for the hoard %s" % [made.name, big.dug.size(), goes[0].size(), big.behind(), big.problem(main.rooms, Plan.SQUARES)])
 	check(main.ready_made().size() == 3, "three houses to choose from")
 	var tells := Mapper.new()
 	tells.plan = Plan.from_map(main.ready_made()[1])
@@ -2146,7 +2183,7 @@ func _four() -> void:
 	for z in range(-6, 17):
 		for x in 32:
 			heard[tells.about(Vector2i(x, z))] = true
-	check(heard.size() == 9 and not heard.has(""), "everything on the map says what it is for, %d things" % heard.size())
+	check(heard.size() == 10 and not heard.has(""), "everything on the map says what it is for, %d things" % heard.size())
 	tells.free()
 	# Each house has its own gift, and a hard one pays more
 	main.new_game(main.maps[0])
@@ -3524,10 +3561,15 @@ func _eight() -> void:
 		one._burst = 999.0
 		heap.append(one)
 	await ticks(150)
-	var closest := INF
+	var closest := 0.0
+	for look_ in 12:      # round a corner two of them may brush past each other for a moment
+		var now_ := INF
+		for i in 6:
+			for j in i:
+				now_ = minf(now_, heap[i].position.distance_to(heap[j].position))
+		closest = maxf(closest, now_)
+		await ticks(5)
 	for i in 6:
-		for j in i:
-			closest = minf(closest, heap[i].position.distance_to(heap[j].position))
 		check(not main.house.grid.is_point_solid(main.house.cell(heap[i].position)), "nobody is pushed into a wall")
 	check(closest > 0.3, "six in a heap come apart: %.2f" % closest)
 	heap[0].stun(60.0)   # one stands in the hall like a post

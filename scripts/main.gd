@@ -100,7 +100,7 @@ static func read_json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 static func new_run() -> Dictionary:
-	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "rooms": {}, "xp": 0.0, "paths": {}, "stats": {}, "eggs": 0, "bones": 0, "hired": {}, "jobs": {}, "recipes": [], "tonight": {}, "bag": [], "worn": {}, "made": 0, "graves": {}, "raised": {}, "bone_armour": false, "pants": 0, "chain": 1.0, "poorer": 0, "step": "", "map": {}, "pan": 0, "ways": {}, "element": "", "rocks": 0, "metal": 0, "patches": [], "stolen": [], "robbed": false, "feasts": 0, "digs": 0, "met": [], "trip": {}, "banked": {"paths": {}, "stats": {}}, "taught": false, "book": [], "beat": {}, "newly": [], "held": [], "face": {}, "format": FORMAT}
+	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "rooms": {}, "xp": 0.0, "paths": {}, "stats": {}, "eggs": 0, "bones": 0, "hired": {}, "jobs": {}, "recipes": [], "tonight": {}, "bag": [], "worn": {}, "made": 0, "graves": {}, "raised": {}, "bone_armour": false, "pants": 0, "chain": 1.0, "poorer": 0, "step": "", "map": {}, "pan": 0, "ways": {}, "element": "", "rocks": 0, "metal": 0, "patches": [], "stolen": [], "robbed": false, "feasts": 0, "digs": 0, "met": [], "trip": {}, "banked": {"paths": {}, "stats": {}}, "taught": false, "book": [], "beat": {}, "newly": [], "put_by": {}, "held": [], "face": {}, "format": FORMAT}
 
 ## What a trap costs in the house he lives in.
 func rent() -> float:
@@ -493,7 +493,7 @@ func draw_house() -> void:
 	open_mirror(_draw_map.bind(before))
 
 func _draw_map(before := {}) -> void:
-	_table(Plan.blank(Plan.FIRST), false)
+	_table(Plan.blank(Plan.FIRST + Plan.SPARES), false)
 	mapper.left.connect(func() -> void:   # he thought better of it: the old game keeps its Nilbog
 		run.face = before
 		title())
@@ -1229,9 +1229,17 @@ func dig(id: String) -> void:
 
 const ROOM_ICON := {"kitchen": "traps/cauldron", "farm": "things/mushrooms", "workshop": "things/scrap", "nursery": "things/eggs", "library": "things/book", "infirmary": "things/bed", "armory": "things/sword", "alchemy": "things/bomb"}
 
-## The four places for a room, and what each of them is now.
+func _places() -> Dictionary:
+	return (maps[0] if run.map.is_empty() else run.map).rooms
+
+## The rooms of the house: the four every house begins with, and what he has built in the spare places.
 func sites() -> Array:
-	return (maps[0] if run.map.is_empty() else run.map).rooms.keys()
+	return _places().keys().filter(func(id: String) -> bool: return id not in Plan.SPARES)
+
+## The spare places with nothing in them yet, and a path to them.
+func spares() -> Array:
+	var p := Plan.from_map(maps[0] if run.map.is_empty() else run.map)
+	return p.rooms.keys().filter(func(id: String) -> bool: return id in Plan.SPARES and p.reaches(id))
 
 ## How many heroes are still to be beaten before he knows how to build it. 0: he does.
 func to_win(id: String) -> int:
@@ -1249,43 +1257,55 @@ func _won_says() -> String:
 		return "Ready: " + ", ".join(ready_.map(func(id: String) -> String: return rooms[id].name))
 	return "Heroes leave more than pants: see how"
 
-## Four more rooms, each learned from one kind of hero. There are only four places, so one has to make room.
+## Four more rooms, each learned from one kind of hero. They go into the two spare places; the first four rooms always stay.
 func _won_rooms(back: Callable) -> void:
 	var list := []
+	var free_ := spares()
+	var cut_off: bool = free_.is_empty() and _places().keys().any(func(id: String) -> bool: return id in Plan.SPARES)
 	for id: String in rooms:
 		if not rooms[id].has("won"):
 			continue
 		var more_ := to_win(id)
 		var there: bool = id in sites()
-		list.append({"id": id, "icon": ROOM_ICON[id], "name": rooms[id].name, "off": there or more_ > 0 or _digs_now() <= 0,
-			"says": "You have it" if there else "Beat %d more %s" % [more_, rooms[id].won.who] if more_ > 0 else "Only after a night won, while there is digging left" if _digs_now() <= 0 else "Choose a place: " + rooms[id].short,
-			"mark": is_won(id) and _digs_now() > 0, "go": _choose_place.bind(id, back)})
-	Board.new().open(ui, "Rooms to Win", "He learns them from the heroes he beats. There are four places in the house: a new room takes the place of an old one, and keeps its level.", wealth(),
+		var again := " It waits at lvl %d" % int(run.put_by[id]) if run.put_by.has(id) else ""
+		var says: String = "Build it in a spare place: " + rooms[id].short if not free_.is_empty() else "Both spare places are taken: swap it for one of them"
+		if there:
+			says = "You have it"
+		elif more_ > 0:
+			says = "Beat %d more %s" % [more_, rooms[id].won.who]
+		elif _digs_now() <= 0:
+			says = "Only after a night won, while there is digging left"
+		elif cut_off:
+			says = "No path goes to the spare place: Change the house"
+		list.append({"id": id, "icon": ROOM_ICON[id], "name": rooms[id].name, "off": there or more_ > 0 or _digs_now() <= 0 or cut_off,
+			"says": says + ("." + again if again != "" and not there else ""), "mark": is_won(id) and _digs_now() > 0 and not free_.is_empty(),
+			"go": rebuild.bind(free_[0], id) if not free_.is_empty() else _choose_place.bind(id, back)})
+	Board.new().open(ui, "Rooms to Win", "He learns them from the heroes he beats. Every house has two spare places for them. What he swaps out is not lost: it waits, with its level.", wealth(),
 		[["Learned from heroes", list]], {"name": "Back", "go": back})
 
 func _choose_place(id: String, back: Callable) -> void:
 	var list := []
 	for old: String in sites():
-		var level := int(run.rooms.get(old, 0))
-		list.append({"id": old, "icon": ROOM_ICON[old], "name": rooms[old].name + (" lvl %d" % level if level > 0 else ""), "says": "An empty place" if level == 0 else "Gone, with all it does: %s" % rooms[old].short,
-			"go": rebuild.bind(old, id)})
-	Board.new().open(ui, "%s: Where?" % rooms[id].name, rooms[id].text + ".", wealth(), [["In place of", list]], {"name": "Not now", "go": _won_rooms.bind(back)})
+		if rooms[old].has("won"):
+			list.append({"id": old, "icon": ROOM_ICON[old], "name": "%s lvl %d" % [rooms[old].name, int(run.rooms.get(old, 1))], "says": "It waits until you want it back, and keeps its level",
+				"go": rebuild.bind(old, id)})
+	Board.new().open(ui, "%s: Where?" % rooms[id].name, rooms[id].text + ".", wealth(), [["Swap it for", list]], {"name": "Not now", "go": _won_rooms.bind(back)})
 
-## One room becomes another, in the same place and at the same level. It costs one digging.
+## A won room goes into a spare place, or takes that of another won one, which then waits with its level. It costs one digging.
 func rebuild(old: String, id: String) -> bool:
-	if not is_won(id) or old not in sites() or _digs_now() <= 0:
+	if not is_won(id) or _digs_now() <= 0 or not (old in spares() or old in sites() and rooms[old].has("won")):
 		return false
 	var own_: Dictionary = maps[0] if run.map.is_empty() else run.map
 	var stands := _built == own_      # just after "Go on" it is the title's house that stands there
 	var map: Dictionary = own_.duplicate(true)
-	var places := {}
-	for one: String in map.rooms:       # the order on the page stays
-		places[id if one == old else one] = map.rooms[one]
-	map.rooms = places
+	map.rooms = _swapped(map.rooms, old, id)
 	run.map = map
-	run.rooms[id] = maxi(1, int(run.rooms.get(old, 0)))
-	run.rooms.erase(old)
-	house.plots = places
+	if run.rooms.has(old):
+		run.put_by[old] = int(run.rooms[old])
+		run.rooms.erase(old)
+	run.rooms[id] = int(run.put_by.get(id, 1))
+	run.put_by.erase(id)
+	house.plots = map.rooms
 	if stands:
 		_built = map
 	run.digs = int(run.digs) + 1
@@ -1299,6 +1319,37 @@ func rebuild(old: String, id: String) -> bool:
 	else:
 		level_up()
 	return true
+
+## The same places with another name on one of them. The order on the page stays.
+static func _swapped(places: Dictionary, old: String, id: String) -> Dictionary:
+	var out := {}
+	for one: String in places:
+		out[id if one == old else one] = places[one]
+	return out
+
+## A house from before there were spare places gets two. What a won room had pushed out is back, at the level it was left to others,
+## and the won rooms move into the spare places; a third one waits.
+func _spare_places() -> void:
+	if run.map.is_empty():
+		return
+	var p := Plan.from_map(run.map)
+	var gone := Plan.FIRST.filter(func(id: String) -> bool: return not p.rooms.has(id))
+	if gone.is_empty() and p.rooms.size() >= Plan.FIRST.size() + Plan.SPARES.size():
+		return
+	var moved := p.rooms.keys().filter(func(id: String) -> bool: return rooms.has(id) and rooms[id].has("won")) if not gone.is_empty() else []
+	for i in mini(gone.size(), moved.size()):
+		p.rooms = _swapped(p.rooms, moved[i], gone[i])
+		run.rooms[gone[i]] = int(run.rooms.get(moved[i], 1))
+	var hung: Array = run.traps.filter(func(t: Array) -> bool: return t.size() > 7 and (int(t[6]) != 0 or int(t[7]) != 0)).map(func(t: Array) -> Vector2i: return Vector2i(int(t[1]), int(t[2])))
+	p.add_spares(false, Plan.AREA.size.x, hung)
+	for id: String in moved:
+		var free_ := p.rooms.keys().filter(func(one: String) -> bool: return one in Plan.SPARES and p.reaches(one))
+		if free_.is_empty():
+			run.put_by[id] = int(run.rooms.get(id, 1))
+			run.rooms.erase(id)
+		else:
+			p.rooms = _swapped(p.rooms, free_[0], id)
+	run.map = p.to_map()
 
 ## Digging belongs to the evening after a night won, and to nothing else.
 func _digs_now() -> int:
@@ -1612,6 +1663,7 @@ func _load() -> void:
 			run.erase("gear")
 			run.bag = run.bag.filter(func(it: Dictionary) -> bool: return gear.has(it.id))
 			_retire()
+			_spare_places()
 
 ## What an old save still has and the game no longer: paid back.
 func _retire() -> void:

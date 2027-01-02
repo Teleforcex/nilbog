@@ -6,11 +6,13 @@ extends Control
 const TILE := Vector2(292, 104)
 const GAP := 12
 const LEFT := 38
+const LOW := 610.0         # the big button begins below this
 
 var ui: Screen
 var go: Button
 var tiles := {}            # id: its button
 var _page := Control.new()
+var _high := TILE.y
 var _keys := {}            # what to press: its tile
 
 ## rows: [[head, [{id, icon, name, says, go, off, mark, key}]]], four to a row at most
@@ -34,12 +36,19 @@ func open(screen: Screen, title: String, line: String, purse: Array, rows: Array
 	has.grow_horizontal = GROW_DIRECTION_BEGIN
 	has.position += Vector2(-LEFT, 24)
 	var y := 100.0
+	var lines := 0
+	for r: Array in rows:
+		lines += ceili(r[1].size() / 4.0)
+	var full := lines > 3      # a house with more than four rooms: everything a little closer together
+	var head := 27.0 if full else 32.0
+	var after := 2.0 if full else 8.0
+	_high = minf(TILE.y, (LOW - y - rows.size() * head - (rows.size() - 1) * after + GAP) / maxi(1, lines) - GAP)
 	for r: Array in rows:
 		_text(_page, r[0], 21, "e6b45c", Rect2(LEFT, y, 1204, 28))
-		y += 32
+		y += head
 		for i in r[1].size():
-			_tile(r[1][i], Vector2(LEFT + (i % 4) * (TILE.x + GAP), y + (i / 4) * (TILE.y + GAP)))
-		y += ceilf(r[1].size() / 4.0) * (TILE.y + GAP) + 8
+			_tile(r[1][i], Vector2(LEFT + (i % 4) * (TILE.x + GAP), y + (i / 4) * (_high + GAP)))
+		y += ceilf(r[1].size() / 4.0) * (_high + GAP) + after
 	for i in aside.size():
 		var b := ui.button(aside[i])
 		b.custom_minimum_size = Vector2(190, 48)
@@ -84,7 +93,7 @@ func _tile(t: Dictionary, where: Vector2) -> void:
 	var b := Button.new()
 	b.disabled = off
 	b.position = where
-	b.size = TILE
+	b.size = Vector2(TILE.x, _high)
 	b.clip_contents = true
 	b.add_theme_stylebox_override("normal", ui._style("33231a", "e6b45c" if mark else "6a4a26", 8, 3 if mark else 2))
 	b.add_theme_stylebox_override("hover", ui._style("4a3324", "e6b45c", 8, 3))
@@ -102,7 +111,7 @@ func _tile(t: Dictionary, where: Vector2) -> void:
 	pic.position = Vector2(10, 12)
 	pic.size = Vector2(52, 52)
 	_text(b, t.name, 19, "a89878" if off else "fff2d8", Rect2(72, 8, TILE.x - 80, 28))
-	var says := _text(b, t.says, 15, "a8d878" if mark else "a89878" if off else "d8c8a8", Rect2(72, 36, TILE.x - 82, 64))
+	var says := _text(b, t.says, 15, "a8d878" if mark else "a89878" if off else "d8c8a8", Rect2(72, 36, TILE.x - 82, _high - 38))
 	says.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	says.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	says.add_theme_constant_override("line_spacing", -2)

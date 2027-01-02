@@ -2052,5 +2052,21 @@
     "Draw Your House, with a word for every house and four buttons to have one dug"
    ]
   ]
+ },
+ {
+  "when": "2027-01-02 08:33",
+  "version": "0.20.4",
+  "title": "Two spare places",
+  "text": "Every house has two spare places now, and the rooms he wins from heroes go there. The first four rooms always stay, and a room that is swapped out waits with its level.",
+  "pictures": [
+   [
+    "2027-01-02/0.20.4-0833-spare.jpg",
+    "The ring, with its two spare places along the upper hall"
+   ],
+   [
+    "2027-01-02/0.20.4-0833-six.jpg",
+    "Six rooms to dig, before the next night"
+   ]
+  ]
  }
 ]

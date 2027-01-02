@@ -462,7 +462,7 @@ class Guide:
         for k, d in self.rooms.items():
             body = ["Its duty: " + d["duty"] + ".", d.get("text", "") + ".", self.lines(d.get("gives", {})), ["Level %s, %s: %s" % (n, p[0], p[1]) for n, p in d["perks"].items()]]
             if "won" in d:
-                body.insert(0, "To win: beat %s %s. It takes the place of another room, and its level." % (num(d["won"]["many"]), d["won"]["who"]))
+                body.insert(0, "To win: beat %s %s. It goes into one of the two spare places." % (num(d["won"]["many"]), d["won"]["who"]))
             if k == "alchemy":
                 body += t.say("A bomb: {bomb_harm:g} times the harm of a rock, to everybody within {bomb_reach:g} squares")
             if k == "farm" and "spore_reach" in t:   # healing() in main.gd, _grow_spores() in house.gd
@@ -479,7 +479,7 @@ class Guide:
                     body.append("Bulk buying counts when you improve a trap. A new trap still costs the same.")
             cards.append(self.card("room", k, name_of(d, k), "", self.picture("room-" + k, name_of(d, k)), body=body, kind="room"))
         self.section("rooms", "Rooms", ["After every night he wins, Nilbog digs twice: new rooms, or the same one bigger, and it gives that much again. For %s golden eggs cousins dig once more." % num(t["digger_eggs"]),
-                                        "A house has four places. Four more rooms can be won: Nilbog learns them from the heroes he beats.",
+                                        "Every house begins with the same four rooms, and they always stay. Four more can be won: Nilbog learns them from the heroes he beats, and builds them in two spare places. What he swaps out waits, with its level.",
                                         "Every room has one duty, and something new at every second level.", "Curious heroes look into open rooms. In the kitchen they eat; in the farm, the workshop and the nursery they fill their pockets. Beat them and it comes back.",
                                         "In the healing room they bandage themselves, in the armory they try things on. The library costs them their nerve, and in the alchemy room they always touch it."], cards)
 

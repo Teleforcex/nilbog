@@ -219,7 +219,7 @@ func _line(text: String, size_: int, color: Color, old := false) -> Label:
 	return l
 
 func by_chance(how_hard := "Normal") -> void:
-	var p := Plan.random_of(how_hard, Plan.FIRST, names, _rng)   # the other four are won, not dug
+	var p := Plan.random(Plan.FIRST, names, _rng, how_hard)   # the other four are won, not dug
 	if p:
 		use(p)
 
@@ -360,6 +360,7 @@ func about(c: Vector2i) -> String:
 		"hoard": return "The hoard. This is what they come for. Far from the door is good, and with earth behind it: it grows."
 		"door": return "The front door: the only way in. A wide one lets more of them in side by side. Drag it to any side of the house."
 		"": pass
+		var id when id in Plan.SPARES: return "A spare place. Here comes a room he learns to build from the heroes he beats. Until then it is earth, and it needs a path to it."
 		var id: return "%s. %s" % [names[id].name, names[id].get("text", "")]
 	for id: String in locked:
 		if plan.room_rect(id).has_point(c):
@@ -433,6 +434,15 @@ func _paint() -> void:
 	for id: String in plan.rooms:
 		var r := plan.room_rect(id)
 		var box := Rect2(_at(r.position), Vector2(r.size) * S)
+		if id in Plan.SPARES:      # nothing there yet: only where it will be
+			b.draw_rect(box, Color(0.08, 0.05, 0.03, 0.45))
+			for k in 4:
+				var from_: Vector2 = [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)][k]
+				var to_: Vector2 = [Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y), box.position][k]
+				b.draw_dashed_line(from_, to_, Color("c8a878"), 2.0, 7.0, true)
+			for i in 2:
+				b.draw_string(font, Vector2(box.position.x, box.get_center().y - 3 + 22 * i), ["Spare", "place"][i], HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 20, Color("d8c8a8"))
+			continue
 		var color := Color(COLORS.get(id, "806050"))
 		for z in range(r.position.y, r.end.y):
 			for x in range(r.position.x, r.end.x):
