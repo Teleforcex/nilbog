@@ -3,6 +3,17 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## More from the play test
+*2027-01-01 21:35, 0.18.2*
+
+Light falls through the front door into a dusty room, story pages are tidier, heroes no longer let Nilbog walk through them, and one click hangs one thing on the wall.
+
+![The title](media/2027-01-01/0.18.2-2135-title.jpg)
+
+![A page of the story](media/2027-01-01/0.18.2-2135-card.jpg)
+
+![Night 9: the king does not knock](media/2027-01-01/0.18.2-2135-breach.jpg)
+
 ## One place for everything
 *2027-01-01 20:39, 0.18.1*
 

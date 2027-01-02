@@ -63,7 +63,9 @@ func up() -> bool:
 func seen() -> bool:
 	return up()
 
-## Through a crowd he only gets slowly; a roll goes between their legs, and grease helps.
+## Heroes stand in his way: he gets round them, not through. A roll goes between their legs, and grease helps.
+var against := []          # [which way the hero is, how far he is inside him, who]
+## His own people let him through, but slowly.
 var squeezed := 0.0        # 0 nobody touches him, 1 as tight as it gets
 var falls := 0             # tonight
 var helped := true         # Henrietta is near: see rise_for
@@ -182,7 +184,19 @@ func _physics_process(delta: float) -> void:
 		velocity = way * walk * 0.8
 	if _dash <= 0.0:
 		velocity *= 1.0 - float(tuning.squeeze) * squeezed
+		for a: Array in against:
+			var into := velocity.dot(a[0])
+			if into > 0.0:   # not a step further, but a little aside
+				velocity += -a[0] * into + (a[0] as Vector3).cross(Vector3.UP) * into * 0.3
+		for a: Array in against:   # and out again, if he ended up inside one
+			velocity -= a[0] * minf(2.2, a[1] * 9.0)
+	var was := position
 	move_and_slide()
+	for a: Array in against:   # a wall behind him must not press him into anybody
+		if _dash <= 0.0 and is_instance_valid(a[2]):
+			var far: float = (a[2].position - position).slide(Vector3.UP).length()
+			if far < 0.45 and far < (a[2].position - was).slide(Vector3.UP).length():
+				position = was
 	position.y = 0.0
 	doll.moving = velocity.length() > 0.3
 	doll.rotation.y = lerp_angle(doll.rotation.y, atan2(facing.x, facing.z), minf(1.0, delta * 22.0))

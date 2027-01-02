@@ -940,8 +940,26 @@ func _three() -> void:
 		for part_ in 11:
 			main._film_at = (at_ + part_ / 10.5) * main.SHOT
 			var eye_: Vector3 = main._film(0.0)
+			var look_: Vector3 = main.nilbog.doll.global_basis.z
+			check(look_.dot((eye_ - main.nilbog.position).slide(Vector3.UP).normalized()) > 0.8, "he shows his good side: %d" % at_)
 			check(eye_.y > 3.0 or not main.house.solid(main.house.cell(eye_)), "shot %d stays in the open at %d" % [at_, part_])
 	quiet(0)
+	# A good rogue takes a trap along, a beginner never does, and his bag can be had back
+	quiet(0)
+	main.tuning.trap_thief = 1.0
+	var had_: int = main._add_trap("spikes", Vector2i(3, 4)).worth()
+	var small_: Hero = main.enter("rogue", "rookie")
+	main._unhook(main.traps[Vector2i(3, 4)], small_)
+	check(main.traps.has(Vector2i(3, 4)) and main.traps[Vector2i(3, 4)].state == "disarmed", "a beginner only unhooks it")
+	var big_: Hero = main.enter("rogue", "veteran")
+	main._unhook(main.traps[Vector2i(3, 4)], big_)
+	check(not main.traps.has(Vector2i(3, 4)) and int(big_.get_meta("bag")) == had_ and had_ > 0, "a veteran puts it in his bag: %d" % had_)
+	var named_: Hero = main.enter("rogue", "rookie")
+	named_.title = "Petra Softfoot"
+	main._add_trap("spikes", Vector2i(3, 4))
+	main._unhook(main.traps[Vector2i(3, 4)], named_)
+	check(not main.traps.has(Vector2i(3, 4)), "and so does one with a name")
+	main.tuning.trap_thief = 0.15
 	# What has a name on it falls only from whoever it belongs to
 	quiet(0)
 	main.tuning.gear_chance = 1.0
@@ -975,6 +993,21 @@ func _three() -> void:
 	check(main.trap_here() == null, "there is nothing in the way there")
 	main.mouse = main.camera.unproject_position(main.traps[hang[0]].position + Vector3.UP * 0.75)
 	check(main.trap_here() == main.traps[hang[0]], "pointing right at the other one still opens it, to combine")
+	main.run.night = 8
+	main.phase = "prep"
+	main.scrap = 9999
+	main.nilbog.position = main.house.standing(main.house.hook(beside[0], beside[1]))
+	await ticks(150)
+	main.mouse = main.camera.unproject_position(main.house.hook(beside[0], beside[1]) + Vector3.UP * 0.75)
+	var hung_: int = main.traps.size()
+	for click_ in 2:
+		main._last = Vector2i(-9, -9)
+		main._holding = true
+		for n_ in 60:
+			main._hands()
+		main._holding = false
+		check(main.traps.size() == hung_ + click_ + 1, "one click, one thing on the wall: %d" % (main.traps.size() - hung_))
+	main._last = Vector2i(-9, -9)
 	main.chosen = ""
 	# The king does not knock
 	main.run.map = main.ready_made()[1]
@@ -992,10 +1025,11 @@ func _three() -> void:
 	main._add_trap("spikes", far_)
 	main.nilbog.position = main.house.at(far_)
 	main.start_raid()
+	var earth_: int = main.house.grid.get_point_data_in_region(main.house.grid.region).filter(func(p: Dictionary) -> bool: return p.solid).size()
 	check(is_instance_valid(main._keg) and main.heroes.is_empty(), "a keg at the door, and nobody yet")
 	await ticks(int(60 * float(main.tuning.blast_fuse)) + 20)
 	check(main.traps[near_].state == "broken" and main.traps[far_].state == "set", "what lay by the door is ruined, what lay deeper is not")
-	check(main.house.blown.size() >= 4 and main.house.blown.all(func(c: Vector2i) -> bool: return main.house.can_place(c)), "the hall is wider: %d squares" % main.house.blown.size())
+	check(main.house.blown and main.house.grid.get_point_data_in_region(main.house.grid.region).filter(func(p: Dictionary) -> bool: return p.solid).size() == earth_, "the door is gone, and every wall stands")
 	await ticks(200)
 	check(not main.heroes.is_empty(), "then they come")
 	main.run.paths = {"hex": 8}
@@ -1003,7 +1037,7 @@ func _three() -> void:
 	check(main.powers.possess(), "Henrietta possessed")
 	var was_: House = main.house
 	main._clear()
-	check(main.house != was_ and main.house.blown.is_empty(), "the next time there is a door again")
+	check(main.house != was_ and not main.house.blown, "the next time there is a door again")
 	await ticks(3)
 	main.phase = "raid"
 	main.powers.fury_wait = 0.0
@@ -2627,19 +2661,35 @@ func _eight() -> void:
 	main.phase = "raid"
 	var post_: Hero = main.enter("fighter", "rookie")
 	post_.stun(99.0)
-	post_.position = Vector3(19, 0, 1)
+	var hall_: PackedVector3Array = main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)
+	post_.position = main.house.at(main.house.cell(hall_[8]))
+	main.nilbog.position = post_.position
+	await ticks(60)
+	check(main.nilbog.position.distance_to(post_.position) > 0.45, "he does not stay inside anybody: %.2f" % main.nilbog.position.distance_to(post_.position))
+	# He walks straight at him, from every side: never through the middle
+	var least_ := INF
+	for side_: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
+		if main.house.solid(main.house.cell(post_.position + side_)):
+			continue
+		main.nilbog.position = post_.position + side_
+		await ticks(2)
+		main.nilbog.steer = Vector2(-side_.x, -side_.z)
+		for n_ in 90:
+			post_.position = main.house.at(main.house.cell(hall_[8]))
+			await physics_frame
+			least_ = minf(least_, main.nilbog.position.distance_to(post_.position))
+		main.nilbog.steer = Vector2.ZERO
+	check(least_ > 0.4 and least_ < 0.7, "a hero is no open door: %.2f" % least_)
+	main.own("greased")
 	main.nilbog.position = post_.position
 	await ticks(2)
-	check(main.nilbog.squeezed > 0.9, "in the thick of it he is slow")
-	main.own("greased")
-	await ticks(2)
-	check(main.nilbog.squeezed == 0.0, "greased he is not")
+	check(main.nilbog.against.is_empty(), "greased he slips through")
 	main.run.bag = []
 	main.run.worn = {}
 	main._dress()
 	main.nilbog.dash()
 	await ticks(3)
-	check(main.nilbog.squeezed == 0.0 and main.nilbog.doll._rolls > 0.0, "nor when he rolls")
+	check(main.nilbog.against.is_empty() and main.nilbog.doll._rolls > 0.0, "and so does a roll")
 	await ticks(40)
 	check(main.nilbog.doll._body.basis.is_equal_approx(Basis.IDENTITY), "and he lands on his feet")
 	# Who looks where he walks goes round, if there is room
@@ -2838,7 +2888,7 @@ func _eight() -> void:
 			var id := "n%d_%s" % [n + 1, k]
 			var text: String = main.nights[n][k]
 			var said_: int = Array(text.split("\n\n")).filter(func(t: String) -> bool: return "\"" in t).size()
-			main.ui.page("The Hoard Is Safe", id, text + "\n\nNilbog puts on the longest name there is (legendary).\n\nPants collected: 100     Best chain: x9.9     Golden eggs: 30", [["Dig a room", main.ui.close]])
+			main.ui.page("The Hoard Is Safe", id, text, [["Dig a room", main.ui.close]], "Nilbog puts on the longest name there is (legendary)\n\nPants collected: 100     Best chain: x9.9     Golden eggs: 30")
 			await process_frame
 			await process_frame
 			check(main.ui._panel.size.y <= 720.0 and said_ == who_.get(id, []).size(), "%s: %d speak, %d named, %d high" % [id, said_, who_.get(id, []).size(), main.ui._panel.size.y])

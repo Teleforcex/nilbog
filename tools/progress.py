@@ -26,6 +26,7 @@ PAGE = ROOT / "build/web/timeline"
 # name of the scene in tests/shots.gd, night, seconds into the raid, place, what it shows
 SCENES = [
     ("title", 1, 0, 0, "The title"),
+    ("card", 1, 0, 0, "A page of the story"),
     ("map2", 1, 0, 0, "Nilbog draws his own house"),
     ("turned", 8, 20, 0, "The same hall with the camera turned"),
     ("puddle", 5, 1, 0, "Nilbog looks in a puddle: everybody makes his own"),

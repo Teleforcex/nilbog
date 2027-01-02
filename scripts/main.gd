@@ -274,6 +274,7 @@ func title() -> void:
 	nilbog.doll.rotation.y = atan2(0.35, -1)
 	house.looks = PI
 	_film_at = 0.0
+	_reel = []
 	for l: Label3D in house.find_children("*", "Label3D", true, false):   # the names of the rooms and the door
 		l.hide()
 	house.show_rooms({"kitchen": 2, "farm": 2, "workshop": 2, "nursery": 1}, rooms)
@@ -286,6 +287,7 @@ func title() -> void:
 const SHOT := 11.0          # seconds each
 const DIP := 0.7            # into the dark, and out of it again
 var _film_at := 0.0
+var _reel := []
 var _dark := ColorRect.new()
 
 ## As far from what it looks at as there is room for: never in a wall.
@@ -324,21 +326,40 @@ func _shots() -> Array:
 		s[0] = _back_to(s[2], s[0])
 		s[1] = _back_to(s[3], s[1])
 	all.insert(1, _closer(door + into * 0.5, 0.8, 1.5))
-	var lying := traps.values().map(func(t: Trap) -> Array: return _closer(t.position, 0.2, 1.5))
-	lying.sort_custom(func(a: Array, b: Array) -> bool: return a[0].distance_to(a[2]) > b[0].distance_to(b[2]))
-	all.insert(2, lying[0])
+	var way: PackedVector3Array = house.routes[0]
+	all.insert(2, [way, 1.0, way.size() * 0.5])              # from the door through the hall
+	all.append([way, way.size() * 0.45, way.size() - 5.0])   # and on to the hoard
 	var middle := house.at(house.area.get_center())
-	all.append([middle + Vector3(-7, 9.5, 8), middle + Vector3(5, 7.5, 7), middle + Vector3(-5, 0, 0), middle + Vector3(7, 0, 0)])
+	all.append([middle + Vector3(-7, 9.5, 8), middle + Vector3(6, 6.5, 6), middle + Vector3(-5, 0, 0), middle + Vector3(7, 0, 0)])
 	return all
+
+## A place on the way, corners rounded off.
+func _along(way: PackedVector3Array, n: float) -> Vector3:
+	var sum := Vector3.ZERO
+	for i in 7:
+		var k := clampf(n + (i - 3) * 0.45, 0.0, way.size() - 1.001)
+		sum += way[int(k)].lerp(way[int(k) + 1], k - int(k))
+	return sum / 7.0
 
 func _film(delta: float) -> Vector3:
 	_film_at += delta
-	var all := _shots()
-	var s: Array = all[int(_film_at / SHOT) % all.size()]
+	if _reel.is_empty():
+		_reel = _shots()
+	var s: Array = _reel[int(_film_at / SHOT) % _reel.size()]
 	var t := fmod(_film_at, SHOT) / SHOT
-	var at: Vector3 = (s[0] as Vector3).lerp(s[1], smoothstep(-0.2, 1.2, t))
-	camera.transform = Transform3D(Basis.IDENTITY, at).looking_at((s[2] as Vector3).lerp(s[3], smoothstep(-0.2, 1.2, t)))
+	var at: Vector3
+	if s[0] is PackedVector3Array:   # he who walks through the house sees what the heroes see
+		var n := lerpf(s[1], s[2], t)
+		at = _along(s[0], n) + Vector3.UP * 3.3
+		camera.transform = Transform3D(Basis.IDENTITY, at).looking_at(_along(s[0], n + 4.4) + Vector3.UP * 0.3)
+		camera.rotation.y -= 0.13
+	else:
+		at = (s[0] as Vector3).lerp(s[1], smoothstep(-0.2, 1.2, t))
+		camera.transform = Transform3D(Basis.IDENTITY, at).looking_at((s[2] as Vector3).lerp(s[3], smoothstep(-0.2, 1.2, t)))
 	camera.rotation.y += 0.27
+	# Wherever it stands, he shows it his good side
+	nilbog.facing = Vector3(at.x - nilbog.position.x, 0, at.z - nilbog.position.z).normalized().rotated(Vector3.UP, 0.08)
+	nilbog.doll.rotation.y = atan2(nilbog.facing.x, nilbog.facing.z)
 	_dark.color = Color(0, 0, 0, clampf(1.0 - minf(t, 1.0 - t) * SHOT / DIP, 0.0, 1.0) if _film_at > DIP else 0.0)
 	return at
 
@@ -611,7 +632,7 @@ func _burn(delta: float) -> void:
 	if _keg_wait <= 0.0:
 		_breach()
 
-## The door, the walls beside it, and every trap within a few steps.
+## The door, and every trap within a few steps. The walls stand.
 func _breach() -> void:
 	var at := _keg.position
 	_keg.queue_free()
@@ -722,7 +743,7 @@ func _finish(won: bool) -> void:
 		tally += "     Golden eggs: %d" % int(run.eggs)
 		run.step = "dig"
 		_save()
-		ui.page("The Hoard Is Safe", "n%d_won" % (int(run.night) + 1), n.won + "\n\n%s: %s (%s)." % ["Nilbog puts on" if prize in worn else "In the bag", g.name, Items.rank(prize).to_lower()] + tally, [["Dig a room", _dig]])
+		ui.page("The Hoard Is Safe", "n%d_won" % (int(run.night) + 1), n.won, [["Dig a room", _dig]], "%s: %s (%s)" % ["Nilbog puts on" if prize in worn else "In the bag", g.name, Items.rank(prize).to_lower()] + tally)
 		_tell("n%d_won" % (int(run.night) + 1))
 	else:
 		tally += _robbed()
@@ -731,7 +752,7 @@ func _finish(won: bool) -> void:
 			buttons.append(["Level up (%d)" % powers.open(), level_up.bind(start_night)])
 		if not last:
 			buttons.append(["Carry on, poorer", _poorer])
-		ui.page("Henrietta Is Gone" if _taken else "Cleaned Out", "n%d_lost" % (int(run.night) + 1), n.lost + tally, buttons)
+		ui.page("Henrietta Is Gone" if _taken else "Cleaned Out", "n%d_lost" % (int(run.night) + 1), n.lost, buttons, tally)
 		_tell("n%d_lost" % (int(run.night) + 1))
 
 ## A lost night costs something, once: scrap, half the eggs, and the best thing in the bag until he wins again.
@@ -1104,10 +1125,10 @@ func _ending() -> void:
 	phase = "end"
 	var tally := "\n\nPants collected: %d     Best chain: x%.1f     Nights lost: %d" % [run.pants, run.chain, run.poorer]
 	_tell.call_deferred("ending")
-	ui.page("Home", "ending", words.ending + tally, [["The end", func() -> void:
+	ui.page("Home", "ending", words.ending, [["The end", func() -> void:
 		run = new_run()
 		_save()
-		title()]])
+		title()]], tally)
 
 func _pause() -> void:
 	if phase not in ["prep", "raid"]:
@@ -2316,22 +2337,18 @@ func _mind_traps(delta: float) -> void:
 			spray(h.position + Vector3.UP * 0.2, Vector3.UP, Color("c8a878"), 14, true)
 			continue
 		if h.data.has("disarm") and randf() < h.data.disarm * h.level.skill * (0.3 if "hidden" in t.ups else 1.0):
-			t.spoil("disarmed")
-			h.stun(0.8)
-			sound.play("pick", 0.7)
-			call_out(h.title, words.disarmed.pick_random(), h.data.voice)
+			_unhook(t, h)
 		elif not t.data.has("range") and not t.data.has("trick"):
 			_spring(t, h)
 	for t: Trap in traps.values():
+		if t.is_queued_for_deletion():   # a rogue has it in his bag
+			continue
 		if t.data.has("trick") and t.ready_to_go():
 			_lure(t)
 		if t.data.has("range") and t.state == "set":   # loading or not: a rogue unhooks it
 			for h in heroes:   # a rogue can reach up and unhook it
 				if t.data.has("wall") and h.is_up() and h.data.has("disarm") and h.position.distance_to(t.position) < 1.0 and randf() < delta * h.data.disarm * h.level.skill * (0.3 if "hidden" in t.ups else 1.0):
-					t.spoil("disarmed")
-					h.stun(0.8)
-					sound.play("pick", 0.7)
-					call_out(h.title, words.disarmed.pick_random(), h.data.voice)
+					_unhook(t, h)
 					break
 			if t.ready_to_go() and t.parts().any(func(d: Dictionary) -> bool: return _in_reach(t, d) != null):
 				_spring(t, null)
@@ -2450,6 +2467,21 @@ func _lure(t: Trap) -> void:
 			continue
 		h.fool(t, float(t.data.seconds))
 		pop("Ooh!", h.position, "ffe080")
+
+## A rogue and a trap. The good ones, and those with a name, now and then take it along. Beat him and its worth falls out of his bag.
+func _unhook(t: Trap, h: Hero) -> void:
+	h.stun(0.8)
+	sound.play("pick", 0.7)
+	var good: bool = h.level.has("gold") or h.title != h.data.name
+	if not good or randf() >= float(tuning.trap_thief) or t.twin:
+		t.spoil("disarmed")
+		call_out(h.title, words.disarmed.pick_random(), h.data.voice)
+		return
+	h.set_meta("bag", int(h.get_meta("bag", 0)) + t.worth())
+	pop("%s: gone!" % t.data.name, t.position + Vector3.UP * 0.5, "ff8a70")
+	traps.erase(t.cell)
+	t.queue_free()
+	call_out(h.title, words.pocketed.pick_random(), h.data.voice)
 
 func _tricked(who: Hero) -> void:
 	var t := who.trick
@@ -2595,11 +2627,17 @@ func _jostle(delta: float) -> void:
 		if m is Minion and m.up() and not m.is_queued_for_deletion():
 			all.append([m, 0.24 * float(m.kind.size), 0.5 if m.kind.has("stays") else 1.0])
 	nilbog.squeezed = 0.0
+	nilbog.against.clear()
 	if nilbog.up() and nilbog._dash <= 0.0 and more("slip") <= 0.0:
 		for b: Array in all:
 			var far: float = b[0].position.distance_to(nilbog.position)
-			if far < b[1] + 0.26:
-				nilbog.squeezed = maxf(nilbog.squeezed, (1.0 if b[0] is Hero else 0.5) * clampf((b[1] + 0.26 - far) / 0.25, 0.0, 1.0))
+			if far >= b[1] + 0.26:
+				continue
+			if b[0] is Hero:   # a wall with a helmet on
+				var to: Vector3 = (b[0].position - nilbog.position).slide(Vector3.UP)
+				nilbog.against.append([to / far if far > 0.02 else Vector3.RIGHT, b[1] + 0.26 - far, b[0]])
+			else:
+				nilbog.squeezed = maxf(nilbog.squeezed, 0.5 * clampf((b[1] + 0.26 - far) / 0.25, 0.0, 1.0))
 		all.append([nilbog, 0.26, 0.0])
 	Crowd.part(all, house, delta)
 
@@ -2686,6 +2724,8 @@ func _on_beaten(who: Hero) -> void:
 			lay()
 		powers.gain(float(tuning.kill_xp) * who.level.power)
 		_owed += (int(who.data.scrap) + int(more("hero_scrap"))) * house_pays()
+		_owed += int(who.get_meta("bag", 0))   # what he had unhooked and put in his bag
+		who.set_meta("bag", 0)
 		_drop_scrap(who.position, int(_owed))
 		_owed -= int(_owed)
 		if who.data.has("epic"):   # a legend leaves a legend
@@ -3273,6 +3313,8 @@ func _hands() -> void:
 	var c: Vector2i = at[0]
 	if c != _last:
 		var first := _last == Vector2i(-9, -9)
+		if on_wall(chosen) and not first:   # one click, one thing on the wall: the next free place is always beside it
+			return
 		_last = c
 		if fits(chosen, c, at[1]) and can_pay(chosen) or first:
 			place(chosen, c, at[1])

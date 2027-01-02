@@ -201,5 +201,6 @@
  "rumour": 0.12,
  "rumour_most": 0.5,
  "hoard_blows": 5,
- "ant_gear_after": 12
+ "ant_gear_after": 12,
+ "trap_thief": 0.15
 }

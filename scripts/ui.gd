@@ -346,27 +346,45 @@ const SPEAKERS := "res://data/speakers.json"
 var _who: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SPEAKERS))
 
 ## A page of the story, like a play: whoever speaks stands beside what he says, in his own colour.
-func page(title: String, id: String, text: String, buttons: Array) -> void:
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 10 if text.length() > 520 else 16)
+## count: what the night brought, in a row of its own under a line.
+func page(title: String, id: String, text: String, buttons: Array, count := "") -> void:
 	var tall := 20 if text.length() > 520 else 23
+	var all := VBoxContainer.new()
+	all.add_theme_constant_override("separation", 9 if text.length() > 520 else 15)
 	var left: Array = _who.pages.get(id, []).duplicate()
 	for part in text.split("\n\n"):
 		var who: Array = left.pop_front() if part.contains("\"") and not left.is_empty() else []
 		var is_: Array = _who.names[who[0]] if who else ["", "241a10"]
-		for t: Array in [[who[1] if who.size() > 1 else is_[0], 150, HORIZONTAL_ALIGNMENT_RIGHT], [part, 660, HORIZONTAL_ALIGNMENT_LEFT]]:
-			var l := Label.new()
-			l.text = t[0]
-			l.custom_minimum_size.x = t[1]
-			l.horizontal_alignment = t[2]
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-			l.add_theme_font_size_override("font_size", tall)
-			l.add_theme_color_override("font_color", Color("241a10") if t[1] > 200 and not who else Color(is_[1]))
-			grid.add_child(l)
-	card(title, "", buttons, true, [grid])
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		all.add_child(row)
+		if who:
+			row.add_child(_ink(who[1] if who.size() > 1 else is_[0], tall, is_[1], 150))
+		row.add_child(_ink(part, tall, is_[1] if who else "241a10", 634 if who else 800))
+	if count != "":
+		var line := ColorRect.new()
+		line.color = Color("5a1408", 0.55)
+		line.custom_minimum_size.y = 2
+		all.add_child(line)
+		for part in count.split("\n", false):
+			var row := HBoxContainer.new()
+			row.alignment = BoxContainer.ALIGNMENT_CENTER
+			row.add_theme_constant_override("separation", 34)
+			all.add_child(row)
+			for one in part.split("     ", false):
+				row.add_child(_ink(one, 19, "5a1408", 0))
+	card(title, "", buttons, true, [all])
+
+func _ink(text: String, size_: int, color: String, wide: int) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size_)
+	l.add_theme_color_override("font_color", Color(color))
+	l.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	if wide > 0:
+		l.custom_minimum_size.x = wide
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
 
 ## [what it says, what it does, true when it cannot be pressed].
 func button(b: Array) -> Button:

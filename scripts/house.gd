@@ -300,7 +300,7 @@ func show_rooms(rooms: Dictionary, names: Dictionary) -> void:
 	_open = open
 	_open_floor(rooms)
 	_grow_spores(rooms)
-	_cave.dig(_open + _hall + blown)
+	_cave.dig(_open + _hall)
 
 var _floor := {}                    # squares of dug rooms one can walk on
 var looks_at := {}                  # room -> where somebody stands who has a look around
@@ -369,7 +369,7 @@ func grow_hoard(step: int) -> void:
 		c.queue_free()
 	_hall.clear()
 	_hall.assign(_hole.keys().slice(0, DEEP[step]))
-	_cave.dig(_open + _hall + blown)
+	_cave.dig(_open + _hall)
 	var n := mini(HEAPS[step], _hall.size() / 2)
 	for i in n:
 		var heap: Node3D = Shapes.prop("hoard")
@@ -472,24 +472,11 @@ func _light() -> void:
 ## Where they come in: a gate of old beams, two lamps, the moon behind it, a sign, and arrows on the floor.
 var _arrows: Array[MeshInstance3D] = []
 var _gate: Node3D
-var blown: Array[Vector2i] = []      # earth that the king's powder took away
+var blown := false         # the king's powder took the door
 
 ## The king does not knock: no more gate, and the hall behind it is wider on both sides.
 func blow_door() -> void:
-	var into := -way_out
-	var side := Vector2i(absi(into.y), absi(into.x))
-	var kept: Array = plots.values().map(func(r: Array) -> Rect2i: return Rect2i(int(r[0]) - 1, int(r[1]) - 5, 6, 6))
-	for deep in range(1, 5):
-		for wide in range(-5, 6):
-			var c: Vector2i = door_cell + into * deep + side * wide
-			var far := Vector2(deep - 1.5, wide).length()
-			if far < 4.3 and area.grow(-1).has_point(c) and grid.is_point_solid(c) and not kept.any(func(r: Rect2i) -> bool: return r.has_point(c)):
-				blown.append(c)
-	for c in blown:
-		grid.set_point_solid(c, false)
-		_floor[c] = ""
-	_wall_in()
-	_cave.dig(_open + _hall + blown)
+	blown = true
 	for b in _gate.get_children():
 		if b is MeshInstance3D and not b.material_override is ShaderMaterial or b is Label3D:
 			b.queue_free()
@@ -512,7 +499,7 @@ func _gateway(doors: Array[Vector2i]) -> void:
 	var bits := [{"shape": "box", "size": [half * 2 + 0.7, 0.24, 0.26], "at": [0, 2.3, 0], "color": "5a3c22"}]
 	for s in [-1, 1]:
 		bits.append({"shape": "box", "size": [0.26, 2.4, 0.26], "at": [s * half, 1.2, 0], "color": "4c321c"})
-		bits.append({"shape": "box", "size": [0.16, 0.24, 0.16], "at": [s * (half - 0.28), 1.85, -0.1], "color": "4878d8", "glow": 0.6})
+		bits.append({"shape": "box", "size": [0.16, 0.24, 0.16], "at": [s * (half - 0.28), 1.85, -0.1], "color": "ffd898", "glow": 0.8})
 		bits.append({"shape": "box", "size": [0.2, 0.05, 0.2], "at": [s * (half - 0.28), 2.0, -0.1], "color": "2a2420"})
 	bits.append({"shape": "sphere", "size": [0.3, 0.32, 0.26], "at": [0, 2.55, 0], "color": "d8ccb0"})   # the last one who forgot to knock
 	for s in [-1, 1]:
@@ -521,17 +508,17 @@ func _gateway(doors: Array[Vector2i]) -> void:
 		gate.add_child(Shapes.part(b))
 	var moon := OmniLight3D.new()
 	moon.position = Vector3(0, 1.9, -0.6)
-	moon.light_color = Color("80a8ff")
-	moon.light_energy = 1.1
+	moon.light_color = Color("ffe0ac")
+	moon.light_energy = 1.5
 	moon.omni_range = 4.0 + half
 	gate.add_child(moon)
-	# Moonlight falls in, and now and then somebody walks past outside.
-	for i in 4:
+	# Light falls into the dust, and now and then somebody walks past outside.
+	for i in 6:
 		var beam := MeshInstance3D.new()
 		beam.mesh = QuadMesh.new()
-		beam.mesh.size = Vector2(half * 2.0 - 0.1, 5.2) if i == 0 else Vector2(0.5, 4.6)
+		beam.mesh.size = Vector2(half * 2.0 - 0.1, 5.2) if i == 0 else Vector2(0.34 + 0.16 * (i % 3), 4.8)
 		beam.material_override = ShaderMaterial.new()
-		beam.material_override.shader = preload("res://shaders/moonlight.gdshader")
+		beam.material_override.shader = preload("res://shaders/doorlight.gdshader")
 		beam.material_override.set_shader_parameter("shaft", i > 0)
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if i == 0:   # on the floor
@@ -539,13 +526,34 @@ func _gateway(doors: Array[Vector2i]) -> void:
 			beam.position = Vector3(0, 0.07, -2.5)
 		else:        # and in the dusty air
 			beam.rotation = Vector3(-1.13, 0, 0)
-			beam.position = Vector3((i - 2) * half * 0.62, 1.0, -1.75)
+			beam.position = Vector3((i - 3) * half * 0.42, 1.0, -1.75 - 0.12 * (i % 2))
 		gate.add_child(beam)
+	var dust := CPUParticles3D.new()   # it has not been swept since he moved in
+	dust.amount = 70
+	dust.lifetime = 9.0
+	dust.preprocess = 9.0
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	dust.emission_box_extents = Vector3(half, 0.9, 2.0)
+	dust.position = Vector3(0, 1.0, -2.0)
+	dust.direction = Vector3(0.3, 0.2, -1)
+	dust.spread = 80.0
+	dust.initial_velocity_min = 0.02
+	dust.initial_velocity_max = 0.11
+	dust.gravity = Vector3(0, -0.004, 0)
+	dust.scale_amount_min = 0.4
+	dust.scale_amount_max = 1.3
+	var mote := QuadMesh.new()
+	mote.size = Vector2(0.024, 0.024)
+	mote.material = Cave.glow().duplicate()
+	mote.material.albedo_color = Color(1.0, 0.86, 0.6, 0.75)
+	mote.material.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	dust.mesh = mote
+	gate.add_child(dust)
 	var l := Label3D.new()
 	l.text = "Front door"
 	l.font_size = 64
 	l.pixel_size = 0.0055
-	l.modulate = Color("a8c8ff")
+	l.modulate = Color("ffe2b0")
 	l.outline_size = 16
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.position = Vector3(0, 1.45, 0)

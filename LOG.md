@@ -258,4 +258,13 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: between two nights there is one page. Digging, Nilbog, the pan, helpers, the forge, the looting party and the map each have their own place, and the way on is always the big button at the bottom right.
 - merlin: things with a name on them fall only from whoever they belong to. Brannick's helmet comes from Brannick.
 - merlin: the fungus farm grows its healing spores only outside its own door. They never run out, and heal twice as fast as the ones he lays.
-- Tested by merlin: play test of 0.18.0 under way.
+- Tested by merlin: play test of 0.18.0 found the faults mended in 0.18.2.
+
+### More from the play test: 0.18.2
+- merlin: one click on a wall hung trap after trap. Now one click is one thing on the wall. A test holds the button down and counts.
+- merlin: Nilbog walked straight through heroes. Now they stand in his way: he gets round them, or through with a roll or greased boxers.
+- merlin: the king's powder takes the door and the traps behind it, and leaves the walls alone.
+- merlin: rogues who are veterans, or have a name, sometimes put a trap in their bag instead of unhooking it. Beat them and its worth falls out.
+- merlin: light falls through the front door into a dusty room.
+- merlin: on the title the camera also walks through the house, and Nilbog always shows his good side.
+- merlin: story pages are tidier: names on the left, what the night brought in a row of its own.
