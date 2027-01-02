@@ -13,6 +13,7 @@ var _wait := randf_range(0.5, 4.0)
 func _ready() -> void:
 	add_child(_doll)
 	_doll.build({"beast": "kobold", "height": 0.85})
+	_doll.hard_hat()
 	_sack = Shapes.prop("sack")
 	_sack.position = Vector3(0, 0.34, -0.2)
 	_sack.scale = Vector3.ONE * 0.8

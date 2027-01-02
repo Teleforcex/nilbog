@@ -35,6 +35,11 @@ func _run() -> void:
 		main.start_night()
 	if a[1] == "dig":
 		main._dig()
+	elif a[1] == "perks":   # every next level is something new
+		main.run.rooms = {"kitchen": 1, "farm": 3, "workshop": 1, "nursery": 5}
+		main.run.eggs = 9
+		main.run.digs = 0
+		main._dig()
 	elif a[1] in ["stats", "helpers", "level", "trips"]:
 		main.run.xp = 2600.0
 		main.run.eggs = 9
@@ -53,7 +58,7 @@ func _run() -> void:
 			main.run.rooms = {"workshop": 3, "kitchen": 2, "farm": 1}
 			main.run.hired = {"kobold": 4}
 			main.level_up()
-	elif a[1] not in ["title", "card", "map", "map2"]:
+	elif a[1] not in ["title", "card", "map", "map2", "perks"]:
 		main.murphy = Murphy.new()
 		main.murphy.game = main
 		main.nilbog.steer = Vector2.ZERO
@@ -111,8 +116,7 @@ func _run() -> void:
 			for i in 10:
 				await process_frame
 		if a[1].begins_with("pan"):
-			main.run.beaten = {"pan": int(a[1].right(1))}
-			main.run.pan_ways = ["heavy", "heavy", "heavy", "heavy", "heavy"]
+			main.run.paths.pan = {"1": 1, "2": 3, "3": 5, "4": 7, "5": 9}.get(a[1].right(1), 0)
 		if a[1] == "beard" or a[1].begins_with("pan"):
 			main.settings.zoom = main.NEAR
 			main._clear()
@@ -494,6 +498,75 @@ func _run() -> void:
 				await process_frame
 		if a[1] == "trap":
 			main._trap_card(main.traps.values()[2])
+	if a[1] in ["scream", "firepan", "fog", "stare", "hats", "names"]:   # new in 0.19.1
+		main.murphy.queue_free()
+		main.murphy = null
+		main.nilbog.steer = Vector2.ZERO
+		main.run.traps = []
+		main.run.rooms = {"workshop": 2, "kitchen": 2, "farm": 2, "nursery": 2}
+		main.run.hired = {"cousin": 2, "kobold": 4} if a[1] == "hats" else {}
+		main.run.xp = 9000.0
+		main.run.paths = {"scream": {"pan": 4, "rock": 2, "hex": 3}, "firepan": {"pan": 8, "rock": 2, "hex": 4}, "fog": {"pan": 3, "rock": 2, "hex": 6},
+			"stare": {"pan": 3, "rock": 2, "hex": 9}, "hats": {"pan": 3, "rock": 2, "hex": 0}, "names": {"pan": 3, "rock": 2, "hex": 0}}[a[1]]
+		if a[1] == "scream":
+			main.run.xp = 4100.0
+			main.run.taught = true
+		main.run.ways = {"pan": {"1": "heavy"}, "rock": {"1": "light"}, "hex": {"1": "heavy"}}   # the bot has chosen others
+		main._clear()
+		main.phase = "raid"
+		main._parties = [[["fighter", "rookie"]]]
+		main._party_wait = 999.0
+		main.nilbog.active = true
+		main.choose("")
+		var at := Vector3(6.3, 0, 5.0)
+		if a[1] == "scream":
+			main._scream()
+		elif a[1] == "names":   # one of each rank, across the screen
+			main.settings.zoom = lerpf(main.NEAR, 1.0, 0.6)
+			main.settings.chart = false
+			main.nilbog.position = at + Vector3(-0.5, 0, -0.5)
+			for k in 4:
+				var who := _stand(["fighter", "cleric", "knight", "rogue"][k], at + Vector3(1.05, 0, -1.05) * (k - 1.5), ["rookie", "adventurer", "veteran", "veteran"][k], "Petra Softfoot" if k == 3 else "")
+				who.doll.rotation.y = PI / 4
+		elif a[1] == "firepan":
+			main.settings.zoom = main.NEAR
+			main.nilbog.position = at
+			main.nilbog.facing = Vector3(1, 0, 0.9).normalized()
+			main.settings.chart = false
+			_stand("fighter", at + Vector3(0.95, 0, -0.95)).ail(1.0, 9.0, "fire")
+		elif a[1] == "fog":
+			main.settings.zoom = lerpf(main.NEAR, 1.0, 0.35)
+			main.nilbog.position = at
+			for k in 3:
+				_stand(["fighter", "rogue", "wizard"][k], at + [Vector3(1.3, 0, -1.3), Vector3(-1.2, 0, 1.2), Vector3(-1.1, 0, -0.9)][k])
+			main.powers.cloud()
+		elif a[1] == "stare":
+			main.settings.zoom = lerpf(main.NEAR, 1.0, 0.3)
+			var nest: Vector3 = main.house.nest().slide(Vector3.UP)
+			main.settings.chart = false
+			main.nilbog.position = nest + Vector3(-1.6, 0, -0.6)
+			for k in 3:
+				_stand(["fighter", "rogue", "cleric"][k], main.house.standing(nest + [Vector3(1.0, 0, -1.5), Vector3(0.1, 0, -1.7), Vector3(-0.8, 0, -1.6)][k]))
+		else:
+			main.settings.zoom = lerpf(main.NEAR, 1.0, 0.15)
+			at = main._nest
+			main.nilbog.position = at + Vector3(-2.2, 0, 1.4)
+			for k in 2:
+				main.cousins[k].position = at + Vector3(-2.6 + 1.3 * k, 0, 0.2 - 0.6 * k)
+				main.cousins[k].post = main.cousins[k].position
+				main.cousins[k].hall = PackedVector3Array()
+				main.cousins[k].doll.rotation.y = PI / 4
+			for k in main._home_kobolds.size():
+				main._home_kobolds[k].position = at + Vector3(-1.2 + 0.7 * k, 0, 0.9 - 0.3 * (k % 2))
+				main._home_kobolds[k]._wait = 9.0
+				main._home_kobolds[k].rotation.y = PI / 4
+		if a[1] not in ["scream", "hats"]:   # he only stands there, or his blows hide everything
+			main.nilbog.set_physics_process(false)
+			main.auto = false
+		for i in {"scream": 10, "fog": 32, "stare": 8}.get(a[1], 22):
+			if a[1] == "firepan":
+				main.camera.fov = 20
+			await process_frame
 	if a[1] == "king":   # wait until he is well inside, and stand before him
 		for i in 1500:
 			await process_frame
@@ -509,3 +582,12 @@ func _run() -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(a[0].path_join(a[1] + ".png"))
 	quit()
+
+## Somebody who stands there, hard to kill, until the picture is taken.
+func _stand(who: String, at: Vector3, level := "adventurer", called := "") -> Hero:
+	var h: Hero = main.enter(who, level, called)
+	h.position = at
+	h.health = 400.0
+	h.morale = 400.0
+	h.stun(9.0)
+	return h

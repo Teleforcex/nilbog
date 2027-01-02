@@ -66,7 +66,6 @@ func _run() -> void:
 		for i in 3:
 			main.enter("fighter", "rookie").position = Vector3(7.0 + 0.8 * i, 0, 7.6 + i * 0.5)
 		main.powers.cloud()
-		main.powers.possess()
 		await ticks(45)
 	elif a[1] == "menu":
 		main.scrap = 90

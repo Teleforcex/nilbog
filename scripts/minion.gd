@@ -34,6 +34,7 @@ func _ready() -> void:
 		_beast = Beast.new()
 		add_child(_beast)
 		_beast.build({"beast": kind.prop, "height": 0.6})
+		_beast.hard_hat()
 		_rise = 1.0
 		scale = Vector3.ONE * float(kind.size)
 		return

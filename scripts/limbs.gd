@@ -69,7 +69,7 @@ func begin() -> void:
 		_into = node.transform * _into
 		node = node.get_parent()
 	_into = _into.affine_inverse()
-	for i: int in back + [head] + arms.R + arms.L + _legs:
+	for i: int in back + [head] + arms.R + arms.L + _legs + (fingers("R") + fingers("L") if girth > 0.0 else []):
 		var q := sk.get_bone_pose_rotation(i)
 		if _wrote.has(i) and q.is_equal_approx(_wrote[i]):
 			q = _base[i]
@@ -167,6 +167,53 @@ func grab(side: String, goal: Vector3, elbow: Vector3) -> Vector3:
 func point(side: String, now: Vector3, want: Vector3) -> void:
 	_spin(arms[side][2], Quaternion(now.normalized(), _axis(want)))
 
+var _thumb := {"R": 1.0, "L": 1.0}   # up or down the pole
+
+func fingers(side: String) -> Array:
+	if not _fingers.has(side):
+		_fingers[side] = []
+		for f: String in ["index", "pinky", "thumb"]:
+			for k in [1, 2, 3]:
+				var i := sk.find_bone("%s_%d_%s" % [f, k, side])
+				if i >= 0:
+					_fingers[side].append(i)
+	return _fingers[side]
+
+var _fingers := {}
+
+## Where the pole lies in his hand, seen from the wrist, in the body's space: across the palm, not through the wrist.
+## Turns the hand so that the palm is at the pole.
+func palm(side: String, pole: Vector3, thick: float) -> Vector3:
+	across(side, pole)
+	var f := fingers(side)
+	if f.size() < 9:
+		return Vector3.ZERO
+	var i: int = arms[side][2]
+	var wrist := sk.get_bone_global_pose(i).origin
+	var p := _axis(pole)
+	var y := (sk.get_bone_global_pose(f[0]).origin + sk.get_bone_global_pose(f[3]).origin) * 0.5 - wrist   # to the knuckles
+	var flat := y - p * y.dot(p)
+	_spin(i, Quaternion(y.normalized(), flat.normalized()))
+	y = flat.normalized()
+	var t := sk.get_bone_global_pose(f[0]).origin - sk.get_bone_global_pose(f[3]).origin   # from the little finger to the first
+	t = (t - y * t.dot(y)).normalized()
+	if t.dot(p) * _thumb[side] < -0.35:
+		_thumb[side] = -_thumb[side]
+	_spin(i, Quaternion(y, t.signed_angle_to(p * _thumb[side], y)))
+	var n: Vector3 = (p * float(_thumb[side])).cross(y) * (1.0 if side == "R" else -1.0)   # out of the palm
+	return _into.basis.inverse() * (y * flat.length() * 0.8 + n * thick * _into.basis.get_scale().x)
+
+## The fingers go round it, much of the way: 1 is a fist.
+func close(side: String, pole: Vector3, much: float) -> void:
+	var f := fingers(side)
+	if f.size() < 9 or much <= 0.0:
+		return
+	var p: Vector3 = _axis(pole) * float(_thumb[side]) * (1.0 if side == "R" else -1.0)
+	for k in 6:
+		_spin(f[k], Quaternion(p, [1.15, 1.2, 0.9][k % 3] * much))
+	for k in 3:
+		_spin(f[6 + k], Quaternion(p, [0.1, 0.5, 0.6][k] * much))
+
 ## A fist across the pole: the fingers do not lie along it.
 func across(side: String, pole: Vector3) -> void:
 	var i: int = arms[side][2]
@@ -175,3 +222,13 @@ func across(side: String, pole: Vector3) -> void:
 	var flat := y - p * y.dot(p)
 	if flat.length() > 0.1:
 		_spin(i, Quaternion(y, flat.normalized()))
+
+## The middle of his fist, in the body's space: between the knuckles and the finger tips.
+func fist(side: String) -> Vector3:
+	var f := fingers(side)
+	return at(arms[side][2]) if f.size() < 9 else (at(f[0]) + at(f[3]) + at(f[2]) + at(f[5])) * 0.25
+
+## How far the finger tips have come back towards the wrist: 1 is an open hand.
+func open(side: String) -> float:
+	var f := fingers(side)
+	return at(f[2]).distance_to(at(arms[side][2])) / (at(f[0]).distance_to(at(arms[side][2])) + at(f[1]).distance_to(at(f[0])) + at(f[2]).distance_to(at(f[1])))

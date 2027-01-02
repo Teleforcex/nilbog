@@ -16,6 +16,7 @@ var _doll := Beast.new()
 func _ready() -> void:
 	add_child(_doll)
 	_doll.build({"beast": "grub", "height": 0.3})
+	_doll.hard_hat()
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(_who):

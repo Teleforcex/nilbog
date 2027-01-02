@@ -1,0 +1,56 @@
+{
+ "pan": {
+  "heavy": [
+   "Heavy",
+   "every blow 10% harder",
+   "blunt",
+   {
+    "pan_damage": 0.1
+   }
+  ],
+  "light": [
+   "Quick",
+   "swings 8% faster",
+   "roll",
+   {
+    "pan_haste": 0.08
+   }
+  ]
+ },
+ "rock": {
+  "heavy": [
+   "Heavy",
+   "every rock 10% harder",
+   "blunt",
+   {
+    "rock_damage": 0.1
+   }
+  ],
+  "light": [
+   "Quick",
+   "throws 8% faster",
+   "roll",
+   {
+    "rock_haste": 0.08
+   }
+  ]
+ },
+ "hex": {
+  "heavy": [
+   "Strong",
+   "spells 12% stronger",
+   "evil",
+   {
+    "hex": 0.12
+   }
+  ],
+  "light": [
+   "Quick",
+   "the cloud 7% sooner",
+   "roll",
+   {
+    "cloud_rest": 0.07
+   }
+  ]
+ }
+}

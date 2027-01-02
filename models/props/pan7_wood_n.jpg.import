@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2x14kvucjmp7"
-path="res://.godot/imported/steel.png-2618ec773e204e4f0924745b2d52783b.ctex"
+uid="uid://btcm8yycegban"
+path="res://.godot/imported/pan7_wood_n.jpg-7604e600a6cb3208e8141760cba3f727.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "953ff9b1e9c5e42d91ecebd4fe813fea"
 }
 
 [deps]
 
-source_file="res://textures/things/steel.png"
-dest_files=["res://.godot/imported/steel.png-2618ec773e204e4f0924745b2d52783b.ctex"]
+source_file="res://models/props/pan7_wood_n.jpg"
+dest_files=["res://.godot/imported/pan7_wood_n.jpg-7604e600a6cb3208e8141760cba3f727.ctex"]
 
 [params]
 
@@ -24,7 +27,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

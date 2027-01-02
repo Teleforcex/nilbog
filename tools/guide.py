@@ -18,13 +18,14 @@ from html import escape
 from pathlib import Path
 
 NEEDED = ["traps", "recipes", "upgrades", "heroes", "levels", "nights", "undead", "market", "rooms", "paths", "stats",
-          "pans", "rocks", "gear", "rarity", "sets", "extras", "tuning", "words", "damage", "trips", "face"]
+          "pans", "rocks", "gear", "rarity", "sets", "extras", "tuning", "words", "damage", "trips", "face", "spells", "ways", "how"]
 # What words.json has no name for yet
 MORE_WORDS = {"mushrooms": "mushrooms after a night won", "ant_speed": "ant speed", "slow_seconds": "seconds that slowing lasts",
-              "pan_morale": "pan damage to nerve", "menders": "trap mender", "spiders": "cellar spider", "trolls": "troll"}
+              "pan_morale": "pan damage to nerve", "menders": "trap mender"}
 # Shown as a percentage: items.gd has the list, these are missing there
 MORE_PARTS = {"pan_morale"}
 COUNTED = ("cousins", "ants", "menders", "grubs", "kobolds")   # words.json names one of them
+HIRED = COUNTED + ("spiders", "trolls", "sprout_boots")   # the card itself says so
 BONE_RANK = 4   # main.gd hands out the bone armour at this rarity
 
 # What each action of _keys() does. An action that is not here is shown by its own name.
@@ -32,11 +33,12 @@ ACTIONS = {
     "forward": "Walk up the screen", "back": "Walk down the screen", "left": "Walk left", "right": "Walk right",
     "dash": "Roll, right through a crowd. Nothing hurts him while he does", "begin": "Let them in early", "pause": "Pause",
     "accept": "Press the button that is lit on a card", "trap#": "Take a trap in hand: Hold, Hurt, Shoot, Shove or Brew. Again: the next of its kind", "trap_sprout": "Take a Sprout in hand",
-    "cloud": "Stink cloud, once he knows how (Magic)",
-    "raise": "Raise a bone minion", "things": "What he wears, and the bag", "sheet": "Who he is: levels, stats, powers", "possess": "Henrietta, possessed (Magic)",
+    "cloud": "Stink cloud (Magic 1)",
+    "raise": "Raise a bone minion (Magic 5)", "things": "What he wears, and the bag", "sheet": "Who he is: levels, skills, stats, his things, helpers", "next_song": "The next piece of music", "turn_trap": "Turn a long trap the other way",
+    "tester": "The page for play testing. It asks for a word, and has a save of its own: your real game stays as it is",
     "next_trap": "Next trap", "turn_left": "Turn the camera left", "turn_right": "Turn the camera right", "chart": "The small map, on or off", "zoom_in": "Closer",
-    "zoom_out": "Further away", "zoom_step": "Closer or further, in steps", "trap_menu": "Open the menu of a trap; sell a Sprout",
-    "act": "Lay the trap in hand (hold to lay a row), or click a trap for its menu", "cancel": "Put back what is in hand"}
+    "zoom_out": "Further away", "zoom_step": "Closer or further, in steps", "trap_menu": "Open the menu of a trap; give back a Sprout or a patch of spores",
+    "act": "Lay the trap in hand (hold to lay a row), or click a trap for its menu, or a Sprout to move it", "cancel": "Put back what is in hand"}
 
 
 class Problem(Exception):
@@ -44,6 +46,11 @@ class Problem(Exception):
 
 
 # --- small things ---
+
+def first_up(text):
+    """A capital in front, and the names further on keep theirs."""
+    return text[:1].upper() + text[1:]
+
 
 def num(n):
     """1.0 is 1, 0.30000001 is 0.3."""
@@ -113,6 +120,8 @@ class Guide:
         blows = root / "data" / "attacks.json"   # who hits how: may not be there
         self.blows = json.loads(blows.read_text(encoding="utf-8")).get("heroes", {}) if blows.exists() else {}
         self.main = self._script("main")
+        names_ = re.search(r"const NAMES := (\{.*?\})", self._script("hero"))   # the colour of the name over his head
+        self.tints = json.loads(names_.group(1)) if names_ else {}
         names = dict(MORE_WORDS)
         names.update(self.words.get("gives", {}))
         self.names = names
@@ -165,7 +174,7 @@ class Guide:
                 if b:
                     out.append("<ul>%s</ul>" % "".join("<li>%s</li>" % self._raw(x) for x in b))
             elif b:
-                out.append("<p>%s</p>" % self._raw(b))
+                out.append(b.html if isinstance(b, Html) and b.html.startswith(("<table", "<ul")) else "<p>%s</p>" % self._raw(b))
         if quote:
             out.append('<p class="tip">%s</p>' % escape(quote))
         out.append("</article>")
@@ -193,6 +202,19 @@ class Guide:
 
     def links(self, before, section, pairs):
         return Html(escape(before) + ", ".join(self.link(section, k, t).html for k, t in pairs)) if pairs else ""
+
+    # --- how to play ---
+
+    def page_how(self):
+        cards = []
+        live = set(re.findall(r"KEY_(\w)\b", self.main))   # a letter that does nothing any more is not shown
+        for i, d in enumerate(self.how):
+            rows = "".join("<li>%s</li>" % (" ".join("<kbd>%s</kbd>" % escape(k) if k != "-" else "to" for k in keys if len(k) > 1 or k == "-" or k in live) + (" " if keys else "") + escape(first_up(text) if not keys else text)) for keys, text in d["lines"])
+            cards.append(self.card("how", i + 1, re.sub(r"^(\d+) +", r"\1. ", d["name"]), body=[Html("<ul class=\"how\">%s</ul>" % rows)]))
+        intro = ["Heroes want the hoard. Make them trip, again and again.",
+                 "There are %d nights. First you lay traps, then the heroes come, and in between Nilbog digs rooms, learns, and hires helpers." % len(self.nights),
+                 "The night is lost when the whole hoard is out of the door, or when somebody carries Henrietta out. On the last one also when the king walks out unbeaten. Then you can try it again."]
+        self.section("how", "How to play", intro, cards)
 
     # --- traps ---
 
@@ -249,6 +271,7 @@ class Guide:
         t = self.tuning
         intro = ["A hero has two bars: red is health, blue is nerve. Empty either one and he leaves. His trousers stay."]
         intro += t.say("Different traps soon after each other make a chain. Within {chain_seconds:g} seconds every further kind adds %s to the harm, up to {chain_most:g} times as much." % pct(t.get("chain_step", 0)))
+        intro += ["The numbers are those the game shows on the trap bar. In the house it is more: rooms, skills and chains come on top."]
         intro += ["Taking a trap away pays back all it cost. Moving one is free. Rogues unhook traps: walk up to one and Nilbog sets it again."]
         if "repair" in t:
             intro += ["A broken trap has to be mended, for %s of its price." % pct(t["repair"])]
@@ -293,10 +316,6 @@ class Guide:
                 tally[h[0]] = tally.get(h[0], 0) + 1
             when.append(tally)
         return who, when
-
-    def power(self, level, night):
-        """As in enter() in main.gd."""
-        return float(self.levels.get(level, {}).get("power", 1)) * (1 + float(self.tuning.get("tougher_each_night", 0)) * (night - 1) + float(self.tuning.get("tougher_faster", 0)) * (night - 1) ** 2)
 
     def minds(self, d):
         """What kind of damage somebody does, and which kinds do more or less to him."""
@@ -359,41 +378,35 @@ class Guide:
     def page_enemies(self):
         who, when = self.comings()
         cards = []
-        tough = float(self.tuning.get("tough", 1))
+        last = len(self.nights) - 1   # on the king's night he comes alone, as far as songs go
         for k, d in self.heroes.items():
             nights = who.get(k, {})
             strong = [b[3] for b in self.blows.get(d.get("beast", d.get("figure")), [])] if d.get("melee") else []
             hits = [float(d.get("hit", 0)) * x for x in ((min(strong), max(strong)) if strong else (1, 1))]
-            rows = []
-            if nights:
-                least = min((self.power(lv, n), n, lv) for n, ls in nights.items() for lv in ls)
-                most = max((self.power(lv, n), n, lv) for n, ls in nights.items() for lv in ls)
-                rows = [least] if least[0] == most[0] else [least, most]
-            table = ""
-            if rows:
-                table = '<table class="grow"><thead><tr><th>%s</th><th>Health</th><th>Nerve</th><th>Hit</th></tr></thead><tbody>%s</tbody></table>' % (
-                    "At his best" if len(rows) == 1 else "Worst and best", "".join("<tr><th>Night %d, %s</th><td>%d</td><td>%s</td><td>%s</td></tr>" % (
-                        n, escape(human(lv)), round(d.get("health", 0) * p * tough), "none" if d.get("king") else round(d.get("morale", 0) * p * tough), " to ".join(dict.fromkeys("%d" % round(h * p ** 0.5) for h in hits)))
-                        for p, n, lv in rows))
             drops = [(g, name_of(v, g)) for g, v in self.gear.items() if v.get("from") == k] if not d.get("king") else []
             carry = d.get("carry", 0)
             cards.append(self.card(
-                "enemy", k, name_of(d, k), "Epic: any night from %d on, if you are unlucky" % (self.tuning["epic_from"] + 1) if "epic" in d else "Night%s %s" % ("" if len(nights) == 1 else "s", spans(nights)) if nights else "Only when somebody calls",
+                "enemy", k, name_of(d, k), "Epic: any night from %d to %d, if you are unlucky" % (self.tuning["epic_from"] + 1, last) if "epic" in d else "Night%s %s" % ("" if len(nights) == 1 else "s", spans(nights)) if nights else "Only when somebody calls",
                 self.picture("hero-" + k, name_of(d, k), "tall"),
-                [("Speed", num(d.get("speed", 0))), ("Carries off", count(carry, "thing") if carry else "nothing"), ("Leaves", "%s scrap" % num(d["scrap"]) if "scrap" in d else "")],
-                [Html(table) if table else "", self.minds(d), *([escape(d["epic"]["does"])] if "epic" in d else []), self.hero_is(d), self.links("Always leaves, and always legendary: " if "epic" in d else "May drop: ", "gear", drops)], kind="enemy"))
+                [("Health", num(d.get("health", 0))), ("Nerve", "none" if d.get("king") else num(d.get("morale", 0))), ("Hit", " to ".join(dict.fromkeys(num(round(h, 1)) for h in hits))), ("Speed", num(d.get("speed", 0))), ("Carries off", count(carry, "thing") if carry else "nothing"), ("Leaves", "%s scrap" % num(d["scrap"]) if "scrap" in d else "")],
+                [self.minds(d), *([escape(d["epic"]["does"])] if "epic" in d else []), self.hero_is(d), self.links("Always leaves, and always legendary: " if "epic" in d else "May drop: ", "gear", drops)], kind="enemy"))
         rows = []
         for i, (n, tally) in enumerate(zip(self.nights, when, strict=False), 1):
             rows.append("<tr><th>%d</th><td>%s</td><td>%s</td></tr>" % (i, escape(n.get("title", "")), ", ".join(
-                "%s&nbsp;%s" % (self.link("enemy", k, name_of(self.heroes.get(k, {}), k)).html, "×&nbsp;%d" % c if c > 1 else "") for k, c in tally.items())))
+                "%s%s" % (self.link("enemy", k, name_of(self.heroes.get(k, {}), k)).html, "&nbsp;×&nbsp;%d" % c if c > 1 else "") for k, c in tally.items())))
         levels = []
         for k, lv in self.levels.items():
-            levels.append("<tr><th>%s</th><td>×%s</td><td>%s</td></tr>" % (escape(human(k).capitalize()), num(lv.get("power", 1)), "a cape" + (" and gold" if lv.get("gold") else "") if "cape" in lv else "nothing worth stealing back"))
+            levels.append(self.rank_row(k, human(k).capitalize(), "×%s" % num(lv.get("power", 1)), "a cape" + (" and gold" if lv.get("gold") else "") if "cape" in lv else "nothing worth stealing back"))
+        levels.append(self.rank_row("top", "Somebody one has heard of", "as good as he is", "a name of his own: whoever comes last each night, and the epic ones"))
         tables = '<div class="tables"><div><h3>Who comes when</h3><table><thead><tr><th>Night</th><th></th><th>Guests</th></tr></thead><tbody>%s</tbody></table></div>' % "".join(rows)
-        tables += '<div><h3>How good they are</h3><table><thead><tr><th></th><th>Strength</th><th>You know them by</th></tr></thead><tbody>%s</tbody></table>' % "".join(levels)
-        if "tougher_each_night" in self.tuning:
-            tables += "<p>And everybody is another %s stronger with every night, and the later it gets, the more.</p>" % pct(self.tuning["tougher_each_night"])
-        self.section("enemies", "Enemies", ["Most of them bought the same map. Hit is what one blow costs Nilbog.", "Beside every bar are two small pictures: on the shield what hardly gets through, and beside it what hurts him most.", "Every kind of damage builds up: each further hit of the same kind within %s seconds makes it likelier that it gets the better of him." % num(self.tuning["build_seconds"]), "Whoever sees a trap may step round it, if there is room. Rookies hardly ever do, veterans often. Nobody sees a hidden one."] + ["%s: %s." % (m["name"], m["does"]) for m in self.damage.values() if "does" in m], cards, tables + "</div></div>")
+        tables += '<div><h3>How good they are</h3><table class="ranks"><thead><tr><th>Name over his head</th><th></th><th>Strength</th><th>And by</th></tr></thead><tbody>%s</tbody></table>' % "".join(levels)
+        tables += "<p>Everybody gets stronger with every night, and the later it gets, the more. The first nights are the gentlest.</p>"
+        self.section("enemies", "Enemies", ["Most of them bought the same map.", "Everybody has his name over his head, and its colour says how good he is: red for simple ones, orange for better ones, violet for veterans, gold for anybody with a name of his own and for the epic ones. The king needs none: his bar goes across the whole screen.", "Health, nerve and hit are those of a simple one, before the night makes him stronger. Hit is what one blow costs Nilbog.", "Beside every bar are two small pictures: on the shield what hardly gets through, and beside it what hurts him most.", "Every kind of damage builds up: each further hit of the same kind within %s seconds makes it likelier that it gets the better of him." % num(self.tuning["build_seconds"]), "Whoever sees a trap may step round it, if there is room. A yellow \"! SAW IT !\" over his head tells you. Rookies hardly ever do, veterans often. Nobody sees a hidden one, or what hangs on a wall."] + ["%s: %s." % (m["name"], m["does"]) for m in self.damage.values() if "does" in m], cards, tables + "</div></div>")
+
+    def rank_row(self, key, title, strength, by):
+        tint = self.tints.get(key)
+        return '<tr><th%s>%s</th><td>%s</td><td>%s</td><td>%s</td></tr>' % (
+            ' style="color:#%s"' % tint if tint else "", escape(title), self.picture("rank-" + key, title), escape(strength), escape(by))
 
     # --- friends ---
 
@@ -417,49 +430,57 @@ class Guide:
         for k, d in self.market.items():
             stays = bool(d.get("stays"))
             most = d.get("most")
-            cards.append(self.card("helper", k, name_of(d, k), count(d.get("eggs", 0), "golden egg"), self.picture("helper-" + k, name_of(d, k)) if (self.root / "guide/pictures" / ("helper-%s.png" % k)).exists() else "",
+            looks = "helper-" + k if (self.root / "guide/pictures" / ("helper-%s.png" % k)).exists() else "thing-sprout" if k == "boots" else ""
+            more = "Traps that somebody has unhooked, that is. What is really broken still has to be mended." if k == "boots" and '"broken"' not in self._script("sprout") else ""
+            text = d.get("text", "").strip()
+            cards.append(self.card("helper", k, name_of(d, k), count(d.get("eggs", 0), "golden egg"), self.picture(looks, name_of(d, k)) if looks else "",
                 [("Stays", "for good" if stays else "one night"), ("At most", num(most) if most is not None else "")],
-                [d.get("text", "").strip()[:1].upper() + d.get("text", "").strip()[1:] + ".",
-                 self.lines({g: v for g, v in d.get("gives", {}).items() if g not in COUNTED and not {num(v), pct(v)} & set(re.findall(r"[\d.]+%?", d.get("text", "")))})]))
+                [first_up(text) + ".", more,
+                 self.lines({g: v for g, v in d.get("gives", {}).items() if g not in HIRED and not {num(v), pct(v)} & set(re.findall(r"[\d.]+%?", text))})]))
         if "sprout_cost" in t:
             cards.append(self.card("helper", "sprout", "Sprout", "%s mushrooms" % num(t["sprout_cost"]), self.picture("thing-sprout", "Sprout"), [("Stays", "for good"), ("Reach", "%s squares" % num(t.get("sprout_reach", 0)))],
-                ["Put one beside your traps. It sets unhooked traps again, one at a time, and hurries the rest. It hides when a hero comes near."]))
+                ["Put one beside your traps. It sets unhooked traps again, one at a time, and hurries the rest. It hides when a hero comes near.", "Click it to move it, as often as you like."]))
         intro = ["Henrietta hires them between two nights, and pays in golden eggs. Don't ask."]
         intro += t.say("No eggs? She takes {egg_scrap:g} scrap for one.")
+        intro += ["Everybody who works wears a yellow hard hat: cousins, menders, grubs and kobolds."]
         self.section("helpers", "Helpers", intro, cards)
 
     def page_rooms(self):
         t, cards = self.tuning, []
         for k, d in self.rooms.items():
-            body = [d.get("text", "") + ".", self.lines(d.get("gives", {}))]
+            body = ["Its duty: " + d["duty"] + ".", d.get("text", "") + ".", self.lines(d.get("gives", {})), ["Level %s, %s: %s" % (n, p[0], p[1]) for n, p in d["perks"].items()]]
             if k == "farm" and "spore_reach" in t:   # healing() in main.gd, _grow_spores() in house.gd
                 body.append("Without a farm Nilbog does not heal at all. With one:")
-                body.append(t.say("{nilbog_mends_per_second:g} health a second while no hero is within {quiet_reach:g} squares",
-                                  "{spore_mends:g} times as fast beside the green glowing spores, whoever is there",
-                                  "The spores at the door of the farm never run out, and heal twice as fast as the ones you lay. Each bigger farm heals half as fast again"))
-            cards.append(self.card("room", k, name_of(d, k), "", self.picture("room-" + k, name_of(d, k)), body=body))
+                def heals(level, d=d):
+                    more = d["gives"]["mend"] * level + sum(p[2].get("mend", 0) for n, p in d["perks"].items() if int(n) <= level)
+                    return num(round((t["nilbog_mends_per_second"] + more) * (1 + 0.5 * (level - 1)), 1))
+                body.append(["%s health a second with a farm of level 1, %s with level 2, %s with level 3, while no hero is within %s squares" % (heals(1), heals(2), heals(3), num(t["quiet_reach"]))] + t.say(
+                    "{spore_mends:g} times as fast beside the green glowing spores, whoever is there",
+                    "The spores at the door of the farm never run out, and heal twice as fast as the ones you lay"))
+            if k == "workshop":
+                code = re.search(r"^func price\(.*?(?=^func |\Z)", self.main, re.S | re.M)
+                if code and "cheaper" not in code.group(0):   # until the game does what it says
+                    body.append("Bulk buying counts when you improve a trap. A new trap still costs the same.")
+            cards.append(self.card("room", k, name_of(d, k), "", self.picture("room-" + k, name_of(d, k)), body=body, kind="room"))
         self.section("rooms", "Rooms", ["After every night he wins, Nilbog digs twice: new rooms, or the same one bigger, and it gives that much again. For %s golden eggs cousins dig once more." % num(t["digger_eggs"]),
-                                        "Curious heroes look into open rooms, and not with empty pockets. Beat them and it comes back."], cards)
+                                        "Every room has one duty, and something new at every second level.", "Curious heroes look into open rooms. In the kitchen they eat; elsewhere they fill their pockets. Beat them and it comes back."], cards)
 
     def bars(self, r):
-        return ", ".join("%s %s" % (num(n), m) for m, n in r["melt"].items())
+        return "%s metal" % num(r["melt"])
 
     def page_forge(self):
         t, cards = self.tuning, []
         ranks = [r["name"].lower() for r in self.rarity]
-        metals = ["iron", "steel", "moonsilver"]
-        cards.append(self.card("forge", "metals", "Melt metal", body=[
-            [Html("%s %s make one bar of %s, with a workshop lvl %d" % (num(n), what, m, i + 1)) for i, m in enumerate(metals) for what, n in t["smelt"][m].items()]]))
+        metals = list(t["forge_make"])   # a bigger workshop, a better one
+        cards.append(self.card("forge", "metals", "Melt scrap", body=["%s scrap make one metal." % num(t["smelt"])]))
         cards.append(self.card("forge", "make", "Make armour", body=[
-            "You choose the metal and where it goes; what comes out is a surprise.",
-            ["%s bars of %s: at least %s" % (num(t["forge_make"][m]), m, ranks[t["forge_least"][m]]) for m in metals]]))
+            "You choose how good, and where it goes; what comes out is a surprise. A bigger workshop makes better things:",
+            ["%s metal: %s%s (workshop level %d)" % (num(t["forge_make"][m]), ranks[t["forge_least"][m]], " or better" if t["forge_least"][m] < len(ranks) - 1 else "", i) for i, m in enumerate(metals, 1)]]))
         cards.append(self.card("forge", "blend", "Three into one", body=[
             "Three things of one rarity become one of the next: three %s make one %s, and so on up to %s." % (ranks[1], ranks[2], ranks[-1]),
             "What comes out is one of the three. It takes the worst you have, and never what he is wearing."]))
         cards.append(self.card("forge", "temper", "Improve what he wears", body=[
             "Up to three times each. Every time, all it gives becomes 12% stronger.", "Rarer things cost more, and so does every next time."]))
-        for key, title, of in (("panaxe", "The panaxe", self.pans), ("rocks", "The rocks", self.rocks)):
-            cards.append(self.card("forge", key, title, body=["Straight to the next rank, without the blows it still lacks.", ["%s: %s %s" % (r["name"], num(r["price"]), r["metal"]) for r in of[1:]]]))
         cards.append(self.card("forge", "melting", "Melt down gear", body=["Anything but bone armour turns into metal: " + ", ".join("%s %s" % (r["name"].lower(), self.bars(r)) for r in self.rarity) + "."]))
         self.section("forge", "The forge", ["It stands in the workshop. Dig that room, and it is open between two nights."], cards)
         cards = []
@@ -472,7 +493,7 @@ class Guide:
                 facts.append(("Something to wear", pct(d["gear"]) + " each"))
             if "eggs" in d:
                 facts.append(("A golden egg", pct(d["eggs"]) + " each"))
-            cards.append(self.card("trip", k, d["name"], "from night %s" % num(d.get("night", 1)), facts=facts, body=[d["text"] + "."]))
+            cards.append(self.card("trip", k, d["name"], "from night %s" % num(d.get("night", 1)), facts=facts, body=[d["text"] + ".", "If %s or more come back: %s." % (num(self.tuning["haul_from"]), d["big"])]))
         self.section("trips", "The looting party", ["Kobolds go out while you fight, and are back in the morning. Most of them. They go to the same place every night until you say otherwise.",
                                                      "Scrap trips bring two more for each kobold with every night that has passed."], cards)
 
@@ -483,25 +504,46 @@ class Guide:
         ways, made, pans = [], [], []
         for k, d in self.paths.items():
             powers = ['<b>%s</b> %s: %s' % (escape(str(at)), escape(p[0]), escape(p[1])) for at, p in sorted(d.get("powers", {}).items(), key=lambda x: int(x[0])) if len(p) > 1]
-            ways.append(self.card("path", k, name_of(d, k), d.get("text", ""), body=["Every point:", self.lines(d.get("gives", {})), "With so many points:", [Html(p) for p in powers]], kind="path"))
+            ways.append(self.card("path", k, name_of(d, k), d.get("text", "") + ".", body=["Every point:", self.lines(d.get("gives", {})), "With so many points:", [Html(p) for p in powers]], kind="path"))
         half = float(t.get("stat_half", 20))
         for k, d in self.stats.items():
             rows = "".join("<tr><th>%s</th>%s</tr>" % (escape(self.names.get(g, human(g))), "".join(
                 "<td>+%s</td>" % (pct(v * n / (n + half)) if g in self.parts else num(round(v * n / (n + half), 1))) for n in (5, 10, 20, 40))) for g, v in d.get("gives", {}).items())
             made.append(self.card("stat", k, name_of(d, k), d.get("text", ""), body=[Html('<table><thead><tr><th>Points</th><th>5</th><th>10</th><th>20</th><th>40</th></tr></thead><tbody>%s</tbody></table>' % rows)]))
         for i, d in enumerate(self.pans):
-            pans.append(self.card("pan", i, name_of(d, i), "", self.picture("pan-%d" % i, name_of(d, i)), [("Points in Pan", num(d.get("points", 0))), ("Damage", "+" + pct(d.get("damage", 0)))], [d["does"].capitalize() + "."] if "does" in d else [], color="#" + d.get("color", "e6b45c"), kind="rank"))
+            pans.append(self.card("pan", i, name_of(d, i), "", self.picture("pan-%d" % i, name_of(d, i)), [("Points in Pan", num(d.get("points", 0))), ("Damage", "+" + pct(d.get("damage", 0)))], [first_up(d["does"]) + "."] if "does" in d else [], color="#" + d.get("color", "e6b45c"), kind="rank"))
         stones = [self.card("rocks", i, d["name"], "", facts=[("Points in Rock", num(d["points"])), ("Damage", "+" + pct(d["damage"]))], body=["They " + d["does"] + "."] if "does" in d else [], color="#" + d["color"], kind="rank") for i, d in enumerate(self.rocks)]
         intro = ["He fights by himself: the pan up close, rocks from afar. Point at a hero and he goes first."]
-        intro += t.say("Every level is one point for a path%s. Beating heroes teaches him, and so does every trap that goes off in a chain." % (" and %s for what he is made of" % num(t["stat_points"]) if "stat_points" in t else ""))
+        intro += t.say("Every level is one skill point, for pan, rock or magic%s. Beating heroes teaches him, and so does every trap that goes off in a chain." % (" and %s for what he is made of" % num(t["stat_points"]) if "stat_points" in t else ""))
+        intro += ["A new level in the middle of a fight stops the game: Henrietta screams, the skills page opens by itself, and Nilbog is whole again."]
+        if "LEVEL UP!" in self._script("hotkeys"):
+            intro += ["In the house a golden star flashes beside the C as long as he has points to spend, skill and stat points counted together: press C or click it."]
         intro += t.say("He cannot stay dead while Henrietta is near. But falling has a price: {knocked_out_seconds:g} seconds on the floor, and {knocked_out_more:g} more with each fall of that night. He gets up with part of his health, and part of his scrap falls out. Heroes pick that up.",
                        "From fall number {fall_gear:g} on, a hero who is near takes a piece of what he wears. Beat that hero and it comes back. While somebody carries Henrietta off, he lies there twice as long.")
         intro += ["Walking through a crowd is slow. A roll goes right through it."]
-        forget = ["A point can be taken back until the next night starts.", "Changed your mind later? He can forget it all between two nights, for free."]
+        forget = ["A point can be taken back until the next raid starts.", "Changed your mind later? Reset gives all points back, for free, as long as no heroes are in the house."]
+        magic = []
+        for i, d in enumerate(self.spells):
+            if not d["points"]:
+                continue
+            about = [first_up(d["does"]) + "."]
+            if d["points"] == 1:
+                about += t.say("Heavy green fog, {cloud_size:g} squares to each side and a little more with every point. It hangs there for {cloud_seconds:g} seconds and never goes through a wall. He can do it every {cloud_every:g} seconds.")
+            if d["points"] == 9:
+                about += t.say("And from now on Henrietta looks. Whoever comes within {stare_reach:g} squares of her nest is hurt, slowed and afraid. You know it by the violet light. She stays where she is, and nobody has to press anything.")
+            pic = "kind-" + d["kind"] if "kind" in d else "thing-cloud" if d["points"] == 1 else "thing-henrietta" if d["points"] == 9 else ""
+            magic.append(self.card("magic", i, d["name"], "", self.picture(pic, "", "small") if pic else "", [("Points in Magic", num(d["points"]))], about, color="#" + d["color"], kind="rank"))
+        at = re.search(r"const STEPS := \[([\d, ]+)\]", self.main)
+        steps = at.group(1).split(", ") if at else []
+        choices = [self.card("way", k, name_of(self.paths[k], k), body=[["%s: %s" % (w[0], w[1]) for w in d.values()]]) for k, d in self.ways.items()]
+        add = [pct(t["imbue"] + t["imbue_each"] * n) for n in (2, 9)]
         self.section("nilbog", "Nilbog", intro + forget,
-                     "<h3 class=\"group\">Three paths</h3>", ways, "<h3 class=\"group\">What he is made of</h3><p class=\"intro\">Each point gives a little less than the one before.</p>", made,
-                     "<h3 class=\"group\">The pan</h3><p class=\"intro\">It gets better with use, or in the forge. Every rank keeps what the ones before it do.</p>", pans,
-                     "<h3 class=\"group\">The rocks</h3><p class=\"intro\">The same: with use, or in the forge.</p>", stones)
+                     "<h3 class=\"group\">Three skills</h3><p class=\"intro\">Every point is a new rank: a better pan, better rocks or more magic. There are ten of each, counting the one he starts with. Points beyond the ninth still give what every point gives.</p>", ways,
+                     "<h3 class=\"group\">Heavy or quick</h3><p class=\"intro\">With %s and %s points in a skill he also chooses a way. Two small icons stand beside that rank on the skills page: click one. It can be changed until heroes are in the house.</p>" % (", ".join(steps[:-1]), steps[-1]) if steps else "", choices,
+                     "<h3 class=\"group\">The pan</h3><p class=\"intro\">One point in Pan, one better pan. Each keeps what the ones before it do.</p>", pans,
+                     "<h3 class=\"group\">The rocks</h3><p class=\"intro\">The same with points in Rock.</p>", stones,
+                     "<h3 class=\"group\">The magic</h3><p class=\"intro\">From the second point on it goes into his hands, so into the pan and the rocks: one kind at a time, and you see it on them. He uses the newest, until you click the small picture of another on the skills page. It adds %s of the blow with 2 points and %s with 9, and magic strength makes it more.</p>" % tuple(add), magic,
+                     "<h3 class=\"group\">What he is made of</h3><p class=\"intro\">Each point gives a little less than the one before.</p>", made)
 
     # --- clothes ---
 
@@ -561,45 +603,46 @@ class Guide:
         def given(key, before="", after=""):
             return [Html(escape(before) + self.link("room", *room[key]).html + escape(after))] if key in room else []
 
+        def fetched(key):
+            bring = [d["name"] for d in self.trips.values() if key in d or key in d["haul"]]
+            return [Html('<a href="#trips">Kobolds</a> bring some from: %s' % escape(", ".join(n[:1].lower() + n[1:] for n in bring)))] if bring else []
+
         add("scrap", "Scrap", "What everything is made of.",
-            ["Traps, improvements and mending"] + t.say("Iron, in the forge: {smelt[iron][scrap]} scrap a bar", "Golden eggs, at {egg_scrap:g} scrap each"),
+            ["Traps, improvements and mending"] + t.say("Metal, in the forge: {smelt:g} scrap each", "Golden eggs, at {egg_scrap:g} scrap each"),
             t.say("{start_scrap:g} to start with") + ["Beaten heroes drop it, and the ants carry it home. What still lies about after a won night is his too"]
             + t.say("Trap chains: {chain_scrap:g} for every further trap a hero walks into, {chain_pays:g} times at most", "Full house: with more than {crowd_after:g} traps standing, each one more makes the next trap {crowd:.0%} dearer", "Every won night: {night_scrap:g}, and {night_scrap_more:g} more for each night before it")
-            + given("workshop", "The ", ", a little all the time") + ["A lost night costs %s of it, half the eggs, and the best thing in the bag until he wins again" % pct(t["robbed_scrap"])]
+            + given("workshop", "The ", ", a little all the time") + fetched("scrap") + ["A lost night costs %s of it, half the eggs, and the best thing in the bag until he wins again" % pct(t["robbed_scrap"])]
             + (["Carry on after a lost night and you keep %s of it" % pct(t["poorer_scrap"])] if "poorer_scrap" in t else []))
-        add("metal", "Metal", "Iron, steel and moonsilver, in that order.",
-            [Html('<a href="#forge">The forge</a>: gear, the panaxe and the rocks')],
-            ["Scrap, melted in the forge. Iron makes steel, and steel makes moonsilver", "Gear nobody wears"])
+        add("metal", "Metal", "Heavy and grey. There is only one kind, and the forge eats nothing else.",
+            [Html('<a href="#forge">The forge</a>: new gear, and better gear')],
+            ["Scrap, melted in the forge", "Gear nobody wears, melted down"] + fetched("metal"))
         add("mushrooms", "Mushrooms", "They glow. Nobody has asked why.",
             [Html(x) for x in t.say("%s, for {sprout_cost:g} each" % self.link("helper", "sprout", "Sprouts").html)]
             + t.say("Healing spores, once there is a farm: {spores_cost:g} for a patch that gives back {spores_hold:g} hit points"),
-            t.say("{start_mushrooms:g} to start with") + given("mushrooms", "The ", ", after every night won") + ["Picking up a Sprout gives back all but one"])
+            t.say("{start_mushrooms:g} to start with") + given("mushrooms", "The ", ", after every night won") + fetched("mushrooms") + ["Giving back a Sprout (T) returns all but one"])
         add("eggs", "Golden eggs", "Henrietta lays them. She'd rather not discuss it.",
             [Html('<a href="#helpers">Helpers</a>, diggers too, and nothing else. They do look nice on the hoard')],
             t.say("{start_eggs:g} to start with") + ["One for every night won, and another if nothing of the hoard is missing"]
-            + t.say("One for every {egg_every:g} heroes beaten in the same night", "{egg_scrap:g} scrap, if she's in the mood. She always is"))
+            + fetched("eggs") + t.say("One for every {egg_every:g} heroes beaten in the same night", "{egg_scrap:g} scrap, if she's in the mood. She always is"))
         add("bones", "Bones", "Previous owners no longer need them.",
             [Html('<a href="#minions">Minions</a>%s' % (", for %s each" % num(t["minion_bones"]) if "minion_bones" in t else ""))] + ([self.links("Traps: ", "trap", bony)] if bony else []),
             t.say("{bones_each:g} from every hero struck down for good")
-            + ["That takes the heavy third blow of the pan, a cousin, a minion, a boulder or Henrietta. Whoever runs from a trap takes his bones with him"])
+            + ["That takes the heavy third blow of the pan, a cousin, a minion, a spider, the troll, a boulder or Henrietta's look. Whoever runs from a trap takes his bones with him"]
+            + t.say("A grub, if you hire one: it drags the fallen to its nest, and that makes {nest_bones:g} more") + fetched("bones"))
         self.section("resources", "Resources", [], cards)
 
     def page_controls(self):
         found = re.search(r"^func _keys\(.*?(?=^func |\Z)", self.main, re.S | re.M)
         code = found.group(0) if found else ""
-        keys = {a: re.findall(r"KEY_(\w+)", k) for a, k in re.findall(r'"(\w+)": \[([^\]]*)\]', code) if "JOY_" not in k}
-        pad = dict(re.findall(r'"(\w+)": JOY_BUTTON_(\w+)', code))
-        for a, axis in re.findall(r'"(\w+)": \[JOY_AXIS_(\w+?)_[XY]', code):
-            pad.setdefault(a, axis + "_STICK")
+        keys = {a: re.findall(r"KEY_(\w+)", k) for a, k in re.findall(r'"(\w+)": \[([^\]]*)\]', code)}
         mouse = {}
         for a, b in re.findall(r'\["(\w+)", MOUSE_BUTTON_(\w+)\]', code):
             mouse.setdefault(a, []).append({"LEFT": "Left click", "RIGHT": "Right click"}.get(b, "Mouse " + human(b.lower())))
         if not keys:
             raise Problem("no keys found in _keys() of scripts/main.gd")
         signs = {"MINUS": "-", "EQUAL": "=", "ESCAPE": "Esc", "PAGEUP": "Page Up", "PAGEDOWN": "Page Down", "UP": "↑", "DOWN": "↓", "LEFT": "←", "RIGHT": "→"}
-        pads = {"RIGHT_SHOULDER": "RB", "LEFT_SHOULDER": "LB", "DPAD_LEFT": "D-pad ←", "DPAD_RIGHT": "D-pad →", "DPAD_UP": "D-pad ↑", "DPAD_DOWN": "D-pad ↓"}
         rows, numbered = [], []
-        for a in list(keys) + [a for a in pad if a not in keys]:
+        for a in list(keys):
             if re.fullmatch(r"trap\d+", a):
                 numbered += keys.get(a, [])
                 if len(numbered) > len(keys.get(a, [])):
@@ -614,16 +657,19 @@ class Guide:
         for a in rows:
             names = numbered if a == "trap#" else keys.get(a, [])
             shown = [signs.get(k, k if len(k) == 1 else k.capitalize()) for k in names]
-            button = pads.get(pad.get(a, ""), human(pad.get(a, "")).title() if len(pad.get(a, "")) > 1 else pad.get(a, ""))
-            out.append("<tr class=\"row\"><td>%s</td><td>%s</td><td>%s</td></tr>" % (escape(ACTIONS.get(a, human(a).capitalize())), caps(shown + mouse.get(a, [])), caps([button] if button else [])))
+            out.append("<tr class=\"row\"><td>%s</td><td>%s</td></tr>" % (escape(ACTIONS.get(a, human(a).capitalize())), caps(shown + mouse.get(a, []))))
+        if "MOUSE_BUTTON_MASK_MIDDLE" in self.main:
+            out.append("<tr class=\"row\"><td>Turn the camera: hold it and drag</td><td>%s</td></tr>" % caps(["Middle mouse button"]))
         self.counts["Controls"] = len(out)
-        table = '<div class="tables"><div class="full"><table class="keys"><thead><tr><th>What</th><th>Keys and mouse</th><th>Controller</th></tr></thead><tbody>%s</tbody></table></div></div>' % "".join(out)
-        self.sections.append(("controls", "Controls", '<section id="controls"><h2>Controls</h2>\n<p class="intro">Nilbog does the hitting. The clicks are for the traps.</p>\n%s\n</section>' % table))
+        table = '<div class="tables"><div class="full"><table class="keys"><thead><tr><th>What</th><th>Keys and mouse</th></tr></thead><tbody>%s</tbody></table></div></div>' % "".join(out)
+        self.sections.append(("controls", "Controls", '<section id="controls"><h2>Controls</h2>\n<p class="intro">Nilbog does the hitting. The clicks are for the traps. Keyboard and mouse only. In the game: “All keys” on the title page, or Esc and then “Controls”.</p>\n%s\n</section>' % table))
 
     # --- the page ---
 
     def page(self):
-        for make in (self.page_traps, self.page_recipes, self.page_upgrades, self.page_enemies, self.page_minions, self.page_helpers, self.page_rooms, self.page_forge,
+        for what in ("metal", "cloud"):
+            self.copy("thing-" + what, "textures/things/%s.png" % what)
+        for make in (self.page_how, self.page_traps, self.page_recipes, self.page_upgrades, self.page_enemies, self.page_minions, self.page_helpers, self.page_rooms, self.page_forge,
                      self.page_nilbog, self.page_gear, self.page_resources, self.page_controls):
             make()
         for title, n in self.counts.items():

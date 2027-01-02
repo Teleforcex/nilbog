@@ -6,9 +6,54 @@ const SIDE := 40.0
 const GAP := 5.0
 var _list: Array = []
 var _pics := {}
+var _due := 0               # points he has not spent yet
+var _beat := 0.0
+var _sign := Button.new()
+
+signal wanted
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sign.flat = true
+	_sign.focus_mode = Control.FOCUS_NONE
+	_sign.position = Vector2(SIDE + 24, -14)
+	_sign.size = Vector2(196, 66)
+	_sign.tooltip_text = "Points to spend (C)"
+	_sign.pressed.connect(func() -> void: wanted.emit())
+	_sign.hide()
+	add_child(_sign)
+
+## Beside the C: big, golden, and it flashes until they are spent.
+func due(points: int) -> void:
+	if points != _due:
+		_due = points
+		_sign.visible = points > 0
+		queue_redraw()
+
+func _process(delta: float) -> void:
+	if _due > 0 and is_visible_in_tree():
+		_beat += delta
+		queue_redraw()
+
+func _draw_sign(font: Font) -> void:
+	var lit := 0.5 + 0.5 * sin(_beat * 6.0)
+	var gold := Color("c88a18").lerp(Color("fff0a0"), lit)
+	var mid := Vector2(SIDE + 54, SIDE * 0.5)
+	for i in 3:
+		draw_circle(mid, 34.0 - i * 5.0 + lit * 5.0, Color(1.0, 0.7, 0.15, 0.1 + 0.08 * lit))
+	var star := PackedVector2Array()
+	for i in 10:
+		star.append(mid + Vector2(0, -(26.0 + 3.0 * lit) if i % 2 == 0 else -12.0).rotated(i * PI / 5.0))
+	draw_colored_polygon(star, gold)
+	star.append(star[0])
+	draw_polyline(star, Color("5a3408"), 2.0, true)
+	draw_string_outline(font, mid + Vector2(-20, 7), str(_due), HORIZONTAL_ALIGNMENT_CENTER, 40, 19, 5, Color("3a1c04"))
+	draw_string(font, mid + Vector2(-20, 7), str(_due), HORIZONTAL_ALIGNMENT_CENTER, 40, 19, Color.WHITE)
+	var at := mid + Vector2(34, 1)
+	draw_string_outline(font, at, "LEVEL UP!", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, 9, Color("2a1404"))
+	draw_string(font, at, "LEVEL UP!", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, gold)
+	draw_string_outline(font, at + Vector2(1, 19), "Press C", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color.BLACK)
+	draw_string(font, at + Vector2(1, 19), "Press C", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("f2e6cc"))
 
 ## [[picture, key, what it does, seconds left, seconds in all, can he], ...]
 func show_list(list: Array) -> void:
@@ -16,7 +61,8 @@ func show_list(list: Array) -> void:
 		return
 	if list.size() != _list.size():
 		for c in get_children():
-			c.queue_free()
+			if c != _sign:
+				c.queue_free()
 		for i in list.size():   # a quiet square that says what it is when pointed at
 			var tip := Control.new()
 			tip.position = Vector2(0, i * (SIDE + GAP))
@@ -26,13 +72,15 @@ func show_list(list: Array) -> void:
 	_list = list.duplicate(true)
 	var n := 0
 	for c in get_children():
-		if not c.is_queued_for_deletion():
+		if c != _sign and not c.is_queued_for_deletion():
 			c.tooltip_text = _list[n][2]
 			n += 1
 	queue_redraw()
 
 func _draw() -> void:
 	var font := get_theme_default_font()
+	if _due > 0:
+		_draw_sign(font)
 	for i in _list.size():
 		var it: Array = _list[i]
 		if not _pics.has(it[0]):

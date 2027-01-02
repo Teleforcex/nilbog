@@ -21,6 +21,7 @@ var _legs: Array[Node3D] = []
 func _ready() -> void:
 	var looks := Shapes.prop("ant")
 	add_child(looks)
+	Beast.hat_on(looks, Vector3(0, 0.27, 0.27), 0.5)
 	for n in ["left", "right"]:
 		_legs.append(looks.find_child(n, true, false))
 	_load = Shapes.prop("scrap")

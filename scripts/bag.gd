@@ -160,12 +160,12 @@ func _tile(it: Dictionary, size_: int, on_him: bool) -> Button:
 	b.mouse_exited.connect(func() -> void: _him.numbers(game.worn))
 	b.focus_entered.connect(_show.bind(it, on_him))
 	b.gui_input.connect(func(e: InputEvent) -> void:
-		if not on_him and e.is_pressed() and (e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT or e is InputEventJoypadButton and e.button_index == JOY_BUTTON_X):
+		if not on_him and e.is_pressed() and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_RIGHT:
 			_melt(it))
 	return b
 
 func _melt(it: Dictionary) -> void:
-	if not game.can_melt() or Items.melts_for(it).is_empty():
+	if not game.can_melt() or Items.melts_for(it) == 0:
 		return
 	if int(it.r) >= 3 and _sure != int(it.n):   # a good one: once more, to be sure
 		_sure = int(it.n)
@@ -199,6 +199,6 @@ func _show(it: Dictionary, on_him: bool) -> void:
 		if absf(d) > 0.004:
 			change.append("[color=#%s]%s[/color]" % ["90e070" if d > 0.0 else "ff7a5c", Items.line(k, d) if k != "revive" else ("gains: " if d > 0.0 else "loses: ") + Items._text[k]])
 	out += ("Take it off:  " if on_him else "Put it on:  ") + (",  ".join(change) if change else "nothing changes")
-	if not on_him and not Items.melts_for(it).is_empty():
+	if not on_him and Items.melts_for(it) > 0:
 		out += "\n[color=#b8a684]Melts for: %s[/color]" % game.melt_text([it])
 	_about.text = out

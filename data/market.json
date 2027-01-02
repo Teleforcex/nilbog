@@ -99,7 +99,7 @@
  },
  "kobold": {
   "name": "A kobold",
-  "text": "goes out for loot while you fight. Thinks Nilbog is a king",
+  "text": "goes out for loot while you fight. Three together bring something big",
   "eggs": 1,
   "most": 6,
   "stays": true,
@@ -115,6 +115,16 @@
   "stays": true,
   "gives": {
    "trolls": 1
+  }
+ },
+ "boots": {
+  "name": "Boots for Sprouts",
+  "text": "every Sprout walks to broken traps, anywhere in the house",
+  "eggs": 4,
+  "most": 1,
+  "stays": true,
+  "gives": {
+   "sprout_boots": 1
   }
  }
 }

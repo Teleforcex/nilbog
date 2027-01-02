@@ -4,11 +4,10 @@ extends Node
 
 var game: Node
 var cloud_wait := 0.0
-var fury_wait := 0.0
-var fury := 0.0            # Henrietta fights this much longer
+var _stare_wait := 0.0
+var _told_off := false     # she has said her piece tonight
 var _throws := 0
 var _boulder_wait := 0.0
-var _peck := 0.0
 var _clouds: Array = []    # {node, left, rate, size, linger, spell}
 var _light: OmniLight3D      # on Henrietta, and gone with the house she sat in
 
@@ -52,6 +51,7 @@ func gain(xp: float) -> void:
 	if earned() > before:
 		var me: Nilbog = game.nilbog
 		me.health = me.full
+		game.levelled()
 		game.sound.play("good", 1.2)
 		game.pop("LEVEL %d" % (earned() + 1), me.position + Vector3.UP * 0.6, "ffd060")
 		game.spray(me.position + Vector3.UP, Vector3.UP, Color("ffd060"), 30, true)
@@ -123,7 +123,10 @@ func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
 	r.not_him = not_him
 	r.pot = pot
 	r.looks = game.rocks[game.rock_rank()].duplicate()
-	r.looks.size *= game._grown("rocks")
+	if game.element() != "" and not pot:   # magic in his hands goes into what he throws
+		r.looks.color = Color(r.looks.color).lerp(Color(game.damage[game.element()].color), 0.55).to_html(false)
+		r.looks.glow = float(r.looks.get("glow", 0.0)) + 0.7
+		r.looks.shine = game.damage[game.element()].color
 	r.through = int(game.rank_gives("rocks", "through")) if not_him == null else 0
 	r.broke.connect(func(at: Vector3) -> void:
 		if pot:
@@ -157,6 +160,7 @@ func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
 				if other != h and other.is_up() and other.position.distance_to(at) < burst:
 					other.hurt(harm * 0.6, t.rock_morale, false, "evil")
 		h.hurt(harm, t.rock_morale, false, "blunt")
+		game.imbue(h, harm, "rocks")
 		game.use_weapon("rocks", 1)
 		if has("rock", 3) and not_him == null:
 			for other: Hero in game.heroes:
@@ -187,7 +191,7 @@ func cloud() -> bool:
 	game.sound.play("splosh", 0.6)
 	game.sound.play("slam", 1.3)
 	game._shake = maxf(game._shake, 0.3)
-	_gas(at, {"left": 5.0, "size": wide, "linger": 1.0, "spell": true, "fire": false}, Color(0.16, 0.3, 0.04, 0.5))
+	_gas(at, {"left": float(game.tuning.cloud_seconds), "size": wide, "linger": 1.5, "spell": true, "fire": false}, Color(0.2, 0.34, 0.07, 0.62))
 	var gas: Node3D = _clouds[-1].node
 	gas.scale = Vector3.ONE * 0.2
 	gas.create_tween().tween_property(gas, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -237,6 +241,31 @@ func _gas(at: Vector3, cloud_is: Dictionary, color: Color) -> void:
 		l.light_energy = 1.6
 		l.position.y = 0.8
 		p.add_child(l)
+	if cloud_is.spell:   # heavy fog: thick, low, slow, and only where he could walk to: never through a wall
+		var spots := PackedVector3Array()
+		for i in 260:
+			var to := Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU) * sqrt(randf()) * float(cloud_is.size)
+			if game.house.sees(at, at + to * 1.12):
+				spots.append(to + Vector3.UP * randf_range(-0.25, 0.75))
+		if spots.is_empty():
+			spots.append(Vector3.ZERO)
+		p.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
+		p.emission_points = spots
+		p.material_override = Cave.fog()
+		p.amount = 90
+		p.lifetime = 3.0
+		p.preprocess = 2.0
+		p.mesh.size = Vector2.ONE * 1.15
+		p.gravity = Vector3(0, 0.03, 0)
+		p.angle_max = 360.0
+		p.scale_amount_min = 0.7
+		p.scale_amount_max = 1.3
+		var fade := Gradient.new()
+		fade.set_color(0, Color(1, 1, 1, 0))
+		fade.set_color(1, Color(1, 1, 1, 0))
+		fade.add_point(0.25, Color.WHITE)
+		fade.add_point(0.7, Color.WHITE)
+		p.color_ramp = fade
 	game.things.add_child(p)
 	cloud_is.node = p
 	cloud_is.by = "stink cloud" if cloud_is.spell else Hero.by
@@ -281,42 +310,68 @@ func _boom(at: Vector3) -> void:
 			h.hurt(t.boom_damage * many, t.boom_morale * many, false, "fire")
 			h.shove(1.0)
 
-func possess() -> bool:
-	if game.phase != "raid" or not has("hex", 9) or fury_wait > 0.0 or not game.at_home():
-		return false
-	fury_wait = game.tuning.fury_every
-	fury = 10.0
-	game.house.flying = true
-	if not is_instance_valid(_light) or _light.is_queued_for_deletion() or not game.house.henrietta.is_ancestor_of(_light):
-		_light = OmniLight3D.new()
-		_light.light_color = Color("b050ff")
-		_light.omni_range = 4.0
-		_light.light_energy = 2.5
-		game.house.henrietta.add_child(_light)
-	_light.show()
-	game.say("henrietta", game.words.possessed.pick_random())
-	return true
+## Magic 9: she sits on her nest and looks. Whoever comes near wishes he had not. Nobody has to press anything.
+func _stare(delta: float) -> void:
+	var on: bool = has("hex", 9) and game.at_home()
+	if on and (not is_instance_valid(_light) or _light.is_queued_for_deletion() or not game.house.henrietta.is_ancestor_of(_light)):
+		_halo()
+	if is_instance_valid(_light):
+		_light.visible = on
+	_stare_wait -= delta
+	if not on or _stare_wait > 0.0:
+		return
+	_stare_wait = 0.8
+	var at: Vector3 = game.house.nest().slide(Vector3.UP)
+	for h: Hero in game.heroes.duplicate():
+		if h.is_up() and h.position.distance_to(at) < float(game.tuning.stare_reach) and game.house.sees(at, h.position):
+			if not _told_off:
+				_told_off = true
+				game.say("henrietta", game.words.possessed.pick_random())
+			game.spray(h.position + Vector3.UP, Vector3.UP, Color("b050ff"), 8, true)
+			h.slow(0.6, 1.0)
+			var harm: float = float(game.tuning.stare_damage) * (1.0 + game.more("hex"))
+			Hero.by = "henrietta"
+			h.hurt(harm, 2.0, true, "evil")
+			game._fill(h, "evil", harm)
+
+## Violet light, and wisps that go slowly round her as far as it reaches.
+func _halo() -> void:
+	_light = OmniLight3D.new()
+	_light.light_color = Color("b050ff")
+	_light.omni_range = float(game.tuning.stare_reach) + 0.6
+	_light.light_energy = 1.8
+	game.house.henrietta.add_child(_light)
+	var p := CPUParticles3D.new()
+	p.amount = 60
+	p.lifetime = 2.4
+	p.preprocess = 2.0
+	p.mesh = QuadMesh.new()
+	p.mesh.size = Vector2.ONE * 0.34
+	p.material_override = Cave.glow()
+	p.color = Color(0.5, 0.18, 0.8, 0.7)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	p.emission_ring_axis = Vector3.UP
+	p.emission_ring_height = 0.2
+	p.emission_ring_radius = float(game.tuning.stare_reach)
+	p.emission_ring_inner_radius = float(game.tuning.stare_reach) * 0.55
+	p.gravity = Vector3(0, 0.25, 0)
+	p.orbit_velocity_min = 0.0
+	p.tangential_accel_min = 0.5
+	p.tangential_accel_max = 0.9
+	p.scale_amount_min = 0.4
+	_light.add_child(p)
+	p.global_position = game.house.nest().slide(Vector3.UP) + Vector3.UP * 0.2
 
 func clear() -> void:
 	_clouds.clear()
 	cloud_wait = 0.0
-	fury_wait = 0.0
+	_told_off = false
 	_boulder_wait = 0.0
-	_calm()
-
-func _calm() -> void:
-	fury = 0.0
-	if is_instance_valid(_light):
-		_light.hide()
-	game.house.flying = false
 
 func _physics_process(delta: float) -> void:
 	if game.phase != "raid":
-		if fury > 0.0:
-			_calm()
 		return
 	cloud_wait -= delta
-	fury_wait -= delta
 	_boulder_wait -= delta
 	_burn()
 	for c: Dictionary in _clouds.duplicate():
@@ -326,7 +381,7 @@ func _physics_process(delta: float) -> void:
 			_out(c)
 			continue
 		for h: Hero in game.heroes:
-			if not h.is_up() or Vector2(h.position.x - c.node.position.x, h.position.z - c.node.position.z).length() >= c.size:
+			if not h.is_up() or Vector2(h.position.x - c.node.position.x, h.position.z - c.node.position.z).length() >= c.size or c.spell and not game.house.sees(c.node.position.slide(Vector3.UP), h.position):
 				continue
 			Hero.by = c.by
 			h.ail(float(game.tuning.poison) * (1.0 + game.more("hex")) if c.spell else c.rate, c.linger, c.get("kind", "poison"))
@@ -334,27 +389,4 @@ func _physics_process(delta: float) -> void:
 				h.slow(0.55, 0.3)
 				if has("hex", 3):
 					h.cursed = 6.0
-	if fury > 0.0:
-		_fight_bird(delta)
-
-func _fight_bird(delta: float) -> void:
-	fury -= delta
-	_peck -= delta
-	if fury <= 0.0:
-		_calm()
-		return
-	var bird: Node3D = game.house.henrietta
-	var prey: Hero = null
-	for h: Hero in game.heroes:
-		if h.is_up() and (prey == null or h.position.distance_to(bird.position) < prey.position.distance_to(bird.position)):
-			prey = h
-	var to: Vector3 = prey.position + Vector3.UP * 0.7 if prey else game.house.nest()
-	bird.position = bird.position.move_toward(to, 8.0 * delta)
-	bird.rotation.y += delta * 9.0
-	if prey and _peck <= 0.0 and bird.position.distance_to(to) < 0.6:
-		_peck = 0.35
-		game.sound.play("honk", 1.6)
-		game.bleed(prey.position, Vector3.UP, 0.8)
-		prey.flinch(0.15)
-		Hero.by = "henrietta"
-		prey.hurt(float(game.tuning.fury_damage) * (1.0 + game.more("hex")), 3.0, true, "evil")
+	_stare(delta)

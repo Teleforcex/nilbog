@@ -295,3 +295,22 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: the settings can show the frame rate.
 - merlin played it on a real machine: smooth, even with more than twenty knights' parties at once.
 - 0.18.4 was not given out by itself: everything in it is in here.
+### One point, one rank: 0.19.1
+- merlin: a new level stops the game, Henrietta screams at him, and the skills open by themselves. Every point is a new pan, a new kind of rock or a new magic, in lists that scroll. Small icons choose heavy or quick.
+- merlin: magic goes into the pan and into the rocks. Whoever reaches fire swings a burning pan.
+- merlin: the stink is a heavy fog that stays inside the walls and lingers.
+- merlin: one metal instead of three.
+- merlin: Henrietta does not fly about and fight any more. At the last rank of magic she sits on her nest and looks, and whoever comes near wishes he had not.
+- merlin: every room has one duty, and something new at every second level.
+- merlin: hard hats for everybody who works: cousins, menders, kobolds, grubs, ants, Sprouts, spiders and the troll.
+- merlin: his hands hold the pan. Before, the pole went through his wrist.
+- merlin: Sprouts can learn to walk: boots, for golden eggs. Three kobolds or more bring something big home.
+- merlin: a name over every head: red for simple ones, then orange, violet, and gold for the best.
+- merlin: helpers can be hired at all times. Whoever is hired at night starts at once.
+- merlin: the settings have screen shake: none, low, medium or high.
+- merlin: points to spend are not to be missed: a golden star flashes beside the C.
+- merlin: the first night was too hard. Nights 1 to 3 are easier, 4 to 6 step up, 7 to 9 are harder than before. Eight bots at a time played the whole game to find the numbers.
+- merlin: no game pad any more.
+- merlin: on the title he stands still, and nobody pushes him about.
+- merlin: the page for play testing can take all help away, start the same night again without it, and end the test.
+- A wave from the best pan that killed somebody did not put him into a rage. Now it does.

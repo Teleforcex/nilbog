@@ -25,13 +25,20 @@ BOOK = MEDIA / "timeline.json"
 PAGE = ROOT / "build/web/timeline"
 # name of the scene in tests/shots.gd, night, seconds into the raid, place, what it shows
 SCENES = [
+    ("scream", 5, 1, 0, "A new level: the game stops, Henrietta screams, and every point is a new rank"),
+    ("names", 5, 1, 0, "Names over every head: red, orange, violet, and gold for somebody with a name of her own"),
+    ("firepan", 5, 1, 0, "Fire magic in the Dragon Great Panaxe, one of four new pans"),
+    ("fog", 5, 1, 0, "The stink is a heavy fog now, and stays inside the walls"),
+    ("stare", 5, 1, 0, "Magic 9: Henrietta stays on her nest and looks, and they are hurt, slow and afraid"),
+    ("hats", 5, 1, 0, "Hard hats for cousins and kobolds"),
+    ("perks", 5, 1, 0, "Every second level of a room brings something new"),
     ("title", 1, 0, 0, "The title"),
     ("card", 1, 0, 0, "A page of the story"),
     ("map2", 1, 0, 0, "Nilbog draws his own house"),
     ("turned", 8, 20, 0, "The same hall with the camera turned"),
     ("puddle", 5, 1, 0, "Nilbog looks in a puddle: everybody makes his own"),
     ("forge", 5, 1, 0, "The forge in the workshop"),
-    ("sheet", 5, 1, 0, "C: levels, stats and powers on one screen"),
+    ("sheet", 5, 1, 0, "C: his level and his stats"),
     ("big", 8, 8, 0, "Traps on two and four squares, and somebody frozen"),
     ("how", 5, 1, 0, "How it goes"),
     ("controls", 5, 1, 0, "Every key on one page"),
@@ -40,17 +47,17 @@ SCENES = [
     ("blast", 5, 1, 0, "A bomb goes off"),
     ("throwers", 6, 1, 0, "Elf, ranger, axe and knife throwers, a bomb tosser and a dwarf"),
     ("casters", 8, 1, 0, "Sorcerer, summoner, necromancer, druid and beast caller"),
-    ("beasts", 7, 1, 0, "Wolf, bear and ghost, against two cellar spiders"),
+    ("beasts", 7, 1, 0, "Wolf, bear and ghost, against a cellar spider and a troll"),
     ("elements", 8, 1, 0, "A golem, fire and ice. Trap buttons show their kind of damage"),
     ("swings", 6, 1, 0, "Blows with weight: drawn back, landing, following through"),
     ("spores", 5, 1, 0, "Healing spores in front of the farm, a cousin with a club, and a mender"),
     ("walltraps", 6, 1, 0, "Spear gun and dart pipe"),
     ("bag", 5, 1, 0, "Nilbog's things: rarities, sets, and what would change"),
     ("bonearmour", 6, 1, 0, "The bone armour, earned by raising five of every kind"),
-    ("undead", 6, 1, 0, "Undead of every kind, bone spikes and a bone shooter"),
+    ("undead", 6, 1, 0, "Some of the undead, and bone spikes"),
     ("pan5", 2, 1, 0, "The Mythical Panaxe"),
     ("n5", 5, 40, 0, "Night 5, played by the bot"),
-    ("gas", 4, 1, 0, "Traps"),
+    ("gas", 4, 1, 0, "Bad mushrooms: one patch waits, one goes off"),
     ("walls", 9, 1, 0, "Traps on the walls, and a spoon that throws over them"),
     ("snoop", 9, 1, 0, "Heroes look around in the rooms"),
     ("hoard3", 9, 1, 0, "The hoard has grown, and the eggs pile up"),
@@ -75,7 +82,7 @@ def version():
 
 def shoot(scene, folder):
     name, night, seconds, place, _ = scene
-    run = ["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", "godot", "--path", str(ROOT), "--rendering-method", "gl_compatibility"]
+    run = ["xvfb-run", "-a", "-s", "-screen 0 1280x720x24", "godot", "--path", str(ROOT), "--rendering-method", "gl_compatibility", "--resolution", "1280x720"]
     run += ["--fixed-fps", "15", "--audio-driver", "Dummy", "-s", "tests/shots.gd", "--", folder, name, str(night), str(seconds), str(place)]
     subprocess.run(run, env={**os.environ, "LP_NUM_THREADS": "1"}, timeout=150, capture_output=True, check=True)
     shot = Path(folder) / f"{name}.png"
@@ -92,7 +99,7 @@ def add(title, text, only=""):
     day = MEDIA / now.strftime("%Y-%m-%d")
     day.mkdir(exist_ok=True)
     shots = []
-    with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(6) as pool:
+    with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(int(os.environ.get("SHOTS_AT_ONCE", 6))) as pool:
         for scene, shot in zip(scenes, pool.map(lambda s: shoot(s, folder), scenes), strict=True):
             to = day / f"{version()}-{now:%H%M}-{scene[0]}.jpg"
             Image.open(shot).convert("RGB").save(to, quality=88)
@@ -102,6 +109,12 @@ def add(title, text, only=""):
     BOOK.write_text(json.dumps(book, indent=1, ensure_ascii=False) + "\n")
 
 
+def heading(book, n):
+    """The version first; what was made between two versions says after which one it came."""
+    before = [e["version"] for e in book[:n + 1] if e.get("version")]
+    return f"{'' if book[n].get('version') else 'After '}{before[-1]}: {book[n]['title']}"
+
+
 def pages():
     book = json.loads(BOOK.read_text())
     md = ["# Timeline", "", "The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.",
@@ -109,16 +122,17 @@ def pages():
     body = []
     shutil.rmtree(PAGE, ignore_errors=True)
     PAGE.mkdir(parents=True)
-    for e in reversed(book):
-        where = e["when"] + (f", {e['version']}" if e.get("version") else "") + (f", commit {e['commit']}" if e.get("commit") else "")
-        md += [f"## {e['title']}", f"*{where}*", "", e["text"], ""]
+    for n, e in reversed(list(enumerate(book))):
+        head = heading(book, n)
+        where = e["when"] + (f", commit {e['commit']}" if e.get("commit") else "")
+        md += [f"## {head}", f"*{where}*", "", e["text"], ""]
         md += [f"![{note}](media/{file})\n" for file, note in e["pictures"]]
         figures = []
         for file, note in e["pictures"]:
             small = file.replace("/", "-")
             shutil.copy(MEDIA / file, PAGE / small)
             figures.append(f'<figure><a href="{small}"><img loading="lazy" src="{small}" alt="{html.escape(note)}"></a><figcaption>{html.escape(note)}</figcaption></figure>')
-        body.append(f"<section><p class=when>{html.escape(where)}</p><h2>{html.escape(e['title'])}</h2><p>{html.escape(e['text'])}</p><div>{''.join(figures)}</div></section>")
+        body.append(f"<section><p class=when>{html.escape(where)}</p><h2>{html.escape(head)}</h2><p>{html.escape(e['text'])}</p><div>{''.join(figures)}</div></section>")
     (ROOT / "TIMELINE.md").write_text("\n".join(md))
     for font in ("Hamlet-Cicero12.otf", "Junicode-SmBold.otf"):
         shutil.copy(ROOT / "fonts" / font, PAGE / font)
@@ -146,8 +160,15 @@ def check():
     wrong = [f"no pictures of {d}" for d in sorted(set(out) - days)]
     if version() not in {e.get("version") for e in book}:
         wrong.append(f"no pictures of version {version()}")
+    past = subprocess.run(["git", "log", "--format=", "-p", "--", "project.godot"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    ever = set(re.findall(r'^\+config/version="([^"]+)"', past, re.M)) | set(re.findall(r"^###.*?(\d+\.\d+\.\d+)", (ROOT / "LOG.md").read_text(), re.M))
+    ever -= {"0.1.0", "0.2.0"}   # before it was a tower defence
+    wrong += [f"no entry for version {v}" for v in sorted(ever - {e.get("version") for e in book} - {version()})]
+    when = [e["when"] for e in book]
+    if when != sorted(when):
+        wrong.append("the entries are not in order of time")
     wrong += [f"{f} is missing" for e in book for f, _ in e["pictures"] if not (MEDIA / f).is_file()]
-    if not book or not out:
+    if not book or not out or not ever:
         wrong.append("nothing to check")
     for line in wrong:
         print("FAIL timeline:", line, "(python3 tools/progress.py \"Title\" \"What changed.\")")

@@ -77,7 +77,8 @@ var _tumbled := false
 var _seen_for := 0.0        # who hides in plain sight shows when something hits him
 var _blink_wait := 0.0
 var _glow: OmniLight3D
-var _name: Label3D          # epic or named in a song
+const NAMES := {"rookie": "ff6a54", "adventurer": "ff8a24", "veteran": "c890ff", "top": "ffe256"}   # how good he is: red, orange, violet, and gold for the best
+var _name: Label3D
 var _bag: Node3D
 
 func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void:
@@ -106,16 +107,17 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 		add_child(b)
 		_bars.append(b)
 
-	if (d.has("epic") or called != "") and not d.has("king"):   # somebody one has heard of
+	if not d.has("king"):   # his hangs across the screen
+		var heard: bool = d.has("epic") or called != ""   # somebody one has heard of
 		_name = Label3D.new()
 		_name.text = title
-		_name.font_size = 44
+		_name.font_size = 44 if heard else 30
 		_name.pixel_size = 0.0055
-		_name.outline_size = 14
-		_name.modulate = Color(d.epic.light).lightened(0.35) if d.has("epic") else Color("f0c860")
+		_name.outline_size = 14 if heard else 11
+		_name.modulate = Color(NAMES.top if heard else NAMES.get(lv.get("rank", "rookie"), NAMES.rookie))
 		_name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_name.no_depth_test = true
-		_name.position.y = d.height * lv.size + 0.85
+		_name.position.y = d.height * lv.size + (0.85 if heard else 0.78)
 		add_child(_name)
 	if d.has("resist") and not d.has("king"):   # what he is made of, and what hurts that most
 		_badge.position.y = d.height * lv.size + 0.52
@@ -264,7 +266,7 @@ func beware(c: Vector2i, keen: float) -> void:
 func ahead() -> Array:
 	var out := []
 	for i in 2:
-		if _step + i < _way.size():
+		if _step + i >= 0 and _step + i < _way.size():
 			out.append(house.cell(_way[_step + i]))
 	return out
 

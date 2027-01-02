@@ -151,3 +151,37 @@ Everybody takes a share of each between none and double and a bit; the guide lis
 
 ## Creatures (0.11.0)
 They ignore the hoard, wander until they see Nilbog, and go home after a while. Whatever was called up vanishes with its caller and is worth nothing.
+
+## The first mission: "Finders Keepers" (laid out 2027-01-01, waits for merlin's yes)
+
+merlin: Henrietta was lost, Nilbog found her, and he will not give her back. They are good friends all the same. That is the
+Lost & Found in the title. His whole hoard is like that: a teapot with no lid, eleven left boots, the good spoon. All of it
+lost by somebody, all of it found by him. "Finders keepers" is the only law he knows.
+
+Played once before night 1, about four minutes, and can be skipped. It teaches the keys one by one.
+
+1. **The road, after rain.** Nilbog with a sack, picking up what people lose. No house, no pan, no pants. *Walk*: a left boot, a spoon.
+   The king's washing cart rattles by, hits a stone, and a basket falls off. Nobody looks round.
+2. **The basket.** In it: heart boxers, one pair of the royal two, and a blue hen, asleep. She wakes. "You're not the cart." "You're not
+   a boot." On her foot a label: IF FOUND, RETURN TO THE KING. He reads it slowly. He eats it. "What did it say?" "Finders keepers."
+   She can read, and she saw it. She says nothing, and gets comfortable.
+3. **The village.** "LOST: one hen" is already on every door. Two guards with a bell. *Roll* through the legs of the crowd; behind the inn
+   somebody has lost a very big frying pan. *Hit*. "It's for eggs." "It's for FACES."
+4. **Running.** Cabbages fly, he throws *rocks* back. They argue about the neighbourhood: too loud, too many pitchforks.
+5. **The bridge.** The guards are faster. Her idea, his hands: the *first trap*, a bucket of porridge, then a pillow. Both trip, one over
+   the other: the first chain. "Again?" says Nilbog. "Again," says Henrietta.
+6. **The hole.** Rain. A hole in a hill. "It has potential." "It has a skeleton." "It has a skeleton AND potential." He puts up a board:
+   LOST & FOUND. She adds, smaller: NO RETURNS. "You could go back, you know," he says, not looking. "They'll have missed you."
+   "They missed the basket," says Henrietta, and lays the first golden egg.
+   Last picture, the palace: the king in his one pair left, before an empty perch. "Draw me a map." Night 1 begins.
+
+merlin: and he takes all the heroes' loot too. He sees no difference, and that is the running joke of the whole game: he trips them, they
+lose their helmet, he finds it. "I didn't steal it. You LOST it. In my hall. I FOUND it." Henrietta keeps the book: "One pair of pants,
+blue. Lost: just now. Found: also just now." The bag, the pants and the gear of beaten heroes are the shelves of the Lost & Found.
+In the first mission the two guards at the bridge are the first to lose something there.
+
+What it changes: until now he took the boxers off the palace line himself. Now they fell off the cart with her. The king comes on night 9 for
+what is his by law, and in the end she is asked, for the first time by anybody, where she wants to be.
+
+Needs: one long outdoor road in three pieces (road, village, bridge), a cart, a basket, two guards (the fighters we have), a few villagers.
+About forty short lines, all spoken. Everything else is in the game already.

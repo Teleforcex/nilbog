@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bak14thmp22p1"
-path="res://.godot/imported/spirit.png-a9449b426bf71dec9fe604ebd17998ff.ctex"
+uid="uid://brbchrgujphrq"
+path="res://.godot/imported/hardhat_wet.jpg-14e77491cb161bf16f960045a1154453.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "fa2466d1a8db219a73820670b930d8ed"
 }
 
 [deps]
 
-source_file="res://textures/damage/spirit.png"
-dest_files=["res://.godot/imported/spirit.png-a9449b426bf71dec9fe604ebd17998ff.ctex"]
+source_file="res://models/props/hardhat_wet.jpg"
+dest_files=["res://.godot/imported/hardhat_wet.jpg-14e77491cb161bf16f960045a1154453.ctex"]
 
 [params]
 
@@ -24,7 +27,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

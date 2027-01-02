@@ -5,9 +5,7 @@
   "strength": 0.6,
   "extras": 0,
   "weight": 30,
-  "melt": {
-   "iron": 1
-  }
+  "melt": 1
  },
  {
   "name": "Common",
@@ -15,9 +13,7 @@
   "strength": 1.0,
   "extras": 0,
   "weight": 40,
-  "melt": {
-   "iron": 2
-  }
+  "melt": 2
  },
  {
   "name": "Uncommon",
@@ -25,9 +21,7 @@
   "strength": 1.2,
   "extras": 1,
   "weight": 20,
-  "melt": {
-   "iron": 4
-  }
+  "melt": 4
  },
  {
   "name": "Rare",
@@ -35,9 +29,7 @@
   "strength": 1.45,
   "extras": 2,
   "weight": 8,
-  "melt": {
-   "steel": 2
-  }
+  "melt": 6
  },
  {
   "name": "Epic",
@@ -45,9 +37,7 @@
   "strength": 1.75,
   "extras": 3,
   "weight": 2,
-  "melt": {
-   "steel": 4
-  }
+  "melt": 12
  },
  {
   "name": "Legendary",
@@ -55,8 +45,6 @@
   "strength": 2.1,
   "extras": 3,
   "weight": 0.4,
-  "melt": {
-   "moonsilver": 2
-  }
+  "melt": 16
  }
 ]

@@ -1,8 +1,12 @@
 [
  {"name": "Pebbles", "points": 0, "damage": 0.0, "size": 1.0, "color": "8a7c6c"},
- {"name": "Fist stones", "points": 1, "damage": 0.5, "size": 1.35, "color": "7c7872", "metal": "iron", "price": 3, "gives": {"push": 0.35}, "does": "knock a hero back a step"},
- {"name": "Sharp flints", "points": 3, "damage": 1.0, "size": 1.35, "color": "4a5260", "metal": "steel", "price": 2, "gives": {"through": 1}, "does": "go through the first hero and into the next"},
- {"name": "Iron balls", "points": 5, "damage": 1.6, "size": 1.5, "color": "8c8e94", "metal": "steel", "price": 5, "gives": {"stun": 0.5}, "does": "daze whoever they hit"},
- {"name": "Hot coals", "points": 7, "damage": 2.3, "size": 1.5, "color": "ff7a30", "glow": 1.2, "metal": "moonsilver", "price": 2, "gives": {"burn": 1}, "does": "set him on fire"},
- {"name": "Moon rocks", "points": 9, "damage": 3.2, "size": 1.7, "color": "b890ff", "glow": 1.4, "metal": "moonsilver", "price": 4, "gives": {"burst": 1.7}, "does": "burst, and hurt everyone close by"}
+ {"name": "Fist stones", "points": 1, "damage": 0.5, "size": 1.35, "color": "7c7872", "gives": {"push": 0.35}, "does": "knock a hero back a step"},
+ {"name": "Rotten eggs", "damage": 0.75, "size": 1.3, "color": "b8c060", "gives": {"poison": 1}, "does": "stink so badly that it makes a hero ill", "points": 2},
+ {"name": "Sharp flints", "points": 3, "damage": 1.0, "size": 1.35, "color": "4a5260", "gives": {"through": 1}, "does": "go through the first hero and into the next"},
+ {"name": "Hedgehogs", "damage": 1.3, "size": 1.45, "color": "6a4a30", "gives": {"pierce": 1}, "does": "prickle: whoever they hit starts to bleed", "points": 4},
+ {"name": "Iron balls", "points": 5, "damage": 1.6, "size": 1.5, "color": "8c8e94", "gives": {"stun": 0.5}, "does": "daze whoever they hit"},
+ {"name": "Snowballs", "damage": 1.95, "size": 1.5, "color": "d8f0ff", "glow": 0.3, "gives": {"ice": 1}, "does": "have a stone in them, and freeze him solid", "points": 6},
+ {"name": "Hot coals", "points": 7, "damage": 2.3, "size": 1.5, "color": "ff7a30", "glow": 1.2, "gives": {"burn": 1}, "does": "set him on fire"},
+ {"name": "Thunder stones", "damage": 2.75, "size": 1.55, "color": "fff080", "glow": 1.2, "gives": {"lightning": 1}, "does": "strike, and jump to whoever stands near", "points": 8},
+ {"name": "Moon rocks", "points": 9, "damage": 3.2, "size": 1.7, "color": "b890ff", "glow": 1.4, "gives": {"burst": 1.7}, "does": "burst, and hurt everyone close by"}
 ]

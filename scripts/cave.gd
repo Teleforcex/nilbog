@@ -314,6 +314,24 @@ func _torch(where: Vector3, inward: Vector3) -> void:
 
 ## Soft round additive dot, for fire and sparks.
 static var _glow: StandardMaterial3D
+## Like glow, but it covers what is behind it instead of lighting it up.
+static var _fog: StandardMaterial3D
+static func fog() -> StandardMaterial3D:
+	if _fog == null:
+		_fog = glow().duplicate()
+		_fog.blend_mode = BaseMaterial3D.BLEND_MODE_MIX
+		_fog.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+		var puff := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+		var n := FastNoiseLite.new()
+		n.frequency = 0.06
+		for y in 64:
+			for x in 64:
+				var d := clampf(1.0 - Vector2(x - 31.5, y - 31.5).length() / 31.5, 0.0, 1.0)
+				var k := clampf(0.75 + 0.6 * n.get_noise_2d(x, y), 0.0, 1.0)
+				puff.set_pixel(x, y, Color(k, k, k, smoothstep(0.0, 0.7, d) * k))
+		_fog.albedo_texture = ImageTexture.create_from_image(puff)
+	return _fog
+
 static func glow() -> StandardMaterial3D:
 	if _glow == null:
 		var dot := Image.create(32, 32, false, Image.FORMAT_RGBA8)

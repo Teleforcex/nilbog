@@ -30,7 +30,7 @@
  "fire": {
   "name": "Fire",
   "color": "ff5a30",
-  "does": "may set him alight, and sets off anything that stinks",
+  "does": "may set him alight, and lights the cloud of a burning mushroom",
   "pop": "Alight!",
   "first": 0.15,
   "more": 0.15

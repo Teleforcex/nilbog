@@ -42,7 +42,7 @@ const HOLDS := [0.13, 0.11, 0.15, 0.09, 0.17]   # his left hand below his right 
 var _rolls := 0.0          # so long he is still head over heels
 var _roll_for := 1.0
 var _ran := false
-var _grown := 1.0           # how big the pan is for its rank
+const THICK := 0.034         # from the palm to the middle of the pole
 var _grip := 1.0            # of his left hand, on the pole
 var _slid := 0.13
 var _plain := Vector3.ONE     # its size before he is anybody in particular
@@ -551,9 +551,10 @@ func _bend() -> void:
 		goal = l.clear(goal, 0.035)
 	var held := l.grab("R", goal, Vector3(-0.7, -0.7, -0.35))
 	if _pan:
-		l.across("R", b.y)
-		held = _hold_pan(b, held)
+		held = _hold_pan(b, held + l.palm("R", b.y, THICK * tall))
 		b = _pan.transform.basis.orthonormalized()
+		l.close("R", b.y, 1.0)
+		l.end(l.fingers("R"), _much)
 	else:
 		l.point("R", l.sk.get_bone_global_pose(l.arms.R[2]).basis * _tip, b.y)
 	l.end(l.arms.R, _much)
@@ -576,8 +577,14 @@ func _bend() -> void:
 			var free: Vector3 = l.chest() + Vector3(1.02, -0.5, 0.42) * l.reach
 			on = l.clear(free.lerp(on, smoothstep(0.0, 1.0, _grip)))
 		l.grab("L", on, Vector3(1.0, -0.5, 0.1) if _pan else Vector3(0.7, -0.7, -0.2))
-		if not _pan or _grip > 0.6:
+		if not _pan:
 			l.across("L", b.y)
+		elif _grip > 0.3:   # first where the palm will be, then the wrist as far from the pole as it has to be
+			var fist := smoothstep(0.3, 1.0, _grip)
+			l.grab("L", on - l.palm("L", b.y, THICK * tall) * fist, Vector3(1.0, -0.5, 0.1))
+			l.palm("L", b.y, THICK * tall)
+			l.close("L", b.y, fist)
+			l.end(l.fingers("L"), _much)
 		l.end(l.arms.L, _much)
 	elif _pose.has("one"):   # the free arm swings as he runs, but beside his belly and not through it
 		l.grab("L", l.clear(l.at(l.arms.L[2]), 0.03), Vector3(0.9, -0.4, -0.3))
@@ -605,24 +612,26 @@ func _hold_pan(b: Basis, at: Vector3) -> Vector3:
 				most = t
 		b = Basis(Quaternion(up, up.slerp(flat, most))) * start
 	at.y += maxf(0.0, 0.03 - _pan_low(b, at))
-	_pan.transform = Transform3D(b * _grown, at - b.y * float(_pose.get("grip", GRIP)))
+	_pan.transform = Transform3D(b, at - b.y * float(_pose.get("grip", GRIP)))
 	return at
 
 ## Every rank is a tool of its own: another model, another size, and some of them shine.
-func pan_look(rank: Dictionary, grown := 1.0) -> void:
+func pan_look(rank: Dictionary, magic := "", tone := Color.WHITE) -> void:
 	if _pan == null:
 		return
-	_pole = float(rank.pole) * grown
-	_far = float(rank.far) * grown
-	_grown = grown
-	if _pan.get_meta("model", "") == rank.model:
+	_pole = float(rank.pole)
+	_far = float(rank.far)
+	if _pan.get_meta("model", "") == rank.model and _pan.get_meta("magic", "") == magic:
 		return
 	var was := _pan
 	_pan = Shapes.prop(rank.model)
 	_pan.set_meta("model", rank.model)
+	_pan.set_meta("magic", magic)
 	_pan.transform = was.transform
 	_body.add_child(_pan)
 	was.queue_free()
+	if magic != "":
+		_pan.add_child(_flames(magic, tone))
 	if not rank.has("glow"):
 		return
 	var shine := OmniLight3D.new()
@@ -639,6 +648,30 @@ func pan_look(rank: Dictionary, grown := 1.0) -> void:
 			mat.emission = Color(rank.get("light", rank.color))
 			mat.emission_energy_multiplier = 1.3
 			m.set_surface_override_material(n, mat)
+
+## What his magic looks like on the pan: flames rise, frost and poison sink, lightning jumps about.
+func _flames(magic: String, tone: Color) -> Node3D:
+	var p := CPUParticles3D.new()
+	p.amount = 26
+	p.lifetime = 0.6 if magic in ["fire", "lightning"] else 1.1
+	p.local_coords = false
+	p.mesh = QuadMesh.new()
+	p.mesh.size = Vector2.ONE * 0.24
+	p.material_override = Cave.glow()
+	p.color = tone
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.26
+	p.position.y = _pole
+	p.gravity = Vector3.UP * float({"fire": 2.4, "evil": 0.9, "good": 0.9, "lightning": 0.0}.get(magic, -1.1))
+	p.initial_velocity_max = 2.2 if magic == "lightning" else 0.25
+	p.spread = 180.0
+	p.scale_amount_min = 0.3
+	var l := OmniLight3D.new()
+	l.light_color = tone
+	l.omni_range = 2.6
+	l.light_energy = 0.9
+	p.add_child(l)
+	return p
 
 ## How low the lowest point of the pan is.
 func _pan_low(b: Basis, hand: Vector3) -> float:
@@ -799,6 +832,16 @@ func _mark(m: MeshInstance3D, kind: int, paint: Color) -> void:
 		coat.set_shader_parameter("paint", paint)
 		coat.set_shader_parameter("skin", own.albedo_texture)
 		own.next_pass = coat
+
+## Whoever works for Nilbog wears one. Not he himself.
+func hard_hat() -> void:
+	var on := BoneAttachment3D.new()
+	on.bone_idx = _limbs.head
+	_bones.add_child(on)
+	var hat := Shapes.prop("hardhat")
+	on.add_child(hat)
+	hat.name = "hardhat"
+	hat.transform = Transform3D(_bones.get_bone_global_rest(_limbs.head).basis.orthonormalized().inverse().scaled(Vector3.ONE * KINDS.goblin.high / 1.02), Vector3.ZERO).translated_local(Vector3(0, 0.205, 0.055)).rotated_local(Vector3.RIGHT, 0.06).scaled_local(Vector3.ONE * 1.12)
 
 var _wig: BoneAttachment3D
 

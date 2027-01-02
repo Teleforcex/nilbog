@@ -7,5 +7,5 @@
    "7": ["Boulder", "now and then one rolls down the hall"], "9": ["Both hands", "every third throw is two rocks"]}},
  "hex": {"name": "Magic", "text": "Stronger traps and spells", "gives": {"trap_damage": 0.05, "hex": 0.15, "slow_seconds": 0.2},
   "powers": {"1": ["Stink cloud (F)", "slows and poisons all inside"], "3": ["Curse", "traps hurt a hero from the cloud twice as much"], "5": ["Up you get! (B)", "raises heroes he struck down as bone minions"],
-   "7": ["Dread", "the cloud sends them back over your traps"], "9": ["Henrietta possessed (V)", "she fights for ten seconds"]}}
+   "7": ["Dread", "the cloud sends them back over your traps"], "9": ["Henrietta looks", "heroes near her nest are hurt, slow and afraid. She never gets up for it"]}}
 }

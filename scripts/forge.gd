@@ -1,11 +1,10 @@
 class_name Forge
 extends RefCounted
-## The fire in the workshop: turns scrap into iron, iron into steel and steel into moonsilver, and makes better things out of them.
+## The fire in the workshop: turns scrap into metal, and makes better things out of it.
 
 var game: Node
 const MOST := 3             # so often one thing can be improved
-const METALS := ["iron", "steel", "moonsilver"]
-const WEAPONS := ["pan", "rocks"]
+const GRADES := ["iron", "steel", "moonsilver"]     # what the metal becomes under the hammer: a bigger workshop, a better grade
 
 func _init(main: Node) -> void:
 	game = main
@@ -16,14 +15,14 @@ func lit() -> bool:
 func level() -> int:
 	return int(game.run.rooms.get("workshop", 0))
 
-func has(metal: String, n: int) -> bool:
-	return lit() and int(game.run[metal]) >= n
+func has(n: int) -> bool:
+	return lit() and int(game.run.metal) >= n
 
-func _pay(metal: String, n: int) -> bool:
-	if not has(metal, n):
+func _pay(n: int) -> bool:
+	if not has(n):
 		game.sound.play("bad", 1.4)
 		return false
-	game.run[metal] = int(game.run[metal]) - n
+	game.run.metal = int(game.run.metal) - n
 	return true
 
 func _done() -> void:
@@ -31,48 +30,20 @@ func _done() -> void:
 	game._dress()
 	game._save()
 
-# --- the metals ---
+# --- the metal ---
 
 ## Iron with the first workshop, steel with the second, moonsilver with the third.
-func melts(metal: String) -> bool:
-	return lit() and level() > METALS.find(metal)
+func can_make(grade: String) -> bool:
+	return lit() and level() > GRADES.find(grade)
 
-## [out of what, how much of it] makes one.
-func from(metal: String) -> Array:
-	var d: Dictionary = game.tuning.smelt[metal]
-	return [d.keys()[0], int(d.values()[0])]
+func most() -> int:
+	return game._purse() / int(game.tuning.smelt) if lit() else 0
 
-func most(metal: String) -> int:
-	var f := from(metal)
-	return (game._purse() if f[0] == "scrap" else int(game.run[f[0]])) / f[1] if melts(metal) else 0
-
-func smelt(metal: String, n := 1) -> bool:
-	var f := from(metal)
-	if n < 1 or n > most(metal):
+func smelt(n := 1) -> bool:
+	if n < 1 or n > most():
 		return false
-	if f[0] == "scrap":
-		game.run.scrap = game._purse() - n * f[1]
-	else:
-		game.run[f[0]] = int(game.run[f[0]]) - n * f[1]
-	game.run[metal] = int(game.run[metal]) + n
-	_done()
-	return true
-
-# --- the panaxe, and what he throws ---
-
-func ranks_of(what: String) -> Array:
-	return game.pans if what == "pan" else game.rocks
-
-func next_of(what: String) -> Dictionary:
-	var n: int = game.rank_of(what) + 1
-	return ranks_of(what)[n] if n < ranks_of(what).size() else {}
-
-## Straight to the next rank, whatever it still lacked in blows.
-func beat(what: String) -> bool:   # the pan still waits for his hand: see open_pan
-	var next := next_of(what)
-	if next.is_empty() or not has(next.metal, int(next.price)) or not _pay(next.metal, int(next.price)):
-		return false
-	game.run.beaten[what] = game.rank_of(what) + 1
+	game.run.scrap = game._purse() - n * int(game.tuning.smelt)
+	game.run.metal = int(game.run.metal) + n
 	_done()
 	return true
 
@@ -81,17 +52,17 @@ func beat(what: String) -> bool:   # the pan still waits for his hand: see open_
 func _kinds(slot := "") -> Array:
 	return game.gear.keys().filter(func(id: String) -> bool: return game.gear[id].from not in ["bone", "king"] and not game.gear[id].has("epic") and not game.gear[id].has("who") and id != "crown" and (slot == "" or game.gear[id].slot == slot))
 
-func make_price(metal: String) -> int:
-	return int(game.tuning.forge_make[metal])
+func make_price(grade: String) -> int:
+	return int(game.tuning.forge_make[grade])
 
-func least(metal: String) -> int:
-	return int(game.tuning.forge_least[metal])
+func least(grade: String) -> int:
+	return int(game.tuning.forge_least[grade])
 
-## Never junk; the better the metal, the better the least of it.
-func make(slot: String, metal: String) -> Dictionary:
-	if _kinds(slot).is_empty() or not _pay(metal, make_price(metal)):
+## Never junk; the better the grade, the better the least of it.
+func make(slot: String, grade: String) -> Dictionary:
+	if _kinds(slot).is_empty() or not can_make(grade) or not _pay(make_price(grade)):
 		return {}
-	var r := maxi(least(metal), Items.roll(int(game.run.night), game.more("luck"), float(game.tuning.luck_each_night)))
+	var r := maxi(least(grade), Items.roll(int(game.run.night), game.more("luck"), float(game.tuning.luck_each_night)))
 	var it: Dictionary = game.own(_kinds(slot).pick_random(), r)
 	_done()
 	return it
@@ -119,17 +90,16 @@ func blend(r: int) -> Dictionary:
 
 # --- better than it was ---
 
-## [metal, how much]: what the thing is made of, more each time.
-func temper_price(it: Dictionary) -> Array:
-	var metal: String = METALS[0 if int(it.r) < 3 else 1 if int(it.r) < 5 else 2]
-	return [metal, int(game.tuning.forge_temper[metal]) * (int(it.get("t", 0)) + 1)]
+## How much metal: dearer for a better thing, and more each time.
+func temper_price(it: Dictionary) -> int:
+	var grade: String = GRADES[0 if int(it.r) < 3 else 1 if int(it.r) < 5 else 2]
+	return int(game.tuning.forge_temper[grade]) * (int(it.get("t", 0)) + 1)
 
 func can_temper(it: Dictionary) -> bool:
 	return not it.is_empty() and int(it.get("t", 0)) < MOST
 
 func temper(it: Dictionary) -> bool:
-	var p := temper_price(it)
-	if not can_temper(it) or not _pay(p[0], p[1]):
+	if not can_temper(it) or not _pay(temper_price(it)):
 		return false
 	it.t = int(it.get("t", 0)) + 1
 	_done()

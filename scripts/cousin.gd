@@ -35,7 +35,8 @@ func setup(number: int) -> void:
 	_life.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_life.hide()
 	add_child(_life)
-	doll.outfit([["gear_straw"], ["gear_bucket"], ["gear_hood", "gear_apron"]][number % 3])
+	doll.outfit([[], ["gear_apron"], []][number % 3])
+	doll.hard_hat()
 
 ## The long way, round corners.
 func _go(to: Vector3, delta: float, speed := 3.2) -> void:

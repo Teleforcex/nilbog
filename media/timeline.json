@@ -28,7 +28,7 @@
   "when": "2027-01-01 02:52",
   "version": "0.4.0",
   "commit": "29be1f2",
-  "title": "Version 0.4.0",
+  "title": "From the first night to the ending",
   "text": "The whole game from the first night to the ending, tested by the bot.",
   "pictures": [
    [
@@ -140,7 +140,7 @@
  {
   "when": "2027-01-01 11:32",
   "version": "0.5.0",
-  "title": "0.5.0: nine nights in the new look",
+  "title": "Nine nights in the new look",
   "text": "The whole game moves into the dirt: rooms really dug into the earth, ants, Sprouts, scrap and sacks as models, a boss bar for the king, parchment, old lettering and a title scene. New trap: bad mushrooms, a poison cloud that hangs about for a few seconds.",
   "pictures": [
    [
@@ -153,7 +153,7 @@
    ],
    [
     "2027-01-01/0.5.0-1132-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.5.0-1132-rooms.jpg",
@@ -181,7 +181,7 @@
    ],
    [
     "2027-01-01/0.5.1-1146-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.5.1-1146-traps.jpg",
@@ -213,7 +213,7 @@
    ],
    [
     "2027-01-01/0.6.0-1156-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.6.0-1156-combine.jpg",
@@ -257,7 +257,7 @@
    ],
    [
     "2027-01-01/0.7.0-1225-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.7.0-1225-walls.jpg",
@@ -325,7 +325,7 @@
    ],
    [
     "2027-01-01/0.8.0-1256-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.8.0-1256-walls.jpg",
@@ -393,7 +393,7 @@
    ],
    [
     "2027-01-01/0.9.0-1326-undead.jpg",
-    "Undead of every kind, bone spikes and a bone shooter"
+    "Some of the undead, and bone spikes"
    ],
    [
     "2027-01-01/0.9.0-1326-pan5.jpg",
@@ -405,7 +405,7 @@
    ],
    [
     "2027-01-01/0.9.0-1326-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.9.0-1326-walls.jpg",
@@ -485,7 +485,7 @@
    ],
    [
     "2027-01-01/0.10.0-1432-undead.jpg",
-    "Undead of every kind, bone spikes and a bone shooter"
+    "Some of the undead, and bone spikes"
    ],
    [
     "2027-01-01/0.10.0-1432-pan5.jpg",
@@ -497,7 +497,7 @@
    ],
    [
     "2027-01-01/0.10.0-1432-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.10.0-1432-walls.jpg",
@@ -565,7 +565,7 @@
    ],
    [
     "2027-01-01/0.11.0-1453-beasts.jpg",
-    "Wolf, bear and ghost, against two cellar spiders"
+    "Wolf, bear and ghost, against a cellar spider"
    ],
    [
     "2027-01-01/0.11.0-1453-elements.jpg",
@@ -593,7 +593,7 @@
    ],
    [
     "2027-01-01/0.11.0-1453-undead.jpg",
-    "Undead of every kind, bone spikes and a bone shooter"
+    "Some of the undead, and bone spikes"
    ],
    [
     "2027-01-01/0.11.0-1453-pan5.jpg",
@@ -605,7 +605,7 @@
    ],
    [
     "2027-01-01/0.11.0-1453-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.11.0-1453-walls.jpg",
@@ -693,7 +693,7 @@
    ],
    [
     "2027-01-01/0.12.0-1527-beasts.jpg",
-    "Wolf, bear and ghost, against two cellar spiders"
+    "Wolf, bear and ghost, against a cellar spider"
    ],
    [
     "2027-01-01/0.12.0-1527-elements.jpg",
@@ -721,7 +721,7 @@
    ],
    [
     "2027-01-01/0.12.0-1527-undead.jpg",
-    "Undead of every kind, bone spikes and a bone shooter"
+    "Some of the undead, and bone spikes"
    ],
    [
     "2027-01-01/0.12.0-1527-pan5.jpg",
@@ -733,7 +733,7 @@
    ],
    [
     "2027-01-01/0.12.0-1527-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.12.0-1527-walls.jpg",
@@ -825,7 +825,7 @@
    ],
    [
     "2027-01-01/0.13.0-1543-beasts.jpg",
-    "Wolf, bear and ghost, against two cellar spiders"
+    "Wolf, bear and ghost, against a cellar spider"
    ],
    [
     "2027-01-01/0.13.0-1543-elements.jpg",
@@ -853,7 +853,7 @@
    ],
    [
     "2027-01-01/0.13.0-1543-undead.jpg",
-    "Undead of every kind, bone spikes and a bone shooter"
+    "Some of the undead, and bone spikes"
    ],
    [
     "2027-01-01/0.13.0-1543-pan5.jpg",
@@ -865,7 +865,7 @@
    ],
    [
     "2027-01-01/0.13.0-1543-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.13.0-1543-walls.jpg",
@@ -957,7 +957,7 @@
    ],
    [
     "2027-01-01/0.14.0-1621-beasts.jpg",
-    "Wolf, bear and ghost, against two cellar spiders"
+    "Wolf, bear and ghost, against a cellar spider and a troll"
    ],
    [
     "2027-01-01/0.14.0-1621-elements.jpg",
@@ -985,7 +985,7 @@
    ],
    [
     "2027-01-01/0.14.0-1621-undead.jpg",
-    "Undead of every kind, bone spikes and a bone shooter"
+    "Some of the undead, and bone spikes"
    ],
    [
     "2027-01-01/0.14.0-1621-pan5.jpg",
@@ -997,7 +997,7 @@
    ],
    [
     "2027-01-01/0.14.0-1621-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.14.0-1621-walls.jpg",
@@ -1093,7 +1093,7 @@
    ],
    [
     "2027-01-01/0.15.0-1728-beasts.jpg",
-    "Wolf, bear and ghost, against two cellar spiders"
+    "Wolf, bear and ghost, against a cellar spider and a troll"
    ],
    [
     "2027-01-01/0.15.0-1728-elements.jpg",
@@ -1121,7 +1121,7 @@
    ],
    [
     "2027-01-01/0.15.0-1728-undead.jpg",
-    "Undead of every kind, bone spikes and a bone shooter"
+    "Some of the undead, and bone spikes"
    ],
    [
     "2027-01-01/0.15.0-1728-pan5.jpg",
@@ -1133,7 +1133,7 @@
    ],
    [
     "2027-01-01/0.15.0-1728-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.15.0-1728-walls.jpg",
@@ -1233,7 +1233,7 @@
    ],
    [
     "2027-01-01/0.16.0-1743-beasts.jpg",
-    "Wolf, bear and ghost, against two cellar spiders"
+    "Wolf, bear and ghost, against a cellar spider and a troll"
    ],
    [
     "2027-01-01/0.16.0-1743-elements.jpg",
@@ -1261,7 +1261,7 @@
    ],
    [
     "2027-01-01/0.16.0-1743-undead.jpg",
-    "Undead of every kind, bone spikes and a bone shooter"
+    "Some of the undead, and bone spikes"
    ],
    [
     "2027-01-01/0.16.0-1743-pan5.jpg",
@@ -1273,7 +1273,7 @@
    ],
    [
     "2027-01-01/0.16.0-1743-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.16.0-1743-walls.jpg",
@@ -1373,7 +1373,7 @@
    ],
    [
     "2027-01-01/0.16.1-1807-beasts.jpg",
-    "Wolf, bear and ghost, against two cellar spiders"
+    "Wolf, bear and ghost, against a cellar spider and a troll"
    ],
    [
     "2027-01-01/0.16.1-1807-elements.jpg",
@@ -1401,7 +1401,7 @@
    ],
    [
     "2027-01-01/0.16.1-1807-undead.jpg",
-    "Undead of every kind, bone spikes and a bone shooter"
+    "Some of the undead, and bone spikes"
    ],
    [
     "2027-01-01/0.16.1-1807-pan5.jpg",
@@ -1413,7 +1413,7 @@
    ],
    [
     "2027-01-01/0.16.1-1807-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.16.1-1807-walls.jpg",
@@ -1485,7 +1485,7 @@
    ],
    [
     "2027-01-01/0.17.0-1911-sheet.jpg",
-    "C: levels, stats and powers on one screen"
+    "Henrietta explains points and stats, the first time he opens the page"
    ],
    [
     "2027-01-01/0.17.0-1911-controls.jpg",
@@ -1513,7 +1513,7 @@
    ],
    [
     "2027-01-01/0.17.0-1911-beasts.jpg",
-    "Wolf, bear and ghost, against two cellar spiders"
+    "Wolf, bear and ghost, against a cellar spider and a troll"
    ],
    [
     "2027-01-01/0.17.0-1911-elements.jpg",
@@ -1541,7 +1541,7 @@
    ],
    [
     "2027-01-01/0.17.0-1911-undead.jpg",
-    "Undead of every kind, bone spikes and a bone shooter"
+    "Some of the undead, and bone spikes"
    ],
    [
     "2027-01-01/0.17.0-1911-pan5.jpg",
@@ -1553,7 +1553,7 @@
    ],
    [
     "2027-01-01/0.17.0-1911-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.17.0-1911-walls.jpg",
@@ -1629,7 +1629,7 @@
    ],
    [
     "2027-01-01/0.18.0-1957-sheet.jpg",
-    "C: levels, stats and powers on one screen"
+    "Henrietta explains points and stats, the first time he opens the page"
    ],
    [
     "2027-01-01/0.18.0-1957-controls.jpg",
@@ -1657,7 +1657,7 @@
    ],
    [
     "2027-01-01/0.18.0-1957-beasts.jpg",
-    "Wolf, bear and ghost, against two cellar spiders"
+    "Wolf, bear and ghost, against a cellar spider and a troll"
    ],
    [
     "2027-01-01/0.18.0-1957-elements.jpg",
@@ -1685,7 +1685,7 @@
    ],
    [
     "2027-01-01/0.18.0-1957-undead.jpg",
-    "Undead of every kind, bone spikes and a bone shooter"
+    "Some of the undead, and bone spikes"
    ],
    [
     "2027-01-01/0.18.0-1957-pan5.jpg",
@@ -1697,7 +1697,7 @@
    ],
    [
     "2027-01-01/0.18.0-1957-gas.jpg",
-    "Traps"
+    "Bad mushrooms: one patch waits, one goes off"
    ],
    [
     "2027-01-01/0.18.0-1957-walls.jpg",
@@ -1809,7 +1809,7 @@
   "pictures": [
    [
     "2027-01-01/0.18.3-2149-sheet.jpg",
-    "C: levels, stats and powers on one screen"
+    "C: his level and his stats"
    ],
    [
     "2027-01-01/0.18.3-2149-den.jpg",
@@ -1858,6 +1858,42 @@
    [
     "2027-01-01/0.19.0-2220-elements.jpg",
     "A golem, fire and ice. Trap buttons show their kind of damage"
+   ]
+  ]
+ },
+ {
+  "when": "2027-01-01 23:30",
+  "version": "0.19.1",
+  "title": "One point, one rank",
+  "text": "A new level stops the game, and every point is a new pan, a new kind of rock or a new magic, nine steps in each. Magic goes into the pan and the rocks. Henrietta no longer fights: she stays on her nest and looks. Every room has one duty, and something new at every second level. The stink is heavy fog, there is one metal instead of three, workers wear hard hats, Sprouts can learn to walk to broken traps, and there is a name over every head, coloured by rank. The first nights are easier, the last ones harder. No game pad any more. A golden star flashes beside the C while there are points to spend, and helpers can be hired at any time.",
+  "pictures": [
+   [
+    "2027-01-01/0.19.1-2324-scream.jpg",
+    "A new level: the game stops, Henrietta screams, and every point is a new rank"
+   ],
+   [
+    "2027-01-01/0.19.1-2324-names.jpg",
+    "Names over every head: red, orange, violet, and gold for somebody with a name of her own"
+   ],
+   [
+    "2027-01-01/0.19.1-2324-firepan.jpg",
+    "Fire magic in the Dragon Great Panaxe, one of four new pans"
+   ],
+   [
+    "2027-01-01/0.19.1-2324-fog.jpg",
+    "The stink is a heavy fog now, and stays inside the walls"
+   ],
+   [
+    "2027-01-01/0.19.1-2324-stare.jpg",
+    "Magic 9: Henrietta stays on her nest and looks, and they are hurt, slow and afraid"
+   ],
+   [
+    "2027-01-01/0.19.1-2324-hats.jpg",
+    "Hard hats for cousins and kobolds"
+   ],
+   [
+    "2027-01-01/0.19.1-2324-perks.jpg",
+    "Every second level of a room brings something new"
    ]
   ]
  }

@@ -20,6 +20,19 @@ func _ready() -> void:
 	var big := float(looks.get("size", 1.0))
 	_looks = Shapes.part({"shape": "sphere", "size": [0.42, 0.36, 0.42] if pot else [0.24 * big, 0.19 * big, 0.21 * big], "at": [0, 0.8, 0], "color": "3a3634" if pot else looks.get("color", "8a7c6c"), "glow": 0.0 if pot else looks.get("glow", 0.0)})
 	add_child(_looks)
+	if looks.has("shine"):   # a tail of whatever magic is in it
+		var p := CPUParticles3D.new()
+		p.amount = 14
+		p.lifetime = 0.35
+		p.local_coords = false
+		p.mesh = QuadMesh.new()
+		p.mesh.size = Vector2.ONE * 0.3
+		p.material_override = Cave.glow()
+		p.color = Color(looks.shine)
+		p.gravity = Vector3.ZERO
+		p.scale_amount_min = 0.4
+		p.position.y = 0.7
+		add_child(p)
 
 func _physics_process(delta: float) -> void:
 	position += way * speed * delta

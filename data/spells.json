@@ -1,0 +1,12 @@
+[
+ {"name": "No magic", "points": 0, "color": "8a7c6c"},
+ {"name": "Stink", "points": 1, "color": "8ac030", "does": "the stink cloud"},
+ {"name": "Poison hands", "points": 2, "color": "60d050", "kind": "poison", "does": "pan and rocks drip with poison: they fall ill"},
+ {"name": "Evil hands", "points": 3, "color": "b060ff", "kind": "evil", "does": "pan and rocks are wicked: they run from him"},
+ {"name": "Fire hands", "points": 4, "color": "ff7a30", "kind": "fire", "does": "a flaming pan, glowing rocks: they burn"},
+ {"name": "Frost hands", "points": 5, "color": "9adcff", "kind": "ice", "does": "an icy pan and rocks: they freeze solid"},
+ {"name": "Acid hands", "points": 6, "color": "b8d820", "kind": "acid", "does": "pan and rocks that eat armour"},
+ {"name": "Storm hands", "points": 7, "color": "fff080", "kind": "lightning", "does": "lightning in pan and rocks: it jumps to the next one"},
+ {"name": "Deep magic", "points": 8, "color": "d080ff", "does": "every kind of hand hurts half as much again", "gives": {"deep": 0.5}},
+ {"name": "Stolen blessing", "points": 9, "color": "fff4c0", "kind": "good", "does": "a holy frying pan. The priests are furious"}
+]

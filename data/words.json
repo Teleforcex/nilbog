@@ -82,12 +82,24 @@
   "kobolds": "kobold"
  },
  "keg": [
-  ["king", "One always knocks. One has people for it."],
-  ["nilbog", "Somebody left a barrel. ...It's ON FIRE. It's a PRESENT!"]
+  [
+   "king",
+   "One always knocks. One has people for it."
+  ],
+  [
+   "nilbog",
+   "Somebody left a barrel. ...It's ON FIRE. It's a PRESENT!"
+  ]
  ],
  "blast": [
-  ["nilbog", "My DOOR! I only just got that door to stick!"],
-  ["henrietta", "The front traps are gone, dear. Fall back to the good ones."]
+  [
+   "nilbog",
+   "My DOOR! I only just got that door to stick!"
+  ],
+  [
+   "henrietta",
+   "The front traps are gone, dear. Fall back to the good ones."
+  ]
  ],
  "market": [
   "\"Some people at the door would like to work for you, dear,\" says Henrietta. \"I'll see to the money. Don't ask with what.\"",
@@ -302,5 +314,13 @@
   "Mind the floor, lads!",
   "Who leaves that in a hallway?",
   "Round it. ROUND it."
+ ],
+ "level": [
+  "NILBOG! You have LEARNED something! Nobody is more surprised than me. SPEND IT!",
+  "LEVEL! LEVEL! Put the pan down and THINK, for once!",
+  "STOP EVERYTHING! He has grown! Inside, I mean! PICK SOMETHING!",
+  "NILBOG! Your brain made a NOISE! Quick, before it heals!",
+  "BAWK! LEVEL! Choose! And not the SHINY one just because it is shiny!",
+  "Freeze, everybody! Yes, you too, with the sword! He has to read a PAGE!"
  ]
 }

@@ -4,7 +4,7 @@ extends Control
 
 const WORD := "heartbreakers"
 const PURSE := 9999
-const BIG := 3               # level of a room
+const BIG := 6               # level of a room
 
 static var known := false      # the word was said since the game was started
 static var full := true        # pockets that never run empty
@@ -109,7 +109,7 @@ func refresh() -> void:
 		word.grab_focus.call_deferred()
 		_do(_box, "Back", leave)
 		return
-	_line(_box, "This is a test game with a save of its own. Your real game is safe; it is back when you start Nilbog again." if on else "Pick a night to begin a test game. Your real game stays as it is.", 17)
+	_line(_box, "This is a test game with a save of its own. Your real game is safe; \"End the test\" brings it back." if on else "Pick a night to begin a test game. Your real game stays as it is.", 17)
 	var nights := _row("Go to a night, fitted out for it")
 	for n in game.nights.size():
 		_do(nights, "%d  %s" % [n + 1, game.nights[n].title], jump.bind(n))
@@ -133,6 +133,16 @@ func refresh() -> void:
 		for i in 10:
 			game.own(game.forge._kinds().pick_random(), randi_range(1, Items.ranks.size() - 1))
 		_note("They are in his bag."), not on)
+	var fair := _row("Without help")
+	_do(fair, "All help off", func() -> void:
+		full = false
+		safe = false
+		_note("Help is off. What he has he keeps, and from now on it runs out."), not full and not safe)
+	_do(fair, "This night again, as in the real game", func() -> void:
+		full = false
+		safe = false
+		jump(int(game.run.night)), not on)
+	_do(fair, "End the test, back to my real game", stop, not on)
 	var raid: bool = on and game.phase in ["prep", "raid"]
 	var who := _row("Meet somebody" + ("" if raid else " (once a night has begun)"))
 	_pick(who, game.heroes_data.keys(), _who, func(id: String) -> void: _who = id)
@@ -162,11 +172,34 @@ func levels(n: int) -> void:
 	while game.powers.earned() < to:
 		game.run.xp = float(game.run.xp) + 50.0
 
+## The test is over: the real game is back, just as it was left.
+func stop() -> void:
+	on = false
+	full = true
+	safe = false
+	_sweep()
+	game.save_path = _real
+	game.run = game.new_run()
+	game._load()
+	game.title()
+
+static var _real := ""        # where the real game is kept
+
+func _sweep() -> void:
+	for c in ui.get_children():
+		if c is Sheet or c is Bag or c is Anvil or c is Mapper or c is Puddle:
+			c.queue_free()
+	game.mapper = null
+	ui.close()
+	get_tree().paused = false
+	queue_free()
+
 ## Everything that lies over the game goes away, and that night begins, with about what he would have by then.
 func jump(n: int) -> void:
 	if not on:
 		on = true
 		game._save()
+		_real = game.save_path
 		game.save_path = "user://test.json"
 	var run: Dictionary = game.new_run()
 	run.face = game.run.face
@@ -180,18 +213,12 @@ func jump(n: int) -> void:
 		var id: String = ids[i % ids.size()]
 		run.rooms[id] = mini(int(run.rooms.get(id, 0)) + 1, BIG)
 	run.scrap = PURSE if full else int(game.tuning.start_scrap) + 60 * n
-	for k: String in ["eggs", "bones", "mushrooms", "iron", "steel", "moonsilver"]:
+	for k: String in ["eggs", "bones", "mushrooms", "metal"]:
 		run[k] = PURSE if full else 3 * n
 	for i in n:
 		game.own(game.forge._kinds().pick_random(), clampi(1 + n / 3, 1, Items.ranks.size() - 1))
 	game.wear_best()
-	for c in ui.get_children():
-		if c is Sheet or c is Bag or c is Anvil or c is Mapper or c is Puddle:
-			c.queue_free()
-	game.mapper = null
-	ui.close()
-	get_tree().paused = false
-	queue_free()
+	_sweep()
 	game.start_night()
 
 func send(n: int) -> void:

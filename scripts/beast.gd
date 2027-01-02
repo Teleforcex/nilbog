@@ -26,6 +26,27 @@ func build(d: Dictionary) -> void:
 	elif kind in ["fire", "ice"]:
 		_light(Color("ff7028") if kind == "fire" else Color("60b8ff"), 3.5, 1.6)
 
+static func hat_on(on: Node3D, at: Vector3, big: float) -> void:
+	var hat := Shapes.prop("hardhat")
+	hat.name = "hardhat"
+	hat.scale = Vector3.ONE * big
+	hat.position = at
+	on.add_child(hat)
+
+## On top of whatever it has for a head.
+func hard_hat() -> void:
+	var on: Node3D = _parts.head if _parts.head else _parts.moves
+	var box := AABB()
+	for m: MeshInstance3D in on.find_children("*", "MeshInstance3D", true, false) + ([on] if on is MeshInstance3D else []):
+		var b := m.get_aabb() if m == on else m.transform * m.get_aabb()
+		box = b if box.size == Vector3.ZERO else box.merge(b)
+	var hat := Shapes.prop("hardhat")
+	hat.name = "hardhat"
+	on.add_child(hat)
+	var fit: Array = {"kobold": [0.95, 0.5, 0.42], "grub": [0.8, 0.8, 0.6], "troll": [1.7, 0.62, 0.42], "spider": [0.7, 0.8, 0.7]}.get(kind, [1.0, 0.9, 0.5])   # size, how high, how far to the front
+	hat.scale = Vector3.ONE * float(fit[0])
+	hat.position = Vector3(box.get_center().x, box.position.y + box.size.y * float(fit[1]), box.position.z + box.size.z * float(fit[2]))
+
 ## One can nearly see through him.
 func _fade(model: Node3D) -> void:
 	for m: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):

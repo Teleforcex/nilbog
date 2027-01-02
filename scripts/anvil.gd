@@ -118,7 +118,7 @@ func refresh() -> void:
 	ui.old_letters(title)
 	top.add_child(title)
 	_gap(top)
-	top.add_child(ui.wealth([["scrap", game._purse()]] + Forge.METALS.map(func(m: String) -> Array: return [m, int(game.run[m])])))
+	top.add_child(ui.wealth([["scrap", game._purse()], ["metal", int(game.run.metal)]]))
 	var page := _row(_all)
 	page.add_theme_constant_override("separation", 12)
 	var columns := []
@@ -129,7 +129,6 @@ func refresh() -> void:
 		columns.append(v)
 	_melt(columns[0])
 	_blend(columns[0])
-	_weapons(columns[1])
 	_make(columns[1])
 	_wear(columns[2])
 	var last := _row(_all)
@@ -152,27 +151,21 @@ func _tell(text: String, it := {}) -> void:
 	hot = it
 
 func _melt(side: Control) -> void:
-	var v := _part(side, "1  Melt metal", "Click 1, or All.")
-	for m: String in Forge.METALS:
-		var h := _row(v)
-		var f := forge.from(m)
-		h.add_child(_line(str(f[1]), 19, "fff2d8"))
-		h.add_child(_thing(f[0]))
-		h.add_child(_line("→", 22, "e6b45c"))
-		h.add_child(_thing(m))
-		h.add_child(_line(m.capitalize(), 18, "fff2d8"))
-		_gap(h)
-		if not forge.melts(m):
-			h.add_child(_line("workshop lvl %d" % (Forge.METALS.find(m) + 1), 16, "a08868"))
-			h.custom_minimum_size.y = 36
-			continue
-		var many: int = forge.most(m)
-		_do(h, "1", many > 0, func() -> void: _poured(m, 1))
-		_do(h, "All: %d" % many, many > 1, func() -> void: _poured(m, many))
+	var v := _part(side, "1  Melt scrap", "")
+	var h := _row(v)
+	h.add_child(_line(str(int(game.tuning.smelt)), 19, "fff2d8"))
+	h.add_child(_thing("scrap"))
+	h.add_child(_line("→", 22, "e6b45c"))
+	h.add_child(_thing("metal"))
+	h.add_child(_line("Metal", 18, "fff2d8"))
+	_gap(h)
+	var many: int = forge.most()
+	_do(h, "1", many > 0, func() -> void: _poured(1))
+	_do(h, "All: %d" % many, many > 1, func() -> void: _poured(many))
 
-func _poured(m: String, n: int) -> void:
-	if forge.smelt(m, n):
-		_tell("%d %s, still glowing." % [n, m])
+func _poured(n: int) -> void:
+	if forge.smelt(n):
+		_tell("%d metal, still glowing." % n)
 
 func _blend(side: Control) -> void:
 	var v := _part(side, "2  Three into one", "Three spare things of one colour make one of the next colour. Worn things are safe.")
@@ -196,43 +189,8 @@ func _blend(side: Control) -> void:
 			if not it.is_empty():
 				_tell("Out comes: %s." % Forge.named(it), it))
 
-func _weapons(side: Control) -> void:
-	var v := _part(side, "3  Pan and rocks", "Pay metal and it gets better at once. Skill points do the same for free.")
-	for what: String in Forge.WEAPONS:
-		var now: Dictionary = forge.ranks_of(what)[game.rank_of(what)]
-		var next := forge.next_of(what)
-		var h := _row(v)
-		h.add_child(_thing("res://textures/gear/%s.png" % ("pan" if what == "pan" else "rock"), 46))
-		var t := VBoxContainer.new()
-		t.add_theme_constant_override("separation", 0)
-		t.size_flags_horizontal = SIZE_EXPAND_FILL
-		h.add_child(t)
-		t.add_child(_line(now.name, 16, SOFT))
-		if next.is_empty():
-			t.add_child(_line("cannot get any better", 17, GOOD))
-			continue
-		t.add_child(_line("→ " + next.name, 18, "fff2d8"))
-		t.add_child(_line("+ " + String(next.does), 15, GOOD, 210.0))
-		if what == "pan" and game.pan_ready():
-			_do(h, "Ready!", true, _hammer.bind(false))
-		elif what == "pan":
-			_do(h, str(int(next.price)), forge.has(next.metal, int(next.price)), _hammer.bind(true), next.metal)
-		else:
-			_do(h, str(int(next.price)), forge.has(next.metal, int(next.price)), func() -> void:
-				if forge.beat(what):
-					_tell("%s! Now %s." % [next.name, next.does]), next.metal)
-
-## The pan wants a choice: see open_pan.
-func _hammer(paid: bool) -> void:
-	hide()
-	game.open_pan(func() -> void:
-		ui.close()
-		_tell("%s." % game.pans[game.pan_rank()].name)
-		show()
-		refresh(), paid)
-
 func _make(side: Control) -> void:
-	var v := _part(side, "4  Make something new", "First choose what. Then pay: dearer metal, better luck.")
+	var v := _part(side, "3  Make something new", "First choose what. Then pay: the dearer, the better.")
 	var slots: Array = Items.SLOTS.keys().filter(func(s: String) -> bool: return not forge._kinds(s).is_empty())
 	var grid := GridContainer.new()
 	grid.columns = 4
@@ -244,19 +202,23 @@ func _make(side: Control) -> void:
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		if s == _slot:
 			b.add_theme_stylebox_override("normal", ui._style("5a3a1c", "f2c75c", 8, 2))
-	for m: String in Forge.METALS:
+	for m: String in Forge.GRADES:
 		var h := _row(v)
 		h.add_child(_line("%s →" % Items.SLOTS[_slot], 17, "fff2d8"))
 		var r: Dictionary = Items.ranks[forge.least(m)]
 		h.add_child(_line("%s or better" % String(r.name).to_lower(), 17, Color(r.color).lightened(0.15).to_html(false)))
 		_gap(h)
-		_do(h, str(forge.make_price(m)), forge.has(m, forge.make_price(m)), func() -> void:
+		if not forge.can_make(m):
+			h.add_child(_line("workshop lvl %d" % (Forge.GRADES.find(m) + 1), 16, "a08868"))
+			h.custom_minimum_size.y = 36
+			continue
+		_do(h, str(forge.make_price(m)), forge.has(forge.make_price(m)), func() -> void:
 			var it := forge.make(_slot, m)
 			if not it.is_empty():
-				_tell("New: %s." % Forge.named(it), it), m)
+				_tell("New: %s." % Forge.named(it), it), "metal")
 
 func _wear(side: Control) -> void:
-	var v := _part(side, "5  Make it stronger", "Only what he wears. Each time it gives %d%% more, up to %d times." % [roundi(Items.TEMPER * 100), Forge.MOST])
+	var v := _part(side, "4  Make it stronger", "Only what he wears. Each time it gives %d%% more, up to %d times." % [roundi(Items.TEMPER * 100), Forge.MOST])
 	if game.worn.is_empty():
 		v.add_child(_line("He wears nothing but his boxers. Nobody hammers those.", 17, SOFT, WIDE - 20))
 	for it: Dictionary in game.worn:
@@ -274,8 +236,8 @@ func _wear(side: Control) -> void:
 		t.add_child(_line("●".repeat(n) + "○".repeat(Forge.MOST - n), 15, "ffb040"))
 		if forge.can_temper(it):
 			var p := forge.temper_price(it)
-			_do(h, str(p[1]), forge.has(p[0], p[1]), func() -> void:
+			_do(h, str(p), forge.has(p), func() -> void:
 				if forge.temper(it):
-					_tell("%s. It rings like a bell now." % Forge.named(it), it), p[0])
+					_tell("%s. It rings like a bell now." % Forge.named(it), it), "metal")
 		else:
 			h.add_child(_line("best", 16, GOOD))

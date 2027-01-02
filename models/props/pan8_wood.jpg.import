@@ -2,16 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dig0ljrk2158o"
-path="res://.godot/imported/moonsilver.png-3cc1013b34f0f48c68a346388bf26467.ctex"
+uid="uid://7sjio6pttbp4"
+path="res://.godot/imported/pan8_wood.jpg-22bc7eb31227202184f78ec773a0ef3b.ctex"
 metadata={
 "vram_texture": false
+}
+generator_parameters={
+"md5": "aa5464e62829c6477712df75ef97ae3c"
 }
 
 [deps]
 
-source_file="res://textures/things/moonsilver.png"
-dest_files=["res://.godot/imported/moonsilver.png-3cc1013b34f0f48c68a346388bf26467.ctex"]
+source_file="res://models/props/pan8_wood.jpg"
+dest_files=["res://.godot/imported/pan8_wood.jpg-22bc7eb31227202184f78ec773a0ef3b.ctex"]
 
 [params]
 
@@ -24,7 +27,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5

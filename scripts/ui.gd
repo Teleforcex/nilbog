@@ -144,8 +144,8 @@ func _ready() -> void:
 	_pan.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_pan.offset_left = 140
 	_pan.offset_right = 540
-	_pan.offset_top = -208
-	_pan.offset_bottom = -158
+	_pan.offset_top = -232
+	_pan.offset_bottom = -162
 	_shade.color = Color(0.03, 0.02, 0.03, 0.8)
 	add_child(_shade)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -220,10 +220,10 @@ func life(now: float, full: float, on: bool) -> void:
 ## The pan and the rocks, and how many blows they still want for the next rank: [[all ranks, which one, blows], ...].
 func weapon(of: Array, on: bool) -> void:
 	_pan.visible = on
-	_pan.text = "\n".join(of.map(func(w: Array) -> String: return w[0][w[1]].name + ("   press U" if w.size() > 3 and w[3] else "   next: %s %d" % [w[2], int(w[0][w[1] + 1].points)] if w[1] + 1 < w[0].size() else "")))
+	_pan.text = "\n".join(of.filter(func(w: Array) -> bool: return w[1] > 0 or w[2] != "Magic").map(func(w: Array) -> String: return "%s %d   %s" % [w[2], w[1], w[0][w[1]].name]))
 	_pan.add_theme_color_override("font_color", Color(of[0][0][of[0][1]].color).lightened(0.35))
 
-const THINGS := {"hoard": "The hoard: do not let them have it", "scrap": "Scrap: buys traps", "iron": "Iron: gear. Melted from scrap", "steel": "Steel: better gear. Melted from iron", "moonsilver": "Moonsilver: the best gear. Melted from steel",
+const THINGS := {"hoard": "The hoard: do not let them have it", "scrap": "Scrap: buys traps", "metal": "Metal: gear. Melted from scrap",
 	"bones": "Bones: raise minions, and make bone traps", "mushrooms": "Mushrooms: healing spores and Sprouts", "eggs": "Golden eggs: hire helpers"}
 
 ## A row of small pictures with numbers: [[what, how many], ...]. Pointed at, each says what it is for.
@@ -472,17 +472,17 @@ func keys(groups: Array) -> Control:
 		old_letters(head)
 		box.add_child(head)
 		var grid := GridContainer.new()
-		grid.columns = 3
+		grid.columns = 2
 		grid.add_theme_constant_override("h_separation", 12)
 		grid.add_theme_constant_override("v_separation", 0)
 		box.add_child(grid)
 		for line: Array in groups[i].lines:
-			for k in 3:
+			for k in 2:
 				var l := Label.new()
-				l.text = line[[0, 1, 3][k]]
-				l.custom_minimum_size.x = [112, 290, 110][k]
-				l.add_theme_font_size_override("font_size", [17, 17, 14][k])
-				l.add_theme_color_override("font_color", Color(["fff2d8", "d8c8a8", "8c7c66"][k]))
+				l.text = line[k]
+				l.custom_minimum_size.x = [128, 330][k]
+				l.add_theme_font_size_override("font_size", 17)
+				l.add_theme_color_override("font_color", Color(["fff2d8", "d8c8a8"][k]))
 				grid.add_child(l)
 	return row
 

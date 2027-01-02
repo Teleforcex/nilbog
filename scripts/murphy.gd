@@ -98,8 +98,10 @@ func _physics_process(delta: float) -> void:
 			game.start_prep()
 		"prep":
 			_wait = 0.9
-			if game.pan_ready():
-				game.make_pan(["heavy", "light"].pick_random())
+			for p: String in game.paths:
+				for n: int in game.STEPS:
+					if game.powers.has(p, n) and game.way_at(p, n) == "":
+						game.choose_way(p, n, ["heavy", "light"].pick_random())
 			if not _build() and not _improve():
 				game.start_raid()
 		"raid":
@@ -113,7 +115,6 @@ func _physics_process(delta: float) -> void:
 			if foe:
 				if foe.position.distance_to(game.nilbog.position) < 2.0:
 					game.powers.cloud()
-				game.powers.possess()
 			_build()
 		"won" when game.room:
 			game.level_up(game._room_again)
@@ -169,7 +170,7 @@ func _shop() -> bool:
 			if game.forge.three(r).size() >= 3 and not game.forge.blend(r).is_empty():
 				return true
 		for it: Dictionary in game.spare():   # what is left over goes in the pot
-			if not Items.melts_for(it).is_empty():
+			if Items.melts_for(it) > 0:
 				game.melt(it)
 	if game.stat_left() > 0:
 		game.share_stats()
@@ -180,13 +181,7 @@ func _shop() -> bool:
 	if game.kobolds() > 0 and game.run.trip.is_empty():
 		game.send("mine" if int(game.run.night) < 4 else "camp")
 		return true
-	for what in ["pan", "rocks"]:
-		if game.forge.beat(what):
-			return true
-	for m in ["moonsilver", "steel"]:
-		if game.forge.smelt(m):
-			return true
-	if game._purse() > 220 and game.forge.smelt("iron"):
+	if game._purse() > 220 and game.forge.smelt():
 		return true
 	return int(game.run.scrap) > 320 and game.swap_scrap()
 

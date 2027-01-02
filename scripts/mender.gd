@@ -22,7 +22,8 @@ func _ready() -> void:
 	position = post
 	add_child(doll)
 	doll.build({"figure": "goblin", "height": 0.78, "tool": "hammer"})
-	doll.outfit(["gear_bucket", "gear_apron"])
+	doll.outfit(["gear_apron"])
+	doll.hard_hat()
 
 func _needs(t: Variant) -> bool:
 	return is_instance_valid(t) and not t.is_queued_for_deletion() and t.visible and t.state != "set"

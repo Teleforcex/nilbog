@@ -1,7 +1,7 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
-0.19.0 on `main`, the polish round: the goblin maker (`scripts/puddle.gd`, `data/face.json`, `data/looks.json`, `shaders/markings.gdshader`), Draw Your House (`scripts/mapper.gd`, gifts and skulls in `scripts/plan.gd`, `hidden` maps are for tests and the title), the cave (`scripts/cave.gd`, `scripts/rat.gd`, `tools/den.py`), who speaks (`data/speakers.json`),
+0.19.1 on `main`, the polish round: the goblin maker (`scripts/puddle.gd`, `data/face.json`, `data/looks.json`, `shaders/markings.gdshader`), Draw Your House (`scripts/mapper.gd`, gifts and skulls in `scripts/plan.gd`, `hidden` maps are for tests and the title), the cave (`scripts/cave.gd`, `scripts/rat.gd`, `tools/den.py`), who speaks (`data/speakers.json`),
 the pan by points and by hand (`open_pan()`, `run.pan_ways`, `rank_of()`), the aura (`Figure.aura()`), blows with his whole body (`"body"` in `data/attacks.json`, `Figure._weigh_in()`), four pages under C (`pages()`, `scripts/sheet.gd`, `scripts/bag.gd`), the forge on one page (`scripts/anvil.gd`; the rules stay in `forge.gd`), hotkeys on the left (`scripts/hotkeys.gd`),
 the king's keg (`_light_keg()`, `_breach()`, `House.blow_door()`), three raid songs (`Sound.NIGHTS`), and the play test page (`scripts/tester.gd`, F10, the word is in the file, own save). The sack is gone.
 0.17.0 on `main`: bodies (`scripts/crowd.gd`, `_jostle()` in main.gd), the roll (`Figure.tumble`, `Limbs.tuck`), heroes who look where they walk (`_look_out()`, `Hero.beware`, `House.path_round`), epic `"rolls"`, falling (`_fell()`, `_strip()`, `_scavenge()`, `_thread()`), taking points back (`bank()`, `take_back()`), Sprouts that move. The rules tests switch `tuning.wary` off, except where that is the question.
@@ -44,8 +44,7 @@ What merlin asked for and is not built yet, in the order planned (2027-01-01):
    - Halfling: tiny; axes swing over his head; must stop at every kitchen; rolls far when shoved.
    - Fixed pairs of race and job at first, any mix from night 5 on.
    - They meet in a tavern, as every good campaign begins: before a night one sees the party at its table, and so who is coming.
-3. The first mission: Nilbog and Henrietta run through a village they have just robbed, arguing whether it is a good
-   neighbourhood. Teaches walking, dashing, hitting and the first trap; ends at the hole that becomes their house.
+3. The first mission, "Finders Keepers": laid out in DESIGN.md. Henrietta was lost, he found her, he will not give her back, and they are friends.
 4. The whole story as a page with voices, that first mission included.
 5. Rooms won from heroes, three levels each; bombs as a trap; undead only after a stolen spell book and a library.
 6. From about January 14: no new things. Balance, all lines spoken, trailer, page on itch.io.

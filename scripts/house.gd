@@ -59,7 +59,6 @@ func build(map: Dictionary) -> void:
 	_hoard()
 	_light()
 
-var flying := false
 var looks := 0.0   # which way she sits
 
 func nest() -> Vector3:
@@ -639,11 +638,11 @@ func _process(delta: float) -> void:
 		a.visible = fmod(_time * 1.6 - int(a.get_meta("row")) * 0.5, 2.0) < 1.3
 	for i in _embers.size():
 		_embers[i].light_energy = 1.2 + 0.12 * sin(_time * (7 + i)) + 0.08 * sin(_time * 17.0 + i)
-	henrietta.carried = flying or henrietta.get_parent() != self
+	henrietta.carried = henrietta.get_parent() != self
 	if henrietta.carried:
 		henrietta.out = false
 		_hop = 0.0
 		_rest = 12.0
 	_nest.visible = henrietta.carried or henrietta.out
-	if henrietta.get_parent() == self and not flying:
+	if henrietta.get_parent() == self:
 		_stroll(delta)

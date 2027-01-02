@@ -12,6 +12,6 @@
  {"name": "3  Get better", "lines": [
   [["C"], "levels, skills, things"],
   [["Click a trap"], "improve, combine, move"],
-  [["B", "F", "V"], "spells, once learned"],
+  [["F", "B"], "spells, once learned"],
   [["Esc"], "pause, and all keys"]]}
 ]

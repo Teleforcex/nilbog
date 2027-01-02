@@ -9,6 +9,7 @@ const TONE := {"pan": "ff8a5c", "rock": "d8c49a", "hex": "b98cff"}
 
 var game: Node
 var page := "stats"      # or skills, or helpers
+var shout := ""          # what Henrietta screamed to bring him here
 var ui: Screen
 var _him := Him.new()
 var _tiles := Bag.new()
@@ -87,6 +88,8 @@ func refresh(hold := "") -> void:
 		page = to
 		game.sound.play("paper")
 		refresh())))
+	if shout != "":
+		side.add_child(_label("Henrietta:  “%s”" % shout, 21, "ffd060", 780))
 	var n: int = game.powers.open()
 	var s: int = game.stat_left()
 	var first: Button = _skills(side, n, hold) if page == "skills" else _helpers(side, hold) if page == "helpers" else _stats(side, n, s, hold)
@@ -148,42 +151,53 @@ func _stats(side: Control, n: int, s: int, hold: String) -> Button:
 			first = b
 	return first
 
-const STEPS := [1, 3, 5, 7, 9]
+const RANKS := {"pan": "pan", "rock": "rocks", "hex": "spells"}
 
-## Three trees that grow downwards: a knot for every step, lit up to where he is.
+## Three trees that grow downwards: every point a knot, and at some of them he chooses a way. They scroll to where he is.
 func _skills(side: Control, n: int, hold: String) -> Button:
 	var first: Button = null
 	side.add_child(_label("Skill points to spend: %d" % n if n > 0 else "No skill points. One comes with every level.", 20, "90e070" if n > 0 else "b8a684"))
+	var heads := HBoxContainer.new()
+	heads.add_theme_constant_override("separation", 10)
+	side.add_child(heads)
+	var scroll := ScrollContainer.new()
+	scroll.name = "trees"
+	scroll.custom_minimum_size = Vector2(800, 372)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	side.add_child(scroll)
 	var paths := HBoxContainer.new()
 	paths.add_theme_constant_override("separation", 10)
-	side.add_child(paths)
+	scroll.add_child(paths)
+	var furthest := 0
 	for id: String in game.paths:
 		var d: Dictionary = game.paths[id]
 		var has: int = game.powers.points(id)
-		var made := _box(TONE[id])
-		paths.add_child(made[0])
-		var box: VBoxContainer = made[1]
-		box.add_child(_label("%s  %d" % [d.name, has], 26, TONE[id]))
-		box.add_child(_label("Each point: " + String(d.text).to_lower(), 15, "d8c8a8", 236))
+		furthest = maxi(furthest, has)
+		var top := _box(TONE[id])
+		top[0].custom_minimum_size.x = 256
+		heads.add_child(top[0])
+		top[1].add_child(_label("%s  %d" % [d.name, has], 24, TONE[id]))
+		top[1].add_child(_label("Each point: " + String(d.text).to_lower(), 13, "d8c8a8", 236))
 		var b: Button = ui.button(["+ %s" % d.name, func() -> void:
 			game.learn(id)
 			refresh("+ %s" % d.name), n <= 0])
-		box.add_child(_with_minus(b, "paths", id))
+		top[1].add_child(_with_minus(b, "paths", id))
 		if not b.disabled and (first == null or b.text == hold):
 			first = b
-		for i in STEPS.size():
-			var gives := []
-			if id == "pan":
-				gives.append([game.pans[i + 1].name, ""])
-			elif id == "rock":
-				gives.append([game.rocks[i + 1].name, ""])
-			if d.powers.has(str(STEPS[i])):
-				gives.append(d.powers[str(STEPS[i])])
-			if not gives.is_empty():
-				box.add_child(_knot(STEPS[i], has, gives, TONE[id], i == 0))
+		var made := _box(Color(TONE[id]).darkened(0.5).to_html(false))
+		made[0].custom_minimum_size.x = 256
+		paths.add_child(made[0])
+		var ranks: Array = game.ranks_of(RANKS[id])
+		for at in range(1, ranks.size()):
+			made[1].add_child(_knot(id, at, has, ranks[at], d.powers.get(str(at), [])))
+	var down := maxi(0, furthest - 2)
+	(func() -> void:
+		if is_instance_valid(scroll):
+			scroll.scroll_vertical = int(paths.size.y * down / 9.0)).call_deferred()
 	return first
 
-func _knot(at: int, has: int, gives: Array, tone: String, top: bool) -> Control:
+func _knot(id: String, at: int, has: int, rank: Dictionary, power: Array) -> Control:
+	var tone: String = TONE[id]
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	var got := has >= at
@@ -192,7 +206,7 @@ func _knot(at: int, has: int, gives: Array, tone: String, top: bool) -> Control:
 	stem.draw.connect(func() -> void:
 		var on := Color(tone)
 		var off := Color("4a3a2c")
-		if not top:
+		if at > 1:
 			stem.draw_line(Vector2(14, -3), Vector2(14, 4), on if got else off, 3.0)
 		stem.draw_line(Vector2(14, 28), Vector2(14, stem.size.y + 1), on if has > at else off, 3.0)
 		stem.draw_circle(Vector2(14, 16), 13.0, on.darkened(0.45) if got else Color("1e1510"))
@@ -200,25 +214,65 @@ func _knot(at: int, has: int, gives: Array, tone: String, top: bool) -> Control:
 		stem.draw_string(get_theme_default_font(), Vector2(0, 22), str(at), HORIZONTAL_ALIGNMENT_CENTER, 28, 16, Color.WHITE if got else Color("8c7c66")))
 	row.add_child(stem)
 	var words := VBoxContainer.new()
-	words.add_theme_constant_override("separation", 0)
+	words.add_theme_constant_override("separation", 1)
 	row.add_child(words)
-	for g: Array in gives:
-		words.add_child(_label(g[0], 16, tone if got else "9c8c76", 200))
-		if g[1] != "":
-			words.add_child(_label(g[1], 13, "c8b898" if got else "75685a", 200))
+	var head := HBoxContainer.new()
+	words.add_child(head)
+	head.add_child(_label(rank.name, 16, Color(rank.color).lightened(0.25).to_html(false) if got else "9c8c76", 168 if rank.has("kind") else 204))
+	if rank.has("kind"):   # magic for his hands: one of them at a time
+		var mine: bool = game.element() == rank.kind
+		var use := _small("res://textures/damage/%s.png" % rank.kind, "In pan and rocks now" if mine else "Put this into pan and rocks", mine, got, func() -> void:
+			game.pick_element(rank.kind)
+			refresh())
+		head.add_child(use)
+	words.add_child(_label(rank.does, 13, "c8b898" if got else "75685a", 204))
+	if not power.is_empty():
+		words.add_child(_label(power[0], 15, tone if got else "8c7c66", 204))
+		words.add_child(_label(power[1], 13, "c8b898" if got else "75685a", 204))
+	if at in game.STEPS:
+		var pick := HBoxContainer.new()
+		pick.add_theme_constant_override("separation", 5)
+		words.add_child(pick)
+		var chosen: String = game.way_at(id, at)
+		for way: String in game.ways[id]:
+			var w: Array = game.ways[id][way]
+			pick.add_child(_small("res://textures/%s/%s.png" % ["things" if w[2] == "roll" else "damage", w[2]], "%s: %s" % [w[0], w[1]], chosen == way, got and (chosen == "" or game.phase != "raid"), func() -> void:
+				game.choose_way(id, at, way)
+				refresh()))
+		if chosen != "":
+			pick.add_child(_label(game.ways[id][chosen][1], 13, "a8d878", 130))
+		elif got:
+			pick.add_child(_label("choose one", 14, "90e070"))
 	return row
 
-## Who works for him, and what her golden eggs buy. Hired by day: at night everybody is busy.
+func _small(picture: String, tip: String, on: bool, can: bool, go: Callable) -> Button:
+	var b: Button = ui.button(["", go, not can])
+	b.icon = load(picture)
+	b.tooltip_text = tip
+	b.add_theme_constant_override("icon_max_width", 20)
+	b.custom_minimum_size = Vector2(34, 28)
+	b.size_flags_vertical = SIZE_SHRINK_CENTER
+	for state: String in ["normal", "disabled"]:
+		b.add_theme_stylebox_override(state, ui._style("4a5a24" if on else "2a1c14", "b8e070" if on else "8a6a3c" if can else "3a2c20", 4, 2))
+	if not can and not on:
+		b.modulate = Color(1, 1, 1, 0.45)
+	return b
+
+## Who works for him, and what her golden eggs buy. At any time: whoever is hired at night starts at once.
 func _helpers(side: Control, hold: String) -> Button:
 	var first: Button = null
-	side.add_child(ui.wealth([["eggs", int(game.run.eggs)], ["scrap", game._purse()]]))
-	var day: bool = game.phase not in ["prep", "raid"]
-	side.add_child(_label("Golden eggs hire helpers, and buy a boost for one night." if day else "Hire by day, between two nights. Now everybody is at his post.", 19, "b8a684" if day else "ffb060"))
+	side.add_child(ui.wealth([["eggs", game.egg_purse()], ["scrap", game.scrap if game.at_work() else game._purse()]]))
+	side.add_child(_label("Golden eggs hire helpers, and buy a boost for one night. Hired at night, they start at once.", 19, "b8a684"))
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
-	side.add_child(grid)
+	var roll := ScrollContainer.new()   # there are more of them every time
+	roll.custom_minimum_size = Vector2(800, 470)
+	roll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	roll.follow_focus = true
+	roll.add_child(grid)
+	side.add_child(roll)
 	for id: String in game.market:
 		var m: Dictionary = game.market[id]
 		var has: int = int((game.run.hired if m.has("stays") else game.run.tonight).get(id, 0))
@@ -238,7 +292,7 @@ func _helpers(side: Control, hold: String) -> Button:
 		line.add_child(count)
 		var b: Button = ui.button(["all" if full else str(game.price_of(id)), func() -> void:
 			game.hire(id)
-			refresh("hire " + id), not day or not game.can_hire(id)])
+			refresh("hire " + id), not game.can_hire(id)])
 		b.add_theme_font_size_override("font_size", 17)
 		b.icon = load("res://textures/things/eggs.png")
 		b.add_theme_constant_override("icon_max_width", 22)
@@ -247,7 +301,7 @@ func _helpers(side: Control, hold: String) -> Button:
 			first = b
 	var swap: Button = ui.button(["Swap %d scrap for one egg" % int(game.tuning.egg_scrap), func() -> void:
 		game.swap_scrap()
-		refresh(), not day or game._purse() < int(game.tuning.egg_scrap)])
+		refresh(), (game.scrap if game.at_work() else game._purse()) < int(game.tuning.egg_scrap)])
 	swap.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	side.add_child(swap)
 	return first
