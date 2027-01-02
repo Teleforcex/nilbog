@@ -28,9 +28,9 @@ def main():
     (ROOT / "textures/traps").mkdir(exist_ok=True)
     for name in traps:
         icon(name, ROOT / f"guide/pictures/trap-{name}.png")
-    for name in ("sprout", "spores"):
+    for name in ("spores",):
         icon(name, ROOT / f"guide/pictures/thing-{name}.png")
-    print(f"{len(traps) + 2} pictures")
+    print(f"{len(traps) + 1} pictures")
 
 
 if __name__ == "__main__":

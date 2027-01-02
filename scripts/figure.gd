@@ -98,6 +98,7 @@ var _own := 0.0        # so long an action goes before walking and standing
 var _still := 0.0
 var _dead := false
 var _spot := Node3D.new()   # clothes and feathers hang here
+var _capes: Array[Cloth] = []
 var _blink: StandardMaterial3D
 var _meshes: Array = []
 var _bones: Skeleton3D
@@ -126,6 +127,14 @@ func build(d: Dictionary) -> void:
 		dress.tint.merge(o.tint, true)
 		if o.has("extra"):
 			dress.extra = o.extra
+	var shape: Dictionary = d.get("shape", {})    # a dwarf, an elf or a halfling in the same trade
+	if shape:
+		dress = dress.duplicate(true)
+		dress.on = dress.on.filter(func(p: String) -> bool: return p not in shape.off) + shape.on
+		dress.wide = float(dress.get("wide", 1.0)) * float(shape.wide)
+		if shape.extra != "":
+			dress.extra = "+".join([dress.extra, shape.extra] if dress.has("extra") else [shape.extra])
+		_head = Vector3.ONE * float(shape.head)
 	_kind = dress.get("kind", d.figure)
 	_casts = d.has("cast")
 	tall = d.height
@@ -155,6 +164,7 @@ func build(d: Dictionary) -> void:
 			fat.grow = true
 			fat.grow_amount = 0.05
 			slick.material_override = fat
+			slick.set_meta("fat", fat)
 			_meshes.append(slick)
 			break
 	_blink = StandardMaterial3D.new()
@@ -195,6 +205,13 @@ func build(d: Dictionary) -> void:
 		hand.add_child(_arm)
 		_held_thing(MORE[d.figure][other].get("tool", d.get("tool", "sword")) if other >= 0 else d.get("tool", "sword"))
 	_limbs = Limbs.new(_bones, _body, _kind)
+	if DisplayServer.get_name() != "headless":
+		for m: MeshInstance3D in _meshes:
+			if _piece(m) == "cape" and m.visible or String(m.name).ends_with("_cape"):
+				var c := Cloth.new()
+				add_child(c)
+				c.setup(m, _bones, "torso" if _piece(m) == "cape" else "spine4")
+				_capes.append(c)
 	if _pan:
 		_limbs.wrap(tall / 1.02)
 	if dress.has("extra"):
@@ -221,6 +238,8 @@ func _iron(mesh: Mesh, at: Vector3, color := "50545c", turn := Vector3.ZERO, glo
 		mat.emission_enabled = true
 		mat.emission = Color(color)
 		mat.emission_energy_multiplier = glow
+	else:
+		Shapes.grain(mat)
 	m.material_override = mat
 	m.position = at
 	m.rotation = turn
@@ -611,6 +630,12 @@ func attack(what: String, lands: float, lasts: float) -> void:
 	_from = _pose.duplicate() if _much > 0.3 and _pose else _key(_move.back)
 	_own = 0.0
 
+## He says something: a small bow, and his head comes up again.
+func nod() -> void:
+	var t := create_tween()
+	t.tween_property(_body, "rotation:x", 0.11, 0.16).set_trans(Tween.TRANS_SINE)
+	t.tween_property(_body, "rotation:x", 0.0, 0.3).set_trans(Tween.TRANS_SINE)
+
 ## Broken off: the arms go back to what they were doing.
 func drop() -> void:
 	if _move:
@@ -904,6 +929,17 @@ func _piece(m: Node) -> String:
 	return String(m.name).trim_prefix("human_male_").trim_prefix("human_female_")
 
 func _dye(m: MeshInstance3D, color: String) -> void:
+	if m.has_meta("fat"):        # other boxers: the same hearts, through coloured cloth
+		if not _dyed.has(color):
+			var wash := StandardMaterial3D.new()
+			wash.albedo_color = Color(color)
+			wash.blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+			wash.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			wash.grow = true
+			wash.grow_amount = 0.02
+			_dyed[color] = wash
+		m.material_override = _dyed[color]
+		return
 	for i in m.mesh.get_surface_count():
 		var mat := m.mesh.surface_get_material(i) as StandardMaterial3D
 		if mat == null:
@@ -989,6 +1025,8 @@ func outfit(pieces: Array) -> void:
 				m.visible = String(m.name) in pieces
 				if m.has_meta("dyed"):   # it was somebody else's for a while
 					m.remove_meta("dyed")
+					if m.has_meta("fat"):
+						m.material_override = m.get_meta("fat")
 					for i in m.mesh.get_surface_count():
 						m.set_surface_override_material(i, null)
 	for h: Node3D in _hats.values():
@@ -1080,14 +1118,16 @@ func _mark(m: MeshInstance3D, kind: int, paint: Color) -> void:
 		own.next_pass = coat
 
 ## Whoever works for Nilbog wears one. Not he himself.
-func hard_hat() -> void:
+func hard_hat(size := 1.0) -> void:
 	var on := BoneAttachment3D.new()
 	on.bone_idx = _limbs.head
 	_bones.add_child(on)
 	var hat := Shapes.prop("hardhat")
 	on.add_child(hat)
 	hat.name = "hardhat"
-	hat.transform = Transform3D(_bones.get_bone_global_rest(_limbs.head).basis.orthonormalized().inverse().scaled(Vector3.ONE * KINDS.goblin.high / 1.02), Vector3.ZERO).translated_local(Vector3(0, 0.205, 0.055)).rotated_local(Vector3.RIGHT, 0.06).scaled_local(Vector3.ONE * 1.12)
+	hat.transform = Transform3D(_bones.get_bone_global_rest(_limbs.head).basis.orthonormalized().inverse().scaled(Vector3.ONE * KINDS.goblin.high / 1.02), Vector3.ZERO).translated_local(Vector3(0, 0.205, 0.055)).rotated_local(Vector3.RIGHT, 0.06).scaled_local(Vector3.ONE * 1.12 * size)
+	if size < 0.8:      # one size fits all, they said
+		hat.transform = hat.transform.translated_local(Vector3(0.05, 0.1, -0.02)).rotated_local(Vector3.BACK, -0.25)
 
 var _wig: BoneAttachment3D
 
@@ -1287,6 +1327,8 @@ func _plough() -> void:
 	_dust.emitting = moving and not is_bare and _move.is_empty() and _rolls <= 0.0 and tip.y < 0.35
 
 func _process(delta: float) -> void:
+	for c in _capes:
+		c.hang(delta if _still <= 0.0 else 0.0)
 	_whirl(delta)
 	_plough()
 	if _head != Vector3.ONE:

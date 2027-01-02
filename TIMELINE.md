@@ -3,6 +3,33 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## 0.20.0: The Bent Copper, and everybody in it
+*2027-01-02 03:14*
+
+Dwarves, elves and halflings come to rob him, and they meet in a tavern first. Cousins have jobs, and come in three kinds. One trap for each kind of damage, and any three can become one. The workshop and his magic make every trap better, and you can see it. Four rooms are learned from the heroes he beats: a library, a healing room, an armory, and an alchemy room with bombs. Henrietta keeps a book of found things. Whoever robs him drinks on it, and comes back weaker. And a long round of detail: floors with a history, bones in the walls, cloth that hangs, rooms that turn into homes, a house map in ink.
+
+![Before the night they meet in the Bent Copper: map, beer, and no plan](media/2027-01-02/0.20.0-0320-tavern.jpg)
+
+![Every hero as a human, a dwarf, an elf and a halfling](media/2027-01-02/0.20.0-0320-races.jpg)
+
+![Four rooms he learns from heroes: library, healing room, armory, alchemy](media/2027-01-02/0.20.0-0320-won-rooms.jpg)
+
+![From their third level on, rooms turn into homes: cheese, glow worms, a plan for the next trap, children's drawings](media/2027-01-02/0.20.0-0320-homes.jpg)
+
+![Goblins, hobgoblins who fight, gremlins who mend. Everybody who works wears the hat](media/2027-01-02/0.20.0-0320-kin.jpg)
+
+![Magic draws rings of his own signs round the traps, and the workshop puts a frame on them](media/2027-01-02/0.20.0-0320-runes.jpg)
+
+![Draw Your House: ink on old paper now](media/2027-01-02/0.20.0-0320-map.jpg)
+
+![Found Things: 5 found, 0 returned. Kept by Henrietta](media/2027-01-02/0.20.0-0320-book.jpg)
+
+![Bones in the walls, of whoever lived here before](media/2027-01-02/0.20.0-0320-fossils.jpg)
+
+![More things to wear, and names for the best of them](media/2027-01-02/0.20.0-0320-gear.jpg)
+
+![Capes hang, fold and trail now](media/2027-01-02/0.20.0-0320-capes.jpg)
+
 ## 0.19.3: Everybody has a voice
 *2027-01-02 01:13*
 

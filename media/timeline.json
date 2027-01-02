@@ -1964,5 +1964,57 @@
     "The looting party: each kobold goes where he is sent, and three together bring something big"
    ]
   ]
+ },
+ {
+  "when": "2027-01-02 03:14",
+  "version": "0.20.0",
+  "title": "The Bent Copper, and everybody in it",
+  "text": "Dwarves, elves and halflings come to rob him, and they meet in a tavern first. Cousins have jobs, and come in three kinds. One trap for each kind of damage, and any three can become one. The workshop and his magic make every trap better, and you can see it. Four rooms are learned from the heroes he beats: a library, a healing room, an armory, and an alchemy room with bombs. Henrietta keeps a book of found things. Whoever robs him drinks on it, and comes back weaker. And a long round of detail: floors with a history, bones in the walls, cloth that hangs, rooms that turn into homes, a house map in ink.",
+  "pictures": [
+   [
+    "2027-01-02/0.20.0-0320-tavern.jpg",
+    "Before the night they meet in the Bent Copper: map, beer, and no plan"
+   ],
+   [
+    "2027-01-02/0.20.0-0320-races.jpg",
+    "Every hero as a human, a dwarf, an elf and a halfling"
+   ],
+   [
+    "2027-01-02/0.20.0-0320-won-rooms.jpg",
+    "Four rooms he learns from heroes: library, healing room, armory, alchemy"
+   ],
+   [
+    "2027-01-02/0.20.0-0320-homes.jpg",
+    "From their third level on, rooms turn into homes: cheese, glow worms, a plan for the next trap, children's drawings"
+   ],
+   [
+    "2027-01-02/0.20.0-0320-kin.jpg",
+    "Goblins, hobgoblins who fight, gremlins who mend. Everybody who works wears the hat"
+   ],
+   [
+    "2027-01-02/0.20.0-0320-runes.jpg",
+    "Magic draws rings of his own signs round the traps, and the workshop puts a frame on them"
+   ],
+   [
+    "2027-01-02/0.20.0-0320-map.jpg",
+    "Draw Your House: ink on old paper now"
+   ],
+   [
+    "2027-01-02/0.20.0-0320-book.jpg",
+    "Found Things: 5 found, 0 returned. Kept by Henrietta"
+   ],
+   [
+    "2027-01-02/0.20.0-0320-fossils.jpg",
+    "Bones in the walls, of whoever lived here before"
+   ],
+   [
+    "2027-01-02/0.20.0-0320-gear.jpg",
+    "More things to wear, and names for the best of them"
+   ],
+   [
+    "2027-01-02/0.20.0-0320-capes.jpg",
+    "Capes hang, fold and trail now"
+   ]
+  ]
  }
 ]

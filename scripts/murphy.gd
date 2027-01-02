@@ -3,7 +3,7 @@ extends Node
 ## Murphy, a bot made for playtesting this game. She plays through the same doors a person does: place, improve, swing, dash, taunt, choose.
 ## Start her with  -- --watch  or, in a browser,  ?watch
 
-const PATTERN := ["glue", "shrooms", "feathers", "floor", "spikes", "chest", "marbles", "chili", "glue", "cauldron", "boot", "goose", "log", "spikes", "bonespikes"]
+const PATTERN := ["glue", "shrooms", "feathers", "floor", "spikes", "marbles", "chili", "glue", "icicles", "goose", "spikes", "floor", "icicles"]
 
 var game: Node
 var story: Array = []      # one line for each night she played: [night, won, seconds, hoard, beaten, chain]
@@ -41,15 +41,17 @@ func _new_plan() -> void:
 		_plan.append(["glue", gate, Vector2i.ZERO])
 		_plan.append(["spikes", gate + Vector2i.UP, Vector2i.ZERO])
 	var far: Array = game.unlocked().filter(func(k: String) -> bool: return game.traps_data[k].has("range"))
+	var large: Array = ["eels", "falsehoard", "keg", "mimic", "bell", "pickle"].filter(func(k: String) -> bool: return k in game.unlocked())
+	for i in large.size():      # one of each kind, where many come by
+		if 12 + i * 5 < _way.size() - 4:
+			_plan.append([large[i], game.house.cell(_way[12 + i * 5]), Vector2i.ZERO])
 	for start in [8, 20, 31]:
 		for i in kinds.size():
 			if start + i < _way.size() - 3:
 				_plan.append([kinds[i], game.house.cell(_way[start + i]), Vector2i.ZERO])
-			if i % 2 and not far.is_empty() and start + i < _way.size() - 3:
+			if i % 4 == 1 and not far.is_empty() and start + i < _way.size() - 3:
 				var k: String = far[(i / 2 + start) % far.size()]
 				var hook: Array = [Vector2i.ZERO, Vector2i.ZERO] if not game.on_wall(k) else game.house.wall_near(_way[start + i], 2.4)
-				if k == "spoon":
-					hook = [game.house.cell(_way[start + i]) + Vector2i(1, 0), Vector2i.ZERO]
 				if hook:
 					_plan.append([k, hook[0], hook[1]])
 	if skill.plan < 1.0:   # the rest goes wherever there is room
@@ -129,8 +131,12 @@ func _physics_process(delta: float) -> void:
 			else:
 				game.start_night()
 		"dig":
-			var open: Array = game.rooms.keys().filter(func(id: String) -> bool: return not game.run.rooms.has(id))
-			game.dig("farm" if "farm" in open else "workshop" if "workshop" in open else (open if not open.is_empty() else game.rooms.keys()).pick_random())
+			for id: String in ["armory", "library", "infirmary", "alchemy"]:      # one of them, in place of the nursery
+				if game.is_won(id) and "nursery" in game.sites() and path == {"armory": "pan", "library": "hex", "infirmary": "pan", "alchemy": "rock"}[id]:
+					game.rebuild("nursery", id)
+					return
+			var open: Array = game.sites().filter(func(id: String) -> bool: return not game.run.rooms.has(id))
+			game.dig("farm" if "farm" in open else "workshop" if "workshop" in open else (open if not open.is_empty() else game.sites()).pick_random())
 		"skill":
 			_wait = 1.0
 			if game.powers.open() > 0:
@@ -149,14 +155,9 @@ func _build() -> bool:
 		var c: Vector2i = game.house.cell(_way[_way.size() - 6 - 9 * game.patches.size()]) + Vector2i(1, 0)
 		if game.is_free(c):
 			return game.place("spores", c)
-	if "sprout" in game.offers() and game.can_pay("sprout"):
-		for i in [6, 12, 17, 24]:
-			var c: Vector2i = game.house.cell(_way[mini(i, _way.size() - 4)])
-			if game.is_free(c):
-				return game.place("sprout", c)
 	while not _plan.is_empty() and not game.fits(_plan[0][0], _plan[0][1], _plan[0][2]):
 		_plan.pop_front()
-	while not _plan.is_empty() and _plan[0][0] != "sprout" and int(game.traps_data[_plan[0][0]].get("bones", 0)) > 0 and game.bones < int(game.traps_data[_plan[0][0]].get("bones", 0)):
+	while not _plan.is_empty() and int(game.traps_data[_plan[0][0]].get("bones", 0)) > 0 and game.bones < int(game.traps_data[_plan[0][0]].get("bones", 0)):
 		_plan.pop_front()   # no bones yet: on with something else
 	if _plan.is_empty() or not game.can_pay(_plan[0][0]):
 		return false
@@ -175,8 +176,12 @@ func _shop() -> bool:
 	if game.stat_left() > 0:
 		game.share_stats()
 		return true
-	for id in ["mender", "cousin", "kobold", "grub", "smith", "cook", "ant", "breakfast", "grease"]:
+	for id in ["cousin", "mending", "nursing", "kobold", "grub", "smith", "hatchery", "cook", "ant", "breakfast", "grease"]:
 		if game.hire(id):
+			return true
+	for job: String in ["mender", "healer"]:
+		if game.cousins_at(job) == 0 and game.cousins_at("fighter") > 1 and game.can_job(job, 1):
+			game.give_job(job, 1)
 			return true
 	if game.kobolds() > game.away():
 		game.send("mine" if int(game.run.night) < 4 else "camp", game.kobolds())
@@ -193,16 +198,25 @@ func _improve() -> bool:
 			return game.mend(t)
 	if not _plan.is_empty():
 		return false
-	for t: Trap in game.traps.values():
-		for id in (["quick", "chaining"] if t.kind in ["glue", "marbles"] else ["brutal", "quick"]):
-			if game.improve(t, id):
-				return true
 	for t: Trap in game.traps.values():   # then she cooks: known pairs only
-		if t.twin == null and game.scrap > 90:
+		if t.kinds().size() < 3 and game.scrap > 90:
 			for id: String in game.recipes:
-				var two := id.split("+")
-				if t.kind in two and game.combine(t, two[1] if t.kind == two[0] else two[0]):
-					return true
+				var all := Array(id.split("+"))
+				if all.size() == t.kinds().size() + 1 and t.kinds().all(func(k: String) -> bool: return k in all):
+					var last: String = all.filter(func(k: String) -> bool: return k not in t.kinds())[0]
+					if game.can_join(t, last) and game.can_pay(last) and game.combine(t, last):
+						return true
+	if game.scrap > 260 and _own_mix():
+		return true
+	return false
+
+## Too much scrap: two or three traps in one, any that go together.
+func _own_mix() -> bool:
+	for t: Trap in game.traps.values():
+		if t.kinds().size() < 3:
+			var can: Array = game.offers().filter(func(k: String) -> bool: return game.traps_data.has(k) and game.can_join(t, k) and game.can_pay(k))
+			if not can.is_empty() and game.combine(t, can.pick_random()):
+				return true
 	return false
 
 func _walk() -> void:

@@ -51,8 +51,10 @@ func _run() -> void:
 			continue
 		if gear[id].has("as"):
 			piece = "gear_" + String(gear[id].as)
+		for m: MeshInstance3D in him.find_children("*", "MeshInstance3D", true, false):
+			m.visible = false      # the pan in his hand, and whatever else he carries
 		for m: MeshInstance3D in him._meshes:
-			m.visible = m.name == piece or id == "greased" and m.name == "boxers"
+			m.visible = m.name == piece or piece == "gear_greased" and m.name == "boxers"
 			if m.visible:
 				found = true
 				_frame(eye, m.global_transform * m.get_aabb(), gear[id].slot == "back")

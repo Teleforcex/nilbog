@@ -70,7 +70,7 @@ func make(slot: String, grade: String) -> Dictionary:
 # --- three into one ---
 
 func three(r: int) -> Array:
-	var can: Array = game.spare().filter(func(it: Dictionary) -> bool: return int(it.r) == r and game.gear[it.id].from not in ["bone", "king"] and it.id != "crown")
+	var can: Array = game.spare().filter(func(it: Dictionary) -> bool: return int(it.r) == r and not it.has("called") and game.gear[it.id].from not in ["bone", "king"] and it.id != "crown")
 	can.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return game._score(a) + int(a.get("t", 0)) < game._score(b) + int(b.get("t", 0)))
 	return can
 
@@ -118,4 +118,4 @@ func open(back: Callable) -> void:
 	page.open(game)
 
 static func named(it: Dictionary) -> String:
-	return "%s%s (%s)" % [Items.all[it.id].name, " +%d" % int(it.t) if int(it.get("t", 0)) else "", Items.rank(it).to_lower()]
+	return "%s%s (%s)" % [Items.title(it), " +%d" % int(it.t) if int(it.get("t", 0)) else "", Items.rank(it).to_lower()]

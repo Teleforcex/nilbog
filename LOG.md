@@ -338,3 +338,16 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: kobolds can be sent one at a time, each to another place. Three together bring something big, six two of it.
 - merlin asked what "! SAW IT !" means: it now says "WALKS ROUND THE TRAP", and Henrietta explains it once.
 - Bone fighters get stronger with every point of Magic after the fifth.
+
+### The Bent Copper, and everybody in it: 0.20.0
+- merlin: races for both sides, and the heroes meet in a tavern first, as in a pen and paper campaign. Dwarves, elves and halflings, each with a body, a way of
+  fighting and lines of their own; fixed pairs at first, any mix from night 5. On Nilbog's side: goblins, hobgoblins who fight, gremlins who mend.
+- merlin: one trap for each kind of damage, no more long arrows, a saw blade instead; any two or three traps can become one. Workshop and magic make all traps better, and it shows.
+- merlin: no more Sprouts. Cousins fight, mend or heal, and come back after a fall. A hatchery for spiders. Some powers ask for a stat.
+- merlin: one kind of magic for each bone fighter, and with luck a bone golem.
+- merlin: rooms from heroes: library (wizards), healing room (clerics), armory (knights), alchemy room with bombs and powder kegs (bombers and the like).
+- merlin: he keeps what heroes lose, and Henrietta writes it in her book. Names for his own gear.
+- merlin: more detail in everything: floors that remember, bones in the walls, cloth, coats for beasts, rings of runes, blood, boot prints, rooms that become homes, a house map in ink.
+- merlin: a review of mechanics and balance: BALANCE.md. Bots played whole games on two computers of ours; every trap was measured on its own (`tests/yard.gd`).
+  Later nights hurry; Rock was the weakest path and got stronger, Magic is still the strongest for a good player; whoever robs him has a headache the next time.
+- Two rounds of code review by Claude Code: seventeen faults found and fixed. The bots found more, such as bone fighters raised outside the world.

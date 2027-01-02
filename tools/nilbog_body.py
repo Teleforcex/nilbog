@@ -771,8 +771,10 @@ def dress(body, arm, surface, hearts):
     done.append(t.join("gear_boots"))
 
     hang(white, 8.0, 0.7, 1.25, 0.22)
-    t.pin(0, 7.2, red, (0.09, 0.05, 0.42), 0.3, "cube")
-    t.pin(0, 7.3, red, (0.34, 0.05, 0.09), 0.3, "cube")
+    for x in (-0.13, 0.13):  # a heart, as on his boxers
+        t.pin(x, 7.38, red, (0.17, 0.05, 0.16), 0.3, "cube")
+    for k, wide in enumerate((0.3, 0.2, 0.09)):
+        t.pin(0, 7.18 - 0.14 * k, red, (wide, 0.05, 0.08), 0.3, "cube")
     t.torso(white, gold, 0.1, 5.75, 6.15)
     done.append(t.join("gear_apron"))
     shoulders(gilt, red, None, 0.98, 4)

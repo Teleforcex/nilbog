@@ -39,6 +39,9 @@ func _ready() -> void:
 		add_child(p)
 
 func _physics_process(delta: float) -> void:
+	if not is_instance_valid(house):      # thrown in the last moment of a night that is over
+		queue_free()
+		return
 	position += way * speed * delta
 	left -= speed * delta
 	_looks.rotation += Vector3(14, 9, 0) * delta
@@ -96,6 +99,11 @@ static func model(of: Dictionary) -> Node3D:
 			round_.call([0.28 * big, 0.2 * big, 0.3 * big], [0.35 * big, 0.3 * big, 0.3 * big], "5a5c64")
 			for p: Array in [[-0.3, 0.3, 0.15], [0.1, -0.35, 0.25], [-0.2, 0, -0.4]]:
 				round_.call([p[0] * big, p[1] * big, p[2] * big], [0.45 * big, 0.4 * big, 0.4 * big], "f4fbff", glow)
+		"bomb":
+			round_.call([0, 0, 0], [big, big, big], "26262e")
+			bits.append({"shape": "cylinder", "size": [0.3 * big, 0.2 * big, 0.3 * big], "at": [0, 0.52 * big, 0], "color": "54545e"})
+			bits.append({"shape": "cylinder", "size": [0.07 * big, 0.36 * big, 0.07 * big], "at": [0.05 * big, 0.74 * big, 0], "color": "c8b888", "tilt": -20.0})
+			round_.call([0.12 * big, 0.93 * big, 0], [0.18 * big, 0.18 * big, 0.18 * big], "ffc040", 4.0)
 		"coal":
 			round_.call([0, 0, 0], [0.8 * big, 0.75 * big, 0.8 * big], c, 2.2)
 			for p: Array in [[0.24, 0.2, 0.12], [-0.25, 0.15, 0.16], [0, -0.26, 0.15], [0.16, 0, -0.28], [-0.2, -0.08, -0.22], [0, 0.32, -0.08]]:

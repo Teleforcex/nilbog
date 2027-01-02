@@ -12,6 +12,7 @@ var tuning: Dictionary
 var post := Vector3.ZERO
 var doll := Figure.new()
 var job: Trap
+var of := {}               # a gremlin: data/kin.json
 var pushed := 0.0          # somebody has just stood in his way: see Crowd
 var _left := 0.0
 var _knock := 0.0
@@ -21,7 +22,7 @@ var _look := 0.0
 func _ready() -> void:
 	position = post
 	add_child(doll)
-	doll.build({"figure": "goblin", "height": 0.78, "tool": "hammer"})
+	doll.build({"figure": "goblin", "height": of.height, "tool": "hammer"})
 	doll.outfit(["gear_apron"])
 	doll.hard_hat()
 
@@ -68,7 +69,7 @@ func _find() -> void:
 			job = t
 	if job:
 		busy[job] = self
-		_left = float(tuning.mender_broken) if job.state == "broken" else float(tuning.mender_disarmed)
+		_left = (float(tuning.mender_broken) if job.state == "broken" else float(tuning.mender_disarmed)) / float(of.mends)
 		_way.clear()
 
 ## True when he is there.
@@ -88,7 +89,7 @@ func _walk(goal: Vector3, delta: float, close: float) -> bool:
 	var way := _way[0] - position
 	if way.length() > 0.02:
 		doll.rotation.y = lerp_angle(doll.rotation.y, atan2(way.x, way.z), minf(1.0, delta * 12.0))
-	position = position.move_toward(_way[0], float(tuning.mender_speed) * delta)
+	position = position.move_toward(_way[0], float(tuning.mender_speed) * float(of.speed) * delta)
 	if position.distance_to(_way[0]) < (0.45 if pushed > 0.0 else 0.05):
 		_way.remove_at(0)
 		if _way.is_empty() and position.distance_to(goal) < 1.3:

@@ -23,7 +23,7 @@ func _run() -> void:
 	for id: String in _read("rooms"):
 		await _prop("room-" + id, id, false, true)
 	_env.ambient_light_energy = 0.8
-	for it in [["scrap", "scrap"], ["bones", "bones"], ["mushrooms", "shrooms"], ["sprout", "sprout"], ["henrietta", "henrietta"]]:
+	for it in [["scrap", "scrap"], ["bones", "bones"], ["mushrooms", "shrooms"], ["henrietta", "henrietta"]]:
 		await _prop("thing-" + it[0], it[1])
 	var bed := Spore.ring()
 	_view.add_child(bed)
@@ -50,6 +50,14 @@ func _run() -> void:
 			g.outfit(it[3])
 			g.hard_hat()
 			await _person("helper-" + it[0], g, it[1])
+	var kin: Dictionary = _read("kin")
+	for id: String in kin:
+		var g := _goblin(kin[id].height, "hammer" if id == "gremlin" else kin[id].get("tool", "club"))
+		g.outfit(["gear_apron"] if id == "gremlin" else kin[id].get("wears", []))
+		var faces: Dictionary = _read("face")
+		g.face(faces.keys().reduce(func(all: Dictionary, k: String) -> Dictionary: all[k] = faces[k].of[0][1]; return all, {}).merged(kin[id].face, true))
+		g.hard_hat(float(kin[id].get("hat", 1.0)))
+		await _person("kin-" + id, g, kin[id].height)
 	var egg := Shapes.part({"shape": "sphere", "size": [0.3, 0.4, 0.3], "at": [0, 0.2, 0], "color": "e8b030", "glow": 0.15})
 	_view.add_child(egg)
 	_frame(AABB(Vector3(-0.2, 0, -0.2), Vector3(0.4, 0.4, 0.4)))

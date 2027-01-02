@@ -15,11 +15,11 @@
  {"name": "Traps", "lines": [
   ["1 2 3 4 5", "take a trap; again: the next of its kind", ["trap1", "trap2", "trap3", "trap4", "trap5"]],
   ["Tab", "the next trap of all", ["next_trap"]],
-  ["G", "take a Sprout", ["trap_sprout"]],
+  ["G", "take healing spores", ["trap_spores"]],
   ["Left button", "lay it; hold it for a row", ["act"]],
   ["R", "turn a long one", ["turn_trap"]],
   ["Right button", "put it back", ["cancel"]],
-  ["Click a trap", "improve, combine, move, take away", []],
+  ["Click a trap", "combine, mend, move, take away", []],
   ["T", "the same, for the trap beside him", ["trap_menu"]]]},
  {"name": "The house", "lines": [
   ["C", "levels, stats and his things", ["sheet"]],

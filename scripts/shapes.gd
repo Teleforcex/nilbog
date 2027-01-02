@@ -9,7 +9,59 @@ static func material(color: String, glow := 0.0) -> StandardMaterial3D:
 		m.emission_enabled = true
 		m.emission = Color(color)
 		m.emission_energy_multiplier = glow
+	if glow < 0.3:
+		grain(m)
 	return m
+
+static var _grains := {}
+
+## What a plain colour is made of: brown is wood, grey is scratched metal, pale is old bone, anything else is cloth or skin.
+static func stuff(c: Color) -> String:
+	if c.s > 0.35 and c.h > 0.03 and c.h < 0.125 and c.v < 0.68:
+		return "wood"
+	if c.s < 0.17 and c.v > 0.22 and c.v < 0.85:
+		return "metal"
+	if c.s < 0.45 and c.v >= 0.6 and c.h > 0.06 and c.h < 0.2:
+		return "bone"
+	return "cloth"
+
+## Gives a plain material that surface. It is laid over from three sides, so no shape needs a map for it.
+static func grain(m: StandardMaterial3D) -> void:
+	var what := stuff(m.albedo_color)
+	if not _grains.has(what):
+		_grains[what] = _weave(what)
+	m.albedo_texture = _grains[what][0]
+	m.albedo_color = (m.albedo_color * 1.22).clamp()     # the grain takes that much away again
+	m.albedo_color.a = 1.0
+	m.normal_enabled = true
+	m.normal_texture = _grains[what][1]
+	m.normal_scale = {"wood": 0.9, "metal": 0.5, "bone": 0.8, "cloth": 0.45}[what]
+	m.uv1_triplanar = true
+	m.uv1_offset = Vector3(0.5, 0.5, 0.5)
+
+## [the picture, its bumps]
+static func _weave(what: String) -> Array:
+	var n := FastNoiseLite.new()
+	n.seed = what.length()
+	n.noise_type = FastNoiseLite.TYPE_CELLULAR if what == "bone" else FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	n.frequency = {"wood": 0.09, "metal": 0.16, "bone": 0.09, "cloth": 0.11}[what]
+	n.fractal_octaves = 4
+	# noise that is drawn short and then pulled long is a grain
+	var high: int = {"wood": 10, "metal": 40, "bone": 128, "cloth": 128}[what]
+	var img := n.get_seamless_image(128, high)
+	img.resize(128, 128, Image.INTERPOLATE_CUBIC)
+	img.convert(Image.FORMAT_RGB8)
+	var bumps: Image = img.duplicate()
+	bumps.bump_map_to_normal_map(2.5)
+	var low: float = {"wood": 0.42, "metal": 0.6, "bone": 0.55, "cloth": 0.66}[what]
+	img.adjust_bcs(1.0 - low, 1.0, 1.0)
+	for y in 128:
+		for x in 128:
+			var c := img.get_pixel(x, y)
+			img.set_pixel(x, y, Color(c.r + low, c.r + low, c.r + low))
+	img.generate_mipmaps()
+	bumps.generate_mipmaps()
+	return [ImageTexture.create_from_image(img), ImageTexture.create_from_image(bumps)]
 
 static var yaw := PI / 4       # which way the camera looks: what faces it asks here
 static var _meshes := {}
@@ -40,6 +92,12 @@ static func _unit(shape: String) -> PrimitiveMesh:
 			mesh.height = 1.0
 			mesh.radial_segments = 20
 			mesh.rings = 5
+		"ring":
+			mesh = TorusMesh.new()
+			mesh.inner_radius = 0.38
+			mesh.outer_radius = 0.5
+			mesh.rings = 24
+			mesh.ring_segments = 8
 		_:
 			push_error("unknown shape: %s" % shape)
 			mesh = BoxMesh.new()

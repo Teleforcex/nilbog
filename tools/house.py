@@ -3,7 +3,7 @@
 blender -b --factory-startup --python tools/house.py -- <out folder> [name ...]
 
 Shapes, paint and checks come from props.py. A room's furniture has the nodes "one" (always there)
-and "two" (from its second level). -Y is the front, towards the hall.
+"two" (from its second level) and "three" (from its third). -Y is the front, towards the hall.
 """
 
 import math
@@ -55,32 +55,6 @@ def ant():
                 nd.add(tube([(s * 0.04, y, 0.13), (s * 0.15, y + out * 0.6, 0.23), (s * 0.24, y + out, 0.06), (s * 0.27, y + out * 1.1, 0.0)], [0.016, 0.014, 0.01, 0.006], 5), "hide", "3a140b")
         nodes.append(nd)
     return nodes
-
-
-def sprout():
-    nd = Node("sprout")
-    nd.add(blob(0.3, 0.28, 0.4, 3, 0.1, 2), "hide", lambda q: mix("7a6644", "c9b78c", q.z * 2.4 + 0.5), place((0, 0, 0.23)))
-    cap = lathe([(0, 0.0), (0.2, -0.015), (0.3, -0.05), (0.315, -0.02), (0.27, 0.09), (0.16, 0.19), (0.05, 0.235), (0, 0.24)], 20, 0.12, 4)
-    nd.add(cap, "hide", lambda q: mix("e0c89a", "8c2a18", (q.z + 0.03) * 25), place((0, 0.01, 0.41), (4, -7, 0)))
-    for k in range(11):
-        a, r = k * 2.4, 0.09 + 0.045 * (k % 4)
-        size = random.uniform(0.035, 0.075)
-        nd.add(blob(size, size, 0.025, 1), "hide", "e6d7ae", place((math.cos(a) * r, math.sin(a) * r, 0.645 - r * r * 2.2), (math.sin(a) * -r * 170, math.cos(a) * r * 170, 0)))
-    for s in (-1, 1):
-        nd.add(blob(0.07, 0.05, 0.075, 2), "wet", "e2b23a", place((s * 0.062, -0.12, 0.29)))
-        nd.add(blob(0.026, 0.02, 0.05, 1), "wet", "1a0d06", place((s * 0.058, -0.143, 0.285)))
-        nd.add(box(0.085, 0.03, 0.022, 0.004), "hide", "5c4a2c", place((s * 0.062, -0.135, 0.338), (0, s * 20, 0)))  # cross
-        nd.add(tube([(s * 0.13, -0.01, 0.24), (s * 0.2, -0.05, 0.2), (s * 0.2, -0.13, 0.22)], [0.028, 0.022, 0.028], 7), "hide", "a8946a")
-        nd.add(blob(0.11, 0.15, 0.07, 2, 0.1), "hide", "4a2c18", place((s * 0.08, -0.03, 0.03)))
-    nd.add(tube([(-0.05, -0.135, 0.215), (0, -0.142, 0.228), (0.05, -0.135, 0.215)], [0.006, 0.009, 0.006], 5), "hide", "3a2414")
-    nd.add(lathe([(0.15, 0), (0.162, 0.008), (0.162, 0.032), (0.15, 0.04)], 16), "hide", "4a2a16", place((0, 0, 0.13)))
-    nd.add(box(0.05, 0.02, 0.045, 0.006), "gold", "a87b34", place((0, -0.155, 0.15)))
-    # A spanner as long as he is
-    nd.add(tube([(0.2, -0.15, 0.02), (0.2, -0.15, 0.42)], [0.017, 0.015], 7), "rust", "8a7360")
-    for s in (-1, 1):
-        nd.add(box(0.03, 0.03, 0.1, 0.006), "rust", "9c8468", place((0.2 + s * 0.035, -0.15, 0.475), (0, s * 12, 0)))
-    nd.add(box(0.1, 0.032, 0.04, 0.006), "rust", "9c8468", place((0.2, -0.15, 0.425)))
-    return [nd]
 
 
 def scrap():
@@ -231,26 +205,6 @@ def floor():
     return [moves, still]
 
 
-def bootjaw():
-    """Jaws round an old boot. "moves" is the jaws, lying open."""
-    still, moves = Node("still"), Node("moves")
-    still.add(box(0.84, 0.1, 0.03, 0.006), "rust", "6e5a48", place((0, 0, 0.02)))
-    still.add(box(0.1, 0.5, 0.025, 0.006), "rust", "6e5a48", place((0, 0, 0.02)))
-    still.add(tube([(0, 0.02, 0.05), (0, 0.03, 0.2), (0, 0.05, 0.36)], [(0.07, 0.085), (0.065, 0.075), (0.085, 0.095)], 12), "hide", "5a3a22")
-    still.add(tube([(0, 0.06, 0.07), (0, -0.08, 0.075), (0, -0.2, 0.06)], [(0.07, 0.065), (0.07, 0.06), (0.05, 0.04)], 12), "hide", "5a3a22")
-    still.add(box(0.15, 0.34, 0.03, 0.01), "hide", "2c1a10", place((0, -0.06, 0.03)))
-    for k in range(4):
-        still.add(tube([(-0.035, -0.06 + k * 0.02, 0.14 + k * 0.05), (0.035, -0.065 + k * 0.02, 0.155 + k * 0.05)], 0.007, 4), "cloth", "b0a070")
-    for s in (-1, 1):
-        arc = [(math.cos(a) * 0.36, s * (0.07 + math.sin(a) * 0.33), 0.06 + math.sin(a) * 0.05) for a in [math.pi * k / 10 for k in range(11)]]
-        moves.add(tube(arc, [(0.022, 0.016)] * 11, 6), "iron", "7c6c5c")
-        for x, y, z in arc[1:-1]:
-            moves.add(lathe([(0, 0), (0.026, 0), (0, 0.11)], 5), "iron", "a8967c", place((x, y, z)))
-        moves.add(blob(0.1, 0.09, 0.07, 2), "rust", "6e5a48", place((s * 0.37, 0, 0.05)))
-    p.chain(still, [(0.1 + 0.07 * k, -0.3 - 0.02 * k, 0.03) for k in range(4)], 0.07)
-    return [moves, still]
-
-
 def chest():
     """A chest with opinions. "moves" is the lid, hinged at the back."""
     still, moves = Node("still"), Node("moves")
@@ -273,24 +227,6 @@ def chest():
     still.add(tube([(0.05, -0.1, 0.32), (0.06, -0.24, 0.34), (0.1, -0.33, 0.22), (0.13, -0.36, 0.1)], [(0.07, 0.015), (0.065, 0.015), (0.055, 0.014), (0.02, 0.01)], 8), "wet", "a8242a")
     for k in range(6):
         p.coin(still, place((-0.36 + random.uniform(-0.06, 0.1), -0.3 + random.uniform(-0.08, 0.06), 0.005 + k * 0.006), (random.uniform(-9, 9), random.uniform(-9, 9), 0)), "d09a2c")
-    return [moves, still]
-
-
-def log():
-    """Hangs from the roof. The game hauls it up and lets it swing."""
-    still, moves = Node("still"), Node("moves")
-    moves.add(tube([(-0.44, 0, 0.72), (-0.2, 0.01, 0.73), (0.15, -0.01, 0.72), (0.44, 0, 0.73)], [0.17, 0.18, 0.175, 0.165], 14), "wood", "5a3a22", uv=3)
-    for s in (-1, 1):
-        moves.add(lathe([(0, 0), (0.15, 0), (0.15, 0.01), (0, 0.012)], 14), "wood", "a88456", place((s * 0.438, 0, 0.725), (0, s * 90, 0)))
-        moves.add(tube([(s * 0.3 + 0.03 * math.cos(a), 0.19 * math.cos(a), 0.725 + 0.19 * math.sin(a)) for a in [math.tau * k / 12 for k in range(12)]], 0.022, 6, True), "cloth", "8a7448")
-        p.rope(moves, [(s * 0.3, 0, 0.9), (s * 0.28, 0, 1.9), (s * 0.24, 0, 3.1)], 0.02)
-    for k in range(9):  # spikes, because why not
-        a = k * 2.4
-        moves.add(lathe([(0, 0), (0.028, 0), (0, 0.11)], 5), "iron", "8a7c6c", p.aim((-0.22 + 0.055 * k, math.cos(a) * 0.165, 0.725 + math.sin(a) * 0.165), (0, math.cos(a), math.sin(a))) @ place(rot=(-90, 0, 0)))
-    still.add(p.puddle(0.38, 0.3, lambda t: 0.012 * t, 3, 14, 0.3, 12), "hide", "2e2014")
-    for k in range(8):
-        a = k * 2.4
-        still.add(box(0.07, 0.03, 0.015, 0.003), "wood", "8a6a44", place((math.cos(a) * 0.25, math.sin(a) * 0.22, 0.015), (0, 0, k * 50)))
     return [moves, still]
 
 
@@ -331,39 +267,6 @@ def board(still, high=1.1):
     still.add(box(0.1, 0.5, 0.1, 0.01, 2, 0.01), "wood", DARK, place((0, 0.28, 0.7)))
 
 
-def thrower():
-    """A crossbow for cutlery. "moves" is the fork on it."""
-    still, moves = Node("still"), Node("moves")
-    board(still)
-    still.add(box(0.09, 0.5, 0.08, 0.012, 3, 0.008), "wood", "7a5030", place((0, -0.2, 0.8)))
-    still.add(tube([(-0.36, -0.16, 0.84), (-0.2, -0.33, 0.84), (0, -0.38, 0.84), (0.2, -0.33, 0.84), (0.36, -0.16, 0.84)], [0.014, 0.024, 0.03, 0.024, 0.014], 7), "iron", "7c6c5c")
-    still.add(tube([(-0.36, -0.16, 0.84), (0, -0.02, 0.86), (0.36, -0.16, 0.84)], 0.007, 4), "cloth", "c0b080")
-    still.add(lathe([(0, 0), (0.07, 0), (0.07, 0.05), (0, 0.05)], 10), "rust", "6e5a48", place((0.07, -0.05, 0.78), (0, 90, 0)))
-    moves.add(box(0.035, 0.36, 0.02, 0.005), "iron", "b8ac98", place((0, -0.2, 0.86)))
-    moves.add(box(0.15, 0.035, 0.02, 0.005), "iron", "b8ac98", place((0, -0.39, 0.86)))
-    for x in (-0.06, -0.02, 0.02, 0.06):
-        moves.add(tube([(x, -0.39, 0.86), (x, -0.56, 0.87)], [0.01, 0.004], 5), "iron", "d0c6b4")
-    return [moves, still]
-
-
-def bonespikes():
-    """Ribs and shins, sharpened, in a ring of skulls. "moves" comes out of the floor."""
-    still, moves = Node("still"), Node("moves")
-    tone = lambda q: mix("a89468", "f0e6cc", q.z * 2.5)  # noqa: E731
-    still.add(p.puddle(0.42, 0.4, lambda t: 0.02 * t, 3, 16, 0.25, 0, 0), "rust", "2e1a10")
-    for k in range(3):
-        a = k * math.tau / 3 + 0.5
-        x, y = 0.36 * math.cos(a), 0.36 * math.sin(a)
-        still.add(blob(0.11, 0.1, 0.1, 2, 0.05), "hide", "d8caa4", place((x, y, 0.08)))
-        for s in (-1, 1):
-            still.add(blob(0.03, 0.03, 0.03, 1), "wet", "120804", place((x * 1.2 - s * 0.035 * math.sin(a), y * 1.2 + s * 0.035 * math.cos(a), 0.1)))
-    for k in range(11):
-        a, r = k * 2.4, 0.07 + 0.024 * k
-        x, y, h = r * math.cos(a), r * math.sin(a), 0.5 - 0.02 * k
-        moves.add(tube([(x, y, 0), (x * 1.15, y * 1.15, h * 0.55), (x * 1.5, y * 1.5, h)], [0.034, 0.026, 0.003], 7), "hide", tone)
-    return [moves, still]
-
-
 def boneshooter():
     """A ribcage for a bow, strung with somebody's braces. "moves" is the shin bone on it."""
     still, moves = Node("still"), Node("moves")
@@ -385,71 +288,24 @@ def boneshooter():
     return [moves, still]
 
 
-def spear():
-    """A big crossbow made of a bed. "moves" is the spear on it."""
+def saw():
+    """A slingshot made of a table leg and somebody's braces. "moves" is the saw blade in it."""
     still, moves = Node("still"), Node("moves")
-    board(still, 1.2)
-    still.add(box(0.13, 0.55, 0.1, 0.014, 4, 0.01), "wood", "6a4630", place((0, -0.18, 0.8)))
+    board(still, 1.1)
+    still.add(tube([(0, 0.04, 0.7), (0, -0.2, 0.72), (0, -0.3, 0.74)], [0.085, 0.07, 0.075], 10), "wood", "7a5232")
+    p.rope(still, [(-0.07, -0.25, 0.7), (0, -0.28, 0.82), (0.07, -0.25, 0.7)], 0.035)
     for s in (-1, 1):
-        still.add(tube([(0, -0.42, 0.82), (s * 0.22, -0.39, 0.84), (s * 0.4, -0.22, 0.88), (s * 0.46, -0.1, 0.92)], [0.05, 0.042, 0.03, 0.02], 8), "iron", "6c6054")
-        still.add(tube([(s * 0.46, -0.1, 0.92), (0, 0.06, 0.9)], 0.01, 4), "cloth", "c0b080")
-    still.add(lathe([(0, 0), (0.1, 0), (0.1, 0.05), (0, 0.05)], 12), "rust", "6e5a48", place((0.1, -0.05, 0.78), (0, 90, 0)))
-    still.add(tube([(0.17, -0.05, 0.78), (0.24, -0.05, 0.9)], 0.018, 6), "iron", "8a7c6c")
-    p.rope(still, [(-0.09, -0.4, 0.8), (0, -0.42, 0.88), (0.09, -0.4, 0.8)], 0.04)
-    moves.add(tube([(0, 0.25, 0.9), (0, -0.38, 0.9)], [0.022, 0.022], 7), "wood", "9a7448")
-    moves.add(blob(0.09, 0.05, 0.09, 2), "cloth", "a02020", place((0, -0.33, 0.9)))
-    moves.add(lathe([(0, 0), (0.055, 0.03), (0.03, 0.14), (0, 0.24)], 6), "iron", "c8d0d8", place((0, -0.37, 0.9), (90, 0, 0)))
-    return [moves, still]
-
-
-def darts():
-    """Three reed pipes, a bellows, and something green in a jar. "moves" is the darts."""
-    still, moves = Node("still"), Node("moves")
-    board(still)
-    still.add(blob(0.3, 0.26, 0.26, 3, 0.04), "hide", "7a4a30", place((0, -0.06, 0.82)))
-    for z in (0.74, 0.82, 0.9):
-        still.add(tube([(0.13 * math.cos(a), -0.06 + 0.12 * math.sin(a), z) for a in [math.tau * i / 12 for i in range(12)]], 0.014, 5, True), "wood", DARK)
-    for x, z in ((-0.09, 0.84), (0.09, 0.84), (0, 0.96)):
-        still.add(tube([(x * 0.6, -0.1, z), (x, -0.46, z + 0.02)], [0.03, 0.038], 9), "wood", "b09858")
-        for y in (-0.22, -0.38):
-            still.add(tube([(x * 0.85, y, z + 0.01), (x * 0.87, y - 0.03, z + 0.01)], [0.045, 0.045], 9), "cloth", "8a2a20")
-        moves.add(tube([(x, -0.42, z + 0.02), (x, -0.52, z + 0.02)], [0.008, 0.005], 5), "iron", "b8ac98")
-        moves.add(blob(0.04, 0.05, 0.04, 2), "wet", "70d838", place((x, -0.51, z + 0.02)))
-    still.add(lathe([(0, 0), (0.08, 0.01), (0.09, 0.08), (0.05, 0.13), (0.055, 0.15), (0, 0.15)], 12), "wet", "58b028", place((0.24, -0.14, 0.56)))
-    still.add(box(0.2, 0.2, 0.04, 0.01, 2, 0.008), "wood", DARK, place((0.24, -0.08, 0.53)))
-    return [moves, still]
-
-
-def pipe():
-    """Plumbing. "moves" is what hangs out of it."""
-    still, moves = Node("still"), Node("moves")
-    board(still)
-    still.add(tube([(0, 0.3, 1.0), (0, 0.02, 1.0), (0, -0.16, 0.98), (0, -0.26, 0.9), (0, -0.33, 0.8)], [0.1, 0.1, 0.1, 0.1, 0.1], 14), "rust", "7a5c44")
-    still.add(tube([(0, -0.3, 0.84), (0, -0.345, 0.775)], [0.135, 0.135], 14), "rust", "8a6a4a")
-    still.add(tube([(0, -0.02, 1.0), (0, -0.07, 1.0)], [0.135, 0.135], 14), "rust", "8a6a4a")
-    still.add(lathe([(0, 0), (0.09, 0.01), (0.1, 0.03), (0.02, 0.04), (0.02, 0.09), (0, 0.09)], 8), "iron", "a03020", place((0, -0.1, 1.09)))
-    moves.add(blob(0.2, 0.2, 0.16, 2, 0.1), "wet", "d0c090", place((0, -0.36, 0.74)))
-    moves.add(tube([(0.02, -0.37, 0.72), (0.03, -0.38, 0.5), (0.03, -0.38, 0.42)], [0.05, 0.022, 0.03], 7), "wet", "d0c090")
-    for x, y, r in ((0.03, -0.4, 0.13), (-0.12, -0.3, 0.07)):
-        still.add(p.puddle(r, r * 0.8, lambda t: 0.02 * t, 3, 12, 0.3, x, y), "wet", "c8b888")
-    return [moves, still]
-
-
-def icebox():
-    """Where Henrietta keeps the peas. "moves" is the cold that hangs out of it."""
-    still, moves = Node("still"), Node("moves")
-    board(still)
-    still.add(box(0.5, 0.3, 0.42, 0.02, 3, 0.012), "iron", "7a98a8", place((0, -0.1, 0.86)))
-    still.add(box(0.4, 0.03, 0.32, 0.01, 2, 0.01), "wet", "0c2030", place((0, -0.25, 0.86)))
-    still.add(box(0.46, 0.04, 0.4, 0.015, 2, 0.01), "iron", "88a8b8", place((-0.4, -0.38, 0.86), (0, 0, 62)))  # the door, open
-    still.add(tube([(-0.44, -0.52, 0.8), (-0.47, -0.56, 0.86), (-0.44, -0.52, 0.92)], 0.014, 5), "iron", "b0a080")
-    for k in range(9):
-        x = -0.2 + k * 0.05
-        long = 0.08 + 0.07 * ((k * 7) % 4) / 3
-        still.add(tube([(x, -0.255, 0.68), (x, -0.265, 0.68 - long)], [0.018, 0.002], 5), "wet", "c8ecff")
-    for x, z in ((-0.1, 0.78), (0.03, 0.77), (0.13, 0.79), (-0.02, 0.84), (0.08, 0.86)):
-        moves.add(blob(0.1, 0.1, 0.09, 1, 0.2), "wet", "b8e4ff", place((x, -0.27, z)))
-    still.add(p.puddle(0.24, 0.17, lambda t: 0.02 * t, 3, 12, 0.3, 0, -0.34), "wet", "a8d8f0")
+        still.add(tube([(0, -0.28, 0.74), (s * 0.18, -0.33, 0.78), (s * 0.3, -0.36, 0.9), (s * 0.33, -0.36, 1.06)], [0.07, 0.058, 0.05, 0.045], 9), "wood", "7a5232")
+        still.add(tube([(s * 0.33, -0.36, 1.0), (s * 0.33, -0.36, 1.05)], [0.062, 0.062], 9), "cloth", "a02a20")
+        still.add(tube([(s * 0.33, -0.36, 1.02), (s * 0.2, -0.2, 0.98), (s * 0.07, -0.04, 0.95)], [(0.012, 0.035)] * 3, 6), "cloth", "b03028")
+        still.add(box(0.05, 0.02, 0.07, 0.006), "iron", "c0a050", place((s * 0.22, -0.23, 0.985), (0, 0, s * 40)))
+    still.add(box(0.16, 0.03, 0.1, 0.012, 2, 0.006), "hide", "6a4024", place((0, -0.03, 0.95)))
+    still.add(lathe([(0, 0), (0.13, 0), (0.13, 0.015), (0, 0.015)], 14), "rust", "8a6a4a", place((0.3, -0.06, 0.52), (90, 0, 0)))  # a spare one on a nail
+    rings, n = [], 36
+    for z, big in ((-0.012, 0.9), (0.0, 1.0), (0.012, 0.9)):
+        rings.append([(0.24 * big * (1.0 if k % 2 else 0.82) * math.cos(math.tau * k / n + 0.06 * (k % 2)), -0.3 + 0.24 * big * (1.0 if k % 2 else 0.82) * math.sin(math.tau * k / n + 0.06 * (k % 2)), 0.95 + z) for k in range(n)])
+    moves.add(p.stitch(bmesh.new(), [[(0, -0.3, 0.935)], *rings, [(0, -0.3, 0.965)]]), "iron", lambda v: p.mix("8a8478", "e8e2d4", min(1.0, 5.0 * math.hypot(v.x, v.y + 0.3) - 0.2)), None, uv=2)
+    moves.add(lathe([(0, 0), (0.05, 0), (0.045, 0.03), (0, 0.035)], 10), "rust", "9a4a28", place((0, -0.3, 0.96)))
     return [moves, still]
 
 
@@ -467,30 +323,6 @@ def icicles():
         a, r = k * 2.4, 0.05 + 0.026 * k
         x, y, h = r * math.cos(a), r * math.sin(a), 0.62 - 0.035 * k
         moves.add(tube([(x, y, 0), (x * 1.2, y * 1.2, h * 0.5), (x * 1.5, y * 1.5, h)], [0.055, 0.036, 0.002], 6), "wet", tone)
-    return [moves, still]
-
-
-def snowman():
-    """Gerald. "moves" is his throwing arm and the snowball in it."""
-    still, moves = Node("still"), Node("moves")
-    snow = lambda q: mix("a8c4d8", "f4faff", 0.25 + q.z * 0.9)  # noqa: E731
-    still.add(blob(0.6, 0.58, 0.5, 3, 0.03), "hide", snow, place((0, 0, 0.21)))
-    still.add(blob(0.44, 0.42, 0.38, 3, 0.03, 2), "hide", snow, place((0, 0, 0.54)))
-    still.add(blob(0.34, 0.32, 0.32, 3, 0.03, 4), "hide", snow, place((0, -0.01, 0.82)))
-    for s in (-1, 1):  # eyes of coal, and brows: he means it
-        still.add(blob(0.05, 0.04, 0.05, 1), "wet", "120c08", place((s * 0.06, -0.155, 0.86)))
-        still.add(tube([(s * 0.11, -0.15, 0.925), (s * 0.025, -0.172, 0.885)], [0.012, 0.014], 5), "wood", "2a1a10")
-    for k in range(5):
-        still.add(blob(0.028, 0.024, 0.028, 1), "wet", "120c08", place((-0.07 + 0.035 * k, -0.155, 0.745 + 0.012 * abs(k - 2) * -1 + 0.01)))
-    still.add(tube([(0, -0.15, 0.81), (0.02, -0.36, 0.79)], [0.03, 0.004], 7), "cloth", "e07020")
-    for z in (0.48, 0.56, 0.64):
-        still.add(blob(0.044, 0.036, 0.044, 1), "wet", "1a120c", place((0, -0.215, z)))
-    still.add(tube([(0.17 * math.cos(a * 0.7), 0.16 * math.sin(a * 0.7), 0.7 + 0.01 * (a % 2)) for a in range(10)], 0.04, 7), "cloth", "a02820")
-    still.add(box(0.07, 0.03, 0.24, 0.01, 2, 0.01), "cloth", "a02820", place((0.1, -0.2, 0.58), (0, 8, 0)))
-    still.add(lathe([(0, 0), (0.2, 0), (0.2, 0.025), (0.13, 0.03), (0.11, 0.2), (0, 0.21)], 14), "rust", "5a4a40", place((0.02, 0, 0.94), (-6, 8, 0)))  # somebody's pot
-    still.add(tube([(-0.2, 0, 0.58), (-0.34, -0.04, 0.48), (-0.42, -0.1, 0.5)], [0.016, 0.012, 0.006], 5), "wood", "4a3018")
-    moves.add(tube([(0.2, 0, 0.6), (0.36, 0.02, 0.72), (0.42, -0.02, 0.88)], [0.018, 0.014, 0.01], 5), "wood", "4a3018")
-    moves.add(blob(0.17, 0.17, 0.16, 2, 0.06), "hide", "eef8ff", place((0.42, -0.03, 0.95)))
     return [moves, still]
 
 
@@ -556,53 +388,6 @@ def bonenest():
     for x, y in ((-0.24, 0.16), (-0.3, 0.02), (0.26, 0.18)):  # eggs
         nd.add(blob(0.11, 0.11, 0.16, 2, 0.02), "wet", "e8e0b0", place((x, y, 0.2)))
     return [nd]
-
-
-def glove():
-    """A boxing glove. "moves" is the glove and its spring, most of it still inside the wall."""
-    still, moves = Node("still"), Node("moves")
-    board(still)
-    still.add(box(0.34, 0.2, 0.34, 0.02, 3, 0.012), "wood", DARK, place((0, 0.02, 0.82)))
-    still.add(box(0.38, 0.03, 0.38, 0.01), "rust", "6e5a48", place((0, -0.09, 0.82)))
-    coil = [(0.09 * math.cos(k * 0.7), 0.95 - k * 0.0112, 0.82 + 0.09 * math.sin(k * 0.7)) for k in range(96)]
-    moves.add(tube(coil, 0.012, 5), "iron", "9a8c78")
-    moves.add(tube([(0, -0.1, 0.82), (0, -0.2, 0.82)], [0.1, 0.11], 12), "cloth", "e0d4b8")
-    moves.add(blob(0.33, 0.32, 0.31, 3), "hide", "b01c18", place((0, -0.34, 0.83)))
-    moves.add(blob(0.13, 0.22, 0.13, 2), "hide", "a01814", place((-0.16, -0.29, 0.87), (0, 0, 20)))
-    return [moves, still]
-
-
-def spoon():
-    """A catapult on the floor. "moves" is the spoon, hinged near the ground."""
-    still, moves = Node("still"), Node("moves")
-    for s in (-1, 1):
-        still.add(box(0.08, 0.84, 0.09, 0.012, 4, 0.01, s), "wood", DARK, place((s * 0.22, 0, 0.06)))
-        still.add(box(0.07, 0.07, 0.5, 0.01, 3, 0.01), "wood", WOOD, place((s * 0.22, -0.1, 0.32), (0, s * -4, 0)))
-    still.add(box(0.54, 0.08, 0.08, 0.01, 2, 0.008), "wood", DARK, place((0, 0.34, 0.07)))
-    still.add(box(0.54, 0.07, 0.07, 0.01, 2, 0.008), "wood", "7a5030", place((0, -0.1, 0.56)))
-    p.rope(still, [(-0.22, -0.1, 0.3), (0, -0.1, 0.3), (0.22, -0.1, 0.3)], 0.045)
-    moves.add(tube([(0, -0.1, 0.3), (0, 0.1, 0.34), (0, 0.3, 0.4)], [0.035, 0.03, 0.028], 7), "wood", "9a7448")
-    moves.add(lathe([(0, 0), (0.1, 0.015), (0.15, 0.06), (0.165, 0.12), (0.15, 0.12), (0.13, 0.07), (0, 0.03)], 14), "wood", "9a7448", place((0, 0.4, 0.38)))
-    moves.add(blob(0.24, 0.24, 0.1, 2), "wet", "7a9a30", place((0, 0.4, 0.47)))
-    return [moves, still]
-
-
-def wasps():
-    """A paper nest on a hook. "moves" is the nest and who lives there."""
-    still, moves = Node("still"), Node("moves")
-    board(still, 1.3)
-    still.add(tube([(0, 0.05, 1.2), (0, -0.2, 1.26), (0, -0.26, 1.2)], [0.02, 0.018, 0.014], 6), "iron", IRON)
-    ring = [(0, 0), (0.07, 0.01), (0.13, 0.06), (0.165, 0.14), (0.175, 0.22), (0.155, 0.32), (0.11, 0.4), (0.05, 0.45), (0, 0.46)]
-    moves.add(lathe(ring, 16, 0.02), "hide", "b09a70", place((0, -0.26, 0.72)))
-    for k, r in enumerate((0.145, 0.18, 0.182, 0.15, 0.1)):
-        moves.add(tube([(r * math.cos(a), -0.26 + r * math.sin(a), 0.8 + k * 0.075) for a in [math.tau * i / 14 for i in range(14)]], 0.012, 5, True), "hide", "8a744c")
-    moves.add(blob(0.07, 0.03, 0.07, 2), "wet", "140a04", place((0.02, -0.435, 0.86)))
-    for k in range(7):
-        a = k * 2.3
-        at = (0.25 * math.cos(a), -0.3 - 0.12 * abs(math.sin(a)), 0.78 + 0.06 * k)
-        moves.add(blob(0.035, 0.065, 0.035, 2), "wet", "e0a818" if k % 2 else "c88c10", place(at, (0, 0, k * 50)))
-        moves.add(box(0.1, 0.02, 0.004, 0.001), "cloth", "d8d4c8", place((at[0], at[1], at[2] + 0.025), (0, 0, k * 50)))
-    return [moves, still]
 
 
 def bed(nd, x, y, wide, deep):
@@ -708,6 +493,214 @@ def nursery():
     return [nd, two]
 
 
+BOOKS = ("7a2c20", "2c4a6a", "4a5c28", "8a6a2c", "5a3060", "3c3430")
+
+
+def books(nd, x, y, z, count, seed, lean=True):
+    """A row of books along x, no two alike, the last one leaning."""
+    rng = random.Random(seed)
+    for k in range(count):
+        thick, high, deep = rng.uniform(0.035, 0.07), rng.uniform(0.17, 0.25), rng.uniform(0.15, 0.19)
+        tip = 14 if lean and k == count - 1 else rng.uniform(-1.5, 1.5)
+        m = place((x + thick / 2 + (0.03 if tip > 5 else 0), y, z + high / 2), (0, -tip, 0))
+        tone = rng.choice(BOOKS)
+        nd.add(box(thick, deep, high, 0), "cloth", tone, m)
+        nd.add(box(thick * 0.7, 0.01, high * 0.94, 0), "cloth", "d8c8a0", m @ place((0, deep / 2, 0)))
+        nd.add(box(thick + 0.004, 0.012, 0.014, 0), "gold", "c8963c", m @ place((0, -deep / 2, high * 0.28)))
+        x += thick + 0.006
+    return x
+
+
+def small_skull(nd, at, turn=(0, 0, 0), big=1.0):
+    m = place(at, turn, big)
+    nd.add(blob(0.17, 0.2, 0.16, 2, 0.06), "hide", "d8cba6", m @ place((0, 0, 0.1)))
+    nd.add(box(0.1, 0.07, 0.06, 0.015), "hide", "cbbd96", m @ place((0, -0.075, 0.03)))
+    for s in (-1, 1):
+        nd.add(blob(0.045, 0.03, 0.05, 2), "wet", "120a06", m @ place((s * 0.04, -0.085, 0.1)))
+
+
+def candle(nd, x, y, z, high=0.12):
+    nd.add(lathe([(0, 0), (0.03, 0), (0.026, high), (0, high)], 9, 0.08), "hide", "e0d4b0", place((x, y, z)))
+    nd.add(tube([(x, y, z + high), (x + 0.004, y, z + high + 0.03), (x, y, z + high + 0.07)], [0.012, 0.016, 0.001], 6), "ember", "ffb040")
+
+
+def shelf(nd, x, y, wide, high, rows, seed, empty=()):
+    for s in (-1, 1):
+        nd.add(box(0.06, 0.28, high, 0.008, 3, 0.01, seed), "wood", DARK, place((x + s * wide / 2, y, high / 2), (0, s * 0.8, 0)))
+    nd.add(box(wide, 0.03, high * 0.97, 0.006, 3, 0.01), "wood", "2c1a0e", place((x, y + 0.13, high / 2)))
+    for r in range(rows + 1):
+        z = 0.06 + r * (high - 0.1) / rows
+        nd.add(box(wide, 0.28, 0.035, 0.006, 3, 0.008, seed + r), "wood", WOOD, place((x, y, z), (0, random.uniform(-1, 1), 0)))
+        if r < rows and r not in empty:
+            books(nd, x - wide / 2 + 0.05, y - 0.02, z + 0.02, int(wide / 0.062) - 1 - (r % 2), seed * 10 + r)
+
+
+def library():
+    """Books he cannot read."""
+    nd = Node("one")
+    shelf(nd, -0.95, 1.0, 1.25, 1.35, 4, 3)
+    table(nd, 0.75, 0.55, 0.95, 0.6, 0.5)
+    for s in (-1, 1):  # the big one, open
+        nd.add(box(0.24, 0.34, 0.035, 0.008, 2, 0.003), "cloth", "e0d2a8", place((0.72 + s * 0.118, 0.5, 0.56), (0, s * 9, 0)))
+        nd.add(box(0.26, 0.36, 0.014, 0.004), "cloth", "6a2018", place((0.72 + s * 0.12, 0.5, 0.538), (0, s * 9, 0)))
+        for k in range(5):
+            nd.add(box(0.16, 0.012, 0.004, 0.001), "cloth", "4a3018", place((0.72 + s * 0.12, 0.6 - k * 0.05, 0.583 - 0.0), (0, s * 9, 0)))
+    small_skull(nd, (1.1, 0.72, 0.53), (0, 0, 25))
+    candle(nd, 1.1, 0.72, 0.68, 0.08)
+    candle(nd, 0.36, 0.74, 0.53, 0.16)
+    bottle(nd, 0.38, 0.4, 0.53, "1c1c30", 0.7)
+    nd.add(tube([(0.38, 0.4, 0.62), (0.34, 0.38, 0.78), (0.28, 0.36, 0.88)], [0.004, 0.02, 0.003], 5), "cloth", "e8e4dc")  # a quill
+    for k in range(4):  # a pile on the floor, to sit on
+        nd.add(box(0.34 - 0.02 * k, 0.25, 0.06, 0.008, 2, 0.004, k), "cloth", BOOKS[k], place((0.12, 0.12, 0.03 + 0.062 * k), (0, 0, 17 * k)))
+    two = Node("two")
+    shelf(two, 0.45, 1.05, 1.0, 1.05, 3, 8, (2,))
+    small_skull(two, (0.2, 1.0, 1.08), (0, 0, -15), 0.9)
+    two.add(lathe([(0, 0), (0.12, 0), (0.03, 0.03), (0.025, 0.5), (0.11, 0.56), (0.1, 0.58), (0, 0.57)], 12), "iron", IRON, place((-1.55, 0.1, 0)))  # a crystal ball on a stand
+    two.add(blob(0.24, 0.24, 0.24, 3), "wet", lambda q: mix("3c2a78", "9a80f0", q.z * 4 + 0.5), place((-1.55, 0.1, 0.68)))
+    two.add(tube([(1.2, 0.95, 0.03), (1.62, 0.95, 0.03)], 0.06, 8), "cloth", "d0bc88")
+    two.add(tube([(1.25, 0.84, 0.03), (1.66, 0.82, 0.03)], 0.055, 8), "cloth", "dccb9c")
+    two.add(tube([(1.3, 0.9, 0.13), (1.6, 0.88, 0.13)], 0.05, 8), "cloth", "c8b27c")
+    return [nd, two]
+
+
+def infirmary():
+    """Beds, and clean sheets, once."""
+    nd = Node("one")
+    for x in (-1.15, 0.15):
+        for sx in (-1, 1):
+            for sy in (0.15, 1.1):
+                nd.add(box(0.07, 0.07, 0.5 if sy > 1 else 0.34, 0.01), "wood", DARK, place((x + sx * 0.33, sy, 0.25 if sy > 1 else 0.17)))
+        planks(nd, (x, 0.62, 0.22), (0.7, 0.98, 0.05), 3)
+        nd.add(box(0.7, 0.04, 0.3, 0.01, 3, 0.01), "wood", WOOD, place((x, 1.12, 0.42)))
+        nd.add(blob(0.68, 0.98, 0.16, 3, 0.08), "cloth", "d8d0bc", place((x, 0.6, 0.3)))
+        nd.add(blob(0.44, 0.24, 0.13, 3, 0.1), "cloth", "ece6d4", place((x, 0.94, 0.4)))
+        nd.add(box(0.7, 0.5, 0.05, 0.02, 4, 0.02, 5), "cloth", "8a3a34" if x < 0 else "3c5a6a", place((x, 0.36, 0.38), (random.uniform(-2, 2), 0, 2)))
+    small_skull(nd, (0.15, 0.93, 0.42), (-40, 0, 10), 1.05)  # the last patient
+    table(nd, 1.25, 0.8, 0.62, 0.5, 0.45)
+    for k, tone in enumerate(("7a1c20", "2c6a4a", "c8a040", "4a3a80")):
+        bottle(nd, 1.04 + k * 0.13, 0.9 - 0.06 * (k % 2), 0.48, tone, 0.85 + 0.15 * (k % 2))
+    nd.add(lathe([(0, 0), (0.09, 0), (0.13, 0.05), (0.125, 0.055), (0, 0.02)], 14), "iron", "a8a090", place((1.25, 0.65, 0.48)))
+    nd.add(tube([(1.18, 0.6, 0.5), (1.32, 0.68, 0.56)], 0.008, 5), "iron", "b8b0a0")
+    nd.add(box(0.04, 0.05, 0.52, 0.008), "wood", DARK, place((0.72, 1.16, 0.95)))  # a cross somebody left
+    nd.add(box(0.3, 0.05, 0.04, 0.008), "wood", DARK, place((0.72, 1.16, 1.07)))
+    two = Node("two")
+    for s in (-1, 1):  # a screen
+        two.add(box(0.05, 0.05, 1.15, 0.008), "wood", DARK, place((-0.5 + s * 0.24, 0.55 + s * 0.1, 0.57)))
+    two.add(box(0.46, 0.02, 0.9, 0.006, 5, 0.014, 2), "cloth", "cfc4a8", place((-0.5, 0.55, 0.64), (0, 0, 22)))
+    heart = place((-0.5, 0.535, 0.7), (0, 0, 22))  # as on his boxers
+    for s in (-1, 1):
+        two.add(tube([(0, 0, -0.1), (s * 0.055, 0, 0.0), (s * 0.06, 0, 0.055)], [(0.012, 0.012), (0.055, 0.012), (0.058, 0.012)], 12), "cloth", "a03028", heart)
+        two.add(blob(0.125, 0.026, 0.12, 2), "cloth", "a03028", heart @ place((s * 0.06, 0, 0.055)))
+    barrel(two, 1.5, 0.05, 0.85)
+    for k in range(5):  # leeches, in a jar
+        two.add(tube([(1.42 + 0.03 * k, 0.05, 0.47), (1.44 + 0.03 * k, 0.03 - 0.02 * k, 0.5), (1.46 + 0.02 * k, 0.09, 0.47)], [0.01, 0.016, 0.005], 5), "wet", "2c1a20")
+    for k in range(3):
+        two.add(lathe([(0.03, 0), (0.06, 0), (0.06, 0.09), (0.03, 0.09)], 12), "cloth", "e4dcc8", place((-1.62, 0.1 + k * 0.13, 0.05), (0, 90, 0)))
+    return [nd, two]
+
+
+def sword(nd, m, long=0.7, tone="b8b4ac"):
+    nd.add(box(0.05, 0.014, long, 0.004), "iron", tone, m @ place((0, 0, long / 2 + 0.1)))
+    nd.add(lathe([(0, 0), (0.025, 0), (0, 0.08)], 4), "iron", tone, m @ place((0, 0, long + 0.1)))
+    nd.add(box(0.2, 0.035, 0.035, 0.008), "gold", "b08a3c", m @ place((0, 0, 0.09)))
+    nd.add(tube([(0, 0, -0.06), (0, 0, 0.08)], 0.018, 7), "hide", "4a2c1c", m)
+    nd.add(blob(0.05, 0.05, 0.05, 2), "gold", "b08a3c", m @ place((0, 0, -0.08)))
+
+
+def shield(nd, m, tone, big=1.0):
+    nd.add(lathe([(0, 0.06), (0.06, 0.055), (0.16, 0.03), (0.2, 0), (0.19, -0.01), (0, 0.02)], 18, 0.02), "wood", tone, m @ place((0, 0, 0), (90, 0, 0), big))
+    nd.add(lathe([(0.18, 0.02), (0.205, 0.012), (0.205, -0.012), (0.18, -0.01)], 18), "iron", "8a8278", m @ place((0, 0, 0), (90, 0, 0), big))
+    nd.add(blob(0.1, 0.07, 0.1, 2), "iron", "9a9288", m @ place((0, -0.06 * big, 0), (0, 0, 0), big))
+
+
+def armory():
+    """What knights leave. All of it found."""
+    nd = Node("one")
+    for s in (-1, 1):  # a rack of swords
+        nd.add(box(0.08, 0.3, 0.9, 0.01, 3, 0.012), "wood", DARK, place((-0.95 + s * 0.6, 1.0, 0.45)))
+    for z in (0.2, 0.72):
+        nd.add(box(1.2, 0.07, 0.07, 0.01, 4, 0.012), "wood", WOOD, place((-0.95, 0.93, z)))
+    for k in range(5):
+        sword(nd, place((-1.4 + k * 0.22, 0.86, 0.16), (-9, random.uniform(-4, 4), 0)), 0.62 + 0.09 * (k % 3), ("b8b4ac", "a89c90", "c8c4bc")[k % 3])
+    nd.add(box(0.5, 0.5, 0.06, 0.01), "wood", DARK, place((0.5, 0.75, 0.03)))  # somebody's whole armour, with nobody in it
+    nd.add(tube([(0.5, 0.75, 0), (0.5, 0.75, 0.9)], 0.035, 7), "wood", DARK)
+    nd.add(blob(0.42, 0.28, 0.46, 3, 0.06), "iron", "8c929c", place((0.5, 0.75, 0.68)))
+    nd.add(lathe([(0.15, 0), (0.2, -0.12), (0.24, -0.24), (0.22, -0.24), (0.14, 0)], 14), "iron", "767c86", place((0.5, 0.75, 0.55), (0, 0, 0), 1.0))
+    for s in (-1, 1):
+        nd.add(blob(0.2, 0.2, 0.17, 2, 0.05), "iron", "9aa0a8", place((0.5 + s * 0.25, 0.75, 0.84)))
+        nd.add(tube([(0.5 + s * 0.27, 0.74, 0.8), (0.5 + s * 0.3, 0.7, 0.58), (0.5 + s * 0.24, 0.6, 0.48)], [0.055, 0.045, 0.05], 8), "iron", "8c929c")
+    nd.add(blob(0.25, 0.27, 0.3, 3, 0.03), "iron", "a0a6b0", place((0.5, 0.74, 1.08)))
+    nd.add(box(0.2, 0.03, 0.03, 0.004), "wet", "0c0806", place((0.5, 0.612, 1.1)))
+    nd.add(tube([(0.5, 0.78, 1.22), (0.5, 0.86, 1.36), (0.5, 1.0, 1.32)], [0.02, 0.06, 0.01], 7), "cloth", "a02c28")
+    shield(nd, place((1.3, 1.08, 0.95)), "7a2c24", 1.3)
+    shield(nd, place((1.25, 0.72, 0.24), (-16, 0, 0)), "2c4a6a", 1.15)
+    two = Node("two")
+    barrel(two, -1.5, 0.15, 0.9)
+    for k in range(6):  # a barrel of spears
+        a = k * 1.05
+        x, y = -1.5 + math.cos(a) * 0.08, 0.15 + math.sin(a) * 0.08
+        two.add(tube([(x, y, 0.15), (x + math.cos(a) * 0.12, y + math.sin(a) * 0.1, 1.1)], 0.014, 5), "wood", "8a6038")
+        two.add(lathe([(0, 0), (0.035, 0.03), (0, 0.16)], 5), "iron", "b8b4ac", place((x + math.cos(a) * 0.12, y + math.sin(a) * 0.1, 1.08), (math.sin(a) * -7, math.cos(a) * 7, 0)))
+    two.add(box(0.62, 0.4, 0.3, 0.015, 3, 0.012), "wood", WOOD, place((1.3, 0.05, 0.15), (0, 0, -12)))  # odds and ends
+    for k in range(4):
+        two.add(blob(0.2, 0.22, 0.2, 2, 0.05, k), "iron", ("8c929c", "7a6a50", "a0a6b0", "6a6e78")[k], place((1.1 + k * 0.14, 0.06 - 0.06 * (k % 2), 0.36 + 0.07 * (k % 2)), (random.uniform(-40, 40), random.uniform(-40, 40), 0)))
+    shield(two, place((0.05, 1.12, 1.1)), "4a5c28", 1.05)
+    return [nd, two]
+
+
+def alchemy():
+    """Something is always bubbling, and nobody knows what."""
+    nd = Node("one")
+    table(nd, -0.75, 0.85, 1.5, 0.6, 0.52)
+    nd.add(blob(0.3, 0.3, 0.28, 3), "wet", lambda q: mix("5ac83c", "20401c", q.z * 6), place((-1.15, 0.85, 0.74)))  # the round one
+    nd.add(tube([(-1.15, 0.85, 0.86), (-1.15, 0.85, 1.02)], [0.05, 0.035], 9), "wet", "3c6a34")
+    nd.add(lathe([(0.1, 0), (0.12, 0), (0.12, 0.02), (0.1, 0.02)], 12), "iron", IRON, place((-1.15, 0.85, 0.6)))
+    nd.add(tube([(-1.15, 0.85, 1.0), (-1.05, 0.85, 1.14), (-0.85, 0.85, 1.12), (-0.72, 0.85, 0.95), (-0.68, 0.85, 0.78)], 0.018, 7), "gold", "b0783c")
+    bottle(nd, -0.68, 0.85, 0.55, "c83c9a", 1.25)
+    bottle(nd, -0.5, 0.95, 0.55, "3c8ac8")
+    bottle(nd, -0.38, 0.82, 0.55, "e0902c", 0.8)
+    for k in range(4):
+        shroom(nd, -0.2 + 0.07 * (k % 2), 0.72 + k * 0.07, 0.12, 0.1, "8a3a80")
+    pot = [(0, 0), (0.15, 0.01), (0.26, 0.11), (0.28, 0.22), (0.24, 0.34), (0.27, 0.38), (0.25, 0.39), (0.21, 0.33), (0.23, 0.28), (0, 0.29)]
+    nd.add(lathe(pot, 18, 0.05), "iron", lambda q: mix("3c3430", "70e040", 1 if q.z > 0.27 and q.xy.length < 0.22 else 0), place((0.75, 0.6, 0.16)))
+    for k in range(5):
+        a = k * 1.26
+        nd.add(tube([(0.75 + math.cos(a) * 0.3, 0.6 + math.sin(a) * 0.28, 0.03), (0.75, 0.6, 0.14)], [0.045, 0.03], 6), "wood", "2c1a0e")
+        nd.add(blob(0.07, 0.07, 0.07, 2), "wet", "a0ff60", place((0.75 + math.cos(a * 2) * 0.1, 0.6 + math.sin(a * 2) * 0.1, 0.46 + 0.02 * k)))
+    nd.add(p.puddle(0.24, 0.22, lambda t: 0.04 * t, 4, 12, 0.3, 2, 0.05), "ember", "a04014", place((0.75, 0.6, 0.01)))
+    two = Node("two")
+    for k, (x, y) in enumerate(((1.45, 0.9), (1.5, 0.45), (1.38, 0.68))):  # round black things with a string on
+        r = 0.17 - 0.02 * k
+        two.add(blob(r * 2, r * 2, r * 2, 3, 0.02), "iron", "2c2c34", place((x, y, r)))
+        two.add(lathe([(0.04, 0), (0.05, 0.03), (0, 0.035)], 9), "iron", "4a4a54", place((x, y, r * 1.95)))
+        two.add(tube([(x, y, r * 2.1), (x + 0.03, y, r * 2.1 + 0.06), (x + 0.07, y, r * 2.1 + 0.08)], 0.008, 5), "cloth", "c8b888")
+        two.add(blob(0.03, 0.03, 0.03, 1), "ember", "ffb040", place((x + 0.075, y, r * 2.1 + 0.085)))
+    two.add(box(1.1, 0.16, 0.035, 0.006, 3, 0.01), "wood", WOOD, place((0.55, 1.15, 0.95)))  # a shelf, higher up
+    for s in (-1, 1):
+        two.add(box(0.05, 0.05, 0.95, 0.008), "wood", DARK, place((0.55 + s * 0.48, 1.17, 0.47)))
+    for k, tone in enumerate(("7a1c20", "2c6a4a", "c8a040", "4a3a80", "d0d0c8", "c05020")):
+        bottle(two, 0.12 + k * 0.17, 1.13, 0.97, tone, 0.8 + 0.2 * (k % 3))
+    barrel(two, -1.6, -0.1, 0.85)
+    return [nd, two]
+
+
+def keg():
+    """A powder keg. "moves" is the keg: it is not there any more afterwards."""
+    still, moves = Node("still"), Node("moves")
+    still.add(p.puddle(0.46, 0.44, lambda t: 0.02 * t, 4, 18, 0.35, 5, 0.02), "hide", "3a2e26")
+    for k in range(7):  # soot, and what is left of the last one
+        a = k * 2.4
+        still.add(box(0.14, 0.035, 0.02, 0.005, 2, 0.01, k), "wood", "4a3424", place((math.cos(a) * 0.36, math.sin(a) * 0.34, 0.025), (0, 0, a * 40)))
+    barrel(moves, 0, 0, 1.15)
+    moves.add(lathe([(0, 0), (0.16, 0), (0.16, 0.025), (0, 0.03)], 14, 0.05), "wood", DARK, place((0, 0, 0.59)))
+    small_skull(moves, (0, -0.25, 0.22), (-6, 0, 0), 0.8)
+    for s in (-1, 1):
+        moves.add(tube([(-0.11 * s, -0.275, 0.16), (0.11 * s, -0.275, 0.24)], 0.014, 5), "hide", "d8cba6")
+    moves.add(tube([(0, 0, 0.62), (0.03, 0, 0.72), (0.1, -0.02, 0.76), (0.14, -0.02, 0.72)], 0.012, 6), "cloth", "c8b888")
+    moves.add(blob(0.05, 0.05, 0.05, 2), "ember", "ffc040", place((0.145, -0.02, 0.72)))
+    return [moves, still]
+
+
 def gate():
     """The way into a room, with a sign over it."""
     nd = Node("gate")
@@ -720,44 +713,297 @@ def gate():
     return [nd]
 
 
+
+def rug(nd, x, y, wide, deep, tones, seed=0, turn=0.0):
+    """A rug of rags, worn and crooked, flat enough to walk on."""
+    rng = random.Random(seed)
+    m = place((x, y, 0), (0, 0, turn))
+    rows, lines = 4, 5
+    for r in range(rows):
+        for k in range(lines):
+            w, d = wide / lines, deep / rows
+            at = ((k + 0.5) * w - wide / 2 + rng.uniform(-0.015, 0.015), (r + 0.5) * d - deep / 2 + rng.uniform(-0.015, 0.015), 0.022 + rng.uniform(0, 0.006))
+            nd.add(box(w * 1.04, d * 1.04, 0.016, 0.004, 2, 0.008, r * 9 + k), "cloth", rng.choice(tones), m @ place(at, (0, 0, rng.uniform(-3, 3))))
+    for s in (-1, 1):  # fringes
+        for k in range(14):
+            fy = (k + 0.5) / 14 * deep - deep / 2
+            nd.add(tube([(s * wide / 2, fy, 0.022), (s * (wide / 2 + rng.uniform(0.05, 0.1)), fy + rng.uniform(-0.03, 0.03), 0.014)], [0.009, 0.004], 4), "cloth", tones[0], m)
+
+
+def rail(nd, x0, x1, y, z):
+    """A pole on two posts, to hang things from."""
+    for x in (x0, x1):
+        nd.add(tube([(x, y, 0), (x + 0.01, y, z + 0.06)], [0.04, 0.03], 7), "wood", DARK)
+    nd.add(tube([(x0 - 0.08, y, z), (x1 + 0.08, y, z + 0.02)], 0.024, 7), "wood", WOOD)
+
+
+def log(nd, at, turn, r=0.07, long=0.42):
+    m = place(at, (90, 0, turn))
+    nd.add(lathe([(0, 0), (r, 0), (r * 1.03, long / 2), (r, long), (0, long)], 9, 0.12), "wood", DARK, m)
+    for z in (-0.002, long + 0.002):
+        nd.add(lathe([(0, 0), (r * 0.82, 0), (0, 0.003)], 9), "wood", "a67c4c", m @ place((0, 0, z)))
+
+
+def more_kitchen():
+    three = Node("three")
+    rug(three, 0.35, -0.75, 1.5, 0.8, ("6a2a20", "7c6a44", "3c4a3a", "84502c"), 4, 4)
+    for x, z in ((0, 0.07), (0.15, 0.07), (0.3, 0.07), (0.075, 0.2), (0.225, 0.2), (0.15, 0.33)):  # wood for the fire
+        log(three, (-1.66 + x, 0.62, z), random.uniform(-4, 4), 0.07)
+    rail(three, -1.5, -0.15, 1.22, 1.42)
+    for k, tone in enumerate(("7c7064", "9a7a40", "6a5a50", "8a8278")):  # ladles and small pans
+        x = -1.25 + k * 0.28
+        three.add(tube([(x, 1.19, 1.4), (x, 1.17, 1.12 - 0.03 * (k % 2))], 0.01, 5), "iron", tone)
+        three.add(lathe([(0, 0), (0.06, 0.006), (0.085, 0.045), (0.08, 0.05), (0, 0.015)], 12), "iron", tone, place((x, 1.15, 1.06 - 0.03 * (k % 2)), (82, 0, 0)))
+    for k in range(7):  # garlic
+        three.add(blob(0.075, 0.075, 0.085, 2, 0.05, k), "hide", "d8ccb0", place((-0.24 + 0.05 * (k % 2), 1.16, 1.34 - 0.06 * k)))
+    three.add(lathe([(0, 0), (0.15, 0), (0.155, 0.05), (0.15, 0.1), (0, 0.1)], 16), "hide", "d0a040", place((0.42, 0.9, 0.58)))  # cheese, and what was at it
+    for k in range(4):
+        three.add(blob(0.04, 0.04, 0.03, 1), "wet", "6a4a18", place((0.36 + 0.04 * k, 0.86 + 0.03 * (k % 2), 0.68)))
+    for k in range(6):  # bones, off the plate
+        a = k * 1.9
+        three.add(tube([(-0.35 + math.cos(a) * 0.3, -0.35 + math.sin(a) * 0.14, 0.02), (-0.25 + math.cos(a) * 0.34, -0.33 + math.sin(a) * 0.2, 0.025)], [0.018, 0.013], 6), "hide", "d8cba6")
+    return three
+
+
+def more_farm():
+    three = Node("three")
+    for k, (x, y, z, w) in enumerate(((-1.72, 0.5, 0.55, 0.4), (-1.75, 0.35, 0.78, 0.3), (1.74, 0.2, 0.6, 0.36), (1.76, 0.38, 0.85, 0.26))):  # shelves of fungus, straight out of the wall
+        three.add(blob(w, w * 0.9, 0.09, 3, 0.16, k), "shroom", lambda q: mix("c8963c", "5a3a1c", q.z * 9 + 0.5), place((x, y, z), (0, 8 if x < 0 else -8, 0)))
+    rail(three, 0.1, 1.35, 1.24, 1.35)
+    for k, tone in enumerate(("40d0a0", "70e060", "40b0d8")):  # glow worms in jars
+        x = 0.4 + k * 0.33
+        three.add(tube([(x, 1.22, 1.35), (x, 1.22, 1.14 - 0.06 * (k % 2))], 0.006, 4), "cloth", "9a8a60")
+        z = 0.96 - 0.06 * (k % 2)
+        three.add(lathe([(0, 0), (0.06, 0), (0.07, 0.03), (0.07, 0.12), (0.045, 0.16), (0.05, 0.18), (0, 0.18)], 12), "shroom", tone, place((x, 1.22, z)))
+        three.add(lathe([(0.052, 0), (0.058, 0), (0.058, 0.03), (0, 0.032)], 10), "rust", "7a6a50", place((x, 1.22, z + 0.17)))
+    three.add(p.puddle(0.42, 0.34, lambda t: 0.3 * t, 6, 18, 0.3, 9, 0.1), "hide", "33241a", place((1.35, -0.25, 0)))  # the heap. Nobody asks
+    small_skull(three, (1.28, -0.42, 0.13), (-25, 10, -20), 0.9)
+    for k in range(4):
+        three.add(tube([(1.1 + 0.16 * k, -0.2 + 0.05 * k, 0.16), (1.06 + 0.17 * k, -0.28, 0.34)], [0.02, 0.014], 6), "hide", "d0c29a")
+    shroom(three, 1.5, -0.1, 0.2, 0.18, "c83c6a", 0.02)
+    three.add(tube([(0.28, -0.42, 0.03), (0.05, 0.5, 0.05)], 0.018, 6), "wood", "8a6038")  # a rake, teeth up
+    for k in range(6):
+        three.add(tube([(0.16 + k * 0.05, -0.42 + 0.012 * k, 0.03), (0.16 + k * 0.05, -0.43 + 0.012 * k, 0.11)], [0.008, 0.003], 4), "rust", "7a6a50")
+    for k in range(9):
+        a = k * 2.4
+        shroom(three, -1.5 + math.cos(a) * 0.08 * math.sqrt(k), -1.0 + math.sin(a) * 0.09 * math.sqrt(k), 0.07 + 0.012 * (k % 4), 0.075, ("2a8a62", "6a3a80")[k % 2])
+    return three
+
+
+def more_workshop():
+    three = Node("three")
+    planks(three, (-0.65, 1.24, 1.08), (1.5, 0.04, 0.05), 1)
+    planks(three, (-0.65, 1.24, 1.38), (1.5, 0.04, 0.05), 1)
+    for s in (-1, 1):
+        three.add(box(0.06, 0.06, 1.5, 0.01), "wood", DARK, place((-0.65 + s * 0.74, 1.28, 0.75)))
+    saw_ = place((-1.18, 1.2, 1.16), (0, 24, 0))  # his tools, in order of size
+    three.add(box(0.34, 0.008, 0.1, 0.002), "iron", "a09888", saw_)
+    for k in range(9):
+        three.add(lathe([(0.018, 0), (0, 0.03)], 4), "iron", "a09888", saw_ @ place((-0.15 + k * 0.037, 0, -0.05), (180, 0, 0)))
+    three.add(box(0.1, 0.03, 0.12, 0.012), "wood", "8a6038", saw_ @ place((0.21, 0, 0)))
+    for k in range(4):
+        x = -0.78 + k * 0.17
+        three.add(tube([(x, 1.19, 1.36), (x, 1.19, 1.06 + 0.03 * k)], 0.012, 6), "wood", "8a6038")
+        three.add(box(0.11 - 0.015 * k, 0.05, 0.05, 0.008), "iron", ("7c7064", "8a7c6c")[k % 2], place((x, 1.19, 1.05 + 0.03 * k)))
+    p.chain(three, [(-0.06, 1.18, 1.36 - 0.07 * k) for k in range(8)])
+    three.add(tube([(-0.06, 1.18, 0.82), (-0.02, 1.17, 0.74), (-0.09, 1.16, 0.72)], [0.016, 0.014, 0.004], 6), "iron", IRON)
+    plan = place((-0.7, -0.75, 0.02), (0, 0, -9))  # a drawing of the next one
+    three.add(box(0.8, 0.56, 0.008, 0.002, 4, 0.006), "cloth", "c8b27c", plan)
+    for a, b in (((-0.3, -0.16), (0.12, -0.16)), ((0.12, -0.16), (0.12, 0.14)), ((0.12, 0.14), (-0.3, 0.14)), ((-0.3, 0.14), (-0.3, -0.16)), ((-0.3, -0.16), (0.12, 0.14)), ((0.2, 0.15), (0.34, 0.15)), ((0.2, 0.08), (0.32, 0.08)), ((0.2, 0.01), (0.34, 0.01))):
+        three.add(tube([(*a, 0.009), (*b, 0.009)], 0.006, 4), "cloth", "2c4a6a", plan)
+    for k in range(4):
+        three.add(blob(0.07, 0.07, 0.06, 2, 0.3, k), "hide", "5c5046", plan @ place(((k % 2 - 0.5) * 0.74, (k // 2 - 0.5) * 0.5, 0.02)))
+    grind = place((1.62, -0.45, 0.42), (90, 0, 78))  # a grindstone
+    three.add(lathe([(0, -0.05), (0.27, -0.05), (0.275, 0), (0.27, 0.05), (0, 0.05)], 22, 0.02), "hide", "8a8074", grind)
+    three.add(tube([(0, 0, -0.2), (0, 0, 0.2)], 0.02, 7), "iron", IRON, grind)
+    for s in (-1, 1):
+        m = place((1.62, -0.45, 0), (0, 0, 78)) @ place((0, s * 0.14, 0))
+        for t in (-1, 1):
+            three.add(tube([(t * 0.24, 0, 0), (0, 0, 0.44)], 0.028, 6), "wood", DARK, m)
+    for k in range(16):  # shavings
+        a = k * 2.4
+        x, y = 0.35 + math.cos(a) * 0.1 * math.sqrt(k), -0.25 + math.sin(a) * 0.08 * math.sqrt(k)
+        three.add(tube([(x, y, 0.01), (x + 0.03, y + 0.02, 0.04), (x + 0.06, y, 0.015)], [0.008, 0.012, 0.004], 4), "wood", "b88a54")
+    return three
+
+
+def more_nursery():
+    three = Node("three")
+    rug(three, -0.1, -0.8, 1.5, 0.9, ("8a3a34", "3c5a6a", "b0883c", "5a6a3c", "d0c4a8"), 7, -5)
+    three.add(box(0.3, 0.1, 0.05, 0.01), "wood", WOOD, place((0.2, -0.7, 0.1), (0, 0, 25)))  # a knight on wheels, to practise on
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            three.add(lathe([(0, 0), (0.05, 0), (0.05, 0.02), (0, 0.02)], 12), "wood", "a02c28", place((0.2 + sx * 0.1 - sy * 0.03, -0.7 + sy * 0.06 + sx * 0.045, 0.08), (90, 0, 25)))
+    three.add(blob(0.13, 0.11, 0.18, 2), "iron", "8c929c", place((0.2, -0.7, 0.21)))
+    three.add(blob(0.11, 0.11, 0.12, 2), "iron", "a0a6b0", place((0.2, -0.7, 0.35)))
+    three.add(box(0.08, 0.02, 0.018, 0.003), "wet", "0c0806", place((0.215, -0.752, 0.36), (0, 0, 25)))
+    three.add(tube([(0.2, -0.7, 0.4), (0.23, -0.68, 0.49)], [0.014, 0.03], 6), "cloth", "a02c28")
+    for k, tone in enumerate(("a02c28", "3c5a6a", "b0883c", "5a6a3c")):  # bricks
+        three.add(box(0.11, 0.11, 0.11, 0.01), "wood", tone, place(((-0.5, -0.36, -0.44, -0.72)[k], (-0.95, -0.93, -0.94, -0.7)[k], (0.09, 0.09, 0.2, 0.09)[k]), (0, 0, 23 * k)))
+    for k, (x, z) in enumerate(((-1.25, 1.08), (-0.82, 1.2), (-0.4, 1.06))):  # what they drew: Mother, a hero, a hero lying down
+        m = place((x, 1.3, z), (4, 0, (-5, 3, 6)[k]))
+        three.add(box(0.34, 0.012, 0.28, 0.003, 3, 0.006), "cloth", "d8ccb0", m)
+        three.add(box(0.03, 0.02, 0.03, 0.003), "iron", IRON, m @ place((0, -0.01, 0.12)))
+        if k == 0:
+            three.add(blob(0.13, 0.012, 0.1, 2), "cloth", "2c5a9a", m @ place((0, -0.008, -0.02)))
+            three.add(blob(0.06, 0.012, 0.06, 2), "cloth", "2c5a9a", m @ place((0.07, -0.008, 0.05)))
+            three.add(box(0.03, 0.01, 0.014, 0.002), "cloth", "d08020", m @ place((0.11, -0.01, 0.05)))
+        else:
+            n = m @ place((0, -0.01, -0.01 if k == 1 else -0.05), (0, 0 if k == 1 else 90, 0))
+            three.add(blob(0.05, 0.01, 0.05, 2), "cloth", "a02c28", n @ place((0, 0, 0.07)))
+            for a, b in (((0, 0.05), (0, -0.04)), ((0, -0.04), (-0.04, -0.1)), ((0, -0.04), (0.04, -0.1)), ((-0.05, 0.02), (0.05, 0.02))):
+                three.add(tube([(a[0], 0, a[1]), (b[0], 0, b[1])], 0.007, 4), "cloth", "3c2c20", n)
+    three.add(blob(0.22, 0.22, 0.29, 3, 0.03), "shell", "dcc89c", place((1.45, -0.35, 0.16), (0, 8, 0)))  # the big one, with a hat on already
+    three.add(lathe([(0.15, 0), (0.17, 0.01), (0.12, 0.02), (0.1, 0.08), (0, 0.11)], 16), "gold", "d09020", place((1.47, -0.35, 0.25), (0, 8, 0)))
+    return three
+
+
+def more_library():
+    three = Node("three")
+    rug(three, 0.1, -0.85, 1.7, 0.9, ("3c2450", "4a2a5c", "2c2a50", "6a4a2c"), 11, 3)
+    ring = [(0.1 + math.cos(k * math.tau / 24) * 0.34, -0.85 + math.sin(k * math.tau / 24) * 0.34, 0.045) for k in range(25)]
+    three.add(tube(ring, 0.011, 4), "gold", "b08a3c")
+    three.add(tube([(0.04 + math.cos(k * math.tau / 16) * 0.15, -0.85 + math.sin(k * math.tau / 16) * 0.15, 0.045) for k in range(17)], 0.011, 4), "gold", "b08a3c")  # the sign of the pan
+    for s in (-1, 1):
+        three.add(tube([(0.18, -0.85 + s * 0.025, 0.045), (0.38, -0.85 + s * 0.03, 0.045)], 0.009, 4), "gold", "b08a3c")
+    for x, y, h in ((-1.3, 0.3, 0.2), (-1.22, 0.18, 0.12), (1.66, -0.3, 0.16), (1.55, -0.42, 0.24), (1.7, -0.5, 0.1)):
+        candle(three, x, y, 0, h)
+    for k in range(6):  # more books than shelves
+        three.add(box(0.3 - 0.015 * k, 0.22, 0.055, 0.006, 2, 0.004, k), "cloth", BOOKS[(k + 2) % 6], place((-1.68, -0.5, 0.03 + 0.057 * k), (0, 0, 23 * k)))
+    three.add(blob(0.17, 0.16, 0.26, 3, 0.05), "plume", "7a5c3c", place((-1.68, -0.5, 0.48)))  # an owl. It is stuffed. Probably
+    three.add(blob(0.17, 0.15, 0.14, 2, 0.04), "plume", "8a6a48", place((-1.68, -0.51, 0.63)))
+    for s in (-1, 1):
+        three.add(blob(0.055, 0.03, 0.055, 2), "gold", "e0a830", place((-1.68 + s * 0.038, -0.58, 0.64)))
+        three.add(blob(0.022, 0.02, 0.024, 1), "wet", "0c0806", place((-1.68 + s * 0.038, -0.596, 0.64)))
+        three.add(tube([(-1.68 + s * 0.05, -0.51, 0.68), (-1.68 + s * 0.075, -0.51, 0.75)], [0.025, 0.003], 5), "plume", "6a4c30")
+    three.add(tube([(-1.68, -0.58, 0.62), (-1.68, -0.62, 0.59)], [0.014, 0.002], 5), "hide", "3c3020")
+    return three
+
+
+def more_infirmary():
+    three = Node("three")
+    rail(three, -1.55, -0.35, 1.3, 1.45)
+    for k in range(4):  # bandages on the line, nearly clean
+        x = -1.35 + k * 0.28
+        three.add(box(0.13, 0.014, 0.42 + 0.1 * (k % 3), 0.003, 5, 0.02, k), "cloth", ("e0d8c4", "d0c4a8", "c8a898")[k % 3], place((x, 1.27, 1.24 - 0.05 * (k % 3))))
+    rail(three, 1.0, 1.7, 1.2, 1.4)
+    for k, tone in enumerate(("5a6a3c", "6a3a80", "7a6a30")):  # herbs, drying
+        for j in range(6):
+            three.add(tube([(1.12 + k * 0.22, 1.18, 1.38), (1.08 + k * 0.22 + 0.018 * j, 1.16 + 0.01 * (j % 3), 1.12)], [0.008, 0.02], 5), "plume", tone)
+    three.add(lathe([(0, 0), (0.12, 0), (0.15, 0.2), (0.155, 0.21), (0.14, 0.21), (0.135, 0.15), (0, 0.15)], 16, 0.02), "wood", WOOD, place((0.62, -0.1, 0)))  # a bucket, and what it is for
+    three.add(lathe([(0, 0), (0.135, 0), (0, 0.004)], 14), "wet", "6a1c18", place((0.62, -0.1, 0.16)))
+    for k in range(3):  # somebody walked through it
+        three.add(p.puddle(0.07 - 0.012 * k, 0.05, lambda t: 0.006 * t, 3, 9, 0.35, k, 0.01), "wet", "5a1814", place((0.45 - 0.2 * k, -0.35 - 0.12 * k, 0.012)))
+    three.add(box(0.5, 0.05, 0.72, 0.008, 3, 0.008), "wood", DARK, place((1.68, 0.05, 0.62), (0, 0, 82)))  # how a hero goes together
+    m = place((1.64, 0.05, 0.62), (0, 0, -98))
+    three.add(box(0.44, 0.01, 0.64, 0.003), "cloth", "d8ccb0", m)
+    for a, b in (((0, 0.14), (0, -0.06)), ((0, -0.06), (-0.08, -0.26)), ((0, -0.06), (0.08, -0.26)), ((-0.14, 0.02), (0, 0.11)), ((0.14, 0.02), (0, 0.11))):
+        three.add(tube([(a[0], -0.012, a[1]), (b[0], -0.012, b[1])], 0.011, 5), "cloth", "7a2c20", m)
+    three.add(blob(0.1, 0.014, 0.11, 2), "cloth", "7a2c20", m @ place((0, -0.01, 0.2)))
+    rug(three, -0.5, -0.9, 1.1, 0.6, ("b8b09c", "a89c84", "8a3a34"), 15, 2)
+    return three
+
+
+def banner(nd, x, y, z, tone, sign, high=0.72):
+    nd.add(tube([(x - 0.22, y, z), (x + 0.22, y, z)], 0.016, 6), "wood", DARK)
+    nd.add(box(0.36, 0.014, high, 0.003, 6, 0.018, int(x * 10)), "cloth", tone, place((x, y - 0.01, z - high / 2)))
+    for s in (-1, 1):
+        nd.add(box(0.17, 0.013, 0.17, 0.002), "cloth", tone, place((x + s * 0.1, y - 0.01, z - high - 0.02), (0, 45, 0), 0.72))
+    if sign:
+        nd.add(box(0.22, 0.012, 0.05, 0.003), "gold", "c8963c", place((x, y - 0.03, z - high * 0.45)))
+        nd.add(box(0.05, 0.012, 0.28, 0.003), "gold", "c8963c", place((x, y - 0.03, z - high * 0.45)))
+    else:
+        nd.add(lathe([(0.07, 0), (0.1, 0), (0.1, 0.012), (0.07, 0.012)], 16), "gold", "c8963c", place((x, y - 0.02, z - high * 0.45), (90, 0, 0)))
+
+
+def more_armory():
+    three = Node("three")
+    for k, x in enumerate((-1.45, -0.45)):  # colours of houses he has never heard of
+        banner(three, x, 1.34, 1.72, ("6a1c20", "2c4a6a")[k], k == 0, 0.62)
+    table(three, -0.55, 0.15, 0.8, 0.34, 0.3)
+    for k, tone in enumerate(("8c929c", "9a7a40", "6e6a68")):  # helmets, all sizes but his
+        m = place((-0.82 + k * 0.27, 0.15, 0.33), (0, 0, random.uniform(-25, 25)))
+        three.add(lathe([(0.085, 0), (0.1, 0.01), (0.105, 0.09), (0.085, 0.17), (0.04, 0.21), (0, 0.22)], 14, 0.02), "iron", tone, m)
+        three.add(box(0.13, 0.02, 0.022, 0.003), "wet", "0c0806", m @ place((0, -0.098, 0.11)))
+        three.add(box(0.018, 0.03, 0.2, 0.004), "iron", tone, m @ place((0, -0.1, 0.1)))
+    for k in range(3):  # boots, in pairs, nearly
+        for s in (-1, 1):
+            m = place((0.3 + k * 0.3 + s * 0.06, -0.15, 0), (0, 0, random.uniform(-14, 14)))
+            three.add(tube([(0, 0.02, 0.01), (0, 0.02, 0.2)], [0.045, 0.055], 9), "hide", ("3c2418", "4a3a2c", "2c2420")[k], m)
+            three.add(blob(0.085, 0.18, 0.075, 2, 0.05), "hide", ("3c2418", "4a3a2c", "2c2420")[k], m @ place((0, -0.05, 0.035)))
+    m = place((1.66, -0.45, 0.3), (0, 0, 8))  # a chopping block with an axe in it
+    three.add(lathe([(0, -0.3), (0.2, -0.3), (0.18, 0), (0, 0.005)], 14, 0.08), "wood", DARK, m)
+    three.add(tube([(-0.02, 0, 0.14), (-0.38, 0.05, 0.42)], 0.018, 6), "wood", "8a6038", m)
+    three.add(box(0.16, 0.03, 0.2, 0.006), "iron", "a09888", m @ place((0, 0, 0.07), (0, -38, 0)))
+    rug(three, -0.3, -0.95, 1.5, 0.7, ("5a1c1c", "6a2420", "4a1818", "8a6a2c"), 21, -2)
+    return three
+
+
+def more_alchemy():
+    three = Node("three")
+    for r, w in ((0.62, 0.012), (0.5, 0.008)):  # a circle on the floor. He stepped on it once
+        three.add(tube([(-0.25 + math.cos(k * math.tau / 30) * r, -0.9 + math.sin(k * math.tau / 30) * r * 0.9, 0.022) for k in range(31)], w, 4), "shroom", "60e080")
+    for k in range(7):  # a wheel of crooked signs
+        a = k * math.tau / 7
+        m = place((-0.25 + math.cos(a) * 0.34, -0.9 + math.sin(a) * 0.31, 0.022), (0, 0, math.degrees(a)))
+        three.add(tube([(-0.07, -0.05, 0), (0.07, -0.02 * (k % 3), 0), (-0.02, 0.06, 0)], 0.007, 4), "shroom", "60e080", m)
+        three.add(tube([(0.03, -0.07, 0), (0.02 * (k % 2), 0.05, 0)], 0.006, 4), "shroom", "60e080", m)
+    three.add(tube([(-0.25 + math.cos(k * 0.5) * 0.013 * k, -0.9 + math.sin(k * 0.5) * 0.012 * k, 0.022) for k in range(14)], 0.008, 4), "shroom", "60e080")
+    for k in range(6):
+        a = k * math.tau / 6
+        candle(three, -0.25 + math.cos(a) * 0.72, -0.9 + math.sin(a) * 0.64, 0, 0.07 + 0.03 * (k % 3))
+    rail(three, -1.5, -0.3, 1.28, 1.42)
+    for k in range(5):  # hung up to dry: a fish, a foot, a root, a bat, a sock
+        x = -1.35 + k * 0.23
+        three.add(tube([(x, 1.26, 1.41), (x, 1.26, 1.28)], 0.005, 4), "cloth", "9a8a60")
+        three.add(blob((0.07, 0.06, 0.08, 0.16, 0.08)[k], 0.05, (0.24, 0.16, 0.2, 0.08, 0.2)[k], 2, 0.2, k), ("wet", "hide", "wood", "hide", "cloth")[k], ("7a8a90", "b08a60", "6a4a2c", "2c2028", "a02c28")[k], place((x, 1.25, 1.2)))
+        if k == 3:
+            for s in (-1, 1):
+                three.add(tube([(x, 1.25, 1.2), (x + s * 0.07, 1.25, 1.25), (x + s * 0.11, 1.25, 1.14)], [0.03, 0.02, 0.003], 5), "hide", "2c2028")
+    for k, (x, y, tone) in enumerate(((1.5, -0.3, "c83c9a"), (1.32, -0.42, "3c8ac8"), (1.62, -0.5, "e0902c"), (1.45, -0.6, "60c040"))):  # the large bottles
+        bottle(three, x, y, 0, tone, 1.5 + 0.35 * (k % 3))
+    three.add(p.puddle(0.24, 0.17, lambda t: 0.012 * t, 4, 15, 0.35, 5, 0.01), "shroom", "70e040", place((1.0, -0.45, 0.01)))  # this one fell over
+    bottle(three, 1.05, -0.45, 0.03, "60c040", 1.2)
+    return three
+
+
+def grown(first, rest):
+    """A room with what makes it a home from its third level on."""
+    return lambda: [*first(), rest()]
+
+
+
 p.PROPS = {
     "ant": (ant, (0.46, 0.25, 0.4)),
-    "sprout": (sprout, (0.46, 0.55, 0.75)),
     "scrap": (scrap, (0.3, 0.2, 0.4)),
     "sack": (sack, (0.35, 0.4, 0.6)),
     "shrooms": (shrooms, (0.48, 0.35, 0.6)),
     "chili": (chili, (0.48, 0.5, 0.75)),
     "floor": (floor, (0.48, 0.06, 0.15)),
-    "boot": (bootjaw, (0.48, 0.3, 0.5)),
     "chest": (chest, (0.48, 0.45, 0.6)),
-    "log": (log, (0.48, 3.0, 3.3)),
     "bones": (bones, (0.4, 0.85, 1.1)),
-    "thrower": (thrower, (0.58, 1.0, 1.2)),
-    "bonespikes": (bonespikes, (0.52, 0.3, 0.6)),
     "boneshooter": (boneshooter, (0.56, 1.0, 1.35)),
-    "spear": (spear, (0.62, 1.15, 1.35)),
-    "darts": (darts, (0.56, 0.95, 1.25)),
-    "pipe": (pipe, (0.56, 1.0, 1.3)),
-    "icebox": (icebox, (0.8, 1.0, 1.35)),
+    "saw": (saw, (0.75, 0.75, 1.3)),
     "icicles": (icicles, (0.5, 0.35, 0.75)),
-    "snowman": (snowman, (0.56, 1.0, 1.3)),
     "falsehoard": (falsehoard, (0.56, 0.6, 0.85)),
     "mimic": (mimic, (0.62, 0.4, 0.6)),
     "nest": (bonenest, (0.85, 0.25, 0.5)),
-    "glove": (glove, (1.0, 1.0, 1.2)),
-    "spoon": (spoon, (0.57, 0.55, 0.75)),
-    "wasps": (wasps, (0.56, 1.2, 1.45)),
     "gate": (gate, (0.8, 1.4, 1.65)),
-    "kitchen": (kitchen, (1.85, 1.0, 1.4)),
-    "farm": (farm, (1.85, 0.6, 1.4)),
-    "workshop": (workshop, (1.95, 0.55, 1.45)),
-    "nursery": (nursery, (1.85, 0.5, 1.1)),
+    "kitchen": (grown(kitchen, more_kitchen), (1.95, 1.0, 1.8)),
+    "farm": (grown(farm, more_farm), (1.95, 0.6, 1.8)),
+    "workshop": (grown(workshop, more_workshop), (1.95, 0.55, 1.8)),
+    "nursery": (grown(nursery, more_nursery), (1.95, 0.5, 1.8)),
+    "library": (grown(library, more_library), (1.95, 1.0, 1.8)),
+    "infirmary": (grown(infirmary, more_infirmary), (1.95, 0.9, 1.8)),
+    "armory": (grown(armory, more_armory), (1.95, 1.0, 1.8)),
+    "alchemy": (grown(alchemy, more_alchemy), (1.95, 0.9, 1.8)),
+    "keg": (keg, (0.56, 0.7, 1.0)),
 }
-TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log", "thrower", "pipe", "icebox", "icicles", "snowman", "falsehoard", "mimic", "glove", "spoon", "wasps", "bonespikes", "boneshooter", "spear", "darts")
-ROOMS = ("kitchen", "farm", "workshop", "nursery")
-p.names_of = lambda prop: ["one", "two"] if prop in ROOMS else ["moves", "still"] if prop in TRAPS else ["moves", "left", "right"] if prop in ("ant", "bones") else [prop]
+TRAPS = ("saw", "shrooms", "chili", "floor", "chest", "icicles", "falsehoard", "mimic", "boneshooter", "keg")
+ROOMS = ("kitchen", "farm", "workshop", "nursery", "library", "infirmary", "armory", "alchemy")
+p.names_of = lambda prop: ["one", "two", "three"] if prop in ROOMS else ["moves", "still"] if prop in TRAPS else ["moves", "left", "right"] if prop in ("ant", "bones") else [prop]
 _check = p.check
-p.check = lambda prop, folder: [w for w in _check(prop, folder) if not (prop in ("icebox", "icicles", "snowman") and "grey" in w or prop in ("falsehoard", "mimic") and "moves floats" in w)]  # the icebox is meant to be blue
+p.check = lambda prop, folder: [w for w in _check(prop, folder) if not (prop == "icicles" and "grey" in w or prop in ("falsehoard", "mimic") and "moves floats" in w)]  # the icebox is meant to be blue
 
 if __name__ == "__main__":
     try:

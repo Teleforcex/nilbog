@@ -58,11 +58,12 @@
   "rock_haste": "throwing speed",
   "rock_damage": "rock damage",
   "pan_damage": "pan damage",
-  "pan_push": "metres of knock back",
+  "bruise": "trap damage to whoever the pan has hit",
+   "pan_push": "metres of knock back",
   "hex": "magic strength",
   "trap_damage": "trap damage",
   "night_scrap": "scrap a night",
-  "cheaper": "off trap upgrades",
+  "cheaper": "off traps",
   "slip": "slides through a crowd",
   "cloud": "bigger stink cloud",
   "cloud_rest": "shorter wait for the stink cloud",
@@ -126,6 +127,22 @@
   "nursery": [
    "Are those... GOLD?",
    "Nobody will miss ONE egg."
+  ],
+  "library": [
+   "Who LIVES here? Who READS this?",
+   "Oh no. I read the last page first."
+  ],
+  "infirmary": [
+   "Free bandages? In THIS economy?",
+   "It says: one leech, twice a day."
+  ],
+  "armory": [
+   "Oh, that is MUCH nicer than mine.",
+   "This one still has somebody in it."
+  ],
+  "alchemy": [
+   "Do not touch, it says. Why ever not?",
+   "It is round. It is ticking. I like it."
   ]
  },
  "snooped": [
@@ -229,6 +246,11 @@
     "He's checked twice."
    ]
   ]
+ ],
+ "cousin_back": [
+  "I'm back! Who did that?",
+  "Mother says hello!",
+  "It only hurts when I think!"
  ],
  "cousin": [
   "Oh dear. That was your aunt's favourite.",

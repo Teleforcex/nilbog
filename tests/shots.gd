@@ -21,12 +21,12 @@ func _run() -> void:
 	main.run.mushrooms = 4
 	main.run.paths = {"hex": 9}
 	for i in night - 1:
-		main.run.rooms[main.rooms.keys()[i % 4]] = 1 + i / 4
+		main.run.rooms[Plan.FIRST[i % 4]] = 1 + i / 4
 		main.own(main.nights[i].gear, int(main.tuning.prize_rarity[i]))
 	if a.size() > 5:   # which house
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(a[5])
-		main.run.map = main.maps[int(a[5])] if int(a[5]) < 3 else Plan.random(main.rooms.keys(), main.rooms, rng).to_map()
+		main.run.map = main.maps[int(a[5])] if int(a[5]) < 3 else Plan.random(Plan.FIRST, main.rooms, rng).to_map()
 	if a[1] in ["map", "map2"]:
 		main._draw_map()
 		if a[1] == "map2":
@@ -74,8 +74,6 @@ func _run() -> void:
 			main.murphy.set_process(false)
 			main.nilbog.steer = Vector2.ZERO
 			main.nilbog.position = Vector3(float(a[4]), 0, 1)
-			for c in [Vector2i(int(a[4]) + 1, 2), Vector2i(int(a[4]) + 2, 1)]:
-				main._add_sprout(c)
 			for i in 6:
 				main._drop_scrap(Vector3(float(a[4]) + i % 4 - 1, 0, 2), 3)
 			for i in 40:
@@ -154,7 +152,7 @@ func _run() -> void:
 			main.nilbog.steer = Vector2.ZERO
 			main.auto = false
 			main.run.rooms = {"farm": 1}
-			main.run.hired = {"cousin": 1, "mender": 1}
+			main.run.hired = {"cousin": 1, "mending": 1}
 			main._clear()
 			main.phase = "raid"
 			main._parties = [[["fighter", "rookie"]]]
@@ -176,9 +174,7 @@ func _run() -> void:
 				main.nilbog.full = 999.0
 				main.nilbog.health = 999.0
 				if a[1] == "walltraps":
-					main._add_trap("spear", Vector2i(5, 3), Vector2i(-1, 0))
-					main._add_trap("darts", Vector2i(0, 5), Vector2i(1, 0))
-					main._add_trap("spear", Vector2i(0, 3), Vector2i(1, 0))
+					main._add_trap("boneshooter", Vector2i(0, 3), Vector2i(1, 0))
 				for k in 2:
 					var who: Hero = main.enter(["fighter", "knight"][k], "adventurer")
 					who.data = who.data.duplicate()
@@ -217,7 +213,6 @@ func _run() -> void:
 				m.rotation.y = 0.5
 				main.things.add_child(m)
 				k += 1
-			main._add_trap("bonespikes", Vector2i(8, 4))
 			main._add_trap("boneshooter", Vector2i(9, 4), Vector2i(-1, 0))
 			for i in 30:
 				if a[1] == "bonearmour":
@@ -257,7 +252,7 @@ func _run() -> void:
 			main.scrap = 400
 			main.nilbog.position = Vector3(3, 0, 2)
 			var k := 0
-			for pair in [["floor", "spikes"], ["glue", "shrooms"], ["chest", "goose"], ["glue", "feathers"]]:
+			for pair in [["floor", "spikes"], ["glue", "shrooms"], ["feathers", "goose"], ["glue", "feathers"]]:
 				var t: Trap = main._add_trap(pair[0], Vector2i(1 + k, 3))
 				main._join(t, pair[1])
 				k += 1
@@ -271,7 +266,7 @@ func _run() -> void:
 			main.murphy = null
 			main.nilbog.steer = Vector2.ZERO
 			main.run.traps = []
-			main.run.hired = {"spider": 2, "troll": 1} if a[1] == "beasts" else {}
+			main.run.hired = {"hatchery": 1, "troll": 1} if a[1] == "beasts" else {}
 			main._clear()
 			main.phase = "raid"
 			main._parties = [[["fighter", "rookie"]]]
@@ -287,7 +282,6 @@ func _run() -> void:
 				for k in main.helpers.size():
 					main.helpers[k].position = Vector3(8.2, 0, 2.2) if k == 2 else Vector3(4.6, 0, 5.1) + Vector3(1.9, 0, -1.9) * k
 			if a[1] == "elements":
-				main._add_trap("snowman", Vector2i(5, 7))
 				main._add_trap("icicles", Vector2i(7, 7))
 			var all := []
 			for k in ids.size():
@@ -422,11 +416,6 @@ func _run() -> void:
 			main._party_wait = 999.0
 			main.nilbog.position = Vector3(8, 0, 5)
 			main.scrap = 300
-			main._add_trap("thrower", Vector2i(5, 3), Vector2i(1, 0))
-			main._add_trap("pipe", Vector2i(5, 4), Vector2i(1, 0))
-			main._add_trap("wasps", Vector2i(7, 0), Vector2i(0, 1))
-			main._add_trap("glove", Vector2i(9, 4), Vector2i(-1, 0))
-			main._add_trap("spoon", Vector2i(7, 6))
 			for k in 3:
 				var who: Hero = main.enter(["fighter", "rogue", "wizard"][k], "adventurer")
 				who.position = Vector3(6.6 + k * 0.7, 0, 3.2 + k * 0.4)
@@ -487,7 +476,7 @@ func _run() -> void:
 				main.traps[c].queue_free()
 			main.traps.clear()
 			var k := 0
-			for id in ["floor", "chili", "boot", "chest", "log"]:
+			for id in ["floor", "chili", "icicles", "goose", "falsehoard"]:
 				main._add_trap(id, Vector2i(6 + k % 3, 1 + k / 3 * 2))
 				var who: Hero = main.enter(["fighter", "rogue", "knight", "wizard", "volunteer"][k], "rookie")
 				who.position = Vector3(6 + (k % 3), 0, 4 + k / 3 * 2 + 0.0)

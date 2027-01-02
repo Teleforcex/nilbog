@@ -17,6 +17,7 @@ var _stone: ShaderMaterial
 var _time := 0.0
 var _gems: Array[OmniLight3D] = []
 var rats: Array[Rat] = []
+const RELICS := 9         # so many different bones there are for the walls
 const GEMS := ["40e0d0", "a060ff", "60ff90", "ff5090"]
 
 func build(house: House, doors: Array[Vector2i], torches: Array) -> void:
@@ -30,6 +31,7 @@ func build(house: House, doors: Array[Vector2i], torches: Array) -> void:
 	_stone.set_shader_parameter("dirt_normal", preload("res://textures/brown_mud_dry-nor_gl.jpg"))
 	_stone.set_shader_parameter("rock", preload("res://textures/rock_face_03-Diffuse.jpg"))
 	_stone.set_shader_parameter("rock_rough", preload("res://textures/rock_face_03-Rough.jpg"))
+	_tracks()
 	_ground()
 	_props()
 	var lit: Array[Vector3] = []
@@ -50,6 +52,34 @@ func build(house: House, doors: Array[Vector2i], torches: Array) -> void:
 		r.luck.seed = 40 + i
 		add_child(r)
 		rats.append(r)
+
+const DOTS := 4           # of the picture of the floor, for each square
+
+## What the floor has been through: trodden where the heroes walk, damp in the corners, and still paved here and there.
+func _tracks() -> void:
+	var area := _house.area.grow(EDGE)
+	var image := Image.create(area.size.x * DOTS, area.size.y * DOTS, false, Image.FORMAT_RGB8)
+	var worn := {}
+	for way: PackedVector3Array in _house.routes:
+		for at in way:
+			worn[_house.cell(at)] = minf(1.0, float(worn.get(_house.cell(at), 0.45)) + 0.25)
+	var ends := [_house.at(_house.door_cell), _house.loot_at]
+	for y in image.get_height():
+		for x in image.get_width():
+			var at := Vector2(area.position) - Vector2(0.5, 0.5) + (Vector2(x, y) + Vector2(0.5, 0.5)) / DOTS
+			var trod := 0.0
+			var home := Vector2i(at.round())
+			for j in range(-1, 2):
+				for i in range(-1, 2):
+					var c := home + Vector2i(i, j)
+					if worn.has(c):
+						trod = maxf(trod, float(worn[c]) * (1.0 - smoothstep(0.3, 1.3, at.distance_to(Vector2(c)))))
+			var damp := smoothstep(0.12, 0.42, _noise.get_noise_2d(at.x * 0.55 + 300.0, at.y * 0.55)) * (1.0 - trod * 0.6)
+			var near := minf(at.distance_to(Vector2(ends[0].x, ends[0].z)), at.distance_to(Vector2(ends[1].x, ends[1].z)))
+			var paved := maxf(0.9 - 0.2 * near, 0.8 * smoothstep(0.34, 0.5, _noise.get_noise_2d(at.x * 0.4, at.y * 0.4 + 120.0)))
+			image.set_pixel(x, y, Color(trod, damp, clampf(paved, 0.0, 1.0)))
+	_stone.set_shader_parameter("tracks", ImageTexture.create_from_image(image))
+	_stone.set_shader_parameter("reach", Vector4(area.position.x - 0.5, area.position.y - 0.5, area.size.x, area.size.y))
 
 ## Opens these squares as well, and only these.
 func dig(cells: Array[Vector2i]) -> void:
@@ -188,17 +218,44 @@ func _bones(where: Vector3, rng: RandomNumberGenerator) -> void:
 	n.child_entered_tree.connect(func(c: Node) -> void:
 		if c is GeometryInstance3D:
 			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
-	n.add_child(Shapes.part({"shape": "sphere", "size": [0.17, 0.17, 0.2], "at": [0, 0.05, 0], "color": "b0a488"}))
-	for s in [-1, 1]:
-		n.add_child(Shapes.part({"shape": "sphere", "size": [0.05, 0.05, 0.04], "at": [s * 0.04, 0.06, 0.09], "color": "100c08"}))
-	for i in 4:
-		n.add_child(Shapes.part({"shape": "capsule", "size": [0.035, 0.32, 0.035], "at": [0.15 + i * 0.07, 0.01, 0.05 * (i % 2)], "color": "a89c80", "tilt": 82 + i * 5}))
+	var pale: String = ["b0a488", "a4977a", "bcae90"][rng.randi() % 3]
+	if rng.randf() < 0.6:      # a skull, with a jaw that has come off
+		n.add_child(Shapes.part({"shape": "sphere", "size": [0.17, 0.17, 0.2], "at": [0, 0.06, 0], "color": pale}))
+		n.add_child(Shapes.part({"shape": "box", "size": [0.1, 0.05, 0.09], "at": [0, 0.0, 0.08], "color": pale}))
+		n.add_child(Shapes.part({"shape": "cone", "size": [0.03, 0.04, 0.03], "at": [0, 0.045, 0.1], "color": "100c08"}))
+		for s in [-1, 1]:
+			n.add_child(Shapes.part({"shape": "sphere", "size": [0.055, 0.055, 0.04], "at": [s * 0.04, 0.08, 0.085], "color": "100c08"}))
+	else:                      # or what is left of a chest
+		for i in 4:
+			for s in [-1, 1]:
+				n.add_child(Shapes.part({"shape": "capsule", "size": [0.022, 0.2 - 0.02 * i, 0.022], "at": [s * 0.07, 0.07, 0.09 * i - 0.1], "color": pale, "tilt": s * 38.0}))
+		n.add_child(Shapes.part({"shape": "box", "size": [0.035, 0.03, 0.42], "at": [0, 0.145, 0.03], "color": pale}))
+	for i in rng.randi_range(1, 4):
+		var long := rng.randf_range(0.2, 0.34)
+		var b := Node3D.new()
+		b.position = Vector3(0.16 + 0.07 * i, 0.0, rng.randf_range(-0.14, 0.14))
+		b.rotation.y = rng.randf() * TAU
+		n.add_child(b)
+		b.add_child(Shapes.part({"shape": "capsule", "size": [0.03, long, 0.03], "at": [0, 0, 0], "color": pale, "tilt": 88}))
+		for s in [-1, 1]:
+			for z in [-1, 1]:
+				b.add_child(Shapes.part({"shape": "sphere", "size": [0.05, 0.05, 0.05], "at": [s * long * 0.48, 0, z * 0.016], "color": pale}))
 
 func _post(where: Vector3, along: Vector3, rng: RandomNumberGenerator) -> void:
 	var b := Shapes.part({"shape": "box", "size": [0.16, 1.7, 0.16], "at": [where.x, 0.8, where.z], "color": "3a2616", "tilt": rng.randf_range(-5, 5)})
 	add_child(b)
 	var beam := Shapes.part({"shape": "box", "size": [0.15 + absf(along.x) * 0.9, 0.14, 0.15 + absf(along.z) * 0.9], "at": [where.x, 1.6, where.z], "color": "2e1e12"})
 	add_child(beam)
+	for s in [-1, 1]:     # two braces, and an iron band where they meet
+		var brace := Shapes.part({"shape": "box", "size": [0.07, 0.42, 0.07], "at": [0, 0, 0], "color": "33210f"})
+		var turn := Node3D.new()
+		turn.position = Vector3(where.x, 1.4, where.z) + along * s * 0.17
+		turn.rotation.y = atan2(-along.z, along.x)
+		brace.rotation.z = -s * 0.78
+		turn.add_child(brace)
+		add_child(turn)
+	add_child(Shapes.part({"shape": "box", "size": [0.18, 0.05, 0.18], "at": [where.x, 1.16, where.z], "color": "5c5a58"}))
+	add_child(Shapes.part({"shape": "box", "size": [0.26, 0.09, 0.26], "at": [where.x, 0.04, where.z], "color": "4a4440"}))
 
 ## Old bones in the walls: whoever lived here before, and what lived here before them.
 func _relics(lit: Array[Vector3]) -> void:
@@ -221,15 +278,29 @@ func _relics(lit: Array[Vector3]) -> void:
 		spots[i] = spots[j]
 		spots[j] = s
 	var many := 0
+	var kinds: Array = []
+	var last := -1
 	for s: Array in spots:
 		var at: Vector3 = s[0] + s[1] * 0.6
 		if many >= 14 or at.distance_to(eye) < 3.2 or taken.any(func(t: Vector3) -> bool: return t.distance_to(at) < 1.9) or ways.any(func(w: Vector3) -> bool: return w.distance_to(at) < 1.6):
 			continue
 		taken.append(at)
-		var n := Shapes.prop("relic%d" % (many % 3))
-		n.position = at + Vector3.UP * rng.randf_range(-0.1, 0.08)
+		if kinds.is_empty():      # all of them once before one comes again, and never twice running
+			kinds = range(RELICS)
+			for i in kinds.size():
+				var j := rng.randi_range(i, kinds.size() - 1)
+				var k: int = kinds[i]
+				kinds[i] = kinds[j]
+				kinds[j] = k
+			if kinds.back() == last:
+				kinds.push_front(kinds.pop_back())
+		last = kinds.pop_back()
+		if last in [3, 5, 6, 8]:    # the flat ones lie on the rock, not in it
+			at -= s[1] * 0.12
+		var n := Shapes.prop("relic%d" % last)
+		n.position = at + Vector3.UP * rng.randf_range(0.0, 0.3)
 		n.rotation = Vector3(rng.randf_range(-0.05, 0.12), atan2(-s[1].x, -s[1].z) + rng.randf_range(-0.25, 0.25), rng.randf_range(-0.2, 0.2))
-		n.scale = Vector3.ONE * rng.randf_range(0.9, 1.1)
+		n.scale = Vector3.ONE * rng.randf_range(0.66, 0.9)
 		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(n)

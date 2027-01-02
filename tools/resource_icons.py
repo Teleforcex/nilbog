@@ -81,9 +81,6 @@ def hoard():
 
 OUT.mkdir(parents=True, exist_ok=True)
 scrap()
-bar("iron", (150, 150, 156), (104, 104, 112), (72, 72, 80))
-bar("steel", (226, 236, 246), (156, 178, 204), (110, 132, 160))
-bar("moonsilver", (236, 222, 255), (170, 130, 246), (118, 82, 200))
 bones()
 mushrooms()
 eggs()

@@ -9,7 +9,7 @@ static var extras: Dictionary = _read("extras")
 static var _text: Dictionary = _read("words").gives
 
 const SLOTS := {"head": "Head", "face": "Face", "neck": "Neck", "body": "Body", "back": "Back", "hands": "Hands", "ring": "Ring", "feet": "Feet", "boxers": "Boxers"}
-const PARTS := ["dash", "rock_haste", "rock_damage", "pan_damage", "hex", "trap_damage", "cheaper", "cloud", "cloud_rest", "luck", "minion_power", "reset", "chain"]   # shown as a percentage
+const PARTS := ["dash", "rock_haste", "rock_damage", "pan_damage", "hex", "trap_damage", "cheaper", "cloud", "cloud_rest", "luck", "minion_power", "reset", "chain", "bruise"]   # shown as a percentage
 
 const TEMPER := 0.12        # so much stronger for each time in the forge
 
@@ -41,6 +41,10 @@ static func roll(night: int, luck: float, each_night: float) -> int:
 
 static func slot(it: Dictionary) -> String:
 	return all[it.id].slot
+
+## What he calls it, or else what it is.
+static func title(it: Dictionary) -> String:
+	return "\"%s\"" % it.called if it.get("called", "") != "" else String(all[it.id].name)
 
 static func color(it: Dictionary) -> Color:
 	return Color("e8dcc0") if all[it.id].from == "bone" else Color(ranks[int(it.r)].color)

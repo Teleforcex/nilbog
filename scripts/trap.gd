@@ -8,15 +8,15 @@ var data: Dictionary
 var cell := Vector2i.ZERO
 var face := Vector2i.ZERO   # a trap on a wall looks this way
 var turned := false       # a long one lies the other way
-var ups: Array = []
-var paid := 0             # what the improvements cost him
+var work := 0             # how good his workshop was when this was last looked after
+var magic := 0            # and his magic. Both can be seen on it
 var state := "set"        # set, disarmed, broken
 var wait := 0.0
-var haste := 1.0          # rooms, skills and Sprouts make this bigger
+var haste := 1.0          # rooms and gear make this bigger
 var fuse := -1.0          # a chest bites when this runs out
 signal bitten
-const HIDES := ["feathers", "cauldron", "floor", "chili", "thrower", "boneshooter", "spear"]   # gone until they are set again
-var twin: Trap            # the second trap on the same square; it goes off together with this one
+const HIDES := ["keg", "feathers", "floor", "chili", "boneshooter", "saw"]   # gone until they are set again
+var twin: Trap            # the second trap on the same square; it goes off together with this one, and may have a twin of its own
 var boost := 1.0          # a good recipe hurts more
 var hp := 0.0            # false gold only
 var _bar: MeshInstance3D
@@ -69,41 +69,117 @@ func covers() -> Array:
 func _part(shape: String, size: Array, at: Array, color: String, parent: Node3D = _moves, tilt := 0.0) -> void:
 	parent.add_child(Shapes.part({"shape": shape, "size": size, "at": at, "color": color, "tilt": tilt}))
 
-## Two in one. The other keeps nothing of its own: state, waiting and improvements are this one's.
+## Two or three in one. The others keep nothing of their own: state and waiting are this one's.
 func join(k: String, d: Dictionary, more := 1.0) -> void:
-	twin = Trap.new()
-	twin._sub = true
-	add_child(twin)
-	twin.setup(k, d, cell)
+	if twin:
+		twin.join(k, d)
+	else:
+		twin = Trap.new()
+		twin._sub = true
+		add_child(twin)
+		twin.setup(k, d, cell)
 	boost = more
+	if _sub:
+		return
 	hp = full_hp()
-	for it: Array in [[self, -0.16], [twin, 0.18]]:
-		if it[0].kind in ["feathers", "cauldron", "log"]:
+	var all: Array[Trap] = [self]
+	while all[-1].twin:
+		all.append(all[-1].twin)
+	for i in all.size():
+		var t := all[i]
+		if t.kind == "feathers":
 			continue
 		if data.has("wall"):   # side by side
-			it[0]._shift(Vector3(it[1] * 1.6, 0, 0))
-			continue
-		it[0]._shift(Vector3(it[1], 0, -it[1]))
+			t._shift(Vector3((i - 0.5) * 0.55, 0, 0), 0.72)
+		elif all.size() == 2:
+			t._shift(Vector3([-0.16, 0.18][i], 0, [0.16, -0.18][i]), 0.72)
+		else:
+			t._shift(Vector3(sin(i * TAU / 3.0), 0, cos(i * TAU / 3.0)) * 0.24, 0.6)
 
-func _shift(by: Vector3) -> void:
-	var box := Node3D.new()
-	box.position = by
-	box.scale = Vector3.ONE * 0.72
-	add_child(box)
-	_still.reparent(box, false)
-	_moves.reparent(box, false)
+var _box: Node3D
+func _shift(by: Vector3, size: float) -> void:
+	if _box == null:
+		_box = Node3D.new()
+		add_child(_box)
+		_still.reparent(_box, false)
+		_moves.reparent(_box, false)
+	_box.position = by
+	_box.scale = Vector3.ONE * size
 
 func kinds() -> Array:
-	return [kind] if twin == null else [kind, twin.kind]
+	return [kind] if twin == null else [kind] + twin.kinds()
 
 func parts() -> Array:
-	return [data] if twin == null else [data, twin.data]
+	return [data] if twin == null else [data] + twin.parts()
 
-func add_up(id: String) -> void:
-	ups.append(id)
-	paid += 20 * ups.size()
-	var color: String = {"quick": "58c0f0", "brutal": "f05040", "hidden": "8868c0", "chaining": "f0c040"}[id]
-	_part("sphere", [0.15, 0.15, 0.15], [-0.4 + 0.2 * (ups.size() - 1), 0.1, 0.42], color, _marks)
+const HIDDEN := 2        # from so much magic on they overlook it half the time
+const DOUBLE := 6        # it counts as two in a chain
+const SELF := 8          # unhooked, it sets itself again
+const METAL := [["5a5048", 0.0], ["8a6a4a", 0.0], ["9aa4ac", 0.0], ["d8a83c", 0.25]]   # rusty, bronze, steel, brass
+var _wheel: Node3D
+var _runes: Array = []
+
+## What his workshop and his magic have made of it: iron at the corners, then better metal, studs and a cog; then signs that glow.
+func dress(shop: int, spells: int) -> void:
+	if _sub or shop == work and spells == magic and _marks.get_child_count() > 0:
+		return
+	work = shop
+	magic = spells
+	for n in _marks.get_children():
+		_marks.remove_child(n)
+		n.queue_free()
+	_wheel = null
+	_runes.clear()
+	var size: Array = data.get("size", [1, 1])
+	var wall := data.has("wall")
+	var wide := 0.3 if wall else float(size[0]) * 0.5 - 0.07
+	var deep := 0.3 if wall else float(size[1]) * 0.5 - 0.07
+	var on := Node3D.new()      # on a wall the same things stand upright behind it
+	_marks.add_child(on)
+	if wall:
+		on.transform = Transform3D(Basis(Vector3.RIGHT, PI / 2), Vector3(0, 0.95, 0.03))
+	if work > 0:
+		var metal: Array = METAL[mini((work - 1) / 2, METAL.size() - 1)]
+		for x in [-1, 1]:
+			for z in [-1, 1]:
+				_mark(on, "box", [0.24, 0.035, 0.06], [x * (wide - 0.09), 0.03, z * deep], metal)
+				_mark(on, "box", [0.06, 0.035, 0.24], [x * wide, 0.03, z * (deep - 0.09)], metal)
+				if work % 2 == 0 or work > 4:
+					_mark(on, "sphere", [0.08, 0.07, 0.08], [x * wide, 0.05, z * deep], metal)
+		if work >= 3:      # a cog, for the springs
+			_wheel = Node3D.new()
+			_wheel.position = Vector3(wide, 0.085, 0)
+			on.add_child(_wheel)
+			_mark(_wheel, "cylinder", [0.2, 0.03, 0.2], [0, 0, 0], metal)
+			for i in 8:
+				var a := i * TAU / 8.0
+				_mark(_wheel, "box", [0.05, 0.03, 0.05], [cos(a) * 0.115, 0, sin(a) * 0.115], metal)
+				_wheel.get_child(-1).rotation.y = -a
+			_mark(_wheel, "cylinder", [0.06, 0.05, 0.06], [0, 0.01, 0], ["3a2a1a", 0.0])
+	if magic >= HIDDEN:
+		var ring := MeshInstance3D.new()
+		ring.mesh = PlaneMesh.new()
+		ring.mesh.size = Vector2(wide * 2.5, deep * 2.5)
+		ring.material_override = _signs(5 if magic < DOUBLE else 8, "b060ff" if magic < DOUBLE else "60d0ff" if magic < SELF else "ffb040")
+		ring.position.y = 0.045
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		on.add_child(ring)
+		_runes.append(ring)
+
+static var _inks := {}
+
+## The glowing signs of one rank, shared by all traps that have it.
+static func _signs(many: int, color: String) -> ShaderMaterial:
+	if not _inks.has(color):
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/rune.gdshader")
+		m.set_shader_parameter("signs", load("res://textures/floor/runes%d.png" % many))
+		m.set_shader_parameter("color", Color(color))
+		_inks[color] = m
+	return _inks[color]
+
+func _mark(on: Node3D, shape: String, size: Array, at: Array, look: Array) -> void:
+	on.add_child(Shapes.part({"shape": shape, "size": size, "at": at, "color": look[0], "glow": look[1]}))
 
 func ready_to_go() -> bool:
 	return state == "set" and wait <= 0.0 and (visible or _sub)   # not while it is being carried
@@ -148,7 +224,7 @@ func mend() -> void:
 	wait = 0.0
 
 func worth() -> int:
-	return parts().reduce(func(n: int, d: Dictionary) -> int: return n + int(d.cost), 0) + paid
+	return parts().reduce(func(n: int, d: Dictionary) -> int: return n + int(d.cost), 0)
 
 func bones() -> int:
 	return parts().reduce(func(n: int, d: Dictionary) -> int: return n + int(d.get("bones", 0)), 0)
@@ -161,21 +237,19 @@ func _physics_process(delta: float) -> void:
 		fuse -= delta
 		if fuse <= 0.0 and not _sub:
 			bitten.emit()
-	wait -= delta * haste * (2.0 if "quick" in ups else 1.0)
-	if state == "disarmed" and "quick" in ups and not _sub:
+	wait -= delta * haste
+	if state == "disarmed" and magic >= SELF and not _sub:
 		touch(delta * 0.12)
+	if _wheel:
+		_wheel.rotation.y += delta * (1.2 if ready_to_go() else 7.0)
+	for i in _runes.size():
+		_runes[i].visible = state == "set"
 	_moves.visible = state != "broken"
 	_flag.visible = state != "set" and not _sub
 	_flag.rotation.y += delta * 2.0
 	if watch.is_finite() and state == "set":   # snowman and spoon turn to whom they throw at
 		rotation.y = lerp_angle(rotation.y, atan2(watch.x - position.x, watch.z - position.z), minf(1.0, delta * 7.0))
 	match kind:
-		"log":   # waits under the roof, comes down, swings out
-			_swing += delta
-			var high := 1.5 if ready_to_go() or _swing > 3.5 else 0.0
-			var lift := lerpf(_hung, high, minf(1.0, delta * (14.0 if high == 0.0 else 2.0)))
-			_hung = lift
-			_about(Vector3(0, 3.2 + lift, 0), sin(_swing * 5.0) * 1.1 * exp(-_swing * 0.9), lift)
 		"mimic":   # opens by itself, and shuts on a hand
 			_swing += delta
 			_lid = lerpf(_lid, 1.2 if _swing < 0.5 else 0.06 * maxf(0.0, sin(Time.get_ticks_msec() * 0.0013 + cell.x)) if state == "set" else 0.7, minf(1.0, delta * 16.0))
@@ -184,16 +258,6 @@ func _physics_process(delta: float) -> void:
 			_swing += delta
 			_lid = lerpf(_lid, 0.0 if ready_to_go() else 1.35, minf(1.0, delta * (4.0 if ready_to_go() else 14.0)))
 			_about(Vector3(0, 0.02, 0), _lid, 0.0)
-		"chest":   # open wide, then shut
-			_lid = lerpf(_lid, 1.15 if fuse > 0.0 else 0.0 if state == "set" else 0.5, minf(1.0, delta * (5.0 if fuse > 0.0 else 22.0)))
-			_about(Vector3(0, 0.33, -0.235), -_lid, 0.0)
-		"glove":   # the spring comes out of the wall
-			_swing += delta
-			_moves.position.z = lerpf(_moves.position.z, 0.95 if _swing < 0.22 else 0.0, minf(1.0, delta * (30.0 if _swing < 0.22 else 3.0)))
-		"spoon":   # wound back, then over
-			_swing += delta
-			_lid = lerpf(_lid, 1.5 if _swing < 0.4 else 0.0, minf(1.0, delta * (26.0 if _swing < 0.4 else 1.5)))
-			_about(Vector3(0, 0.3, 0.1), _lid, 0.0)
 		"goose":   # shifts from foot to foot, then goes for them with everything she has
 			_swing += delta
 			var now := Time.get_ticks_msec() * 0.001 + cell.x
@@ -209,11 +273,6 @@ func _physics_process(delta: float) -> void:
 			_moves.rotation = Vector3(0.35 * _lid * sin(_swing * 17.0) + 0.05 * sin(now * 2.3), 0.3 * sin(now * 0.9) * (1.0 - _lid) + _lid * sin(_swing * 9.0) * 0.8, 0.07 * sin(now * 2.9))
 			_moves.position = Vector3(0, 0.22 * _lid * absf(sin(_swing * 12.0)), 0.3 * _lid * sin(_swing * 9.0))
 			_moves.scale.y = lerpf(_moves.scale.y, calm, minf(1.0, delta * 5.0))
-		"saw":   # up out of the floor, and through them, and back
-			_swing += delta
-			var up := minf(1.0, _swing * 9.0) * clampf((1.3 - _swing) * 3.0, 0.0, 1.0)
-			_lid = lerpf(_lid, maxf(up, 0.12 if ready_to_go() else -0.1), minf(1.0, delta * 20.0))
-			_moves.position = Vector3(sin(_swing * 26.0) * 0.16 * up, (_lid - 1.0) * 0.52, 0)
 		"eels":
 			_swing += delta
 			var wild := clampf(1.2 - _swing, 0.0, 1.0)
@@ -233,17 +292,12 @@ func _physics_process(delta: float) -> void:
 				m.transparency = lerpf(m.transparency, 0.0 if down else 0.72, minf(1.0, delta * (20.0 if down else 2.0)))
 			_moves.position.y = lerpf(_moves.position.y, -2.3 if down else 0.0, minf(1.0, delta * (26.0 if down else 1.1)))
 			_moves.rotation = Vector3(0.05, 0, 0.07) * sin(_swing * 40.0) * clampf(0.9 - _swing, 0.0, 1.0) if down else Vector3(0.02 * sin(_swing), 0, 0.02 * cos(_swing * 0.8))
-		"wasps":
-			_moves.rotation.z = sin(Time.get_ticks_msec() * 0.006) * (0.05 if ready_to_go() else 0.25)
-		"boot":   # jaws up
-			_moves.scale = _moves.scale.lerp(Vector3.ONE if ready_to_go() else Vector3(0.8, 3.0, 0.45), minf(1.0, delta * (4.0 if ready_to_go() else 25.0)))
 		_:
 			_moves.scale.y = lerpf(_moves.scale.y, 1.0 if ready_to_go() else 0.25, minf(1.0, delta * 9.0))
 	if kind in HIDES:
 		_moves.visible = ready_to_go()
 		_moves.scale.y = 1.0
 
-var _hung := 1.5
 var _flash: OmniLight3D
 
 ## The water lights up while the eels are at it.

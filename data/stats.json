@@ -1,6 +1,102 @@
 {
- "beef": {"name": "Beefy", "text": "The pan hits harder and pushes further", "gives": {"pan_damage": 1.2, "pan_morale": 0.8, "pan_push": 1.0}},
- "nimble": {"name": "Nimble", "text": "Rocks hit harder and fly faster, feet too", "gives": {"rock_damage": 1.2, "rock_haste": 0.5, "walk": 1.0}},
- "nasty": {"name": "Nasty", "text": "Traps and magic hurt more", "gives": {"trap_damage": 0.7, "hex": 1.2}},
- "hide": {"name": "Thick hide", "text": "More hit points, and faster healing once there is a farm", "gives": {"health": 90, "mend": 2.5}}
+ "beef": {
+  "name": "Beefy",
+  "text": "The pan hits harder and pushes further",
+  "gives": {
+   "pan_damage": 1.2,
+   "pan_morale": 0.8,
+   "pan_push": 1.0
+  },
+  "powers": {
+   "4": [
+    "Bristles",
+    "whoever hits him hurts himself",
+    {
+     "thorns": 3
+    }
+   ],
+   "8": [
+    "Hungry pan",
+    "every hero his pan hits heals him a little",
+    {
+     "leech": 0.5
+    }
+   ]
+  }
+ },
+ "nimble": {
+  "name": "Nimble",
+  "text": "Rocks hit harder and fly faster, feet too",
+  "gives": {
+   "rock_damage": 1.2,
+   "rock_haste": 0.5,
+   "walk": 1.0
+  },
+  "powers": {
+   "4": [
+    "Greased heels",
+    "he can roll again sooner, and squeezes through a crowd",
+    {
+     "dash": 0.25,
+     "slip": 1
+    }
+   ],
+   "8": [
+    "Lucky thumb",
+    "what he finds is better more often",
+    {
+     "luck": 0.5
+    }
+   ]
+  }
+ },
+ "nasty": {
+  "name": "Nasty",
+  "text": "Traps and magic hurt more",
+  "gives": {
+   "trap_damage": 0.7,
+   "hex": 1.2
+  },
+  "powers": {
+   "4": [
+    "Long memory",
+    "chains of traps grow longer, and every trap in one hits harder",
+    {
+     "chain": 0.4
+    }
+   ],
+   "8": [
+    "Bad breath",
+    "a bigger stink cloud, and the next one sooner",
+    {
+     "cloud": 0.3,
+     "cloud_rest": 0.3
+    }
+   ]
+  }
+ },
+ "hide": {
+  "name": "Thick hide",
+  "text": "More hit points, and faster healing once there is a farm",
+  "gives": {
+   "health": 90,
+   "mend": 2.5
+  },
+  "powers": {
+   "4": [
+    "Two skins",
+    "20 more hit points",
+    {
+     "health": 20
+    }
+   ],
+   "8": [
+    "Not today",
+    "once a night he gets up again by himself",
+    {
+     "revive": 1
+    }
+   ]
+  }
+ }
 }

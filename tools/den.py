@@ -89,6 +89,136 @@ def relic2():
     return [nd]
 
 
+def along(points, t):
+    """Where one is after so much (0 to 1) of a way through these points."""
+    at = t * (len(points) - 1)
+    k = min(int(at), len(points) - 2)
+    return tuple(a + (b - a) * (at - k) for a, b in zip(points[k], points[k + 1], strict=True))
+
+
+def spine(nd, points, thick, count):
+    """A back of single bones, each with a knob on it. thick: how strong at the head, in the middle, at the tail."""
+    for k in range(count):
+        t = k / (count - 1)
+        r = thick[0] + (thick[1] - thick[0]) * t * 2 if t < 0.5 else thick[1] + (thick[2] - thick[1]) * (t - 0.5) * 2
+        x, y, z = along(points, t)
+        nd.add(blob(r * 2.1, r * 2.0, r * 2.1, 1), "hide", old, place((x, y, z)))
+        if r > 0.014:
+            nd.add(tube([(x, y, z), (x, y - r * 0.4, z + r * 2.3)], [r * 0.6, r * 0.15], 4), "hide", old)
+
+
+def leg(nd, hip, knee, foot, r=0.02, way=-1):
+    bone(nd, hip, knee, r)
+    bone(nd, knee, foot, r * 0.8)
+    for k in range(3):
+        nd.add(tube([foot, (foot[0] + way * (0.05 + k * 0.012), foot[1] - 0.015, foot[2] - 0.03 + k * 0.022)], [r * 0.5, 0.003], 4), "hide", old)
+
+
+def relic3():
+    """A whole one, with a neck longer than itself. It lay down here and nobody told it to get up."""
+    nd = Node("relic3")
+    way = [(-0.56, -0.05, 0.98), (-0.47, -0.05, 0.93), (-0.37, -0.03, 0.78), (-0.25, -0.02, 0.62), (-0.08, -0.03, 0.57), (0.1, -0.03, 0.55), (0.28, -0.01, 0.47), (0.45, 0.0, 0.36), (0.6, 0.01, 0.34)]
+    spine(nd, way, (0.015, 0.03, 0.006), 30)
+    nd.add(blob(0.15, 0.08, 0.075, 2, 0.03), "hide", old, place((-0.61, -0.06, 0.97), (0, -18, 0)))
+    nd.add(blob(0.026, 0.02, 0.026, 1), "wet", "100804", place((-0.59, -0.1, 0.985)))
+    for k in range(7):
+        x = -0.24 + k * 0.062
+        long = 0.25 - abs(k - 3) * 0.028
+        nd.add(tube([(x, -0.03, 0.59), (x - 0.02, -0.12, 0.59 - long * 0.45), (x + 0.005, -0.09, 0.59 - long)], [0.011, 0.01, 0.004], 5), "hide", old)
+    leg(nd, (-0.2, -0.05, 0.53), (-0.25, -0.1, 0.33), (-0.19, -0.05, 0.16))
+    leg(nd, (0.19, -0.05, 0.5), (0.14, -0.1, 0.3), (0.22, -0.05, 0.13), 0.024)
+    return [nd]
+
+
+def relic4():
+    """Three horns and a collar, seen from in front."""
+    nd = Node("relic4")
+    nd.add(blob(0.62, 0.16, 0.46, 3, 0.03, 4), "hide", old, place((0, 0.06, 0.66), (-10, 0, 0)))
+    for k in range(9):  # knobs round the collar
+        a = math.radians(200 - k * 27.5)
+        nd.add(blob(0.075, 0.08, 0.075, 1), "hide", old, place((math.cos(a) * 0.3, 0.03, 0.68 + math.sin(a) * 0.225)))
+    nd.add(blob(0.27, 0.38, 0.27, 3, 0.05, 5), "hide", old, place((0, -0.09, 0.5)))
+    nd.add(blob(0.13, 0.25, 0.17, 2, 0.03), "hide", old, place((0, -0.27, 0.41), (16, 0, 0)))
+    for s in (-1, 1):
+        nd.add(blob(0.07, 0.06, 0.08, 1), "wet", "100804", place((s * 0.105, -0.2, 0.55)))
+        nd.add(tube([(s * 0.085, -0.17, 0.62), (s * 0.13, -0.3, 0.74), (s * 0.15, -0.42, 0.88)], [0.036, 0.026, 0.003], 7), "hide", "d8c89c")
+        nd.add(blob(0.13, 0.02, 0.15, 2), "wet", "2a2016", place((s * 0.17, -0.01, 0.72), (-10, 0, 0)))
+    nd.add(tube([(0, -0.3, 0.47), (0, -0.36, 0.53), (0, -0.37, 0.6)], [0.03, 0.02, 0.003], 7), "hide", "d8c89c")
+    return [nd]
+
+
+def relic5():
+    """Shells like rolled up sausages, from when this hill was under water."""
+    nd = Node("relic5")
+    for cx, cz, big, turn in ((-0.2, 0.62, 0.23, 0.0), (0.22, 0.42, 0.16, 2.2), (0.17, 0.82, 0.11, 4.0), (-0.28, 0.27, 0.08, 1.0)):
+        steps = 34
+        for k in range(steps):
+            a = turn + k * 0.42
+            r = big * (1 - k / steps) ** 0.9 + 0.006
+            fat = r * 0.36
+            tone = mix("54402a", "cbb488", 0.35 + 0.5 * (k % 2))
+            nd.add(blob(fat * 1.5, fat * 1.7, fat * 1.7, 1), "hide", tone, place((cx + math.cos(a) * r * 0.8, -0.02 - 0.05 * (k / steps), cz + math.sin(a) * r * 0.8), (0, -math.degrees(a), 0)))
+    for k in range(9):  # and a sort of woodlouse, as big as a loaf
+        w = 0.1 - abs(k - 3) * 0.011
+        nd.add(blob(w * 1.5, 0.07, 0.034, 1), "hide", old, place((0.02, -0.03, 0.17 + k * 0.026)))
+    return [nd]
+
+
+def relic6():
+    """Small, quick, and curled up asleep. For a long time now."""
+    nd = Node("relic6")
+    way = [(-0.05, -0.07, 0.86), (0.08, -0.06, 0.93), (0.22, -0.04, 0.9), (0.28, -0.03, 0.76), (0.2, -0.03, 0.6), (0.02, -0.03, 0.52), (-0.16, -0.02, 0.46), (-0.34, -0.01, 0.5), (-0.44, 0.0, 0.64), (-0.43, 0.0, 0.8), (-0.33, 0.0, 0.9)]
+    spine(nd, way, (0.014, 0.024, 0.005), 34)
+    nd.add(blob(0.13, 0.09, 0.1, 2, 0.03), "hide", old, place((-0.09, -0.08, 0.84), (0, 12, 0)))
+    nd.add(tube([(-0.12, -0.09, 0.84), (-0.2, -0.1, 0.8), (-0.27, -0.1, 0.755)], [0.036, 0.028, 0.012], 7), "hide", old)
+    nd.add(tube([(-0.09, -0.08, 0.79), (-0.17, -0.09, 0.735), (-0.24, -0.09, 0.7)], [0.018, 0.013, 0.006], 6), "hide", old)
+    nd.add(blob(0.04, 0.03, 0.042, 1), "wet", "100804", place((-0.085, -0.13, 0.855)))
+    for k in range(5):
+        nd.add(tube([(-0.15 - k * 0.022, -0.115, 0.8 - k * 0.012), (-0.152 - k * 0.022, -0.118, 0.772 - k * 0.012)], [0.007, 0.001], 4), "hide", "e8dcb4")
+        x, z = 0.27 - k * 0.05, 0.72 - k * 0.045
+        nd.add(tube([(x, -0.03, z), (x - 0.07, -0.1, z + 0.02), (x - 0.12, -0.07, z + 0.07)], [0.01, 0.009, 0.003], 5), "hide", old)
+    leg(nd, (0.0, -0.05, 0.5), (-0.13, -0.11, 0.62), (-0.02, -0.1, 0.34), 0.019)
+    leg(nd, (0.06, -0.04, 0.5), (0.13, -0.08, 0.33), (-0.03, -0.07, 0.24), 0.017)
+    leg(nd, (0.18, -0.05, 0.68), (0.08, -0.1, 0.7), (0.04, -0.1, 0.62), 0.011)
+    return [nd]
+
+
+def relic7():
+    """Mostly teeth. Seen from the side, which is the safe one."""
+    nd = Node("relic7")
+    nd.add(blob(0.36, 0.24, 0.36, 3, 0.05, 6), "hide", old, place((0.2, 0.0, 0.68)))
+    nd.add(tube([(0.16, -0.02, 0.72), (-0.06, -0.03, 0.7), (-0.28, -0.03, 0.64), (-0.4, -0.03, 0.57)], [0.13, 0.115, 0.09, 0.045], 10), "hide", old)
+    nd.add(tube([(0.3, -0.03, 0.54), (0.1, -0.04, 0.4), (-0.12, -0.04, 0.35), (-0.3, -0.04, 0.36)], [0.055, 0.05, 0.04, 0.025], 8), "hide", old)
+    nd.add(blob(0.1, 0.05, 0.12, 2), "wet", "100804", place((0.14, -0.115, 0.74)))
+    nd.add(blob(0.12, 0.05, 0.1, 2), "wet", "1c140c", place((-0.04, -0.12, 0.7), (0, 12, 0)))
+    nd.add(blob(0.1, 0.05, 0.15, 2), "wet", "1c140c", place((0.29, -0.1, 0.68)))
+    nd.add(blob(0.035, 0.03, 0.03, 1), "wet", "100804", place((-0.33, -0.1, 0.63)))
+    for k in range(9):
+        t = k / 8
+        big = 0.085 if k in (2, 3, 5) else 0.055
+        nd.add(tube([(-0.36 + t * 0.42, -0.085, 0.55 + t * 0.06), (-0.35 + t * 0.42, -0.095, 0.55 + t * 0.06 - big)], [0.017, 0.002], 5), "hide", "e8dcb4")
+        nd.add(tube([(-0.28 + t * 0.34, -0.07, 0.375 + t * 0.02), (-0.28 + t * 0.34, -0.08, 0.43 + t * 0.02)], [0.013, 0.002], 5), "hide", "d8cca4")
+    return [nd]
+
+
+def relic8():
+    """It could fly. Not through a hill, as it turned out."""
+    nd = Node("relic8")
+    nd.add(tube([(0.02, -0.06, 0.74), (-0.1, -0.09, 0.82), (-0.3, -0.1, 0.86)], [0.045, 0.03, 0.005], 7), "hide", old)
+    nd.add(tube([(0.03, -0.06, 0.76), (0.13, -0.05, 0.86), (0.2, -0.04, 0.88)], [0.03, 0.02, 0.005], 6), "hide", old)
+    nd.add(blob(0.03, 0.025, 0.03, 1), "wet", "100804", place((-0.02, -0.105, 0.785)))
+    spine(nd, [(0.03, -0.05, 0.72), (0.03, -0.03, 0.6), (0.0, -0.03, 0.46), (-0.02, -0.02, 0.34)], (0.014, 0.018, 0.005), 14)
+    for s in (-1, 1):
+        bone(nd, (s * 0.04, -0.04, 0.62), (s * 0.2, -0.09, 0.7), 0.016)
+        bone(nd, (s * 0.2, -0.09, 0.7), (s * 0.36, -0.07, 0.56), 0.014)
+        nd.add(tube([(s * 0.36, -0.07, 0.56), (s * 0.48, -0.04, 0.4), (s * 0.52, -0.01, 0.17)], [0.013, 0.009, 0.003], 6), "hide", old)
+        nd.add(tube([(s * 0.36, -0.07, 0.56), (s * 0.4, -0.11, 0.62)], [0.01, 0.002], 4), "hide", old)
+        for k in range(4):
+            nd.add(tube([(0.01, -0.03, 0.58 - k * 0.045), (s * 0.06, -0.08, 0.565 - k * 0.045), (s * 0.03, -0.1, 0.545 - k * 0.045)], [0.007, 0.006, 0.002], 4), "hide", old)
+        leg(nd, (s * 0.02, -0.03, 0.36), (s * 0.08, -0.07, 0.26), (s * 0.06, -0.04, 0.15), 0.01, s)
+    return [nd]
+
+
 def gems():
     """A cluster that gives light. Its colour comes from the game."""
     nd = Node("gems")
@@ -130,6 +260,12 @@ p.PROPS = {
     "relic0": (relic0, (0.95, 0.7, 1.1)),
     "relic1": (relic1, (1.15, 0.8, 1.0)),
     "relic2": (relic2, (1.0, 0.6, 1.1)),
+    "relic3": (relic3, (1.4, 0.4, 1.1)),
+    "relic4": (relic4, (0.9, 0.8, 1.1)),
+    "relic5": (relic5, (1.0, 0.4, 1.1)),
+    "relic6": (relic6, (1.0, 0.4, 1.1)),
+    "relic7": (relic7, (1.0, 0.5, 1.1)),
+    "relic8": (relic8, (1.3, 0.4, 1.1)),
     "gems": (gems, (1.2, 0.6, 0.85)),
     "rat": (rat, (0.95, 0.1, 0.2)),
 }

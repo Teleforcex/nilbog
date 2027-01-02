@@ -8,9 +8,13 @@ signal left
 const S := 25.0                     # one square, on paper
 const INK := Color("3a2414")
 const WIDE := 410.0                 # the column beside it
-const GIFTS := {"kitchen": "comes with a kitchen", "cousin": "comes with a cousin", "cheap": "traps and upgrades 10% cheaper", "purse": "60 scrap under the floor", "": ""}
-const COLORS := {"kitchen": "c8602c", "farm": "4f8a58", "workshop": "a87a24", "nursery": "b0604c"}
+const GIFTS := {"kitchen": "comes with a kitchen", "cousin": "comes with a cousin", "cheap": "traps 10% cheaper", "purse": "60 scrap under the floor", "": ""}
+const COLORS := {"kitchen": "c8602c", "farm": "4f8a58", "workshop": "a87a24", "nursery": "b0604c", "library": "6a4a9c", "infirmary": "8aa8a0", "armory": "7a7e88", "alchemy": "5c9a34"}
 
+const EARTH := preload("res://textures/rock_face_03-Diffuse.jpg")
+const PAPER := preload("res://textures/parchment.png")
+
+var icons := {}                     # a picture for every room
 var plan: Plan
 var names := {}
 var presets: Array = []
@@ -48,8 +52,7 @@ func open(screen: Screen, p: Plan, room_names: Dictionary, maps: Array, squares:
 	_rng.randomize()
 	ui.add_child(self)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var table := ColorRect.new()
-	table.color = Color("140d0a")
+	var table := Backdrop.new()
 	add_child(table)
 	table.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var middle := CenterContainer.new()
@@ -201,7 +204,7 @@ func _line(text: String, size_: int, color: Color, old := false) -> Label:
 	return l
 
 func by_chance() -> void:
-	var p := Plan.random(names.keys(), names, _rng)
+	var p := Plan.random(Plan.FIRST, names, _rng)   # the other four are won, not dug
 	if p:
 		use(p)
 
@@ -350,59 +353,104 @@ func about(c: Vector2i) -> String:
 		return "Path. Heroes walk here, and here you lay your traps. Two ways in are harder to guard than one."
 	if Plan.AREA.has_point(c):
 		return "Earth. Dig it with the left button. A long path with corners gives you more time and more room for traps."
-	return "Point at anything to see what it is for. You dig one room out after every night; here you only choose where it will be."
+	return "Point at anything to see what it is for. You dig the rooms out after the nights you win; here you only choose where they will be."
+
+var _pictures := {}      # kept, or they are gone before they are drawn
+
+func _picture(what: String) -> Texture2D:
+	if not _pictures.has(what):
+		_pictures[what] = load("res://textures/%s.png" % what)
+	return _pictures[what]
+
+## A square of old paper. The paper runs on from one to the next.
+func _paper(c: Vector2i, tint: Color) -> void:
+	var size := Vector2(PAPER.get_size())
+	var from := _at(c) * 0.62 + size * 0.12
+	_board.draw_texture_rect_region(PAPER, Rect2(_at(c), Vector2(S, S)), Rect2(from, Vector2(S, S) * 0.62), tint)
+
+## A line by hand: neither quite straight nor everywhere as thick. The same line is always drawn the same way.
+func _ink(from: Vector2, to: Vector2, thick: float) -> void:
+	var h := absi(hash([from, to]))
+	var side := (to - from).orthogonal().normalized()
+	var steps := maxi(2, int(from.distance_to(to) / 14.0))
+	var last := from
+	for i in range(1, steps + 1):
+		var at := from.lerp(to, float(i) / steps) + (side * (((h >> i) % 5) - 2) * 0.55 if i < steps else Vector2.ZERO)
+		_board.draw_line(last, at, INK, thick * (0.8 + 0.1 * ((h >> (i + 2)) % 5)), true)
+		last = at
 
 func _paint() -> void:
 	_about.text = about(_over)
 	var b := _board
 	var doors := plan.doors()
 	var one := Vector2(S, S)
-	b.draw_rect(Rect2(Vector2.ZERO, _board.size), Color("8a6a44"))
+	var all := Rect2(Vector2.ZERO, _board.size)
+	b.draw_texture_rect(EARTH, all, true, Color("8a684a"))
+	var open := func(c: Vector2i) -> bool: return plan.dug.has(c) or c in doors or Rect2i(plan.hoard, Plan.HOARD).has_point(c)
 	for z in range(Plan.AREA.position.y, Plan.AREA.end.y):
 		for x in Plan.AREA.size.x:
 			var c := Vector2i(x, z)
-			var p := _at(c)
-			if plan.dug.has(c) or c in doors:
-				b.draw_rect(Rect2(p, one), Color("ecd9ac"))
-				continue
-			var h := absi(hash(c))   # strokes of a pen, for earth
-			for i in 2:
-				var q := p + Vector2(4 + (h >> (i * 5)) % 20, 5 + (h >> (i * 7 + 3)) % 18)
-				b.draw_line(q, q + Vector2(5, -3), Color(INK, 0.28), 1.5)
+			if open.call(c):
+				_paper(c, Color.WHITE)
+			elif House.SIDES.any(func(s: Vector2i) -> bool: return open.call(c + s)):      # a pen has gone round every hall
+				var h := absi(hash(c))
+				for i in 9:
+					var q := _at(c) + Vector2((h >> i) % 7 + (i % 3) * 9, (h >> (i + 4)) % 7 + (i / 3) * 9)
+					var lean := Vector2.from_angle(((h >> (i / 3 * 2)) % 6) * PI / 6.0) * 5.0
+					b.draw_line(q - lean + Vector2(3, 3), q + lean + Vector2(3, 3), Color("150c06", 0.62), 1.6, true)
 	for x in Plan.AREA.size.x + 1:
-		b.draw_line(Vector2(x * S, 0), Vector2(x * S, _board.size.y), Color(INK, 0.1))
+		b.draw_line(Vector2(x * S, 0), Vector2(x * S, _board.size.y), Color(INK, 0.09))
 	for z in Plan.AREA.size.y + 1:
-		b.draw_line(Vector2(0, z * S), Vector2(_board.size.x, z * S), Color(INK, 0.1))
-	for c: Vector2i in plan.dug:   # walls in ink
+		b.draw_line(Vector2(0, z * S), Vector2(_board.size.x, z * S), Color(INK, 0.09))
+	for c: Vector2i in plan.dug:   # walls in ink, by a hand that shakes a little
 		for side: Vector2i in House.SIDES:
-			var n := c + side
-			if not plan.dug.has(n) and n not in doors and not Rect2i(plan.hoard, Plan.HOARD).has_point(n):
+			if not open.call(c + side):
 				var m := _at(c) + one / 2 + Vector2(side) * S / 2
-				var along := Vector2(side.y, side.x) * S / 2
-				b.draw_line(m - along, m + along, INK, 3.0)
-	for i in range(_routes.size() - 1, -1, -1):
-		for c: Vector2i in _routes[i]:
-			b.draw_circle(_at(c) + one / 2, 4.0 if i == 0 else 3.0, Color("a01c14") if i == 0 else Color(0.63, 0.11, 0.08, 0.45))
+				var along := Vector2(side.y, side.x).abs() * S / 2
+				_ink(m - along, m + along, 3.4)
+	for i in range(_routes.size() - 1, -1, -1):      # the way they will come, in red dashes
+		var red := Color("b01c12") if i == 0 else Color(0.69, 0.11, 0.07, 0.4)
+		for k in range(1, _routes[i].size()):
+			var from := _at(_routes[i][k - 1]) + one / 2
+			var to := _at(_routes[i][k]) + one / 2
+			b.draw_line(from.lerp(to, 0.22), from.lerp(to, 0.78), red, 3.4 if i == 0 else 2.4, true)
 	var font := ui.letters()
 	for id: String in plan.rooms:
 		var r := plan.room_rect(id)
 		var box := Rect2(_at(r.position), Vector2(r.size) * S)
 		var color := Color(COLORS.get(id, "806050"))
-		b.draw_rect(box, Color(color, 0.85 if id in locked else 0.45))
-		b.draw_rect(box, Color(color.darkened(0.4)), false, 3.0)
+		for z in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				_paper(Vector2i(x, z), color.lightened(0.15).lerp(Color.WHITE, 0.2 if id in locked else 0.45))
+		var corners := [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
+		for k in 4:
+			_ink(corners[k], corners[(k + 1) % 4], 3.4)
 		var way := _at(Vector2i(plan.gate(id), plan.rooms[id][1]))
-		b.draw_rect(Rect2(way + Vector2(4, 0), one - Vector2(8, 0)), Color("ecd9ac"))
-		b.draw_rect(Rect2(way + Vector2(4, 0), one - Vector2(8, 0)), INK, false, 2.0)
+		_paper(Vector2i(plan.gate(id), plan.rooms[id][1]), Color.WHITE)
+		for s: float in [0.0, 1.0]:      # two posts
+			b.draw_rect(Rect2(way + Vector2(s * (S - 6), 0), Vector2(6, S)), Color("4a2c16"))
+		var picture := _picture(icons.get(id, "things/shovel"))
 		var words := String(names[id].name).split(" ")
+		var low := box.end.y - S      # above the gate
+		var big := minf(box.size.x - 8.0, low - box.position.y - 21.0 * words.size() - 4.0)
+		b.draw_texture_rect(picture, Rect2(box.get_center().x - big / 2, box.position.y + 5, big, big), false)
 		for i in words.size():
-			b.draw_string(font, box.position + Vector2(0, S * 1.9 + i * 22), words[i], HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 21, Color("fff4d8"))
+			b.draw_string(font, Vector2(box.position.x, low - 5 - 21 * (words.size() - 1 - i)), words[i], HORIZONTAL_ALIGNMENT_CENTER, box.size.x, 20, INK)
 	var gold := Rect2(_at(plan.hoard), one * 2)
-	b.draw_rect(gold, Color("e0a82c"))
-	b.draw_rect(gold, INK, false, 3.0)
-	b.draw_string(font, gold.position + Vector2(-20, S + 7), "Hoard", HORIZONTAL_ALIGNMENT_CENTER, gold.size.x + 40, 17, INK)
+	b.draw_texture_rect(_picture("things/hoard"), gold.grow(5), false)
+	b.draw_string_outline(font, gold.position + Vector2(-20, S * 2 + 16), "Hoard", HORIZONTAL_ALIGNMENT_CENTER, gold.size.x + 40, 19, 5, Color("150c06"))
+	b.draw_string(font, gold.position + Vector2(-20, S * 2 + 16), "Hoard", HORIZONTAL_ALIGNMENT_CENTER, gold.size.x + 40, 19, Color("ffd878"))
 	var gate := Rect2(_at(doors[0]), Vector2(doors[-1] - doors[0] + Vector2i.ONE) * S)
-	b.draw_rect(gate, Color("a01c14"))
-	b.draw_string(font, Vector2(clampf(gate.get_center().x - 48, 4, _board.size.x - 100), gate.position.y - 7 if gate.position.y > 24 else gate.end.y + 20), "Front door", HORIZONTAL_ALIGNMENT_CENTER, 96, 19, Color("fff4d8"))
+	b.draw_rect(gate, Color("6a3a1c"))
+	var long := gate.size.y > gate.size.x
+	for k in range(1, int((gate.size.y if long else gate.size.x) / 9.0)):      # planks
+		b.draw_line(gate.position + (Vector2(0, k * 9) if long else Vector2(k * 9, 0)), gate.position + (Vector2(gate.size.x, k * 9) if long else Vector2(k * 9, gate.size.y)), Color("2c160a"), 1.5)
+	b.draw_rect(gate, Color("b01c12"), false, 3.0)
+	var sign_ := Vector2(clampf(gate.get_center().x - 48, 4, _board.size.x - 100), gate.position.y - 7 if gate.position.y > 24 else gate.end.y + 20)
+	b.draw_string_outline(font, sign_, "Front door", HORIZONTAL_ALIGNMENT_CENTER, 96, 19, 5, Color("150c06"))
+	b.draw_string(font, sign_, "Front door", HORIZONTAL_ALIGNMENT_CENTER, 96, 19, Color("fff4d8"))
+	for k in 4:      # the edge of it
+		b.draw_rect(all.grow(-k * 3.0), Color(0.05, 0.03, 0.01, 0.34 - 0.08 * k), false, 3.0)
 	var inward := Vector2(1 if plan.door.x == 0 else -1 if plan.door.x == Plan.AREA.end.x - 1 else 0, 0)
 	if inward == Vector2.ZERO:
 		inward = Vector2(0, 1 if plan.door.y == Plan.AREA.position.y else -1)

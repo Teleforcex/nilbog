@@ -11,8 +11,7 @@ var _ready_at := 0
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var shade := ColorRect.new()
-	shade.color = Color("140d0a")
+	var shade := Backdrop.new()
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var window := SubViewport.new()

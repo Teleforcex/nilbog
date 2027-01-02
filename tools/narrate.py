@@ -98,7 +98,21 @@ def spoken():
     for cast in sorted({h["voiced"] for h in heroes.values() if h.get("voiced", "king") != "king"}):
         yield from ((cast, t) for t in any_)
     yield from (("maud", t) for t in w["revived"])
+    for r in data("races").values():      # every voice that may be one of them
+        for h in heroes.values():
+            if h.get("voiced", "king") != "king" and "figure" in h and "epic" not in h:
+                yield from ((h["voiced"], t) for t in r["lines"])
+    yield from (("man", t) for t in w["cousin_back"])
     yield "henrietta", w["dodge_told"]
+    yield from (("henrietta", t) for t in data("book")["said"])
+    inn, nights = data("tavern"), data("nights")
+    for n, lines in inn["nights"].items():
+        for who, text in lines:
+            one = inn["regulars"].get(who) or inn["guests"].get(n) or nights[int(n) - 1]["featured"]
+            yield one.get("voiced", heroes[one["class"]]["voiced"]), text
+    for one in inn["regulars"].values():      # and when they are in the house
+        h = heroes[one["class"]]
+        yield from ((one["voiced"], t) for t in h["lines"] + h["beaten"])
 
 
 def say_it(t):

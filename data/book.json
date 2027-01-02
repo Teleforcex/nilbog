@@ -1,0 +1,246 @@
+{
+ "things": {
+  "fighter": [
+   [
+    "One helmet, dented from the inside",
+    "He was thinking, and it got stuck."
+   ],
+   [
+    "A sword with a name on it",
+    "The name is \"Sword\". We are keeping it."
+   ],
+   [
+    "Half a pair of trousers",
+    "The left half. The right half got away."
+   ]
+  ],
+  "rogue": [
+   [
+    "Eleven keys",
+    "None of them fit anything here. We checked every keyhole. We have one."
+   ],
+   [
+    "A very quiet pair of shoes",
+    "Nilbog wears them on his hands."
+   ],
+   [
+    "Somebody else's purse",
+    "Lost twice, then. Found once. It counts as ours."
+   ]
+  ],
+  "wizard": [
+   [
+    "A pointed hat, still warm",
+    "There was a sandwich under it. There is not any more."
+   ],
+   [
+    "A beard",
+    "It comes OFF. I had always wondered."
+   ],
+   [
+    "A spell book",
+    "Page one: \"How to leave a room quickly\". Page two is missing."
+   ]
+  ],
+  "cleric": [
+   [
+    "A holy book",
+    "Nilbog has read all the pictures."
+   ],
+   [
+    "One blessed sock",
+    "The other one is only a sock."
+   ],
+   [
+    "A bell",
+    "It is not to be rung in bed. We have talked about it."
+   ]
+  ],
+  "knight": [
+   [
+    "A shield with a lion on it",
+    "He drew a goose on the back. It is better than the lion."
+   ],
+   [
+    "The left knee of something expensive",
+    "He hopped home."
+   ],
+   [
+    "A lady's favour",
+    "It is a handkerchief. He sneezed in it. Nilbog, not the knight."
+   ]
+  ],
+  "volunteer": [
+   [
+    "A cooking pot with a strap",
+    "He had it on his head. I had it on the fire by noon."
+   ],
+   [
+    "A note from his mother",
+    "\"Back by supper.\" He was."
+   ],
+   [
+    "A wooden sword",
+    "Very good soup spoon."
+   ]
+  ],
+  "bomber": [
+   [
+    "Two eyebrows",
+    "We did not ask."
+   ],
+   [
+    "A barrel marked THIS SIDE UP",
+    "It was not."
+   ]
+  ],
+  "sorcerer": [
+   [
+    "A crystal ball",
+    "It shows a goblin. It has a crack in it. Those two are connected."
+   ],
+   [
+    "A robe with stars on it",
+    "Nilbog has counted them. There are \"some\"."
+   ]
+  ],
+  "summoner": [
+   [
+    "A piece of chalk",
+    "There is a circle on my floor now and a smell of toast."
+   ],
+   [
+    "A contract, signed in red",
+    "The red is jam."
+   ]
+  ],
+  "druid": [
+   [
+    "A living wreath",
+    "I have put it in water. It asked for soil."
+   ],
+   [
+    "A pair of sandals",
+    "They were growing something. They still are."
+   ]
+  ],
+  "beastcaller": [
+   [
+    "A whistle nobody can hear",
+    "The wolves next door can. Put it DOWN, dear."
+   ],
+   [
+    "A very large food bowl",
+    "It says \"Duchess\". I am not going to ask who that is."
+   ]
+  ],
+  "ranger": [
+   [
+    "Thirty arrows, used",
+    "He found the wall. I will say that for him."
+   ],
+   [
+    "A map of this cave",
+    "It has \"DO NOT\" written across it. That is all it says."
+   ]
+  ],
+  "axer": [
+   [
+    "Four axes",
+    "He came with five. Nobody move."
+   ],
+   [
+    "A belt for eight axes",
+    "Ambitious."
+   ]
+  ],
+  "knifer": [
+   [
+    "A knife for every day of the week",
+    "Thursday is missing. It is Thursday."
+   ],
+   [
+    "A single black glove",
+    "His mother will have words."
+   ]
+  ],
+  "necromancer": [
+   [
+    "A skull on a stick",
+    "It was somebody. We have put it at the window, it likes the light."
+   ],
+   [
+    "A list of names, mostly crossed out",
+    "The last one was his own."
+   ]
+  ],
+  "holyknight": [
+   [
+    "A halo",
+    "It is a plate rim. A GOOD plate rim."
+   ]
+  ],
+  "eldritch": [
+   [
+    "A sword that whispers",
+    "It says awful things about your porridge, dear."
+   ]
+  ],
+  "spellthief": [
+   [
+    "Somebody's invisible cloak",
+    "I am almost certain it is in this box."
+   ]
+  ],
+  "warden": [
+   [
+    "A horn",
+    "One blast and the dead march. Two blasts and the soup is ready. Do not mix them up."
+   ]
+  ],
+  "king": [
+   [
+    "A crown",
+    "He can have the head back. He has it with him."
+   ]
+  ],
+  "dwarf": [
+   [
+    "A beard comb with teeth like a rake",
+    "It IS a rake."
+   ],
+   [
+    "A mug with a lid",
+    "The lid keeps the beard out. That is craftsmanship."
+   ]
+  ],
+  "elf": [
+   [
+    "A letter of complaint, already written",
+    "About the smell. Three pages, lovely hand."
+   ],
+   [
+    "A very small mirror",
+    "It was open when he fell. He was looking his best."
+   ]
+  ],
+  "halfling": [
+   [
+    "Second breakfast, wrapped in a cloth",
+    "Nilbog found it. There is now only the cloth."
+   ],
+   [
+    "A button, a string and half a cheese",
+    "\"Just in case,\" it said on the bag."
+   ]
+  ]
+ },
+ "said": [
+  "That goes in the book, dear. Found: one hero, slightly used.",
+  "Is he coming back for that? No? Into the book.",
+  "I am writing it down. Found, not stolen. That is the LAW.",
+  "Owner: screaming. Claimed: no. Ours.",
+  "Lovely. Put it with the others. WHICH others? All of them, dear."
+ ],
+ "empty": "Nothing yet. It is early."
+}

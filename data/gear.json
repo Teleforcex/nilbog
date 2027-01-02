@@ -472,19 +472,377 @@
    "minions": 1
   }
  },
- "wolfhood": {"name": "A wolf that lost an argument", "slot": "head", "gives": {"pan_damage": 0.12}, "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "hat": "wolfhood", "from": "axer"},
- "crest": {"name": "Somebody's whole hairstyle", "slot": "head", "gives": {"pan_push": 0.5}, "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "hat": "crest", "from": "axer"},
- "candlehat": {"name": "A cap with three candles, two lit", "slot": "head", "gives": {"night_scrap": 18}, "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "hat": "candles", "from": "dwarf"},
- "kettlehat": {"name": "A kettle with no spout", "slot": "head", "gives": {"health": 8}, "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "hat": "kettle", "from": "bomber"},
- "tallhat": {"name": "An even taller hat", "slot": "head", "gives": {"hex": 0.16}, "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "hat": "tallhat", "from": "wizard"},
- "turban": {"name": "Nine yards of somebody's curtain", "slot": "head", "gives": {"reset": 0.1}, "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "hat": "turban", "from": "sorcerer"},
- "feathercap": {"name": "A cap with most of a pheasant", "slot": "head", "gives": {"rock_haste": 0.1}, "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "hat": "feather", "from": "ranger"},
- "leafcrown": {"name": "A crown that needs watering", "slot": "head", "gives": {"mend": 0.5}, "hides": ["_pot", "_hood", "_goggles", "_skull", "_antlers", "king_crown"], "hat": "leaves", "from": "elf"},
- "wetcape": {"name": "A blue cape, still damp", "slot": "back", "gives": {"hex": 0.14}, "hides": ["_pack", "_cape"], "as": "cape", "dye": "4878c0", "from": "sorcerer"},
- "splitshield": {"name": "Half a shield and a good story", "slot": "back", "gives": {"health": 9}, "hides": ["_pack", "_cape"], "as": "shield", "dye": "70a050", "from": "fighter"},
- "trailboots": {"name": "Boots that know the way home", "slot": "feet", "gives": {"walk": 0.8}, "hides": ["_legs"], "as": "boots", "dye": "80a070", "from": "ranger"},
- "elfslippers": {"name": "Slippers for four hundred years of dancing", "slot": "feet", "gives": {"walk": 0.4, "dash": 0.3}, "hides": [], "as": "slippers", "dye": "90ffc0", "from": "elf"},
- "knifegloves": {"name": "Gloves with eleven fingers between them", "slot": "hands", "gives": {"rock_damage": 0.14}, "hides": [], "as": "gloves", "dye": "ff6080", "from": "knifer"},
- "barkapron": {"name": "A druid's gardening frock", "slot": "body", "gives": {"mend": 0.4, "health": 4}, "hides": ["_plate", "_jerkin", "_ribs", "_apron"], "as": "apron", "dye": "8aa050", "from": "druid"},
- "blackplate": {"name": "Shoulders from a darker story", "slot": "body", "gives": {"pan_damage": 0.1, "health": 5}, "hides": ["_plate", "_jerkin", "_ribs", "_apron"], "as": "pauldrons", "dye": "706080", "from": "necromancer"}
+ "wolfhood": {
+  "name": "A wolf that lost an argument",
+  "slot": "head",
+  "gives": {
+   "pan_damage": 0.12
+  },
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ],
+  "hat": "wolfhood",
+  "from": "axer"
+ },
+ "crest": {
+  "name": "Somebody's whole hairstyle",
+  "slot": "head",
+  "gives": {
+   "pan_push": 0.5
+  },
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ],
+  "hat": "crest",
+  "from": "axer"
+ },
+ "candlehat": {
+  "name": "A cap with three candles, two lit",
+  "slot": "head",
+  "gives": {
+   "night_scrap": 18
+  },
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ],
+  "hat": "candles",
+  "from": "dwarf"
+ },
+ "kettlehat": {
+  "name": "A kettle with no spout",
+  "slot": "head",
+  "gives": {
+   "health": 8
+  },
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ],
+  "hat": "kettle",
+  "from": "bomber"
+ },
+ "tallhat": {
+  "name": "An even taller hat",
+  "slot": "head",
+  "gives": {
+   "hex": 0.16
+  },
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ],
+  "hat": "tallhat",
+  "from": "wizard"
+ },
+ "turban": {
+  "name": "Nine yards of somebody's curtain",
+  "slot": "head",
+  "gives": {
+   "reset": 0.1
+  },
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ],
+  "hat": "turban",
+  "from": "sorcerer"
+ },
+ "feathercap": {
+  "name": "A cap with most of a pheasant",
+  "slot": "head",
+  "gives": {
+   "rock_haste": 0.1
+  },
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ],
+  "hat": "feather",
+  "from": "ranger"
+ },
+ "leafcrown": {
+  "name": "A crown that needs watering",
+  "slot": "head",
+  "gives": {
+   "mend": 0.5
+  },
+  "hides": [
+   "_pot",
+   "_hood",
+   "_goggles",
+   "_skull",
+   "_antlers",
+   "king_crown"
+  ],
+  "hat": "leaves",
+  "from": "elf"
+ },
+ "wetcape": {
+  "name": "A blue cape, still damp",
+  "slot": "back",
+  "gives": {
+   "hex": 0.14
+  },
+  "hides": [
+   "_pack",
+   "_cape"
+  ],
+  "as": "cape",
+  "dye": "4878c0",
+  "from": "sorcerer"
+ },
+ "splitshield": {
+  "name": "Half a shield and a good story",
+  "slot": "back",
+  "gives": {
+   "health": 9
+  },
+  "hides": [
+   "_pack",
+   "_cape"
+  ],
+  "as": "shield",
+  "dye": "70a050",
+  "from": "fighter"
+ },
+ "trailboots": {
+  "name": "Boots that know the way home",
+  "slot": "feet",
+  "gives": {
+   "walk": 0.8
+  },
+  "hides": [
+   "_legs"
+  ],
+  "as": "boots",
+  "dye": "80a070",
+  "from": "ranger"
+ },
+ "elfslippers": {
+  "name": "Slippers for four hundred years of dancing",
+  "slot": "feet",
+  "gives": {
+   "walk": 0.4,
+   "dash": 0.3
+  },
+  "hides": [],
+  "as": "slippers",
+  "dye": "90ffc0",
+  "from": "elf"
+ },
+ "knifegloves": {
+  "name": "Gloves with eleven fingers between them",
+  "slot": "hands",
+  "gives": {
+   "rock_damage": 0.14
+  },
+  "hides": [],
+  "as": "gloves",
+  "dye": "ff6080",
+  "from": "knifer"
+ },
+ "barkapron": {
+  "name": "A druid's gardening frock",
+  "slot": "body",
+  "gives": {
+   "mend": 0.4,
+   "health": 4
+  },
+  "hides": [
+   "_plate",
+   "_jerkin",
+   "_ribs",
+   "_apron"
+  ],
+  "as": "apron",
+  "dye": "8aa050",
+  "from": "druid"
+ },
+ "blackplate": {
+  "name": "Shoulders from a darker story",
+  "slot": "body",
+  "gives": {
+   "pan_damage": 0.1,
+   "health": 5
+  },
+  "hides": [
+   "_plate",
+   "_jerkin",
+   "_ribs",
+   "_apron"
+  ],
+  "as": "pauldrons",
+  "dye": "706080",
+  "from": "necromancer"
+ },
+ "pearls": {
+  "name": "Pearls that were somebody's grandmother's",
+  "slot": "neck",
+  "gives": {
+   "walk": 0.25,
+   "hex": 0.1
+  },
+  "hides": [],
+  "as": "beads",
+  "dye": "!f4ecff",
+  "from": "elf"
+ },
+ "acorns": {
+  "name": "Acorns on a string, three already eaten",
+  "slot": "neck",
+  "gives": {
+   "mend": 0.3,
+   "health": 4
+  },
+  "hides": [],
+  "as": "beads",
+  "dye": "!b07838",
+  "from": "druid"
+ },
+ "sleeves": {
+  "name": "A scarf with pockets and a fly",
+  "slot": "neck",
+  "gives": {
+   "rock_damage": 0.1,
+   "health": 4
+  },
+  "hides": [],
+  "as": "trousers",
+  "dye": "!d8a030",
+  "from": "ranger"
+ },
+ "nightmask": {
+  "name": "A mask that did not see a thing",
+  "slot": "face",
+  "gives": {
+   "rock_haste": 0.08
+  },
+  "hides": [],
+  "as": "mask",
+  "dye": "3a3648",
+  "from": "knifer"
+ },
+ "nestbeard": {
+  "name": "A beard with a nest in it, occupied",
+  "slot": "face",
+  "gives": {
+   "mend": 0.3,
+   "trap_damage": 0.05
+  },
+  "hides": [],
+  "as": "beard",
+  "dye": "80a850",
+  "from": "druid"
+ },
+ "frostbeard": {
+  "name": "A beard from a colder grave",
+  "slot": "face",
+  "gives": {
+   "hex": 0.2,
+   "health": 5
+  },
+  "hides": [],
+  "as": "redbeard",
+  "dye": "c8e0f4",
+  "from": "necromancer"
+ },
+ "ember": {
+  "name": "A ring that is always a little on fire",
+  "slot": "ring",
+  "gives": {
+   "pan_damage": 0.1
+  },
+  "hides": [],
+  "as": "hum",
+  "dye": "ff7a38",
+  "from": "sorcerer"
+ },
+ "icering": {
+  "name": "A ring out of somebody's drink",
+  "slot": "ring",
+  "gives": {
+   "trap_damage": 0.05,
+   "rock_damage": 0.06
+  },
+  "hides": [],
+  "as": "signet",
+  "dye": "90dcff",
+  "from": "summoner"
+ },
+ "earring": {
+  "name": "A dwarf's wedding ring: fits his thumb, barely",
+  "slot": "ring",
+  "gives": {
+   "health": 6,
+   "pan_damage": 0.05
+  },
+  "hides": [],
+  "as": "band",
+  "dye": "d8dce4",
+  "from": "dwarf"
+ },
+ "royalboxers": {
+  "name": "The good boxers, for visitors",
+  "slot": "boxers",
+  "gives": {
+   "health": 10
+  },
+  "hides": [],
+  "as": "greased",
+  "dye": "b080ff",
+  "from": "knight"
+ },
+ "burntboxers": {
+  "name": "Boxers with a burn in the shape of a duck",
+  "slot": "boxers",
+  "gives": {
+   "trap_damage": 0.1
+  },
+  "hides": [],
+  "as": "greased",
+  "dye": "a09488",
+  "from": "bomber"
+ },
+ "cleanboxers": {
+  "name": "Clean ones",
+  "slot": "boxers",
+  "gives": {
+   "mend": 0.5
+  },
+  "hides": [],
+  "as": "greased",
+  "dye": "a8dcff",
+  "from": "cleric"
+ }
 }

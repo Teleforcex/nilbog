@@ -23,7 +23,8 @@ var morale_full := 1.0
 var loot := 0
 var henrietta := false      # is he carrying her?
 var state := "in"           # in, out, beaten
-var cursed := 0.0           # traps hurt him twice as much
+var cursed := 0.0           # traps hurt him more: tuning.curse_harm
+var bruised := 0.0          # the pan was here: and so do these, by the pan path
 var _fear := 0.0
 var ails := {}              # kind of damage -> [so much a second, so many seconds, not shown yet]
 var caller: Hero            # who called him up: without that one he does not stay
@@ -118,6 +119,7 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 		_name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_name.no_depth_test = true
 		_name.position.y = d.height * lv.size + (0.85 if heard else 0.78)
+		_name.set_meta("low", _name.position.y)
 		add_child(_name)
 	if d.has("resist") and not d.has("king"):   # what he is made of, and what hurts that most
 		_badge.position.y = d.height * lv.size + 0.52
@@ -180,8 +182,9 @@ func plan(rooms: Dictionary, curious: float) -> void:
 		elif way > 0:   # or he would take the short way after all
 			_stops.append([base[i], ""])
 		i += randi_range(5, 9)
-	if not rooms.is_empty() and randf() < curious:
-		var id: String = rooms.keys().pick_random()
+	var soup: bool = data.has("hungry") and rooms.has("kitchen")
+	if not rooms.is_empty() and (soup or randf() < curious):
+		var id: String = "kitchen" if soup else rooms.keys().pick_random()
 		var at: Vector3 = rooms[id]
 		var best := 0   # on the way, where it is nearest
 		for k in _stops.size() + 1:
@@ -303,7 +306,7 @@ func chain(kind: String, weight: int, t: Dictionary, most: float) -> float:
 
 func slow(amount: float, seconds: float) -> void:
 	_slow = amount
-	_slow_left = seconds * (0.6 if data.has("sturdy") else 1.0)
+	_slow_left = seconds * (0.6 if data.has("sturdy") else 1.0) * float(data.get("plods", 1.0))
 
 func panned(by: float) -> void:
 	if _pan_wait <= 0.0:
@@ -331,7 +334,7 @@ func stun(seconds: float) -> void:
 func shove(by: float) -> void:
 	if not is_up() or _way.is_empty():
 		return
-	by *= 0.4 if data.has("sturdy") else 1.0
+	by *= (0.4 if data.has("sturdy") else 1.0) * float(data.get("heavy", 1.0))
 	var back := house.path(position, house.at(house.door_cell) if state == "in" else house.loot_at)
 	var at := position
 	for p in back:
@@ -344,6 +347,13 @@ func shove(by: float) -> void:
 	create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).tween_property(self, "position", at, 0.18)
 	_stun = maxf(_stun, 0.22)
 	_rethink = true
+
+## Something turns his stomach: it takes his nerve and nothing else.
+func sicken(n: float) -> void:
+	if is_up():
+		morale -= n
+		if morale <= 0.0:
+			hurt(0.0, 0.01)
 
 ## Burning or poisoned: so much health a second.
 func ail(rate: float, seconds: float, kind := "poison") -> void:
@@ -420,6 +430,8 @@ func _suffer(delta: float) -> void:
 		a[2] += n
 		note(a[3], clampf(n, 0.0, maxf(0.0, health)) / health_full, 0, int(health > 0.0 and health <= n))
 		health -= n
+		if kind == "fire" and data.has("beard"):    # it is in his beard!
+			morale -= n * float(data.beard)
 		by = a[3]
 		last = kind
 		if a[2] >= 4.0 or a[1] <= 0.0:
@@ -427,7 +439,7 @@ func _suffer(delta: float) -> void:
 			a[2] = 0.0
 		if a[1] <= 0.0:
 			ails.erase(kind)
-	if health <= 0.0:
+	if health <= 0.0 or morale <= 0.0 and not data.has("king"):
 		hurt(0.0, 0.0)
 
 ## How much of a kind of damage gets through to him: 1 is all of it, 0 nothing, 2 twice.
@@ -655,6 +667,7 @@ func _physics_process(delta: float) -> void:
 	_pan_wait -= delta
 	_stun -= delta
 	cursed -= delta
+	bruised -= delta
 	_blink_wait -= delta
 	pushed -= delta
 	tumbling -= delta
@@ -688,7 +701,7 @@ func _physics_process(delta: float) -> void:
 			_onward()
 		else:
 			go(house.at(house.door_cell))
-	var speed: float = data.speed
+	var speed: float = data.speed * level.get("quick", 1.0)
 	if not is_up():
 		speed = maxf(speed, 1.6) * 2.4
 	else:
@@ -696,6 +709,8 @@ func _physics_process(delta: float) -> void:
 			speed *= _slow
 		if henrietta:
 			speed *= 0.6
+		if data.has("rushes") and state == "in" and position.distance_to(house.loot_at) < float(data.rushes):
+			speed *= 1.5      # he can smell it
 		_burst -= delta
 		if _burst < 0.0:
 			speed *= data.burst

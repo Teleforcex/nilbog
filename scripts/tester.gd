@@ -124,7 +124,7 @@ func refresh() -> void:
 		levels(5)
 		_note("Level %d. Spend the points with C." % (game.powers.earned() + 1)), not on)
 	_do(has, "All rooms, as big as they get", func() -> void:
-		for id: String in game.rooms:
+		for id: String in game.sites():
 			game.run.rooms[id] = BIG
 		game.house.show_rooms(game.run.rooms, game.rooms)
 		game._dress()
@@ -208,7 +208,7 @@ func jump(n: int) -> void:
 	game.run = run
 	run.night = n
 	levels(mini(n * 2, 14))
-	var ids: Array = game.rooms.keys()
+	var ids: Array = game.sites()
 	for i in n:
 		var id: String = ids[i % ids.size()]
 		run.rooms[id] = mini(int(run.rooms.get(id, 0)) + 1, BIG)

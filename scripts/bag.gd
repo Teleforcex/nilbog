@@ -14,14 +14,16 @@ var _sets := Label.new()
 var _melt_all: Button
 var _sure := -1             # asked once already whether to melt this one
 var _under := VBoxContainer.new()
+var _at := {}               # what he points at, or did last: that one gets the name
+var _namer := HBoxContainer.new()
+var _name := LineEdit.new()
 
 func open(main: Node) -> void:
 	game = main
 	ui = main.ui
 	ui.add_child(self)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var shade := ColorRect.new()
-	shade.color = Color("140d0a")
+	var shade := Backdrop.new()
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var middle := CenterContainer.new()
@@ -52,6 +54,15 @@ func open(main: Node) -> void:
 	_about.add_theme_font_size_override("normal_font_size", 17)
 	_about.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	frame.add_child(_about)
+	_name.max_length = game.NAME_LONG
+	_name.custom_minimum_size.x = 420
+	_name.add_theme_font_size_override("font_size", 20)
+	_name.text_submitted.connect(func(_t: String) -> void: _christen())
+	_namer.add_child(_name)
+	_namer.add_child(ui.button(["That's its name", _christen]))
+	_namer.add_child(ui.button(["Never mind", _nameless]))
+	_namer.hide()
+	side.add_child(_namer)
 	side.add_child(_under)
 	var last := HFlowContainer.new()
 	last.add_theme_constant_override("h_separation", 8)
@@ -64,10 +75,40 @@ func open(main: Node) -> void:
 		game.melt_poor()
 		refresh()])
 	last.add_child(_melt_all)
+	last.add_child(ui.button(["Name it (N)", _name_it]))
 	refresh()
 	(last.get_child(0) as Button).grab_focus()
 
+## Everything he has worn for a while deserves a name.
+func _name_it() -> void:
+	if _at.is_empty():
+		_about.text = "[color=#e6b45c]Point at something first, then press N.[/color]"
+		return
+	_show(_at, _at in game.worn)
+	_name.text = _at.get("called", "")
+	_name.placeholder_text = "What does he call his %s?" % String(Items.all[_at.id].name).to_lower()
+	_namer.show()
+	_name.grab_focus()
+
+func _christen() -> void:
+	game.christen(_at, _name.text)
+	_nameless()
+	refresh()
+	_show(_at, _at in game.worn)
+
+func _nameless() -> void:
+	_namer.hide()
+	_name.release_focus()
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_N and not _namer.visible:
+		get_viewport().set_input_as_handled()
+		_name_it()
+		return
+	if event.is_action_pressed("pause") and _namer.visible:
+		get_viewport().set_input_as_handled()
+		_nameless()
+		return
 	if event.is_action_pressed("sheet") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		left.emit()
@@ -167,18 +208,21 @@ func _tile(it: Dictionary, size_: int, on_him: bool) -> Button:
 func _melt(it: Dictionary) -> void:
 	if not game.can_melt() or Items.melts_for(it) == 0:
 		return
-	if int(it.r) >= 3 and _sure != int(it.n):   # a good one: once more, to be sure
+	if (int(it.r) >= 3 or it.has("called")) and _sure != int(it.n):   # a good one, or one with a name: once more, to be sure
 		_sure = int(it.n)
-		_about.text = "[color=#ff7a5c]Melt the %s %s (%s)? Right click once more.[/color]" % [Items.rank(it).to_lower(), Items.all[it.id].name, game.melt_text([it])]
+		_about.text = "[color=#ff7a5c]Melt the %s %s (%s)? Right click once more.[/color]" % [Items.rank(it).to_lower(), Items.title(it), game.melt_text([it])]
 		return
 	game.melt(it)
 	refresh()
 
 ## The item, and what changes if he puts it on (or takes it off).
 func _show(it: Dictionary, on_him: bool) -> void:
+	if _namer.visible and it != _at:
+		return
+	_at = it
 	var base: Dictionary = Items.all[it.id]
-	var out := "[font_size=23][color=#%s]%s%s[/color][/font_size]\n" % [Items.color(it).to_html(false), base.name, " +%d" % int(it.t) if int(it.get("t", 0)) else ""]
-	out += "[color=#%s]%s[/color]   %s" % [Items.color(it).to_html(false), Items.rank(it), Items.SLOTS[base.slot]]
+	var out := "[font_size=23][color=#%s]%s%s[/color][/font_size]\n" % [Items.color(it).to_html(false), Items.title(it).replace("[", "(").replace("]", ")"), " +%d" % int(it.t) if int(it.get("t", 0)) else ""]
+	out += "[color=#%s]%s[/color]   %s%s" % [Items.color(it).to_html(false), Items.rank(it), base.name + ", " if it.has("called") else "", Items.SLOTS[base.slot]]
 	if base.has("set"):
 		var s: Dictionary = Items.sets[base.set]
 		out += "   [color=#a8d878]%s set (%d worn)[/color]" % [s.name, int(Items.count(game.worn).get(base.set, 0))]

@@ -15,6 +15,8 @@ var gape := 3                       # how wide it is, 3 or 5
 var dug := {}                       # square -> true
 var hoard := Vector2i(19, 6)        # its top left square
 var gift := "purse"                 # what came with the house: see GIFTS in mapper.gd
+## The rooms every house begins with.
+const FIRST := ["kitchen", "farm", "workshop", "nursery"]
 var rooms := {}                     # id -> [x, row of the wall, square of the way in]
 
 static func blank(ids: Array) -> Plan:

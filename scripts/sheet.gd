@@ -20,8 +20,7 @@ func open(main: Node) -> void:
 	ui = main.ui
 	ui.add_child(self)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var shade := ColorRect.new()
-	shade.color = Color("140d0a")
+	var shade := Backdrop.new()
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var middle := CenterContainer.new()
@@ -168,9 +167,7 @@ func _stats(side: Control, n: int, s: int, hold: String) -> Button:
 	side.add_child(_label("Level %d" % (game.powers.earned() + 1), 28, "e6b45c"))
 	side.add_child(_bar(game.powers.part_way(), "ffc040", 700))
 	side.add_child(_label("%d%% of the way to level %d. Trap chains teach him the most." % [roundi(game.powers.part_way() * 100), game.powers.earned() + 2], 17, "b8a684"))
-	if n > 0:
-		side.add_child(_label("%d skill point%s to spend: see Skills" % [n, "" if n == 1 else "s"], 20, "90e070"))
-	side.add_child(_label("Stat points to spend: %d" % s if s > 0 else "Two stat points with every level", 20, "90e070" if s > 0 else "b8a684"))
+	side.add_child(_label(("Stat points to spend: %d" % s if s > 0 else "Two stat points with every level") + ("      Skill points: %d, see Skills" % n if n > 0 else ""), 20, "90e070" if s > 0 or n > 0 else "b8a684"))
 	for id: String in game.stats:
 		var made := _box("6a4c2c")
 		side.add_child(made[0])
@@ -186,6 +183,10 @@ func _stats(side: Control, n: int, s: int, hold: String) -> Button:
 		line.add_child(words)
 		words.add_child(_label(game.stats[id].name, 20, "f2e6cc"))
 		words.add_child(_label(game.stats[id].text, 16, "b8a684", 520))
+		for at: String in game.stats[id].powers:      # what it opens, and whether it is open
+			var p: Array = game.stats[id].powers[at]
+			var open_: bool = int(game.run.stats.get(id, 0)) >= int(at)
+			words.add_child(_label("%s %s: %s" % ["HAS" if open_ else "At %s:" % at, p[0], p[1]], 14, "a8d878" if open_ else "8c7c66", 540))
 		var b: Button = ui.button(["+", func() -> void:
 			_try(func() -> void:
 				if game.raise_stat(id):
@@ -283,6 +284,9 @@ func _knot(id: String, at: int, has: int, rank: Dictionary, power: Array) -> Con
 	if not power.is_empty():
 		words.add_child(_label(power[0], 15, tone if got else "8c7c66", 204))
 		words.add_child(_label(String(power[1][0]).to_upper() + String(power[1]).substr(1) + ".", 13, "c8b898" if got else "75685a", 204))
+		if at > 1:      # and the stat it needs
+			var short: bool = game.powers.lacks(id, at) > 0
+			words.add_child(_label("%s %s %d" % ["Needs" if short else "Has", game.stats[game.powers.STAT[id]].name, game.powers.needs(at)], 13, "ff8a60" if short and got else "75685a" if short else "a8d878", 204))
 	if at in game.STEPS:
 		var chosen: String = game.way_at(id, at)
 		words.add_child(_label("And choose one of two:" if chosen == "" else "He chose:", 13, "90e070" if got and chosen == "" else "8c7c66", 204))
@@ -315,12 +319,13 @@ func _helpers(side: Control, hold: String) -> Button:
 	var first: Button = null
 	side.add_child(ui.wealth([["eggs", game.egg_purse()], ["scrap", game.scrap if game.at_work() else game._purse()]]))
 	side.add_child(_label("Golden eggs hire helpers, and buy a boost for one night. Hired at night, they start at once.", 19, "b8a684"))
+	side.add_child(_jobs())
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 8)
 	grid.add_theme_constant_override("v_separation", 8)
 	var roll := ScrollContainer.new()   # there are more of them every time
-	roll.custom_minimum_size = Vector2(800, 470)
+	roll.custom_minimum_size = Vector2(800, 400)
 	roll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	roll.follow_focus = true
 	roll.add_child(grid)
@@ -333,7 +338,8 @@ func _helpers(side: Control, hold: String) -> Button:
 		grid.add_child(made[0])
 		var box: VBoxContainer = made[1]
 		box.add_child(_label(m.name, 18, "f2e6cc"))
-		var text := _label(m.text, 13, "b8a684", 176)
+		var lacks: String = game.lacks(id)
+		var text := _label(m.text + (". " + lacks if lacks else ""), 13, "b8a684", 176)
 		text.custom_minimum_size.y = 62
 		text.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		box.add_child(text)
@@ -357,6 +363,28 @@ func _helpers(side: Control, hold: String) -> Button:
 	swap.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	side.add_child(swap)
 	return first
+
+## What the cousins do: all fight, until somebody has had lessons.
+func _jobs() -> Control:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 14)
+	line.add_child(_label("Cousins: %d" % int(game.more("cousins")), 18, "e6b45c"))
+	for job: String in game.JOBS:
+		var n: int = game.cousins_at(job)
+		if job == "fighter":
+			line.add_child(_label("Fighters %d%s" % [n, " (%d hobgoblin%s)" % [n / 2, "" if n < 4 else "s"] if n > 1 else ""], 18, "f2e6cc" if n else "8c7c66"))
+			continue
+		var taught: bool = int(game.run.hired.get(game.JOBS[job], 0)) > 0
+		line.add_child(_label("%ss %d" % [job.capitalize(), n] if taught else "%ss: buy %s" % [job.capitalize(), String(game.market[game.JOBS[job]].name).to_lower()], 18, "f2e6cc" if n else "8c7c66"))
+		if not taught:
+			continue
+		for by: int in [-1, 1]:
+			var b: Button = ui.button(["-" if by < 0 else "+", func() -> void:
+				game.give_job(job, by)
+				refresh("job %s %d" % [job, by]), not game.can_job(job, by)])
+			b.custom_minimum_size.x = 38
+			line.add_child(b)
+	return line
 
 ## A plus, and a minus beside it while there is something to take back.
 func _with_minus(plus: Button, what: String, id: String) -> Control:

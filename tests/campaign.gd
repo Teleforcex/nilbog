@@ -1,5 +1,6 @@
 extends SceneTree
 ## Murphy plays some of the nights: -s tests/campaign.gd -- <seed> <from> <to> [pan|rock|hex|any] [house]
+## Words with a = change something first: skill=average, or a number of tuning.json such as tougher_faster=0.2
 ## A leg that starts later gets what a player has by then. Passed = she gets through without getting stuck.
 
 const MOST := 600          # seconds in one place: no raid takes that long, somebody is stuck
@@ -17,7 +18,13 @@ func _initialize() -> void:
 	_run()
 
 func _run() -> void:
-	var a := OS.get_cmdline_user_args()
+	var a := PackedStringArray()
+	var changed := {}
+	for word in OS.get_cmdline_user_args():
+		if "=" in word:
+			changed[word.get_slice("=", 0)] = word.get_slice("=", 1)
+		else:
+			a.append(word)
 	var from := int(a[1])
 	var to := int(a[2])
 	seed(int(a[0]) * 10 + from)
@@ -26,6 +33,12 @@ func _run() -> void:
 	root.add_child(main)
 	await process_frame
 	main.watch()
+	for what: String in changed:
+		if what == "skill":
+			main.murphy.skill = Murphy.SKILLS[changed[what]]
+		else:
+			assert(main.tuning.has(what), "no such number: " + what)
+			main.tuning[what] = float(changed[what])
 	if a.size() > 3 and a[3] != "any":
 		main.murphy.path = a[3]
 	main.save_path = "user://test-campaign-%s-%d-%d.json" % [a[0], from, OS.get_process_id()]
@@ -35,7 +48,7 @@ func _run() -> void:
 	elif a.size() > 4:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = int(a[4])
-		map = Plan.random(main.rooms.keys(), main.rooms, rng).to_map()
+		map = Plan.random(Plan.FIRST, main.rooms, rng).to_map()
 	main.new_game(map)
 	if from > 1:
 		main.run.night = from - 1
@@ -49,7 +62,7 @@ func _run() -> void:
 		main.run.eggs = 4 * (from - 1)
 		while main.murphy._shop():
 			pass
-		var dug: Array = main.rooms.keys()
+		var dug: Array = Plan.FIRST
 		dug.shuffle()
 		for i in from - 1:
 			main.run.rooms[dug[i % 4]] = 1 + i / 4
@@ -78,7 +91,12 @@ func _run() -> void:
 			var s: Array = main.murphy.story[told]
 			told += 1
 			total += s[2]
-			print("  n%d %s %3d s  hoard %d  pants %d  chain x%.1f  traps %d  scrap %d  pan %d  bag %s  undead %s%s" % [s[0], "won " if s[1] else "LOST", s[2], s[3], s[4], s[5], main.traps.size(), main.scrap, main.run.pan, "".join(main.run.bag.map(func(it: Dictionary) -> String: return "jcurel"[int(it.r)])), main.run.raised.values(), " ARMOUR" if main.run.bone_armour else ""])
+			print("  n%d %s %3d s  hoard %d  pants %d  chain x%.1f  traps %d  scrap %d  pan %d  eggs %d  hands %d  bag %s  undead %s%s" % [s[0], "won " if s[1] else "LOST", s[2], s[3], s[4], s[5], main.traps.size(), main.scrap, main.run.pan, main.eggs, main.run.hired.values().reduce(func(n: int, v: Variant) -> int: return n + int(v), 0), "".join(main.run.bag.map(func(it: Dictionary) -> String: return "jcurel"[int(it.r)])), main.run.raised.values(), " ARMOUR" if main.run.bone_armour else ""])
+			var who: Array = Hero.ledger.keys()
+			var all: float = Hero.ledger.values().reduce(func(n: float, v: Array) -> float: return n + float(v[0]), 0.0)
+			who.sort_custom(func(one: String, two: String) -> bool: return Hero.ledger[one][0] > Hero.ledger[two][0])
+			print("  by%d %s" % [s[0], ", ".join(who.slice(0, 14).map(func(w: String) -> String: return "%s %d%%" % [w.replace(" ", "_"), roundi(100.0 * float(Hero.ledger[w][0]) / maxf(0.01, all))]))])
+			Hero.ledger.clear()
 			if s[0] == to and (s[1] or told > 1 and main.murphy.story[told - 2][0] == to):
 				break
 	print("campaign %s %s, level %d, nights %d to %d: %d played, %.1f minutes" % [a[0], main.murphy.path, main.powers.earned() + 1, from, to, told, total / 60.0])

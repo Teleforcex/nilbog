@@ -1,0 +1,19 @@
+{
+ "name": "The Bent Copper",
+ "regulars": {
+  "d": {"class": "fighter", "race": "dwarf", "name": "Durgan Anvilbottom", "voiced": "brute", "outfit": 1},
+  "e": {"class": "wizard", "race": "elf", "name": "Ilvaren Neverwrong", "voiced": "wizard", "outfit": 2},
+  "h": {"class": "rogue", "race": "halfling", "name": "Tibb Secondhelping", "voiced": "posh", "outfit": 2}
+ },
+ "nights": {
+  "2": [["h", "So a fellow came in here last night with no trousers on. And he says: it's EASY."], ["d", "That's what they said about the last one."], ["g", "It's one goblin and one chicken. I'll be back before the foam goes down."], ["e", "I give her until midnight."]],
+  "3": [["h", "Petra's back. She's barefoot."], ["g", "I foresaw that. Buy the map, and I'll foresee you a share."], ["d", "Forty crowns? For THAT? ...There's gold on it. We'll take it."], ["e", "And who goes first?"], ["h", "Whoever has the worst knees. It's only fair."]],
+  "4": [["d", "We don't talk about last night."], ["h", "There was PORRIDGE. I'd like to talk about it."], ["g", "You need a healer, my loves. And I need a roof."], ["e", "Sister, I need trousers."]],
+  "5": [["e", "Curious. That table has the same map as we have."], ["d", "So has that one. So has the fellow under it."], ["g", "FORTY of us! Forty crowns each! Hands up who still has his trousers!"], ["h", "One hand. And he only came in for a pie."]],
+  "6": [["g", "By order of the king! Ten crowns to whoever brings me the chicken."], ["d", "He owes the landlord eleven."], ["e", "I was promised a dragon, once. It's always a chicken in the end."], ["h", "Is it a ROASTING chicken? ...I'm only asking."]],
+  "7": [["d", "He waved at me last night. While I was stuck."], ["h", "He let me finish the porridge! I've had worse. I've had worse HERE."], ["g", "Don't you start LIKING him. I still have feathers in places."], ["e", "Once more, then. For the hair."]],
+  "8": [["g", "The whole army goes up tonight. Everybody! And you three."], ["d", "And when do we get paid?"], ["g", "Afterwards."], ["h", "I've made sandwiches. I made one for the goblin. Is that wrong?"], ["e", "He keeps that bird on a CUSHION. I sleep on straw."]],
+  "9": [["g", "She isn't a prisoner. She has a cushion, and a small biscuit."], ["d", "Then we've been robbing an honest goblin."], ["h", "He robbed US, mostly."], ["e", "The king goes up himself tonight, and we're paid to go along."], ["h", "I'll go along. I won't go QUICKLY."]]
+ },
+ "guests": {"9": {"class": "rogue", "name": "Petra Softfoot"}}
+}

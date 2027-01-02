@@ -26,8 +26,7 @@ func open(main: Node) -> void:
 	news = game.words.forge.pick_random()
 	ui.add_child(self)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var shade := ColorRect.new()
-	shade.color = Color("140d0a")
+	var shade := Backdrop.new()
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	var middle := CenterContainer.new()
@@ -228,7 +227,7 @@ func _wear(side: Control) -> void:
 		t.add_theme_constant_override("separation", 0)
 		t.size_flags_horizontal = SIZE_EXPAND_FILL
 		h.add_child(t)
-		var name_ := _line(Items.all[it.id].name, 16, Color(Items.color(it)).lightened(0.15).to_html(false))
+		var name_ := _line(Items.title(it), 16, Color(Items.color(it)).lightened(0.15).to_html(false))
 		name_.clip_text = true
 		name_.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		t.add_child(name_)

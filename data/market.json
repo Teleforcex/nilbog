@@ -1,13 +1,35 @@
 {
  "cousin": {
   "name": "A cousin",
-  "text": "guards the hall. If he falls far from healing spores, he is gone",
+  "text": "guards the hall. If he falls he is carried home, and comes back after a while",
   "eggs": 4,
   "most": 5,
   "stays": true,
   "gives": {
    "cousins": 1
   }
+ },
+ "mending": {
+  "name": "Mending lessons",
+  "text": "cousins may be menders: they repair traps by themselves, for free",
+  "eggs": 3,
+  "most": 1,
+  "stays": true,
+  "needs": {
+   "workshop": 1
+  },
+  "gives": {}
+ },
+ "nursing": {
+  "name": "Nursing lessons",
+  "text": "cousins may be healers: they look after Nilbog and each other",
+  "eggs": 3,
+  "most": 1,
+  "stays": true,
+  "needs": {
+   "farm|infirmary": 1
+  },
+  "gives": {}
  },
  "ant": {
   "name": "Another ant",
@@ -67,26 +89,6 @@
    "prep": 25
   }
  },
- "mender": {
-  "name": "A trap mender",
-  "text": "repairs traps by himself, for free",
-  "eggs": 3,
-  "most": 2,
-  "stays": true,
-  "gives": {
-   "menders": 1
-  }
- },
- "spider": {
-  "name": "A cellar spider",
-  "text": "bites heroes and ties their feet with web. Comes back every night",
-  "eggs": 3,
-  "most": 3,
-  "stays": true,
-  "gives": {
-   "spiders": 1
-  }
- },
  "grub": {
   "name": "A grub",
   "text": "drags fallen heroes to a nest by the hoard, which turns them into bones",
@@ -117,14 +119,17 @@
    "trolls": 1
   }
  },
- "boots": {
-  "name": "Boots for Sprouts",
-  "text": "every Sprout walks to broken traps, anywhere in the house",
-  "eggs": 4,
+ "hatchery": {
+  "name": "Spider hatchery",
+  "text": "a corner of the nursery: in a raid a spider hatches every 25 seconds, up to four. The longer they live, the bigger they get",
+  "eggs": 5,
   "most": 1,
   "stays": true,
   "gives": {
-   "sprout_boots": 1
+   "spiders": 1
+  },
+  "needs": {
+   "nursery": 1
   }
  }
 }

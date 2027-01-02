@@ -131,5 +131,176 @@
     }
    ]
   }
+ },
+ "library": {
+  "name": "Library",
+  "duty": "Bones and magic",
+  "text": "Books he cannot read. They work all the same: his magic is stronger, and so are bone minions",
+  "short": "stronger magic and bone minions",
+  "gives": {
+   "hex": 0.1,
+   "minion_power": 0.12
+  },
+  "won": {
+   "from": [
+    "wizard",
+    "sorcerer",
+    "summoner",
+    "necromancer"
+   ],
+   "many": 4,
+   "who": "wizards and the like"
+  },
+  "perks": {
+   "2": [
+    "Somebody's spell book",
+    "a bone minion costs one bone less",
+    {
+     "minion_cheap": 1
+    }
+   ],
+   "4": [
+    "Silence, please",
+    "a bigger stink cloud, and the next one sooner",
+    {
+     "cloud": 0.3,
+     "cloud_rest": 0.3
+    }
+   ],
+   "6": [
+    "The forbidden shelf",
+    "two more bone minions at a time",
+    {
+     "minions": 2
+    }
+   ]
+  }
+ },
+ "infirmary": {
+  "name": "Healing room",
+  "duty": "Everybody who got hurt",
+  "text": "Clean sheets, once. Nilbog heals when nobody is near, and has more hit points",
+  "short": "healing, and 10 more hit points",
+  "gives": {
+   "health": 10,
+   "mend": 0.8
+  },
+  "won": {
+   "from": [
+    "cleric",
+    "druid",
+    "holyknight"
+   ],
+   "many": 4,
+   "who": "clerics and druids"
+  },
+  "perks": {
+   "2": [
+    "Smelling salts",
+    "once a night he gets up again by himself",
+    {
+     "revive": 1
+    }
+   ],
+   "4": [
+    "Bandages for everybody",
+    "cousins are a third stronger",
+    {
+     "cousin_power": 0.33
+    }
+   ],
+   "6": [
+    "Leeches",
+    "every hero his pan hits heals him",
+    {
+     "leech": 0.8
+    }
+   ]
+  }
+ },
+ "armory": {
+  "name": "Armory",
+  "duty": "Pan and gear",
+  "text": "What knights leave behind, in rows. The pan hits harder, and nobody hits Nilbog for nothing",
+  "short": "the pan hits harder, thorns",
+  "gives": {
+   "pan_damage": 0.07,
+   "thorns": 0.6
+  },
+  "won": {
+   "from": [
+    "knight",
+    "fighter",
+    "holyknight",
+    "eldritch"
+   ],
+   "many": 14,
+   "who": "fighters and knights"
+  },
+  "perks": {
+   "2": [
+    "A rack for everything",
+    "what he finds is better more often",
+    {
+     "luck": 0.35
+    }
+   ],
+   "4": [
+    "Somebody's whetstone",
+    "the pan hits 20% harder",
+    {
+     "pan_damage": 0.2
+    }
+   ],
+   "6": [
+    "Full plate, half fits",
+    "30 more hit points",
+    {
+     "health": 30
+    }
+   ]
+  }
+ },
+ "alchemy": {
+  "name": "Alchemy room",
+  "duty": "Bombs",
+  "text": "Every eighth rock he throws is a bomb, and sooner with every level. Here one can also get powder kegs",
+  "short": "bombs among his rocks, and powder kegs",
+  "gives": {
+   "bombs": 1
+  },
+  "won": {
+   "from": [
+    "bomber",
+    "druid",
+    "sorcerer",
+    "beastcaller"
+   ],
+   "many": 3,
+   "who": "bombers, druids and sorcerers"
+  },
+  "perks": {
+   "2": [
+    "A pinch more",
+    "bombs do half as much again",
+    {
+     "bomb_harm": 0.5
+    }
+   ],
+   "4": [
+    "Runny nose",
+    "his rocks fly 15% faster",
+    {
+     "rock_haste": 0.15
+    }
+   ],
+   "6": [
+    "No eyebrows left",
+    "bombs do twice as much again",
+    {
+     "bomb_harm": 1.0
+    }
+   ]
+  }
  }
 }

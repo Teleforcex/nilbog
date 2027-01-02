@@ -11,7 +11,7 @@
   [[], "Point at a hero: he goes first."]]},
  {"name": "3  Get better", "lines": [
   [["C"], "levels, skills, things"],
-  [["Click a trap"], "improve, combine, move"],
+  [["Click a trap"], "add another, move, take away"],
   [["F", "B"], "spells, once learned"],
   [["Esc"], "pause, and all keys"]]}
 ]

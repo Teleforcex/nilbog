@@ -42,8 +42,19 @@ func spent() -> int:
 func open() -> int:
 	return earned() - spent()
 
+## A power needs its rank, and the stat that belongs to its path. The first one of each is free.
 func has(path: String, at: int) -> bool:
-	return points(path) >= at
+	return points(path) >= at and lacks(path, at) <= 0
+
+## 1, 3, 5 and 7 for the second to the fifth.
+func needs(at: int) -> int:
+	return maxi(0, at - 2) * int(game.tuning.power_stat)
+
+const STAT := {"pan": "beef", "rock": "nimble", "hex": "nasty"}
+
+## How many points of that stat are still missing for the power at this rank.
+func lacks(path: String, at: int) -> int:
+	return needs(at) - int(game.run.stats.get(STAT[path], 0))
 
 func gain(xp: float) -> void:
 	var before := earned()
@@ -107,11 +118,15 @@ func throw_rock(from: Vector3, way: Vector3) -> void:
 			h.hurt(float(game.tuning.boulder_damage) * (1.0 + game.more("rock_damage")), 6.0, true, "blunt"))
 		game.things.add_child(b)
 		return
+	var bombs := int(game.more("bombs"))
+	if bombs > 0 and _throws % maxi(3, 9 - bombs) == 0:
+		_rock(from + way * 0.3, way, null, false, true)
+		return
 	_rock(from + way * 0.3, way, null, has("rock", 5) and _throws % 4 == 0)
 	if has("rock", 9) and _throws % 3 == 0:   # the other one goes a little aside
 		_rock(from + way * 0.3, way.rotated(Vector3.UP, 0.12), null)
 
-func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
+func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false, bomb := false) -> void:
 	var t: Dictionary = game.tuning
 	var r := Rock.new()
 	r.position = from
@@ -123,19 +138,30 @@ func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
 	r.not_him = not_him
 	r.pot = pot
 	r.looks = game.rocks[game.rock_rank()].duplicate()
-	if game.element() != "" and not pot:   # magic in his hands goes into what he throws
+	if bomb:
+		r.looks = {"shape": "bomb", "size": 1.5, "shine": "ffb040"}
+	elif game.element() != "" and not pot:   # magic in his hands goes into what he throws
 		r.looks.color = Color(r.looks.color).lerp(Color(game.damage[game.element()].color), 0.55).to_html(false)
 		r.looks.glow = float(r.looks.get("glow", 0.0)) + 0.7
 		r.looks.shine = game.damage[game.element()].color
-	r.through = int(game.rank_gives("rocks", "through")) if not_him == null else 0
+	r.through = int(game.rank_gives("rocks", "through")) if not_him == null and not bomb else 0
 	r.broke.connect(func(at: Vector3) -> void:
-		if pot:
+		if bomb:
+			for i in 8:      # out of the wall it has just hit
+				if game.house.sees(at, at + Vector3(0.01, 0, 0)):
+					break
+				at -= way * 0.1
+			_bang(at)
+		elif pot:
 			_burst(at)
 		else:
 			game.spray(at + Vector3.UP * 0.3, -way, Color("6a5c4c"), 5))
 	r.hit.connect(func(h: Hero, to: Vector3) -> void:
-		if pot:
-			_burst(h.position)
+		if pot or bomb:
+			if bomb:
+				_bang(h.position)
+			else:
+				_burst(h.position)
 			return
 		var at := h.position
 		game.sound.play("hit", 1.25)
@@ -168,6 +194,18 @@ func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
 					_rock(at, (other.position - at).normalized(), h)
 					return)
 	game.things.add_child.call_deferred(r)
+
+## One of his own bombs. He is used to it.
+func _bang(at: Vector3) -> void:
+	var wide := float(game.tuning.bomb_reach)
+	game.sound.play("slam", 1.1)
+	game.call("_blast", at, wide)
+	for h: Hero in game.heroes.duplicate():
+		if h.is_up() and h.position.distance_to(at) < wide and game.house.sees(at, h.position):
+			h.flinch(0.4)
+			h.shove(1.2)
+			Hero.by = "bomb"
+			h.hurt(float(game.tuning.rock_damage) * float(game.tuning.bomb_harm) * (1.0 + game.more("rock_damage") + game.more("bomb_harm")), 6.0, false, "fire")
 
 func _burst(at: Vector3) -> void:
 	game.sound.play("splosh")
@@ -387,6 +425,7 @@ func _physics_process(delta: float) -> void:
 			h.ail(float(game.tuning.poison) * (1.0 + game.more("hex")) if c.spell else c.rate, c.linger, c.get("kind", "poison"))
 			if c.spell:
 				h.slow(0.55, 0.3)
+				h.sicken(float(h.data.get("nose", 0.0)) * delta)
 				if has("hex", 3):
 					h.cursed = 6.0
 	_stare(delta)

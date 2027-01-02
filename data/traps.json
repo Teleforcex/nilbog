@@ -34,7 +34,7 @@
   "name": "Pillow on a string",
   "night": 1,
   "cost": 15,
-  "damage": 1,
+  "damage": 0,
   "morale": 9,
   "stuck_morale": 24,
   "reset": 6.0,
@@ -43,31 +43,29 @@
    "He's a CHICKEN now! No offence, Henrietta.",
    "I sleep on nothing now. WORTH it."
   ],
-  "group": "shove",
-  "kind": "blunt"
+  "group": "shove"
  },
  "marbles": {
   "name": "Bag of marbles",
   "night": 2,
   "cost": 20,
-  "damage": 5,
+  "damage": 0,
   "morale": 6,
   "shove": 3,
   "stun": 0.7,
   "reset": 7.0,
-  "tip": "Sends them back down the hall, over whatever you put there.",
+  "tip": "Does no harm by itself. Sends them back down the hall, over whatever you put there.",
   "proud": [
    "I have LOST my marbles! Look at them go!",
    "Back you go! Meet the forks again!"
   ],
-  "group": "shove",
-  "kind": "blunt"
+  "group": "shove"
  },
  "goose": {
   "name": "Angry goose",
-  "night": 3,
+  "night": 2,
   "cost": 30,
-  "damage": 7,
+  "damage": 9,
   "morale": 16,
   "area": 1.7,
   "reset": 8.0,
@@ -83,7 +81,7 @@
   "name": "Loose floorboard",
   "night": 3,
   "cost": 25,
-  "damage": 4,
+  "damage": 0,
   "morale": 6,
   "hold": 3.0,
   "reset": 8.0,
@@ -92,316 +90,14 @@
    "I've been meaning to fix that. I have NOT been meaning to fix that.",
    "Mind the gap! Too late. Gap."
   ],
-  "group": "hold",
-  "kind": "blunt"
- },
- "shrooms": {
-  "name": "Bad mushrooms",
-  "night": 4,
-  "cost": 25,
-  "damage": 2,
-  "morale": 3,
-  "cloud": {
-   "seconds": 5.0,
-   "rate": 6.0,
-   "size": 1.7,
-   "linger": 1.5
-  },
-  "reset": 9.0,
-  "tip": "A poison cloud that hangs about. Best where they stand still: porridge!",
-  "proud": [
-   "Don't breathe in! ...He breathed in.",
-   "I told them those weren't for eating. I never said anything about BREATHING."
-  ],
-  "kind": "poison",
-  "group": "brew"
- },
- "cauldron": {
-  "name": "Sunday soup",
-  "night": 5,
-  "cost": 40,
-  "damage": 24,
-  "morale": 8,
-  "area": 1.2,
-  "shove": 2,
-  "reset": 9.0,
-  "tip": "A cauldron on a rope. Hits hard, and it is still warm.",
-  "proud": [
-   "Soup's ON! It's on HIM!",
-   "That soup has been waiting since Sunday."
-  ],
-  "group": "hurt",
-  "kind": "fire"
- },
- "chili": {
-  "name": "Chili barrel",
-  "night": 6,
-  "cost": 35,
-  "damage": 4,
-  "morale": 4,
-  "cloud": {
-   "seconds": 4.0,
-   "rate": 9.0,
-   "size": 1.3,
-   "linger": 1.0,
-   "fire": true
-  },
-  "reset": 10.0,
-  "tip": "A patch of fire. Anything that stinks goes BOOM.",
-  "proud": [
-   "Extra HOT!",
-   "Nobody ever asks for the recipe."
-  ],
-  "kind": "fire",
-  "group": "brew"
- },
- "boot": {
-  "name": "Boot with teeth",
-  "night": 6,
-  "cost": 35,
-  "damage": 30,
-  "morale": 4,
-  "stun": 1.0,
-  "sturdy": 1.6,
-  "reset": 10.0,
-  "tip": "One hero, one very bad moment. Made for knights.",
-  "proud": [
-   "The other boot is LOVELY. This is not the other boot.",
-   "If the boot fits... it BITES!"
-  ],
-  "group": "hurt",
-  "kind": "pierce"
- },
- "chest": {
-  "name": "Chest with opinions",
-  "night": 7,
-  "cost": 40,
-  "damage": 16,
-  "morale": 14,
-  "area": 1.3,
-  "lure": 2.4,
-  "fuse": 1.5,
-  "reset": 10.0,
-  "tip": "They all stop to look. Then it bites.",
-  "proud": [
-   "You had ONE rule. Don't open the chest.",
-   "She's called Mildred. She's a good girl."
-  ],
-  "group": "shove",
-  "kind": "pierce"
- },
- "log": {
-  "name": "Swinging log",
-  "night": 8,
-  "cost": 45,
-  "damage": 12,
-  "morale": 8,
-  "area": 1.9,
-  "shove": 4,
-  "reset": 11.0,
-  "tip": "Sends a whole row of them back to the forks.",
-  "proud": [
-   "Everybody OUT! And then IN again, over the forks!",
-   "It's a log. It swings. I'm a GENIUS."
-  ],
-  "group": "shove",
-  "kind": "blunt"
- },
- "thrower": {
-  "name": "Fork thrower",
-  "night": 2,
-  "cost": 30,
-  "wall": true,
-  "range": 5.0,
-  "flies": "fork",
-  "speed": 13.0,
-  "small": true,
-  "damage": 6,
-  "morale": 2,
-  "reset": 2.4,
-  "tip": "Hangs on a wall. Throws a fork at whoever comes near.",
-  "proud": [
-   "Now with DELIVERY!",
-   "The good forks. I take it back, these are the good forks."
-  ],
-  "group": "shoot",
-  "kind": "pierce"
- },
- "pipe": {
-  "name": "Porridge pipe",
-  "night": 4,
-  "cost": 30,
-  "wall": true,
-  "range": 4.0,
-  "flies": "porridge",
-  "speed": 8.0,
-  "damage": 1,
-  "morale": 3,
-  "area": 0.9,
-  "slow": 0.45,
-  "slow_seconds": 2.2,
-  "reset": 6.0,
-  "tip": "Hangs on a wall. Spits porridge: slows a small crowd.",
-  "proud": [
-   "Porridge on TAP!",
-   "It's the plumbing. It's always been the plumbing."
-  ],
   "group": "hold"
- },
- "glove": {
-  "name": "Glove on a spring",
-  "night": 5,
-  "cost": 35,
-  "wall": true,
-  "range": 1.7,
-  "damage": 10,
-  "morale": 8,
-  "shove": 2,
-  "stun": 0.5,
-  "reset": 7.0,
-  "tip": "Hangs on a wall. Punches them back the way they came.",
-  "proud": [
-   "BOING!",
-   "Left hook. From the LEFT WALL. That's where it's from."
-  ],
-  "group": "shove",
-  "kind": "blunt"
- },
- "spoon": {
-  "name": "Big spoon",
-  "night": 6,
-  "cost": 45,
-  "range": 7.0,
-  "near": 2.0,
-  "flies": "soup",
-  "lob": true,
-  "speed": 7.0,
-  "damage": 13,
-  "morale": 6,
-  "area": 1.3,
-  "reset": 5.5,
-  "tip": "Stands on the floor. Lobs soup right over the walls, but not at its own feet.",
-  "proud": [
-   "Incoming SOUP!",
-   "Here comes the aeroplane!"
-  ],
-  "group": "shoot",
-  "kind": "fire"
- },
- "wasps": {
-  "name": "Wasps",
-  "night": 7,
-  "cost": 40,
-  "wall": true,
-  "range": 4.5,
-  "flies": "wasps",
-  "speed": 4.5,
-  "damage": 3,
-  "morale": 12,
-  "sting": {
-   "rate": 5.0,
-   "seconds": 4.5
-  },
-  "reset": 9.0,
-  "tip": "Hang on a wall. They follow one hero and keep at it.",
-  "proud": [
-   "They're not mine. They just hate him.",
-   "Don't RUN! They love it when you run!"
-  ],
-  "kind": "poison",
-  "group": "shoot"
- },
- "bonespikes": {
-  "name": "Bone spikes",
-  "night": 3,
-  "cost": 0,
-  "bones": 5,
-  "damage": 15,
-  "morale": 7,
-  "sting": {
-   "rate": 2.5,
-   "seconds": 4.0
-  },
-  "reset": 5.0,
-  "tip": "Made of bones. They bleed for a while afterwards.",
-  "proud": [
-   "Their OWN ribs! Well. Their friends' ribs.",
-   "Recycling!"
-  ],
-  "group": "hurt",
-  "kind": "pierce"
- },
- "boneshooter": {
-  "name": "Bone shooter",
-  "night": 5,
-  "cost": 0,
-  "bones": 8,
-  "wall": true,
-  "range": 6.0,
-  "flies": "bone",
-  "speed": 15.0,
-  "damage": 9,
-  "morale": 4,
-  "reset": 1.8,
-  "tip": "Hangs on a wall. Made of bones. Shoots very fast, and his uncle goes right through armour.",
-  "proud": [
-   "That was a SHIN!",
-   "He's been shot by his uncle!"
-  ],
-  "small": true,
-  "group": "shoot",
-  "kind": "evil"
- },
- "spear": {
-  "name": "Spear gun",
-  "night": 3,
-  "cost": 45,
-  "wall": true,
-  "range": 10.0,
-  "flies": "spear",
-  "through": true,
-  "speed": 17.0,
-  "damage": 11,
-  "morale": 5,
-  "reset": 5.0,
-  "tip": "Hangs on a wall. Shoots a long way, through everybody in a row.",
-  "proud": [
-   "TWO! With one STICK!",
-   "It was a curtain rod. Now it's a CAREER."
-  ],
-  "group": "shoot",
-  "kind": "pierce"
- },
- "darts": {
-  "name": "Dart pipe",
-  "night": 2,
-  "cost": 35,
-  "wall": true,
-  "range": 9.0,
-  "flies": "dart",
-  "speed": 20.0,
-  "small": true,
-  "damage": 2,
-  "morale": 1,
-  "sting": {
-   "rate": 3.0,
-   "seconds": 4.0
-  },
-  "reset": 2.8,
-  "tip": "Hangs on a wall. Long reach. The darts are poisoned and go on hurting.",
-  "proud": [
-   "Just a little prick. Like the king.",
-   "I licked one. Don't lick them."
-  ],
-  "kind": "poison",
-  "group": "shoot"
  },
  "icicles": {
   "name": "Frozen puddle",
   "night": 3,
   "cost": 35,
   "kind": "ice",
-  "damage": 20,
+  "damage": 28,
   "morale": 6,
   "slow": 0.3,
   "slow_seconds": 1.5,
@@ -413,50 +109,26 @@
   ],
   "group": "hurt"
  },
- "icebox": {
-  "name": "Open icebox",
-  "night": 5,
-  "cost": 35,
-  "wall": true,
-  "range": 4.5,
-  "flies": "frost",
-  "speed": 8.0,
-  "kind": "ice",
-  "damage": 9,
-  "morale": 3,
-  "area": 1.1,
-  "slow": 0.4,
-  "slow_seconds": 3.0,
-  "reset": 5.5,
-  "tip": "Cold breath out of the wall: hurts and slows.",
-  "proud": [
-   "Mind the peas!",
-   "Chilled adventurer. Keeps for WEEKS."
-  ],
-  "group": "hold"
- },
- "snowman": {
-  "name": "Snowman with a grudge",
+ "shrooms": {
+  "name": "Bad mushrooms",
   "night": 4,
-  "cost": 45,
-  "range": 6.5,
-  "near": 1.5,
-  "flies": "frost",
-  "lob": true,
-  "speed": 8.0,
-  "kind": "ice",
-  "damage": 12,
-  "morale": 5,
-  "area": 1.1,
-  "slow": 0.3,
-  "slow_seconds": 2.0,
-  "reset": 5.0,
-  "tip": "Stands on the floor. Lobs snow over the walls at whoever comes near.",
+  "cost": 25,
+  "damage": 2,
+  "morale": 3,
+  "cloud": {
+   "seconds": 5.0,
+   "rate": 8.5,
+   "size": 1.7,
+   "linger": 1.5
+  },
+  "reset": 9.0,
+  "tip": "A poison cloud that hangs about. Best where they stand still: porridge!",
   "proud": [
-   "His name is Gerald. He hates everybody.",
-   "Gerald! GERALD! Good throw!"
+   "Don't breathe in! ...He breathed in.",
+   "I told them those weren't for eating. I never said anything about BREATHING."
   ],
-  "group": "shoot"
+  "kind": "poison",
+  "group": "brew"
  },
  "falsehoard": {
   "name": "False hoard",
@@ -477,45 +149,25 @@
   ],
   "group": "hold"
  },
- "mimic": {
-  "name": "Mimic",
-  "night": 7,
-  "cost": 70,
-  "trick": true,
-  "hp": 90,
-  "lure": 5.0,
-  "seconds": 1.4,
-  "damage": 38,
-  "morale": 12,
-  "stun": 1.2,
-  "reset": 12.0,
-  "tip": "They open it. It opens back. A hired cousin hides inside and jumps out.",
-  "proud": [
-   "Who's a good box? WHO'S a good box?",
-   "It wasn't locked! That's the clever part!"
-  ],
-  "group": "hurt",
-  "kind": "slash"
- },
  "saw": {
-  "name": "The bread knife",
-  "night": 4,
-  "cost": 55,
-  "size": [
-   2,
-   1
-  ],
+  "name": "Saw blade slingshot",
+  "night": 2,
+  "cost": 40,
+  "wall": true,
+  "range": 5.5,
+  "flies": "sawblade",
+  "through": 0.75,
+  "speed": 11.0,
   "kind": "slash",
-  "damage": 24,
-  "morale": 8,
-  "area": 1.15,
-  "reset": 6.0,
-  "tip": "Two squares. As long as a door, and it saws through a whole row.",
+  "damage": 13,
+  "morale": 5,
+  "reset": 4.2,
+  "tip": "Hangs on a wall. Sends a saw blade through everybody in a row. He cut the trousers off a hero with it once. Only the trousers.",
+  "group": "shoot",
   "proud": [
    "Who wants the CRUST?",
    "Sliced! Like the good bread!"
-  ],
-  "group": "hurt"
+  ]
  },
  "eels": {
   "name": "Bath full of eels",
@@ -526,8 +178,8 @@
    1
   ],
   "kind": "lightning",
-  "damage": 12,
-  "morale": 9,
+  "damage": 24,
+  "morale": 12,
   "area": 1.25,
   "stun": 0.4,
   "reset": 5.0,
@@ -537,6 +189,49 @@
    "They're only saying hello. Loudly."
   ],
   "group": "hurt"
+ },
+ "chili": {
+  "name": "Chili barrel",
+  "night": 4,
+  "cost": 35,
+  "damage": 4,
+  "morale": 4,
+  "cloud": {
+   "seconds": 4.0,
+   "rate": 9.0,
+   "size": 1.3,
+   "linger": 1.0,
+   "fire": true
+  },
+  "reset": 10.0,
+  "tip": "A patch of fire. Anything that stinks goes BOOM.",
+  "proud": [
+   "Extra HOT!",
+   "Nobody ever asks for the recipe."
+  ],
+  "kind": "fire",
+  "group": "brew"
+ },
+ "boneshooter": {
+  "name": "Bone shooter",
+  "night": 6,
+  "cost": 0,
+  "bones": 8,
+  "wall": true,
+  "range": 5.0,
+  "flies": "bone",
+  "speed": 15.0,
+  "damage": 9,
+  "morale": 4,
+  "reset": 1.8,
+  "tip": "Hangs on a wall. Made of bones. Shoots very fast, and his uncle goes right through armour.",
+  "proud": [
+   "That was a SHIN!",
+   "He's been shot by his uncle!"
+  ],
+  "small": true,
+  "group": "shoot",
+  "kind": "evil"
  },
  "pickle": {
   "name": "Pickle vat",
@@ -564,25 +259,61 @@
   ],
   "group": "hurt"
  },
+ "mimic": {
+  "name": "Mimic",
+  "night": 7,
+  "cost": 45,
+  "trick": true,
+  "hp": 90,
+  "lure": 5.0,
+  "seconds": 1.4,
+  "damage": 85,
+  "morale": 30,
+  "stun": 1.2,
+  "reset": 9.0,
+  "tip": "They open it. It opens back. A hired cousin hides inside and jumps out.",
+  "proud": [
+   "Who's a good box? WHO'S a good box?",
+   "It wasn't locked! That's the clever part!"
+  ],
+  "group": "hurt"
+ },
  "bell": {
   "name": "The church's bell",
   "night": 7,
-  "cost": 95,
+  "cost": 80,
   "size": [
    2,
    2
   ],
   "kind": "good",
-  "damage": 34,
-  "morale": 20,
+  "damage": 80,
+  "morale": 36,
   "area": 1.6,
   "stun": 1.2,
-  "reset": 12.0,
+  "reset": 10.0,
   "tip": "Four squares. Falls on everybody under it. What is dead stays dead this time.",
   "proud": [
    "BONG! That's GOB-LIN for 'mind your head'!",
    "They said I could have it. They said OVER THEIR DEAD BODIES."
   ],
   "group": "hurt"
+ },
+ "keg": {
+  "name": "Powder keg",
+  "night": 1,
+  "room": "alchemy",
+  "cost": 55,
+  "damage": 42,
+  "morale": 16,
+  "area": 2.3,
+  "shove": 1.5,
+  "reset": 22.0,
+  "tip": "From the alchemy room. Goes off once, properly, and takes a while to fill again.",
+  "proud": [
+   "It said DANGER. So I know it's good!",
+   "Mind the FUSE. Mind the— never mind."
+  ],
+  "group": "brew"
  }
 }

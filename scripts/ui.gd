@@ -255,7 +255,7 @@ func pointed() -> String:
 	return ""
 
 const THINGS := {"hoard": "The hoard: do not let them have it", "scrap": "Scrap: buys traps", "metal": "Metal: gear. Melted from scrap",
-	"bones": "Bones: raise minions, and make bone traps", "mushrooms": "Mushrooms: healing spores and Sprouts", "eggs": "Golden eggs: hire helpers"}
+	"bones": "Bones: raise minions, and make bone traps", "mushrooms": "Mushrooms: healing spores", "eggs": "Golden eggs: hire helpers"}
 
 ## A row of small pictures with numbers: [[what, how many], ...]. Pointed at, each says what it is for.
 func wealth(list: Array) -> HBoxContainer:
@@ -410,6 +410,7 @@ func page(title: String, id: String, text: String, buttons: Array, count := "") 
 		all.add_child(row)
 		if who:
 			row.add_child(_ink(who[1] if who.size() > 1 else is_[0], tall, is_[1], 150))
+			part = _unsaid(part, is_[0])
 		row.add_child(_ink(part, tall, is_[1] if who else "241a10", 634 if who else 800))
 	if count != "":
 		var line := ColorRect.new()
@@ -424,6 +425,40 @@ func page(title: String, id: String, text: String, buttons: Array, count := "") 
 			for one in part.split("     ", false):
 				row.add_child(_ink(one, 19, "5a1408", 0))
 	card(title, "", buttons, true, [all])
+
+## His name stands in front already: it need not be said again.
+static func _unsaid(text: String, whose: String) -> String:
+	for end: String in [",", "?", "!"]:
+		for verb: String in ["says", "shouts", "asks"]:
+			var tag := "%s\" %s %s." % [end, verb, whose]
+			var now := "." if end == "," else end
+			text = text.replace(tag + " \"", now + " ")
+			if text.ends_with(tag):
+				text = text.trim_suffix(tag) + now + "\""
+	return text
+
+## Henrietta's book of found things: [[thing, her remark, whose it was, night]], the newest first.
+func book(list: Array, of: Dictionary, back: Callable) -> void:
+	var all := VBoxContainer.new()
+	all.add_theme_constant_override("separation", 10)
+	if list.is_empty():
+		all.add_child(_ink(of.empty, 22, "241a10", 800))
+	for e: Array in list:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 18)
+		row.add_child(_ink("Night %d" % e[3], 17, "7a5a34", 78))
+		var what := VBoxContainer.new()
+		what.add_theme_constant_override("separation", 0)
+		what.add_child(_ink(e[0], 21, "5a1408", 690))
+		what.add_child(_ink("Lost by: %s. Claimed: no." % e[2], 15, "7a5a34", 690))
+		what.add_child(_ink(e[1], 18, "241a10", 690))
+		row.add_child(what)
+		all.add_child(row)
+	var box := ScrollContainer.new()
+	box.custom_minimum_size = Vector2(840, 400)
+	box.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(all)
+	card("Found Things", "%d found, 0 returned. Kept by Henrietta." % list.size(), [["Close the book", back]], true, [box])
 
 func _ink(text: String, size_: int, color: String, wide: int) -> Label:
 	var l := Label.new()

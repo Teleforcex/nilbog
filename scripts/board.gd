@@ -20,8 +20,7 @@ func open(screen: Screen, title: String, line: String, purse: Array, rows: Array
 	ui.board = self
 	ui.add_child(self)
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var shade := ColorRect.new()
-	shade.color = Color("140d0af2")
+	var shade := Backdrop.new()
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_page.size = Vector2(1280, 720)   # the same page on every shape of screen, in the middle

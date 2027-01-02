@@ -33,7 +33,8 @@
   "does": "may set him alight, and lights the cloud of a burning mushroom",
   "pop": "Alight!",
   "first": 0.15,
-  "more": 0.15
+  "more": 0.15,
+  "bone": "Burning"
  },
  "ice": {
   "name": "Frost",
@@ -41,7 +42,8 @@
   "does": "slows, and may freeze him solid",
   "pop": "Frozen!",
   "first": 0.08,
-  "more": 0.14
+  "more": 0.14,
+  "bone": "Frozen"
  },
  "lightning": {
   "name": "Lightning",
@@ -49,7 +51,8 @@
   "does": "may jump to two more",
   "pop": "Zzzap!",
   "first": 0.35,
-  "more": 0.15
+  "more": 0.15,
+  "bone": "Crackling"
  },
  "acid": {
   "name": "Acid",
@@ -57,7 +60,8 @@
   "does": "may eat his armour, and then everything hurts more",
   "pop": "Armour gone!",
   "first": 0.2,
-  "more": 0.15
+  "more": 0.15,
+  "bone": "Dripping"
  },
  "poison": {
   "name": "Poison",
@@ -65,7 +69,8 @@
   "does": "keeps hurting, and may make him sick and slow",
   "pop": "Sick!",
   "first": 0.12,
-  "more": 0.14
+  "more": 0.14,
+  "bone": "Venomous"
  },
  "evil": {
   "name": "Evil",

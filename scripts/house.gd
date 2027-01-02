@@ -178,7 +178,8 @@ func wall_near(p: Vector3, reach: float, look := Vector3.ZERO, taken := {}) -> A
 
 func path(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var out := PackedVector3Array()
-	for c in grid.get_id_path(cell(from), cell(to)):
+	var last := grid.region.end - Vector2i.ONE      # nobody starts outside the world
+	for c in grid.get_id_path(cell(from).clamp(grid.region.position, last), cell(to).clamp(grid.region.position, last)):
 		out.append(at(c))
 	return out
 
@@ -209,19 +210,33 @@ func sees(from: Vector3, to: Vector3) -> bool:
 ## Footprints on the floor: this is how they will come.
 func show_way(on: bool) -> void:
 	if _steps.get_child_count() == 0:
+		var sole := PlaneMesh.new()
+		sole.size = Vector2(0.38, 0.38)
 		for n in routes.size():   # the usual way is the clearest
+			var ink := StandardMaterial3D.new()
+			ink.albedo_texture = preload("res://textures/floor/boot.png")
+			ink.albedo_color = Color("e0b060", 0.95 if n == 0 else 0.4)
+			ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			ink.cull_mode = BaseMaterial3D.CULL_DISABLED      # the left boot is the right one turned over
+			ink.emission_enabled = true
+			ink.emission = Color("a87830")
+			ink.emission_energy_multiplier = 1.3 if n == 0 else 0.5
 			var way: PackedVector3Array = routes[n]
 			for i in range(1, way.size() - 1):
 				for s in [-1, 1]:
-					var f := Shapes.part({"shape": "sphere", "size": [0.11, 0.01, 0.2], "at": [0, 0, 0], "color": "8a6a3c" if n == 0 else "6a5a44", "glow": 0.35 if n == 0 else 0.15})
+					var f := MeshInstance3D.new()
+					f.mesh = sole
+					f.material_override = ink
+					f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 					var to := way[i + 1] - way[i]
 					_steps.add_child(f)
 					f.position = way[i] + to.normalized().cross(Vector3.UP) * 0.13 * s + to * 0.25 * s + Vector3.UP * 0.02
-					f.rotation.y = atan2(to.x, to.z)
+					f.rotation.y = atan2(to.x, to.z) + randf_range(-0.16, 0.16)
+					f.scale.x = s
 	_steps.visible = on
 
 ## The rooms Nilbog digs, where the map has a place for them: four squares wide, three deep, and a way in with a gate.
-const ROOM_LIGHT := {"kitchen": "ff9a4c", "farm": "8ce0a0", "workshop": "ffb060", "nursery": "ffb088"}
+const ROOM_LIGHT := {"kitchen": "ff9a4c", "farm": "8ce0a0", "workshop": "ffb060", "nursery": "ffb088", "library": "b0a0ff", "infirmary": "e0f0e0", "armory": "ffc890", "alchemy": "90ff70"}
 
 var spores: Array[Vector3] = []     # where healing mushrooms grow: outside the farm, and wherever he lays some
 
@@ -275,6 +290,7 @@ func show_rooms(rooms: Dictionary, names: Dictionary) -> void:
 		_rooms.add_child(n)
 		var things := Shapes.prop(id)
 		things.find_child("two", true, false).visible = int(rooms[id]) > 1
+		things.find_child("three", true, false).visible = int(rooms[id]) > 2
 		n.add_child(things)
 		var bars := Shapes.prop("gate")
 		bars.position = Vector3(gate, 0, wall + 0.05)
@@ -295,6 +311,7 @@ func show_rooms(rooms: Dictionary, names: Dictionary) -> void:
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.position = Vector3(gate, 1.95, wall + 0.3)
 		l.no_depth_test = true   # the sign may not hide it
+		l.add_to_group("signs")
 		_rooms.add_child(l)
 	_open = open
 	_open_floor(rooms)
@@ -430,6 +447,7 @@ func _hoard() -> void:
 		var heap: Node3D = hoard.find_child("heap%d" % i, true, false)
 		var a := i * TAU / 6
 		heap.position = loot_at + Vector3(cos(a), 0, sin(a)) * 0.66
+		_strew(heap, 170, i)
 		_pile.append(heap)
 	var shine := OmniLight3D.new()   # what everybody came for
 	shine.position = loot_at + Vector3.UP * 2.0
@@ -443,6 +461,69 @@ func _hoard() -> void:
 	_nest.position = nest()
 	_nest.hide()
 	add_child(_nest)
+
+static var _coin_mesh: CylinderMesh
+static var _coin_look: StandardMaterial3D
+
+## Real coins on the heap, each lying as the heap slopes there, and some that rolled off it.
+func _strew(heap: Node3D, many: int, nth: int) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if _coin_mesh == null:
+		_coin_mesh = CylinderMesh.new()
+		_coin_mesh.top_radius = 0.027
+		_coin_mesh.bottom_radius = 0.029
+		_coin_mesh.height = 0.008
+		_coin_mesh.radial_segments = 10
+		_coin_mesh.rings = 1
+		_coin_look = StandardMaterial3D.new()
+		_coin_look.vertex_color_use_as_albedo = true
+		_coin_look.metallic = 0.35
+		_coin_look.metallic_specular = 0.9
+		_coin_look.roughness = 0.3
+		_coin_look.emission_enabled = true
+		_coin_look.emission = Color("ff9a20")
+		_coin_look.emission_energy_multiplier = 0.1
+		_coin_look.rim_enabled = true
+		_coin_look.rim = 0.5
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 70 + nth
+	var widest: MeshInstance3D = null      # the mound itself
+	for m: MeshInstance3D in ([heap] if heap is MeshInstance3D else []) + heap.find_children("*", "MeshInstance3D", true, false):
+		if widest == null or m.mesh.get_aabb().get_volume() > widest.mesh.get_aabb().get_volume():
+			widest = m
+	if widest == null:
+		return
+	var faces := widest.mesh.get_faces()
+	var coins := MultiMesh.new()
+	coins.transform_format = MultiMesh.TRANSFORM_3D
+	coins.use_colors = true
+	coins.mesh = _coin_mesh
+	coins.instance_count = many
+	for k in many:
+		var place := Transform3D()
+		if k % 7 == 0:      # on the floor around it
+			var a := rng.randf() * TAU
+			place = Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.2, 0.2), a, 0)), Vector3(cos(a), 0, sin(a)) * rng.randf_range(0.34, 0.52) + Vector3.UP * 0.02)
+		else:
+			for tries in 12:
+				var f := rng.randi_range(0, faces.size() / 3 - 1) * 3
+				var u := rng.randf()
+				var v := rng.randf() * (1.0 - u)
+				var up := (faces[f + 2] - faces[f]).cross(faces[f + 1] - faces[f]).normalized()
+				if up.y < 0.25 or maxf(faces[f].y, faces[f + 1].y) > 0.27:
+					continue
+				var lean := (up + Vector3(rng.randf_range(-0.35, 0.35), 0, rng.randf_range(-0.35, 0.35))).normalized()
+				var side := lean.cross(Vector3.FORWARD.rotated(Vector3.UP, rng.randf() * TAU)).normalized()
+				place = Transform3D(Basis(side, lean, side.cross(lean)), faces[f] * (1.0 - u - v) + faces[f + 1] * u + faces[f + 2] * v + up * 0.008)
+				break
+		coins.set_instance_transform(k, place.scaled_local(Vector3.ONE * rng.randf_range(0.85, 1.25)))
+		coins.set_instance_color(k, Color("ffc848").lerp(Color("e89830"), rng.randf()) if rng.randf() > 0.12 else Color("dfe4ea"))
+	var n := MultiMeshInstance3D.new()
+	n.multimesh = coins
+	n.material_override = _coin_look
+	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	widest.add_child(n)
 
 func show_loot(left: int, full: int) -> void:
 	for i in _pile.size():
