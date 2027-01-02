@@ -251,3 +251,11 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - Fixed: after the house had been redrawn, calling Henrietta's magic a second time stopped the game. Found by the release check; 0.17.0 has it too.
 - merlin: a page for play tests (F10): any night, full pockets, whoever one wants to meet. It has a save of its own.
 - Checked by machine only. Not yet played by a person.
+
+### One place for everything: 0.18.1
+- merlin: the pan moved by itself on the title. While he breathed, it snapped to and fro between two angles. It lies still now, and a test watches it.
+- merlin: the title is a small film: five slow shots through the house that fade into each other. The menu is one column on the left.
+- merlin: between two nights there is one page. Digging, Nilbog, the pan, helpers, the forge, the looting party and the map each have their own place, and the way on is always the big button at the bottom right.
+- merlin: things with a name on them fall only from whoever they belong to. Brannick's helmet comes from Brannick.
+- merlin: the fungus farm grows its healing spores only outside its own door. They never run out, and heal twice as fast as the ones he lays.
+- Tested by merlin: play test of 0.18.0 under way.

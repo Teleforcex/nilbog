@@ -59,7 +59,26 @@ def pan():
     finish(im, "pan")
 
 
+def shovel():
+    im, d = blank()
+    d.line([(400, 90), (230, 290)], fill=(150, 96, 52), width=40)
+    d.line([(350, 50), (446, 130)], fill=(150, 96, 52), width=36)
+    d.polygon([(170, 230), (290, 330), (230, 430), (90, 460), (100, 330)], fill=(160, 168, 180))
+    d.polygon([(190, 280), (246, 326), (200, 400), (130, 420), (136, 344)], fill=(206, 212, 222))
+    finish(im, "shovel")
+
+
+def map_():
+    im, d = blank()
+    d.polygon([(70, 120), (200, 80), (320, 120), (446, 80), (446, 400), (320, 440), (200, 400), (70, 440)], fill=(222, 196, 140))
+    d.polygon([(200, 80), (320, 120), (320, 440), (200, 400)], fill=(196, 168, 112))
+    d.line([(120, 360), (180, 250), (270, 300), (350, 200)], fill=(120, 60, 30), width=20)
+    d.line([(350, 150), (410, 220)], fill=(190, 40, 30), width=26)
+    d.line([(410, 150), (350, 220)], fill=(190, 40, 30), width=26)
+    finish(im, "map")
+
+
 if __name__ == "__main__":
-    for f in (roll, cloud, henrietta, goblin, pan):
+    for f in (roll, cloud, henrietta, goblin, pan, shovel, map_):
         f()
-    print("five pictures in", OUT)
+    print("seven pictures in", OUT)

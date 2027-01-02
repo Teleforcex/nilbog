@@ -922,6 +922,48 @@ func _three() -> void:
 		await ticks(60)
 		right_ = right_ and Vector3.BACK.rotated(Vector3.UP, snow.rotation.y).dot(off.normalized()) > 0.9
 	check(right_, "a snowman turns to whom he throws at")
+	# On the title his pan stands still, and the camera does not
+	main.title()
+	await ticks(40)
+	var doll_: Figure = main.nilbog.doll
+	var jump_ := 0.0
+	var moved_: Vector3 = main.camera.position
+	var before_: Basis = doll_._pan.transform.basis.orthonormalized()
+	for i in 360:
+		await process_frame
+		var now_: Basis = doll_._pan.transform.basis.orthonormalized()
+		jump_ = maxf(jump_, before_.get_rotation_quaternion().angle_to(now_.get_rotation_quaternion()))
+		before_ = now_
+	check(jump_ < 0.05, "the pan keeps still while he breathes: %.3f" % jump_)
+	check(main.camera.position.distance_to(moved_) > 0.3, "the camera moves over the title")
+	for at_ in main._shots().size():   # and never through a wall
+		for part_ in 11:
+			main._film_at = (at_ + part_ / 10.5) * main.SHOT
+			var eye_: Vector3 = main._film(0.0)
+			check(eye_.y > 3.0 or not main.house.solid(main.house.cell(eye_)), "shot %d stays in the open at %d" % [at_, part_])
+	quiet(0)
+	# What has a name on it falls only from whoever it belongs to
+	quiet(0)
+	main.tuning.gear_chance = 1.0
+	var fell_ := {}
+	for n_ in 60:
+		for who_: String in ["Fighter", "Brannick Halfbrave"]:
+			var man_: Hero = main.enter("fighter", "rookie")
+			man_.title = who_
+			for old_: Node in main._found.duplicate():
+				main._found.erase(old_)
+				old_.queue_free()
+			main._drop_gear(man_)
+			for it_: Node in main._found:
+				fell_[who_ + " " + String(it_.get_meta("gear"))] = true
+			main.heroes.erase(man_)
+			man_.queue_free()
+	check(fell_.has("Brannick Halfbrave helmet") and not fell_.has("Fighter helmet") and fell_.has("Fighter shield"), "Brannick's helmet falls only from Brannick: %s" % [fell_.keys()])
+	main.tuning.gear_chance = 0.1
+	check(not "helmet" in main.forge._kinds("head") and not main.forge._kinds("head").is_empty(), "and the forge cannot make another")
+	# The farm's own spores: at its door, for good, and twice as fast as what he lays
+	main.house.show_rooms({"farm": 3}, main.rooms)
+	check(main.house.spores.size() == 1 and main.house.strength(main.house.spores[0]) == 2.0 and main.house.strength(Vector3(9, 0, 9)) == 1.0, "spores only outside the farm, and twice as good")
 	# A wall trap goes beside the one that hangs there, and a click near it does not open the other
 	quiet(0)
 	main.chosen = "glove"
@@ -1150,7 +1192,7 @@ func _six() -> void:
 	check(me.health - had > slow, "except beside the spores, and there it goes fast: %.1f" % (me.health - had))
 	main.run.rooms = {"farm": 2}
 	main.house.show_rooms({"farm": 2}, main.rooms)
-	check(main.house.spores.size() == 2, "a bigger farm: spores by the hoard too")
+	check(main.house.spores.size() == 1, "a bigger farm: still only at its own door")
 	main.heroes.erase(h)
 	h.queue_free()
 	main.auto = true
@@ -1487,7 +1529,7 @@ func _four() -> void:
 	main.start_night()
 	check(main.traps.has(Vector2i(10, 1)) and main.house.tile(Vector2i(12, 2)) == "#", "and the earth is back")
 	main.title()
-	check(main.house.cell(main.house.loot_at) != Vector2i(2, 9) and main.traps.is_empty(), "the old house behind the title, without his traps")
+	check(main.house.cell(main.house.loot_at) != Vector2i(2, 9) and main.run.traps.size() == 1 and not main.traps.has(Vector2i(10, 1)), "the old house behind the title, and his own traps are safe")
 	# The pan
 	quiet(0)
 	check(main.pan_rank() == 0 and main.pans[0].name.begins_with("Rusty") and main.pans[-1].name.begins_with("Mythical"), "rust first, myth last")
@@ -2804,5 +2846,32 @@ func _eight() -> void:
 		card.call(func() -> void: pass)
 		await process_frame
 		await process_frame
-		check(main.ui._panel.size.y <= 720.0 and main.ui._panel.size.x <= 1280.0, "%s fits the window: %s" % [card.get_method(), main.ui._panel.size])
+		if main.ui.board == null:
+			check(main.ui._panel.size.y <= 720.0 and main.ui._panel.size.x <= 1280.0, "%s fits the window: %s" % [card.get_method(), main.ui._panel.size])
+			continue
+		for b_: Node in main.ui.board._page.get_children():
+			check(Rect2(0, 0, 1280, 720).encloses((b_ as Control).get_rect()), "%s: everything in the window: %s" % [card.get_method(), (b_ as Control).get_rect()])
+	# Between two nights nothing moves: poor or rich, with something to dig or without
+	var places_ := func() -> Dictionary:
+		var all_ := {"go": main.ui.board.go.get_rect()}
+		for k: String in main.ui.board.tiles:
+			all_[k] = main.ui.board.tiles[k].get_rect()
+		return all_
+	main.run.digs = 0
+	main._dig()
+	var poor_: Dictionary = places_.call()
+	check(main.ui.board.go.disabled and not main.ui.board.tiles.kitchen.disabled, "first he digs")
+	main.run.digs = 2
+	main.run.step = "skill"
+	main.run.xp = 900.0
+	main.run.eggs = 30
+	main.run.rooms = {"workshop": 5, "kitchen": 3}
+	main.level_up()
+	check(places_.call() == poor_ and poor_.size() == 12, "every tile stays where it was")
+	check(not main.ui.board.go.disabled and main.ui.board.tiles.kitchen.disabled and not main.ui.board.tiles.forge.disabled, "then the way is open")
+	var page_: Board = main.ui.board
+	page_.tiles.trips.pressed.emit()
+	check(main.ui.board != page_ and main.ui.board.tiles.has("home"), "one page at a time")
+	main.ui.board.go.pressed.emit()
+	check(main.ui.board.tiles.has("trips") and main.phase == "skill", "and back again")
 	main.ui.close()

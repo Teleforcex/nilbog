@@ -81,6 +81,10 @@ func at(c: Vector2i) -> Vector3:
 func cell(p: Vector3) -> Vector2i:
 	return Vector2i(roundi(p.x), roundi(p.z))
 
+## Earth, or outside the house.
+func solid(c: Vector2i) -> bool:
+	return not grid.is_in_boundsv(c) or grid.is_point_solid(c)
+
 ## This place, or the nearest one with floor under it.
 func standing(p: Vector3) -> Vector3:
 	var c := cell(p)
@@ -220,15 +224,17 @@ func show_way(on: bool) -> void:
 ## The rooms Nilbog digs, where the map has a place for them: four squares wide, three deep, and a way in with a gate.
 const ROOM_LIGHT := {"kitchen": "ff9a4c", "farm": "8ce0a0", "workshop": "ffb060", "nursery": "ffb088"}
 
-var spores: Array[Vector3] = []     # where healing mushrooms grow: in the farm, and by the hoard when it is bigger
+var spores: Array[Vector3] = []     # where healing mushrooms grow: outside the farm, and wherever he lays some
+
+## Those of the farm heal twice as fast as the ones he lays, and never run out.
+func strength(s: Vector3) -> float:
+	return 2.0 if plots.has("farm") and not spores.is_empty() and s == at(Vector2i(int(plots["farm"][2]), int(plots["farm"][1]) + 1)) else 1.0
 
 func _grow_spores(rooms: Dictionary) -> void:
 	spores.clear()
 	if int(rooms.get("farm", 0)) < 1 or not plots.has("farm"):
 		return
 	spores.append(at(Vector2i(int(plots["farm"][2]), int(plots["farm"][1]) + 1)))
-	if int(rooms.farm) > 1:
-		spores.append(standing(loot_at + Vector3(-1, 0, -3)))
 	for s in spores:
 		var ring := Spore.ring()
 		ring.position = s

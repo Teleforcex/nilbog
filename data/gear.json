@@ -14,20 +14,22 @@
    "_antlers",
    "king_crown"
   ],
-  "set": "knight"
+  "set": "knight",
+  "who": "Brannick"
  },
  "slippers": {
-  "name": "Quiet slippers",
+  "name": "Petra's quiet slippers",
   "slot": "feet",
   "gives": {
    "walk": 0.5
   },
   "from": "rogue",
   "hides": [],
-  "set": "rogue"
+  "set": "rogue",
+  "who": "Petra"
  },
  "pointy": {
-  "name": "A hat with a point",
+  "name": "Oswin's hat with a point",
   "slot": "head",
   "gives": {
    "prep": 10
@@ -41,10 +43,11 @@
    "_antlers",
    "king_crown"
   ],
-  "set": "wizard"
+  "set": "wizard",
+  "who": "Oswin"
  },
  "apron": {
-  "name": "A forgiving apron",
+  "name": "Sister Maud's forgiving apron",
   "slot": "body",
   "gives": {
    "mend": 0.6
@@ -56,7 +59,8 @@
    "_ribs",
    "_apron"
   ],
-  "set": "cleric"
+  "set": "cleric",
+  "who": "Maud"
  },
  "trousers": {
   "name": "Somebody's good trousers, worn as a scarf",
@@ -69,7 +73,7 @@
   "set": "volunteer"
  },
  "pauldrons": {
-  "name": "Royal shoulders",
+  "name": "Sir Osric's royal shoulders",
   "slot": "body",
   "gives": {
    "health": 12
@@ -81,7 +85,8 @@
    "_ribs",
    "_apron"
   ],
-  "set": "knight"
+  "set": "knight",
+  "who": "Osric"
  },
  "boots": {
   "name": "Veteran's boots",

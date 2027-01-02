@@ -1752,5 +1752,33 @@
     "The king"
    ]
   ]
+ },
+ {
+  "when": "2027-01-01 20:39",
+  "version": "0.18.1",
+  "title": "One place for everything",
+  "text": "Between two nights there is one page now: everything in its own place, and one big button to go on. The title became a small film, and the pan on it lies still. Brannick's helmet falls only from Brannick.",
+  "pictures": [
+   [
+    "2027-01-01/0.18.1-2039-title.jpg",
+    "The title"
+   ],
+   [
+    "2027-01-01/0.18.1-2039-spores.jpg",
+    "Healing spores in front of the farm, a cousin with a club, and a mender"
+   ],
+   [
+    "2027-01-01/0.18.1-2039-level.jpg",
+    "Between two nights: every choice in its own place"
+   ],
+   [
+    "2027-01-01/0.18.1-2039-trips.jpg",
+    "Where the kobolds go looting"
+   ],
+   [
+    "2027-01-01/0.18.1-2039-king.jpg",
+    "The king"
+   ]
+  ]
  }
 ]

@@ -589,12 +589,21 @@ func _bend() -> void:
 
 ## The pan is as long as he is tall: it lies in his hand, but never goes below the ground.
 func _hold_pan(b: Basis, at: Vector3) -> Vector3:
-	for i in 14:
-		if _pan_low(b, at) >= 0.03:
-			break
-		var flat := Vector3(b.y.x, 0.0, b.y.z)
+	if _pan_low(b, at) < 0.03:   # only as flat as it has to be: in steps it would jump to and fro while he breathes
+		var up := b.y.normalized()
+		var flat := Vector3(up.x, 0.0, up.z)
 		flat = flat.normalized() if flat.length() > 0.05 else Vector3(0, 0, 1)
-		b = Basis(Quaternion(b.y.normalized(), b.y.normalized().slerp(flat, 0.3) if b.y.normalized().dot(flat) > -0.99 else flat)) * b
+		var start := b
+		var least := 0.0
+		var most := 1.0
+		for i in 12:
+			var t := (least + most) / 2.0
+			b = Basis(Quaternion(up, up.slerp(flat, t))) * start
+			if _pan_low(b, at) < 0.03:
+				least = t
+			else:
+				most = t
+		b = Basis(Quaternion(up, up.slerp(flat, most))) * start
 	at.y += maxf(0.0, 0.03 - _pan_low(b, at))
 	_pan.transform = Transform3D(b * _grown, at - b.y * float(_pose.get("grip", GRIP)))
 	return at

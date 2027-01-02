@@ -305,6 +305,7 @@ func close_menu() -> void:
 
 ## Buttons are [text, action] or [text, action, disabled].
 func card(title: String, body: String, buttons: Array, paper := false, extra: Array = [], aside := false) -> void:
+	close()
 	var ink := Color("241a10") if paper else Color("f2e6cc")
 	_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new() if aside else _picture("parchment", 60, 44) if paper else _picture("panel", 26, 32))
 	# The title stands beside the picture, not in front of it.
@@ -333,6 +334,8 @@ func card(title: String, body: String, buttons: Array, paper := false, extra: Ar
 		var it := button(b)
 		if buttons.size() > 10:   # a long list: smaller, and more in a row
 			it.add_theme_font_size_override("font_size", 16)
+		if aside:   # the main menu: one below the other
+			it.custom_minimum_size.x = 340
 		_buttons.add_child(it)
 	# Somebody still swinging the pan must not click the story away.
 	_open_at = Time.get_ticks_msec() + (900 if paper else 200)
@@ -406,8 +409,14 @@ func old_letters(l: Label) -> void:
 func letters() -> Font:
 	return FIGURES
 
+var board: Board               # a page of tiles, while one is open
+
 func close() -> void:
 	_shade.hide()
+	if is_instance_valid(board):
+		board.hide()
+		board.queue_free()
+	board = null
 
 ## What every key does, in two columns: [{name, lines: [[key, what, _, on a pad]]}].
 func keys(groups: Array) -> Control:
@@ -444,7 +453,7 @@ func keys(groups: Array) -> Control:
 	return row
 
 func card_open() -> bool:
-	return _shade.visible
+	return _shade.visible or is_instance_valid(board)
 
 func slider(text: String, value: float, changed: Callable) -> Control:
 	var row := HBoxContainer.new()
@@ -557,7 +566,7 @@ func _show_tile(tile: Panel, t: Dictionary, color: Color) -> void:
 	cost.add_theme_color_override("font_color", Color("f2dca8") if t.can else Color("d06a50"))
 
 func _input(event: InputEvent) -> void:
-	if card_open() and event.is_action_pressed("accept"):
+	if _shade.visible and event.is_action_pressed("accept"):
 		var f := get_viewport().gui_get_focus_owner()
 		if f is Button and not f.disabled:
 			get_viewport().set_input_as_handled()

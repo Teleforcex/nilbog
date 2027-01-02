@@ -2,6 +2,7 @@
  "kitchen": {
   "name": "Kitchen",
   "text": "More hit points, and he heals faster once there is a farm",
+  "short": "more hit points, faster healing",
   "gives": {
    "health": 10,
    "mend": 0.5
@@ -10,6 +11,7 @@
  "farm": {
   "name": "Fungus farm",
   "text": "Nilbog heals while nobody is near, and fast by the healing spores. 4 mushrooms a night",
+  "short": "Nilbog heals. 4 mushrooms a night",
   "gives": {
    "mushrooms": 4
   }
@@ -17,6 +19,7 @@
  "workshop": {
   "name": "Workshop",
   "text": "Makes scrap all the time, more after a raid",
+  "short": "makes scrap, and lights the forge",
   "gives": {
    "workshop": 1,
    "night_scrap": 12
@@ -25,6 +28,7 @@
  "nursery": {
   "name": "Nursery",
   "text": "Two more ants, and they hurry",
+  "short": "two more ants, and faster ones",
   "gives": {
    "ants": 2,
    "ant_speed": 0.5

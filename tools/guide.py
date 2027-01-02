@@ -442,7 +442,7 @@ class Guide:
                 body.append("Without a farm Nilbog does not heal at all. With one:")
                 body.append(t.say("{nilbog_mends_per_second:g} health a second while no hero is within {quiet_reach:g} squares",
                                   "{spore_mends:g} times as fast beside the green glowing spores, whoever is there",
-                                  "Spores grow at the door of the farm. A bigger farm grows more by the hoard, and heals half as fast again"))
+                                  "The spores at the door of the farm never run out, and heal twice as fast as the ones you lay. Each bigger farm heals half as fast again"))
             cards.append(self.card("room", k, name_of(d, k), "", self.picture("room-" + k, name_of(d, k)), body=body))
         self.section("rooms", "Rooms", ["After every night he wins, Nilbog digs twice: new rooms, or the same one bigger, and it gives that much again. For %s golden eggs cousins dig once more." % num(t["digger_eggs"]),
                                         "Curious heroes look into open rooms, and not with empty pockets. Beat them and it comes back."], cards)

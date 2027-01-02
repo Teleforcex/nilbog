@@ -35,7 +35,7 @@ func _run() -> void:
 		main.start_night()
 	if a[1] == "dig":
 		main._dig()
-	elif a[1] in ["stats", "helpers", "level"]:
+	elif a[1] in ["stats", "helpers", "level", "trips"]:
 		main.run.xp = 2600.0
 		main.run.eggs = 9
 		main.run.stats = {"beef": 5, "hide": 4}
@@ -44,7 +44,14 @@ func _run() -> void:
 			main.open_stats(main.title)
 		elif a[1] == "helpers":
 			main.open_sheet(main.title, "helpers")
+		elif a[1] == "trips":
+			main.run.hired = {"kobold": 4}
+			main.open_trips(main.title)
 		else:
+			main.run.step = "skill"
+			main.run.digs = 2
+			main.run.rooms = {"workshop": 3, "kitchen": 2, "farm": 1}
+			main.run.hired = {"kobold": 4}
 			main.level_up()
 	elif a[1] not in ["title", "card", "map", "map2"]:
 		main.murphy = Murphy.new()

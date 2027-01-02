@@ -1,6 +1,6 @@
 """The timeline of the game in pictures: TIMELINE.md, and a page beside the browser build.
 
-python3 tools/progress.py "Title" "What changed."   take today's pictures and add them
+python3 tools/progress.py "Title" "What changed." [scene,scene]   take today's pictures and add them
 python3 tools/progress.py --pages                   only write the pages again
 python3 tools/progress.py --check                   is there an entry for this version and every worked day?
 """
@@ -58,6 +58,8 @@ SCENES = [
     ("skills", 5, 1, 0, "The tree of skills"),
     ("breach", 9, 1, 0, "Night 9: the king does not knock"),
     ("stats", 5, 1, 0, "What he is made of"),
+    ("level", 5, 1, 0, "Between two nights: every choice in its own place"),
+    ("trips", 5, 1, 0, "Where the kobolds go looting"),
     ("helpers", 5, 1, 0, "Helpers, paid in golden eggs"),
     ("rooms", 9, 3, 11, "The rooms Nilbog dug"),
     ("king", 9, 1, 0, "The king"),
@@ -79,13 +81,16 @@ def shoot(scene, folder):
     return shot
 
 
-def add(title, text):
+def add(title, text, only=""):
+    scenes = [s for s in SCENES if not only or s[0] in only.split(",")]
+    if only and len(scenes) != len(only.split(",")):
+        raise SystemExit(f"not all of these are scenes: {only}")
     now = datetime.now()
     day = MEDIA / now.strftime("%Y-%m-%d")
     day.mkdir(exist_ok=True)
     shots = []
     with tempfile.TemporaryDirectory() as folder, ThreadPoolExecutor(6) as pool:
-        for scene, shot in zip(SCENES, pool.map(lambda s: shoot(s, folder), SCENES), strict=True):
+        for scene, shot in zip(scenes, pool.map(lambda s: shoot(s, folder), scenes), strict=True):
             to = day / f"{version()}-{now:%H%M}-{scene[0]}.jpg"
             Image.open(shot).convert("RGB").save(to, quality=88)
             shots.append([str(to.relative_to(MEDIA)), scene[4]])
@@ -151,7 +156,7 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if args == ["--check"]:
         sys.exit(check())
-    if len(args) == 2:
+    if len(args) in (2, 3):
         add(*args)
     elif args != ["--pages"]:
         raise SystemExit(__doc__)

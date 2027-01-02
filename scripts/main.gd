@@ -154,6 +154,23 @@ func _ready() -> void:
 	chart.game = self
 	ui.add_child(chart)
 	ui.move_child(chart, 0)   # under every card
+	var veil := TextureRect.new()   # the menu stays readable, whatever passes behind it
+	var fade := GradientTexture2D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.set_color(0, Color(0.02, 0.01, 0.01, 0.82))
+	fade.gradient.set_color(1, Color(0.02, 0.01, 0.01, 0.0))
+	veil.texture = fade
+	veil.stretch_mode = TextureRect.STRETCH_SCALE
+	veil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dark.visibility_changed.connect(func() -> void: veil.visible = _dark.visible)
+	ui.add_child(veil)
+	ui.move_child(veil, 0)
+	veil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	veil.anchor_right = 0.58
+	ui.add_child(_dark)
+	ui.move_child(_dark, 0)
+	_dark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nilbog.setup(tuning)
 	add_child(nilbog)
 	nilbog.swung.connect(_on_swung)
@@ -225,6 +242,7 @@ func _tell(page: String) -> void:
 ## Whoever waits too long at the door gets talked about.
 func _chatter(delta: float) -> void:
 	ui.version.visible = phase == "title"
+	_dark.visible = phase == "title"
 	if phase != "title":
 		_idle = 0.0
 		return
@@ -250,11 +268,79 @@ func title() -> void:
 		buttons.push_front(["Go on: night %d" % (int(run.night) + 1) if run.step == "" else "Go on", go_on])
 	if not OS.has_feature("web"):
 		buttons.append(["Leave", get_tree().quit])
-	ui.card("Nilbog's\nLost & Found", "No Returns\n\nHeroes keep breaking in\nto steal the hoard.", buttons, false, [], true)
+	ui.card("Nilbog's\nLost & Found", "No Returns", buttons, false, [], true)
 	nilbog.position = house.loot_at + Vector3(0.25, 0, -1.5)
 	nilbog.facing = Vector3(0.35, 0, -1).normalized()
 	nilbog.doll.rotation.y = atan2(0.35, -1)
 	house.looks = PI
+	_film_at = 0.0
+	for l: Label3D in house.find_children("*", "Label3D", true, false):   # the names of the rooms and the door
+		l.hide()
+	house.show_rooms({"kitchen": 2, "farm": 2, "workshop": 2, "nursery": 1}, rooms)
+	var way: PackedVector3Array = house.routes[0]
+	for n in 3:   # something lies ready in the hall
+		_add_trap(["spikes", "cauldron", "log"][n], house.cell(way[way.size() / 3 + 4 + n * 2]))
+
+# --- the title is a small film ---
+
+const SHOT := 11.0          # seconds each
+const DIP := 0.7            # into the dark, and out of it again
+var _film_at := 0.0
+var _dark := ColorRect.new()
+
+## As far from what it looks at as there is room for: never in a wall.
+func _back_to(subject: Vector3, from: Vector3) -> Vector3:
+	var flat := Vector3(from.x, 0, from.z)
+	var start := Vector3(subject.x, 0, subject.z)
+	var last := start
+	for i in range(1, 41):
+		var p := start.lerp(flat, i / 40.0)
+		for off: Vector3 in [Vector3(0.35, 0, 0.35), Vector3(-0.35, 0, 0.35), Vector3(0.35, 0, -0.35), Vector3(-0.35, 0, -0.35)]:
+			if house.solid(house.cell(p + off)):
+				return last + Vector3.UP * from.y
+		last = p
+	return last + Vector3.UP * from.y
+
+## Towards something, from the side where there is most room.
+func _closer(what: Vector3, high: float, eye: float) -> Array:
+	var best := what
+	for i in 32:
+		var p := _back_to(what, what + Vector3(0, 0, 5.5).rotated(Vector3.UP, TAU * i / 32.0) + Vector3.UP * eye)
+		if Vector2(p.x - what.x, p.z - what.z).length() > Vector2(best.x - what.x, best.z - what.z).length() + 0.01:
+			best = p
+	var near := what.lerp(best, 0.6)
+	return [best, Vector3(near.x, eye * 0.7, near.z), what + Vector3.UP * high, what + Vector3.UP * high]
+
+## Slow camera moves: [from, to, looks at first, looks at last]. What matters is on the right, the menu is on the left.
+func _shots() -> Array:
+	var gold := house.loot_at
+	var into := -Vector3(house.way_out.x, 0, house.way_out.y)
+	var door := house.at(house.door_cell)
+	var him := nilbog.position
+	var all := [
+		[him + Vector3(0.75, 1.3, -3.4), him + Vector3(0.1, 0.95, -2.3), him + Vector3.UP * 0.75, him + Vector3.UP * 0.7],
+		[gold + Vector3(-2.4, 1.5, -2.4), gold + Vector3(-1.2, 1.1, -2.3), house.nest() + Vector3.UP * 0.3, house.nest() + Vector3.UP * 0.4]]
+	for s: Array in all:
+		s[0] = _back_to(s[2], s[0])
+		s[1] = _back_to(s[3], s[1])
+	all.insert(1, _closer(door + into * 0.5, 0.8, 1.5))
+	var lying := traps.values().map(func(t: Trap) -> Array: return _closer(t.position, 0.2, 1.5))
+	lying.sort_custom(func(a: Array, b: Array) -> bool: return a[0].distance_to(a[2]) > b[0].distance_to(b[2]))
+	all.insert(2, lying[0])
+	var middle := house.at(house.area.get_center())
+	all.append([middle + Vector3(-7, 9.5, 8), middle + Vector3(5, 7.5, 7), middle + Vector3(-5, 0, 0), middle + Vector3(7, 0, 0)])
+	return all
+
+func _film(delta: float) -> Vector3:
+	_film_at += delta
+	var all := _shots()
+	var s: Array = all[int(_film_at / SHOT) % all.size()]
+	var t := fmod(_film_at, SHOT) / SHOT
+	var at: Vector3 = (s[0] as Vector3).lerp(s[1], smoothstep(-0.2, 1.2, t))
+	camera.transform = Transform3D(Basis.IDENTITY, at).looking_at((s[2] as Vector3).lerp(s[3], smoothstep(-0.2, 1.2, t)))
+	camera.rotation.y += 0.27
+	_dark.color = Color(0, 0, 0, clampf(1.0 - minf(t, 1.0 - t) * SHOT / DIP, 0.0, 1.0) if _film_at > DIP else 0.0)
+	return at
 
 func _how(back: Callable) -> void:
 	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: roll\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\nB: raise a bone minion, for %d bones of heroes you struck down\nC: who he is: levels, stats, what he wears, and the bag\n\nMouse wheel: closer or further away      Q and E, or drag with the middle button: turn      M: the small map\n\n1 to 5: take a trap. The same key again: the next of its kind      Tab: through all of them\n     Hold left click: lay it      Right click: put it back\nClick a trap: combine it with the one in your hand, improve it or move it\nEnter: let them in early      Esc: pause" % int(tuning.minion_bones), [["Good", back]])
@@ -876,11 +962,8 @@ func numbers(wearing: Array) -> Array:
 
 func _dig() -> void:
 	phase = "dig"
-	var buttons := []
-	for id in rooms:
-		var level := int(run.rooms.get(id, 0))
-		buttons.append(["%s lvl %d\n%s" % [rooms[id].name, level + 1, rooms[id].text], dig.bind(id)])
-	ui.card("Nilbog Picks up the Shovel", "%s. A new room, or one he has made bigger?" % ("One more to dig" if digs_left() == 1 else "%d to dig" % digs_left()), buttons + [["Change the map (%d squares left)" % (squares() - Plan.from_map(maps[0] if run.map.is_empty() else run.map).dug.size()), redraw_house]])
+	_after = next_night
+	_evening()
 
 func dig(id: String) -> void:
 	run.rooms[id] = int(run.rooms.get(id, 0)) + 1
@@ -914,23 +997,39 @@ func hire_diggers() -> bool:
 func level_up(after := next_night) -> void:
 	phase = "skill"
 	_after = after
+	_evening()
+
+## Between two nights: everything there is to do, each thing in its own place, and one way on.
+func _evening() -> void:
+	var back := _evening
 	var n := powers.open()
-	var buttons := [["Nilbog (C)\n%s" % (", ".join(([] if n <= 0 else ["%d level" % n]) + ([] if stat_left() <= 0 else ["%d stat" % stat_left()])) + " to spend" if n > 0 or stat_left() > 0 else "levels, stats and things"), open_sheet.bind(level_up.bind(after))]]
-	if pan_ready():
-		buttons.append(["Work on the pan\nit is ready", open_pan.bind(level_up.bind(after))])
-	buttons.append(["Helpers (%d eggs)" % int(run.eggs), open_sheet.bind(level_up.bind(after), "helpers")])
-	if forge.lit():
-		buttons.append(["The forge", forge.open.bind(level_up.bind(after))])
-	if kobolds() > 0:
-		buttons.append(["Kobolds: %s" % (String(trips[run.trip.to].name).to_lower() if run.trip.has("to") else "at home"), open_trips.bind(level_up.bind(after))])
-	if not room and run.step == "skill":
-		buttons.append(["Dig once more\n%d golden eggs" % int(tuning.digger_eggs), hire_diggers, int(run.eggs) < int(tuning.digger_eggs)])
-	buttons.append(["On to the night", after])
-	if not room:
-		buttons.append(["Main menu", func() -> void:
+	var stat := stat_left()
+	var spend := ", ".join(([] if n <= 0 else ["%d level" % n]) + ([] if stat <= 0 else ["%d stat" % stat]))
+	var left := digs_left() if phase == "dig" else 0
+	var dig_ := []
+	for id: String in rooms:
+		var level := int(run.rooms.get(id, 0))
+		dig_.append({"id": id, "icon": {"kitchen": "traps/cauldron", "farm": "things/mushrooms", "workshop": "things/scrap", "nursery": "things/eggs"}[id],
+			"name": rooms[id].name + (" lvl %d" % level if level > 0 else ""), "says": ("Dig it" if level == 0 else "Make it lvl %d" % (level + 1)) + ": " + String(rooms[id].short),
+			"off": left == 0, "mark": left > 0, "go": dig.bind(id)})
+	var him := [
+		{"id": "nilbog", "icon": "things/goblin", "name": "Nilbog (C)", "says": spend + " to spend" if spend != "" else "Levels, stats, skills and his things", "mark": spend != "", "key": "sheet", "go": open_sheet.bind(back)},
+		{"id": "pan", "icon": "things/pan", "name": "The pan (U)", "says": "Ready: work on it" if pan_ready() else "%s. A level in the pan makes it ready" % pans[pan_rank()].name, "off": not pan_ready(), "mark": pan_ready(), "key": "upgrade", "go": open_pan.bind(back)},
+		{"id": "helpers", "icon": "things/henrietta", "name": "Helpers", "says": "Hire them for golden eggs. You have %d" % int(run.eggs), "go": open_sheet.bind(back, "helpers")},
+		{"id": "forge", "icon": "things/iron", "name": "The forge", "says": "Melt, make and mend" if forge.lit() else "Needs a bigger workshop", "off": not forge.lit(), "go": forge.open.bind(back)}]
+	var gone: bool = run.trip.has("to")
+	var house_ := [
+		{"id": "trips", "icon": "things/hoard", "name": "Looting party", "says": "Hire kobolds first" if kobolds() == 0 else "Going to: " + String(trips[run.trip.to].name).to_lower() if gone else "%d kobolds sit at home" % kobolds(), "off": kobolds() == 0, "mark": kobolds() > 0 and not gone, "go": open_trips.bind(back)},
+		{"id": "diggers", "icon": "things/shovel", "name": "Dig once more", "says": "Practice room: no digging" if room else "First dig the %d you have" % left if left > 0 else "%d golden eggs" % int(tuning.digger_eggs), "off": room or left > 0 or run.step != "skill" or int(run.eggs) < int(tuning.digger_eggs), "go": hire_diggers},
+		{"id": "map", "icon": "things/map", "name": "Change the house", "says": "Practice room: it stays" if room else "%d squares left to dig" % (squares() - Plan.from_map(maps[0] if run.map.is_empty() else run.map).dug.size()), "off": room or _after != next_night, "go": redraw_house}]
+	var coming := int(run.night) + (1 if _after == next_night else 0)
+	var on := {"name": "Again" if room else "Night %d" % (coming + 1), "says": nights[mini(coming, nights.size() - 1)].title, "go": _after}
+	if left > 0:
+		on = {"name": "Dig first", "says": "%d still to dig" % left, "off": true, "go": _after}
+	Board.new().open(ui, "Before the Next Night", "Level %d.  A gold edge means: there is something to do here." % (powers.earned() + 1), wealth(),
+		[["Dig" + (": %d to go" % left if left > 0 else ": done"), dig_], ["Nilbog", him], ["The house", house_]], on, [] if room else [["Main menu", func() -> void:
 			_save()
-			title()])
-	ui.card("Before the Next Night", "Level %d" % (powers.earned() + 1), buttons, false, [ui.wealth(wealth())])
+			title()]])
 
 func _purse() -> int:
 	return int(tuning.start_scrap) if int(run.scrap) < 0 else int(run.scrap)
@@ -1436,8 +1535,8 @@ func _mirror(size := Vector2i(300, 220), near := false) -> Control:
 
 ## A hero drops a piece of what he wears: a light on the floor, and its name.
 func _drop_gear(who: Hero) -> void:
-	var can := gear.keys().filter(func(id: String) -> bool:
-		return gear[id].from == who.get_meta("cls") and id != "crown")
+	var can := gear.keys().filter(func(id: String) -> bool:   # Brannick's helmet falls from Brannick, and nobody else
+		return gear[id].from == who.get_meta("cls") and id != "crown" and (not gear[id].has("who") or String(gear[id].who) in who.title))
 	if can.is_empty() or randf() > float(tuning.gear_chance) * (1.0 + more("luck")) * (float(tuning.room_gear) if room else 1.0):
 		return
 	lay_gear(can.pick_random(), who.position, Items.roll(int(run.night), more("luck"), float(tuning.luck_each_night)))
@@ -1493,7 +1592,7 @@ func healing() -> float:
 	var rate := (float(tuning.nilbog_mends_per_second) + more("mend")) * (1.0 + 0.5 * (level - 1))
 	for s: Vector3 in house.spores:
 		if nilbog.position.distance_to(s) < float(tuning.spore_reach):
-			return rate * float(tuning.spore_mends)
+			return rate * float(tuning.spore_mends) * house.strength(s)
 	for h in heroes:
 		if h.is_up() and h.position.distance_to(nilbog.position) < float(tuning.quiet_reach):
 			return 0.0
@@ -2798,19 +2897,20 @@ func send(id: String) -> void:
 	_save()
 
 func open_trips(back: Callable) -> void:
-	var buttons := []
+	var go := func(id: String) -> void:
+		send(id)
+		sound.play("pick")
+		open_trips(back)
+	var list := []
 	for id: String in trips:
 		var t: Dictionary = trips[id]
 		var soon: bool = int(t.get("night", 1)) > int(run.night) + 1
-		buttons.append(["%s%s\n%s" % [t.name, "  (they go there)" if run.trip.get("to", "") == id else "", "From night %d" % int(t.night) if soon else "%s. Lost: %d in 100" % [t.text, roundi(float(t.risk) * 100)]], func() -> void:
-			send(id)
-			sound.play("pick")
-			open_trips(back), soon or kobolds() == 0])
-	buttons.append(["Stay at home", func() -> void:
-		send("")
-		open_trips(back), run.trip.is_empty()])
-	buttons.append(["Done", back])
-	ui.card("The Looting Party", "%s\n\nKobolds: %d. They leave before the heroes come, and are back in the morning, most of them." % [words.kobolds.pick_random(), kobolds()], buttons)
+		var there: bool = run.trip.get("to", "") == id
+		list.append({"id": id, "icon": "things/hoard", "name": t.name, "says": "From night %d" % int(t.night) if soon else "%s%s. Lost: %d in 100" % ["They go here. " if there else "", t.text, roundi(float(t.risk) * 100)],
+			"off": soon or kobolds() == 0, "mark": there, "go": go.bind(id)})
+	list.append({"id": "home", "icon": "things/map", "name": "Stay at home", "says": "They stay here" if run.trip.is_empty() else "Call them back", "mark": run.trip.is_empty(), "go": go.bind("")})
+	Board.new().open(ui, "The Looting Party", "They leave before the heroes come, and are back in the morning. Most of them.", wealth(),
+		[["Kobolds: %d. Where to?" % kobolds(), list]], {"name": "Done", "says": "Back to the evening", "go": back})
 
 ## In the morning. What they bring goes straight to what he has; the answer is what to say about it.
 func party_back() -> String:
@@ -3102,8 +3202,7 @@ func _process(delta: float) -> void:
 	_zoom = lerpf(_zoom, settings.zoom, minf(1.0, delta * 9.0 / Engine.time_scale))
 	var goal := nilbog.position + Vector3(0, 11.2, 8.5).rotated(Vector3.UP, _yaw) * _zoom
 	if phase == "title":   # down in the dirt, with him and the hoard in front
-		goal = Vector3(house.loot_at.x + 1.0, 1.35, house.loot_at.z - 4.9)
-		camera.rotation = Vector3(-0.13, PI, 0)
+		goal = _film(delta)
 	else:
 		camera.rotation = Vector3(-0.92, _yaw, 0)
 	# It swings around him; only his walking is followed softly

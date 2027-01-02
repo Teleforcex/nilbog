@@ -3,6 +3,21 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## One place for everything
+*2027-01-01 20:39, 0.18.1*
+
+Between two nights there is one page now: everything in its own place, and one big button to go on. The title became a small film, and the pan on it lies still. Brannick's helmet falls only from Brannick.
+
+![The title](media/2027-01-01/0.18.1-2039-title.jpg)
+
+![Healing spores in front of the farm, a cousin with a club, and a mender](media/2027-01-01/0.18.1-2039-spores.jpg)
+
+![Between two nights: every choice in its own place](media/2027-01-01/0.18.1-2039-level.jpg)
+
+![Where the kobolds go looting](media/2027-01-01/0.18.1-2039-trips.jpg)
+
+![The king](media/2027-01-01/0.18.1-2039-king.jpg)
+
 ## The polish round
 *2027-01-01 19:57, 0.18.0*
 

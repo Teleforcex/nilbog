@@ -79,7 +79,7 @@ func beat(what: String) -> bool:   # the pan still waits for his hand: see open_
 # --- new armour ---
 
 func _kinds(slot := "") -> Array:
-	return game.gear.keys().filter(func(id: String) -> bool: return game.gear[id].from not in ["bone", "king"] and not game.gear[id].has("epic") and id != "crown" and (slot == "" or game.gear[id].slot == slot))
+	return game.gear.keys().filter(func(id: String) -> bool: return game.gear[id].from not in ["bone", "king"] and not game.gear[id].has("epic") and not game.gear[id].has("who") and id != "crown" and (slot == "" or game.gear[id].slot == slot))
 
 func make_price(metal: String) -> int:
 	return int(game.tuning.forge_make[metal])
