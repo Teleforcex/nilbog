@@ -109,7 +109,7 @@ func refresh(hold := "") -> void:
 		var b: Button = ui.button(["+ %s" % d.name, func() -> void:
 			game.learn(id)
 			refresh("+ %s" % d.name), n <= 0])
-		box.add_child(b)
+		box.add_child(_with_minus(b, "paths", id))
 		if b.text == hold and not b.disabled or first == null and not b.disabled:
 			first = b
 	var s: int = game.stat_left()
@@ -127,13 +127,13 @@ func refresh(hold := "") -> void:
 		var words := VBoxContainer.new()
 		line.add_child(words)
 		words.add_child(_label("%s  %d" % [game.stats[id].name, int(game.run.stats.get(id, 0))], 20, "f2e6cc"))
-		words.add_child(_label(game.stats[id].text, 14, "b8a684", 320))
+		words.add_child(_label(game.stats[id].text, 14, "b8a684", 268))
 		var b: Button = ui.button(["+", func() -> void:
 			if game.raise_stat(id):
 				game.sound.play("pick")
 			refresh("stat " + id), s < 1])
 		b.custom_minimum_size.x = 46
-		line.add_child(b)
+		line.add_child(_with_minus(b, "stats", id))
 		if hold == "stat " + id and not b.disabled:
 			first = b
 	var last := HBoxContainer.new()
@@ -148,7 +148,51 @@ func refresh(hold := "") -> void:
 			refresh()]))
 	if game.can_melt():
 		last.add_child(ui.button(["Look in the puddle", func() -> void: _away(game.open_mirror)]))
-	(first if first else done).grab_focus.call_deferred()
+	if not game.run.get("taught", false) and (n > 0 or s > 0):
+		add_child(_lesson())
+	else:
+		(first if first else done).grab_focus.call_deferred()
+
+## A plus, and a minus beside it while there is something to take back.
+func _with_minus(plus: Button, what: String, id: String) -> Control:
+	var both := HBoxContainer.new()
+	both.add_theme_constant_override("separation", 4)
+	var minus: Button = ui.button(["-", func() -> void:
+		if game.take_back(what, id):
+			game.sound.play("drop")
+		refresh(), not game.can_take_back(what, id)])
+	minus.custom_minimum_size.x = 40
+	minus.tooltip_text = "Take one back. Until the next night starts."
+	both.add_child(minus)
+	plus.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	both.add_child(plus)
+	return both
+
+## The first time he has something to spend: what all this is.
+func _lesson() -> Control:
+	var all := ColorRect.new()
+	all.color = Color(0.05, 0.03, 0.02, 0.8)
+	all.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var middle := CenterContainer.new()
+	all.add_child(middle)
+	middle.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	var made := _box("e6b45c")
+	middle.add_child(made[0])
+	made[1].add_theme_constant_override("separation", 12)
+	made[1].add_child(_label("Henrietta explains", 28, "e6b45c"))
+	for t: Array in [["Every level gives ONE point for a path.", "Pan, rocks or magic. Now and then a path has a new power for you."],
+			["And TWO points for your stats.", "They make stronger what you have already."],
+			["Press + to spend a point, and - to take it back.", "That works until the next night starts. Then it is done, dear."]]:
+		made[1].add_child(_label(t[0], 20, "f2e6cc", 620))
+		made[1].add_child(_label(t[1], 16, "b8a684", 620))
+	var ok: Button = ui.button(["I see", func() -> void:
+		game.run.taught = true
+		game._save_bag()
+		all.queue_free()
+		refresh()])
+	made[1].add_child(ok)
+	ok.grab_focus.call_deferred()
+	return all
 
 ## To another screen, and from there back here.
 func _away(to: Callable) -> void:

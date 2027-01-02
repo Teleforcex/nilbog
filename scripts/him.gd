@@ -2,7 +2,7 @@ class_name Him
 extends VBoxContainer
 ## The left half of his two pages (levels, things): Nilbog with what he wears around him, and his numbers with what the gear adds.
 
-const SIDES := [["head", "face", "neck", "hands"], ["back", "body", "ring", "feet"]]
+const SIDES := [["head", "face", "neck", "hands"], ["back", "body", "ring", "feet", "boxers"]]
 
 var game: Node
 var _numbers := GridContainer.new()
@@ -34,10 +34,10 @@ func fill(main: Node, tile: Callable) -> void:
 	add_child(row)
 	for n in 2:
 		var column := VBoxContainer.new()
-		column.add_theme_constant_override("separation", 3)
+		column.add_theme_constant_override("separation", 2)
 		for slot: String in SIDES[n]:
 			column.add_child(line(Items.SLOTS[slot], 14, "b8a684"))
-			column.add_child(tile.call(game.worn_in(slot), 68, true))
+			column.add_child(tile.call(game.worn_in(slot), 56, true))
 		if n == 1:
 			row.add_child(game._mirror(Vector2i(246, 350)))
 		row.add_child(column)

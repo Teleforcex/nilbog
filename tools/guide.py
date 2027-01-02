@@ -30,12 +30,12 @@ BONE_RANK = 4   # main.gd hands out the bone armour at this rarity
 # What each action of _keys() does. An action that is not here is shown by its own name.
 ACTIONS = {
     "forward": "Walk up the screen", "back": "Walk down the screen", "left": "Walk left", "right": "Walk right",
-    "dash": "Dash. Nothing hurts him while he does", "begin": "Let them in early", "pause": "Pause",
+    "dash": "Roll, right through a crowd. Nothing hurts him while he does", "begin": "Let them in early", "pause": "Pause",
     "accept": "Press the button that is lit on a card", "trap#": "Take a trap in hand: Hold, Hurt, Shoot, Shove or Brew. Again: the next of its kind", "trap_sprout": "Take a Sprout in hand",
     "cloud": "Stink cloud, once he knows how (Magic)", "sack": "Hide in the sack. Move to get out",
     "raise": "Raise a bone minion", "things": "What he wears, and the bag", "sheet": "Who he is: levels, stats, powers", "possess": "Henrietta, possessed (Magic)",
     "next_trap": "Next trap", "turn_left": "Turn the camera left", "turn_right": "Turn the camera right", "chart": "The small map, on or off", "zoom_in": "Closer",
-    "zoom_out": "Further away", "zoom_step": "Closer or further, in steps", "trap_menu": "Open the menu of a trap; pick up a Sprout",
+    "zoom_out": "Further away", "zoom_step": "Closer or further, in steps", "trap_menu": "Open the menu of a trap; sell a Sprout",
     "act": "Lay the trap in hand (hold to lay a row), or click a trap for its menu", "cancel": "Put back what is in hand"}
 
 
@@ -399,7 +399,7 @@ class Guide:
         tables += '<div><h3>How good they are</h3><table><thead><tr><th></th><th>Strength</th><th>You know them by</th></tr></thead><tbody>%s</tbody></table>' % "".join(levels)
         if "tougher_each_night" in self.tuning:
             tables += "<p>And everybody is another %s stronger with every night, and the later it gets, the more.</p>" % pct(self.tuning["tougher_each_night"])
-        self.section("enemies", "Enemies", ["Most of them bought the same map. Hit is what one blow costs Nilbog.", "Beside every bar are two small pictures: what he is made of, and what hurts that most."] + ["%s: %s" % (m["name"], m["text"]) for m in self.made.values()], cards, tables + "</div></div>")
+        self.section("enemies", "Enemies", ["Most of them bought the same map. Hit is what one blow costs Nilbog.", "Beside every bar are two small pictures: what he is made of, and what hurts that most.", "Whoever sees a trap may step round it, if there is room. Rookies hardly ever do, veterans often. Nobody sees a hidden one."] + ["%s: %s" % (m["name"], m["text"]) for m in self.made.values()], cards, tables + "</div></div>")
 
     # --- friends ---
 
@@ -500,7 +500,10 @@ class Guide:
         stones = [self.card("rocks", i, d["name"], "", facts=[("Heroes hit", num(d["hits"])), ("Damage", "+" + pct(d["damage"]))], body=["They " + d["does"] + "."] if "does" in d else [], color="#" + d["color"], kind="rank") for i, d in enumerate(self.rocks)]
         intro = ["He fights by himself: the pan up close, rocks from afar. Point at a hero and he goes first."]
         intro += t.say("Every level is one point for a path%s. Beating heroes teaches him, and so does every trap that goes off in a chain." % (" and %s for what he is made of" % num(t["stat_points"]) if "stat_points" in t else ""))
-        forget = ["Changed your mind? He can forget it all between two nights, for free."]
+        intro += t.say("He cannot stay dead while Henrietta is near. But falling has a price: {knocked_out_seconds:g} seconds on the floor, and {knocked_out_more:g} more with each fall of that night. He gets up with part of his health, and part of his scrap falls out. Heroes pick that up.",
+                       "From fall number {fall_gear:g} on, a hero who is near takes a piece of what he wears. Beat that hero and it comes back. While somebody carries Henrietta off, he lies there twice as long.")
+        intro += ["Walking through a crowd is slow. A roll goes right through it."]
+        forget = ["A point can be taken back until the next night starts.", "Changed your mind later? He can forget it all between two nights, for free."]
         self.section("nilbog", "Nilbog", intro + forget,
                      "<h3 class=\"group\">Three paths</h3>", ways, "<h3 class=\"group\">What he is made of</h3><p class=\"intro\">Each point gives a little less than the one before.</p>", made,
                      "<h3 class=\"group\">The pan</h3><p class=\"intro\">It gets better with use, or in the forge. Every rank keeps what the ones before it do.</p>", pans,

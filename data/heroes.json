@@ -954,9 +954,9 @@
    "gear": "sunshield",
    "light": "ffd880",
    "bright": 1.6,
-   "mends": 0.035,
+   "mends": 0.035, "rolls": 1,
    "mend_reach": 3.2,
-   "does": "Heals everybody near him, all the time. Lure him away from the others, or take him first."
+   "does": "Heals everybody near him, all the time. Lure him away from the others, or take him first. He rolls past the first trap."
   },
   "lines": [
    "Fear not! I have brought my own light!",
@@ -1039,9 +1039,9 @@
    "gear": "nobody",
    "light": "40e0d0",
    "bright": 1.0,
-   "unseen": 5.0,
+   "unseen": 5.0, "rolls": 1,
    "eggs": 4,
-   "does": "Nobody sees her until something hits her, and five seconds later she is gone again. Watch for footprints. She is after the golden eggs: beat her and they come back."
+   "does": "Nobody sees her until something hits her, and five seconds later she is gone again. Watch for footprints. She is after the golden eggs: beat her and they come back. She rolls past the first trap."
   },
   "lines": [
    "...",
@@ -1088,8 +1088,8 @@
    "gear": "antlers",
    "light": "80c040",
    "bright": 0.9,
-   "at_once": true,
-   "does": "Brings a bear, and whistles for another when it is gone. Both of them burn well."
+   "at_once": true, "rolls": 1,
+   "does": "Brings a bear, and whistles for another when it is gone. Both of them burn well. He rolls past the first trap."
   },
   "lines": [
    "This is Bernard. Bernard is a bear.",

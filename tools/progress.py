@@ -52,6 +52,7 @@ SCENES = [
     ("snoop", 9, 1, 0, "Heroes look around in the rooms"),
     ("hoard3", 9, 1, 0, "The hoard has grown, and the eggs pile up"),
     ("bones", 5, 1, 0, "Bone minions"),
+    ("fallen", 4, 1, 0, "He falls, heroes help themselves, and light from Henrietta wakes him"),
     ("combine", 8, 1, 0, "Two traps on one square"),
     ("sack", 5, 1, 0, "Nilbog hides in the sack, a cousin guards the hall"),
     ("stats", 5, 1, 0, "What he is made of"),

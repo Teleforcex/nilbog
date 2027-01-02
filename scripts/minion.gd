@@ -12,6 +12,7 @@ var kind: Dictionary        # whose bones they were
 var whose := ""             # fighter, rogue...
 var nilbog: Nilbog
 var health := 1.0
+var pushed := 0.0          # somebody has just stood in his way: see Crowd
 var _wait := 0.0
 var _time := randf() * 9.0
 var _rise := 0.0
@@ -48,6 +49,7 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	_wait -= delta
 	_look -= delta
+	pushed -= delta
 	if _blow > 0.0:   # back, back, and then all at once
 		var before := _blow
 		_blow -= delta
@@ -107,7 +109,7 @@ func _physics_process(delta: float) -> void:
 		walks = true
 		_turn(_way[0] - position, delta)
 		position = position.move_toward(_way[0], float(kind.speed) * delta)
-		if position.distance_to(_way[0]) < 0.05:
+		if position.distance_to(_way[0]) < (0.45 if pushed > 0.0 else 0.05):
 			_way.remove_at(0)
 	if _beast:
 		_beast.moving = walks

@@ -24,7 +24,8 @@
  ],
  "out": [
   "He'll be up in a moment. He bounces.",
-  "Up you get, dear. They're in the hall.",
+  "Up you get, dear. I'm not finished with you.",
+  "Nobody dies in MY house. It upsets the eggs.",
   "That's his thinking pose."
  ],
  "disarmed": [
@@ -58,6 +59,7 @@
   "night_scrap": "scrap a night",
   "cheaper": "off trap upgrades",
   "ambush": "ambush damage",
+  "slip": "slides through a crowd",
   "cloud": "bigger stink cloud",
   "cloud_rest": "shorter wait for the stink cloud",
   "chain": "longer trap chains",
@@ -278,5 +280,20 @@
   "I SEE you!",
   "Found somebody!"
  ],
- "epic_drop": "LEGENDARY"
+ "epic_drop": "LEGENDARY",
+ "out_alone": [
+  "Nilbog? NILBOG! I can't reach you from here!",
+  "Get UP, you great turnip! I can't help from under an arm!"
+ ],
+ "stripped": [
+  "Finders keepers!",
+  "He won't need it. He's asleep.",
+  "Ooh. Still warm."
+ ],
+ "dodged": [
+  "Ha! Saw that one!",
+  "Mind the floor, lads!",
+  "Who leaves that in a hallway?",
+  "Round it. ROUND it."
+ ]
 }

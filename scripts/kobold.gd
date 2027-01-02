@@ -7,6 +7,7 @@ var laden := 0.0            # so long he still carries what he brought
 var _doll := Beast.new()
 var _sack: Node3D
 var _way: PackedVector3Array = []
+var pushed := 0.0          # somebody has just stood in his way: see Crowd
 var _wait := randf_range(0.5, 4.0)
 
 func _ready() -> void:
@@ -22,6 +23,7 @@ func _physics_process(delta: float) -> void:
 	laden -= delta
 	_sack.visible = laden > 0.0
 	_wait -= delta
+	pushed -= delta
 	if _way.is_empty():
 		_doll.moving = false
 		if _wait <= 0.0:
@@ -36,5 +38,5 @@ func _physics_process(delta: float) -> void:
 	if to.length() > 0.02:
 		rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), minf(1.0, delta * 9.0))
 	position = position.move_toward(Vector3(_way[0].x, 0, _way[0].z), 1.9 * delta)
-	if position.distance_to(Vector3(_way[0].x, 0, _way[0].z)) < 0.05:
+	if position.distance_to(Vector3(_way[0].x, 0, _way[0].z)) < (0.45 if pushed > 0.0 else 0.05):
 		_way.remove_at(0)

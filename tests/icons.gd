@@ -39,7 +39,7 @@ func _run() -> void:
 		var piece := "king_crown" if id == "crown" else "gear_" + id
 		var found := false
 		for m: MeshInstance3D in him.find_children("*", "MeshInstance3D", true, false):
-			m.visible = m.name == piece
+			m.visible = m.name == piece or id == "greased" and m.name == "boxers"
 			if m.visible:
 				found = true
 				_frame(eye, m.global_transform * m.get_aabb(), gear[id].slot == "back")

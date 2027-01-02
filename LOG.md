@@ -220,3 +220,14 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - Read through by Claude Code as well. Small find: a Spellthief with a mushroom in her pocket lost it when she took eggs; now it falls out and is yours again.
 - A check of Henrietta's walk failed now and then. She was right to stay at home, somebody was in the house; the check now empties it first.
 - Checked by machine only. Not yet played by a person.
+
+### Everybody takes up room, and falling hurts: 0.17.0
+- merlin: nobody stands inside anybody else. Heroes, cousins, minions, menders and kobolds push each other aside, slower than they walk, so a full hall never locks. Ants still go where they like.
+- merlin: the dash is a roll now, knees to his nose, and goes right through a crowd. Walking through one is slow. Greased boxers, stolen from wizards, make him slippery.
+- merlin: heroes look where they walk. Who sees a trap may step round it, if there is room: one rookie in eight, one veteran in two, and each thinks about each trap only once. Nobody sees a hidden one.
+- merlin: epic heroes roll past one trap, once. The Eldritch Knight keeps his blink.
+- merlin: falling has a price. The first time 5 seconds, each further time 3 more; he gets up with half his health; a tenth of his scrap falls out and is anybody's. From the third time on a hero takes a piece of what he wears. Beat that hero and it comes back. Until now falling healed him completely, which was simply wrong.
+- merlin: why can he not die? Because Henrietta is near. Golden light goes from her nest to him. While somebody carries her off he lies there twice as long.
+- merlin: a minus beside every plus on the level screen, until the next night starts, and Henrietta explains it the first time.
+- merlin: a Sprout can be picked up and put down elsewhere for nothing, and a ring shows how far it reaches.
+- Checked by machine only. Not yet played by a person.

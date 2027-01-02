@@ -8,7 +8,7 @@ static var sets: Dictionary = _read("sets")
 static var extras: Dictionary = _read("extras")
 static var _text: Dictionary = _read("words").gives
 
-const SLOTS := {"head": "Head", "face": "Face", "neck": "Neck", "body": "Body", "back": "Back", "hands": "Hands", "ring": "Ring", "feet": "Feet"}
+const SLOTS := {"head": "Head", "face": "Face", "neck": "Neck", "body": "Body", "back": "Back", "hands": "Hands", "ring": "Ring", "feet": "Feet", "boxers": "Boxers"}
 const PARTS := ["dash", "rock_haste", "rock_damage", "pan_damage", "hex", "trap_damage", "cheaper", "ambush", "cloud", "cloud_rest", "luck", "minion_power", "reset", "chain"]   # shown as a percentage
 
 const TEMPER := 0.12        # so much stronger for each time in the forge
@@ -89,7 +89,7 @@ static func total(worn: Array) -> Dictionary:
 	return out
 
 static func line(k: String, n: float) -> String:
-	if k == "revive":
+	if k in ["revive", "slip"]:
 		return _text[k]
 	return "%s%s %s" % ["+" if n >= 0.0 else "-", "%d%%" % roundi(absf(n) * 100) if k in PARTS else str(snappedf(absf(n), 0.01)).trim_suffix(".0"), _text[k]]
 

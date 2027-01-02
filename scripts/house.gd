@@ -179,6 +179,21 @@ func path(from: Vector3, to: Vector3) -> PackedVector3Array:
 		out.append(at(c))
 	return out
 
+## The same, but round some squares (those that are true), if that is not much longer.
+func path_round(from: Vector3, to: Vector3, not_there: Dictionary) -> PackedVector3Array:
+	var straight := path(from, to)
+	var shut := []
+	for c: Vector2i in not_there:
+		if not_there[c] and grid.is_in_boundsv(c) and not grid.is_point_solid(c) and c != cell(from) and c != cell(to):
+			grid.set_point_solid(c, true)
+			shut.append(c)
+	if shut.is_empty():
+		return straight
+	var round_ := path(from, to)
+	for c: Vector2i in shut:
+		grid.set_point_solid(c, false)
+	return straight if round_.is_empty() or round_.size() > straight.size() + 4 else round_
+
 ## Is there a clear line between two places?
 func sees(from: Vector3, to: Vector3) -> bool:
 	var n := ceili(from.distance_to(to) * 3.0)

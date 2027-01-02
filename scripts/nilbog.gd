@@ -73,13 +73,19 @@ func lurk(on: bool) -> void:
 	_sack.visible = on
 	doll.visible = not on
 
+## Through a crowd he only gets slowly; a roll goes between their legs, and grease helps.
+var squeezed := 0.0        # 0 nobody touches him, 1 as tight as it gets
+var falls := 0             # tonight
+var helped := true         # Henrietta is near: see rise_for
+
 func hurt(amount: float) -> void:
 	if not up() or _dash > 0.0:
 		return
 	health -= amount
 	lurk(false)
 	if health <= 0.0:
-		_out = tuning.knocked_out_seconds
+		falls += 1
+		_out = (float(tuning.knocked_out_seconds) + float(tuning.knocked_out_more) * (falls - 1)) * (1.0 if helped else 2.0)
 		doll.die()
 		knocked_out.emit()
 
@@ -146,6 +152,7 @@ func dash() -> void:
 		_dash = tuning.dash_seconds * dash_more
 		_dash_wait = tuning.dash_every
 		_blow = -1      # a dash breaks off a blow
+		doll.tumble(_dash)
 		_want = 0.0
 
 func _physics_process(delta: float) -> void:
@@ -157,7 +164,7 @@ func _physics_process(delta: float) -> void:
 		_out -= delta
 		doll.moving = false
 		if up():
-			health = full
+			health = full * float(tuning.up_again)
 			_blow = -1
 			doll.play("")
 		return
@@ -189,6 +196,8 @@ func _physics_process(delta: float) -> void:
 	velocity = facing * float(tuning.dash_speed) if _dash > 0.0 else way * walk
 	if _blow >= 0 and _dash <= 0.0:
 		velocity = way * walk * 0.8
+	if _dash <= 0.0:
+		velocity *= 1.0 - float(tuning.squeeze) * squeezed
 	move_and_slide()
 	position.y = 0.0
 	doll.moving = velocity.length() > 0.3

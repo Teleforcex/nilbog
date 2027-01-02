@@ -423,6 +423,15 @@
    "reset": 0.25
   }
  },
+ "greased": {
+  "name": "Greased boxers",
+  "slot": "boxers",
+  "gives": {
+   "slip": 1
+  },
+  "from": "wizard",
+  "hides": []
+ },
  "nobody": {
   "name": "The ring of nobody at all",
   "slot": "ring",

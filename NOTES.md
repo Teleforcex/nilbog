@@ -1,6 +1,7 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
+0.17.0 on `main`: bodies (`scripts/crowd.gd`, `_jostle()` in main.gd), the roll (`Figure.tumble`, `Limbs.tuck`), heroes who look where they walk (`_look_out()`, `Hero.beware`, `House.path_round`), epic `"rolls"`, falling (`_fell()`, `_strip()`, `_scavenge()`, `_thread()`), taking points back (`bank()`, `take_back()`), Sprouts that move. The rules tests switch `tuning.wary` off, except where that is the question.
 0.16.1 on `main`: his portrait (`scripts/portrait.gd`, `shaders/painted.gdshader`) and `bash tests/release.sh`: nothing goes out unless it says MAY GO. 0.16.0: epic heroes (`"epic"` in `data/heroes.json`, `_invite()` and `_epics()` in main.gd, `unseen()` and `blink()` in hero.gd), their gear (`"epic"` in `data/gear.json`),
 names (`Hero._name`), the gate (`House._gateway()`), Henrietta's walks (`House._stroll()`).
 0.15.0 on `main`: balance bots (`tools/balance.py run`, skills in `scripts/murphy.gd`, ledger in `Hero.note()`), `data/made.json` (Steel, Cloth, Hide, Dead; `dressed()`), the front door
@@ -22,14 +23,10 @@ Voices: Henrietta = bf_emma, King = bm_george; Nilbog = 8C (bm_lewis, treated in
 
 ## Next
 What merlin asked for and is not built yet, in the order planned (2027-01-01):
-1. 0.17, answered by merlin on 2027-01-01:
-   - Nobody stands inside anybody else (ants may); they push each other aside slowly, so a full hall never locks.
-   - The dash becomes a roll that goes through people. Walking squeezes through slowly. A magic item, Greased boxers, lets him pass freely.
-   - A hero who sees a trap may step round it when there is room: rookies rarely, veterans often. Hidden traps are never seen.
-   - Level screen: a minus beside every plus, for points spent since it was opened. The first time, it is explained.
-   - What falling costs Nilbog: asked on the questions page. Now he gets up fully healed, which is wrong.
-   - Epic heroes roll past one trap, once. The Eldritch Knight keeps his blink instead.
-2. 0.18, answered the same day:
+1. 0.18, answered by merlin on 2027-01-01:
+   - First: his body polished, and ranks of the panaxe that feel like another tool (shape, weight, sound, a move of its own).
+   - Trap upgrades go. Combinations stay, and three traps can become one. His own skills make up for it; what Hidden did becomes a skill, as heroes now look out.
+   - Powers need the stat that belongs to them (Beef pan, Nimble rocks, Nasty magic); the first power of each path is free. Traps never need a stat.
    - Spider hatchery, an upgrade of the nursery for golden eggs: one every 25 seconds, up to 4, three sizes as they live. Replaces buying spiders. Kobolds stay as they are.
    - Draw house: three clear parts, a rating in skulls, harder houses pay up to 30% more scrap.
    - Gifts: the Old House has a kitchen, the Long Way one cousin, the Ring cheaper traps and upgrades.
@@ -37,11 +34,16 @@ What merlin asked for and is not built yet, in the order planned (2027-01-01):
    - Cave: low fog, bones in the walls, rats that run from Nilbog, glowing gems instead of some torches.
    - Names: the player can name his own gear, and the characters and things that carry the story get better names. Agreed: King Osbert the Nearly Solvent (was Aldric the Radiant), the Royal Heartbreakers (the boxers), the Map of Certain Profit. Nilbog, Henrietta and the ranks of the panaxe stay. New names too for the heroes who lead a night. The night pages need to be read aloud again.
    - Heart boxers: a royal set of two. He took one pair off the palace washing line on his first raid, and Henrietta sat in the basket. So he got both, and that is why the King comes on night 9. Told in the first mission.
-2. The first mission: Nilbog and Henrietta run through a village they have just robbed, arguing whether it is a good
+2. 0.19, races, answered by merlin on 2027-01-01: the heroes first, then Nilbog's own side.
+   - Dwarf: short and wide; glue and shoves hardly move him; runs when the hoard is near; hates fire in his beard.
+   - Elf: tall and thin; sees hidden traps; goes the long way round porridge; hates stink.
+   - Halfling: tiny; axes swing over his head; must stop at every kitchen; rolls far when shoved.
+   - Fixed pairs of race and job at first, any mix from night 5 on.
+   - They meet in a tavern, as every good campaign begins: before a night one sees the party at its table, and so who is coming.
+3. The first mission: Nilbog and Henrietta run through a village they have just robbed, arguing whether it is a good
    neighbourhood. Teaches walking, dashing, hitting and the first trap; ends at the hole that becomes their house.
-3. The whole story as a page with voices, that first mission included.
-4. Rooms won from heroes, three levels each; bombs as a trap; undead only after a stolen spell book and a library.
-5. Trap upgrades by kind, three levels that can be seen.
+4. The whole story as a page with voices, that first mission included.
+5. Rooms won from heroes, three levels each; bombs as a trap; undead only after a stolen spell book and a library.
 6. From about January 14: no new things. Balance, all lines spoken, trailer, page on itch.io.
 
 ## Done

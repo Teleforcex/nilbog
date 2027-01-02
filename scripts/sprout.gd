@@ -4,12 +4,27 @@ extends Node3D
 
 var cell := Vector2i.ZERO
 var hiding := 0.0
+var ring: MeshInstance3D     # how far it reaches
 var _looks := Node3D.new()
 var _time := randf() * 9.0
 
 func _ready() -> void:
 	add_child(_looks)
 	_looks.add_child(Shapes.prop("sprout"))
+	ring.hide()
+	add_child(ring)
+
+static func circle(reach: float) -> MeshInstance3D:
+	var m := MeshInstance3D.new()
+	m.mesh = TorusMesh.new()
+	m.mesh.inner_radius = reach - 0.05
+	m.mesh.outer_radius = reach
+	m.mesh.rings = 48
+	m.mesh.ring_segments = 6
+	m.material_override = Shapes.material("80e060", 1.2)
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.position.y = 0.04
+	return m
 
 func work(delta: float, traps: Dictionary, heroes: Array[Hero], tuning: Dictionary) -> void:
 	hiding -= delta

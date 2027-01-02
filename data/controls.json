@@ -1,7 +1,7 @@
 [
  {"name": "Nilbog", "lines": [
   ["W A S D", "walk", ["forward", "left", "back", "right"], "Left stick"],
-  ["Space", "dash", ["dash"], "A"],
+  ["Space", "roll, right through them", ["dash"], "A"],
   ["Nothing", "he hits by himself: pan up close, rocks from afar", [], ""],
   ["Point at a hero", "that one goes first", [], ""],
   ["X", "hide in the sack, and hit whoever comes to look", ["sack"], "Cross down"],

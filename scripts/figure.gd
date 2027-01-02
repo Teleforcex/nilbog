@@ -39,6 +39,8 @@ const GRIP := 0.24          # where on the pole of the pan his hand is
 var _kind := ""
 var _model: Node3D
 const HOLDS := [0.13, 0.11, 0.15, 0.09, 0.17]   # his left hand below his right one, in metres
+var _rolls := 0.0          # so long he is still head over heels
+var _roll_for := 1.0
 var _grip := 1.0            # of his left hand, on the pole
 var _slid := 0.13
 var _plain := Vector3.ONE     # its size before he is anybody in particular
@@ -78,6 +80,22 @@ func build(d: Dictionary) -> void:
 	for a in ["idle", "run"]:
 		_anim.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 	_meshes = model.find_children("*", "MeshInstance3D", true, false)
+	for m: MeshInstance3D in _meshes:
+		if m.name == "boxers" and d.get("tool", "") in ["pan", ""]:   # the greased ones are the same ones, greased
+			var slick: MeshInstance3D = m.duplicate()
+			m.get_parent().add_child(slick)
+			slick.name = "gear_greased"
+			var fat := StandardMaterial3D.new()
+			fat.albedo_color = Color(1.0, 0.86, 0.4, 0.42)
+			fat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			fat.metallic_specular = 1.0
+			fat.roughness = 0.04
+			fat.rim_enabled = true
+			fat.grow = true
+			fat.grow_amount = 0.05
+			slick.material_override = fat
+			_meshes.append(slick)
+			break
 	_blink = StandardMaterial3D.new()
 	_blink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_blink.albedo_color = Color(1, 0.75, 0.6, 0.55)
@@ -705,10 +723,29 @@ func worn() -> Array:
 	return _meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).map(func(m: MeshInstance3D) -> String: return m.name)
 
 
+## Once over his own shoulder.
+func tumble(seconds: float) -> void:
+	_rolls = seconds
+	_roll_for = seconds
+
+func _roll_on(delta: float) -> void:
+	if _rolls <= 0.0:
+		return
+	_rolls = maxf(0.0, _rolls - delta)
+	var k := 1.0 - _rolls / _roll_for
+	_limbs.tuck(minf(1.0, sin(k * PI) * 1.5) if _rolls > 0.0 else 0.0)
+	var turned := Basis(Vector3.RIGHT, TAU * k)
+	var middle := Vector3(0, tall * 0.42, 0)
+	_body.basis = turned
+	_body.position = middle * (1.0 - 0.25 * sin(k * PI)) - _body.basis * middle
+	if _rolls <= 0.0:
+		_body.transform = Transform3D.IDENTITY
+
 func _process(delta: float) -> void:
 	if _head != Vector3.ONE:
 		_bones.set_bone_pose_scale(_limbs.head, _head)   # hats, ears and eyes hang on it and go along
 	_swing_on(0.0 if _still > 0.0 else delta)
+	_roll_on(delta)
 	_own -= delta
 	if _still > 0.0:
 		_still -= delta

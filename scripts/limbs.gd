@@ -15,6 +15,7 @@ var reach := 0.5          # how long an arm is, in metres
 var _into: Transform3D    # from the body's space to the skeleton's
 var girth := 0.0          # how wide he is built; 0: nobody minds his belly
 var _hips: Array = []
+var _legs: Array = []
 var _roll := {"R": 0.0, "L": 0.0}   # the elbow has turned that far from where it would like to be
 var _base := {}           # bone: its turn by the animation alone
 var _wrote := {}          # bone: what was written here last
@@ -68,7 +69,7 @@ func begin() -> void:
 		_into = node.transform * _into
 		node = node.get_parent()
 	_into = _into.affine_inverse()
-	for i: int in back + [head] + arms.R + arms.L:
+	for i: int in back + [head] + arms.R + arms.L + _legs:
 		var q := sk.get_bone_pose_rotation(i)
 		if _wrote.has(i) and q.is_equal_approx(_wrote[i]):
 			q = _base[i]
@@ -102,6 +103,20 @@ func _spin(i: int, q: Quaternion) -> void:   # q in the skeleton's space
 
 func _axis(v: Vector3) -> Vector3:
 	return (_into.basis * v).normalized()
+
+## Knees to his nose, for a roll. 0 is as the animation has it.
+func tuck(much: float) -> void:
+	if _legs.is_empty():
+		for s in ["R", "L"]:
+			for n: String in ["upperleg_%s", "leg_upper_%s", "lowerleg_%s", "leg_lower_%s"]:
+				if sk.find_bone(n % s) >= 0:
+					_legs.append(sk.find_bone(n % s))
+	begin()
+	for i in _legs.size():   # thigh, shin, thigh, shin
+		_spin(_legs[i], Quaternion(_axis(Vector3.RIGHT), (-2.0 if i % 2 == 0 else 2.3) * much))
+	twist(0.0, 1.1 * much)
+	_spin(head, Quaternion(_axis(Vector3.RIGHT), 1.0 * much))
+	remember()
 
 ## Hips and shoulders turn, the back bends, the eyes stay on the other one.
 func twist(turn: float, bend: float) -> void:

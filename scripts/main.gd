@@ -65,6 +65,7 @@ var room := false      # the trial room: one room, one raid
 var auto := true       # tests turn it off
 var _holding := false  # the button is down
 var _last := Vector2i(-9, -9)
+var _planting: Sprout  # the same, a Sprout
 var _moving: Trap      # picked up, not put down yet
 var _menu_trap: Trap
 var _lamp := OmniLight3D.new()
@@ -102,7 +103,7 @@ static func read_json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 static func new_run() -> Dictionary:
-	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "sprouts": [], "rooms": {}, "xp": 0.0, "paths": {}, "stats": {}, "eggs": 0, "bones": 0, "hired": {}, "recipes": [], "tonight": {}, "bag": [], "worn": {}, "made": 0, "graves": {}, "raised": {}, "bone_armour": false, "pants": 0, "chain": 1.0, "poorer": 0, "step": "", "map": {}, "pan": 0, "rocks": 0, "iron": 0, "steel": 0, "moonsilver": 0, "patches": [], "stolen": [], "robbed": false, "digs": 0, "met": [], "trip": {}, "face": {}, "format": FORMAT}
+	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "sprouts": [], "rooms": {}, "xp": 0.0, "paths": {}, "stats": {}, "eggs": 0, "bones": 0, "hired": {}, "recipes": [], "tonight": {}, "bag": [], "worn": {}, "made": 0, "graves": {}, "raised": {}, "bone_armour": false, "pants": 0, "chain": 1.0, "poorer": 0, "step": "", "map": {}, "pan": 0, "rocks": 0, "iron": 0, "steel": 0, "moonsilver": 0, "patches": [], "stolen": [], "robbed": false, "digs": 0, "met": [], "trip": {}, "banked": {"paths": {}, "stats": {}}, "taught": false, "face": {}, "format": FORMAT}
 
 ## What paths, rooms and clothes add up to, for one thing.
 func more(what: String) -> float:
@@ -153,7 +154,8 @@ func _ready() -> void:
 			pop("Not done yet!", nilbog.position, "f0e0a0")
 			return
 		sound.play("bad")
-		say("henrietta", words.out.pick_random()))
+		_fell())
+	_make_beam()
 	_ghost.mesh = TorusMesh.new()
 	_ghost.mesh.inner_radius = 0.44
 	_ghost.mesh.outer_radius = 0.5
@@ -238,7 +240,7 @@ func title() -> void:
 	house.looks = PI
 
 func _how(back: Callable) -> void:
-	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: dash\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\nX: hide in a sack, and hit whoever comes to look\nB: raise a bone minion, for %d bones of heroes you struck down\nC: who he is, his levels and stats      I: what he wears, and the bag\n\nMouse wheel: closer or further away      Q and E, or drag with the middle button: turn      M: the small map\n\n1 to 5: take a trap. The same key again: the next of its kind      Tab: through all of them\n     Hold left click: lay it      Right click: put it back\nClick a trap: combine it with the one in your hand, improve it or move it\nEnter: let them in early      Esc: pause" % int(tuning.minion_bones), [["Good", back]])
+	ui.card("How it goes", "Heroes come for the hoard. Lay traps in their way, and make them trip one after another.\n\nWASD: move      Space: roll\nNilbog fights by himself: pan up close, rocks from afar.\nPoint at a hero and he goes first.\nX: hide in a sack, and hit whoever comes to look\nB: raise a bone minion, for %d bones of heroes you struck down\nC: who he is, his levels and stats      I: what he wears, and the bag\n\nMouse wheel: closer or further away      Q and E, or drag with the middle button: turn      M: the small map\n\n1 to 5: take a trap. The same key again: the next of its kind      Tab: through all of them\n     Hold left click: lay it      Right click: put it back\nClick a trap: combine it with the one in your hand, improve it or move it\nEnter: let them in early      Esc: pause" % int(tuning.minion_bones), [["Good", back]])
 
 var controls: Array = read_json("res://data/controls.json")
 
@@ -406,6 +408,7 @@ func start_raid() -> void:
 	if phase != "prep":
 		return
 	phase = "raid"
+	bank()
 	house.show_way(false)
 	_parties = nights[run.night].parties.duplicate(true)
 	_party_wait = 0.0
@@ -685,6 +688,21 @@ func raise_stat(id: String) -> bool:
 	if stat_left() < 1 or not stats.has(id):
 		return false
 	run.stats[id] = int(run.stats.get(id, 0)) + 1
+	_save_bag()
+	_dress()
+	return true
+
+## Points spent since the last night can be taken back until the next one starts.
+func bank() -> void:
+	run.banked = {"paths": run.paths.duplicate(), "stats": run.stats.duplicate()}
+
+func can_take_back(what: String, id: String) -> bool:
+	return phase != "raid" and int(run[what].get(id, 0)) > int(run.banked[what].get(id, 0))
+
+func take_back(what: String, id: String) -> bool:
+	if not can_take_back(what, id):
+		return false
+	run[what][id] = int(run[what][id]) - 1
 	_save_bag()
 	_dress()
 	return true
@@ -1004,6 +1022,7 @@ func _clear(at_title := false) -> void:
 	ui.speech.text = ""
 	_taken = false
 	_rose = false
+	nilbog.falls = 0
 	powers.clear()
 	scrap = int(tuning.start_scrap) if int(run.scrap) < 0 else int(run.scrap)
 	mushrooms = int(run.mushrooms)
@@ -1456,6 +1475,9 @@ func wealth() -> Array:
 	return [["scrap", _purse()]] + (Forge.METALS.map(func(m: String) -> Array: return [m, int(run[m])]) if forge.lit() else []) + [["bones", int(run.bones)], ["mushrooms", int(run.mushrooms)], ["eggs", int(run.eggs)]]
 
 func choose(kind: String) -> void:
+	if is_instance_valid(_planting):
+		_planting.visible = true
+	_planting = null
 	if is_instance_valid(_moving):   # changed his mind: it never left
 		_moving.visible = true
 	_moving = null
@@ -1474,6 +1496,8 @@ func choose(kind: String) -> void:
 		t.setup(chosen, traps_data[chosen], Vector2i.ZERO)
 		t.set_physics_process(false)
 		_ghost.add_child(t)
+	elif chosen == "sprout":
+		_ghost.add_child(Sprout.circle(float(tuning.sprout_reach)))
 	_pace()
 
 ## Time slows while a trap is in hand during a raid.
@@ -1553,6 +1577,8 @@ func is_free(c: Vector2i) -> bool:
 func place(kind: String, c: Vector2i, face := Vector2i.ZERO) -> bool:
 	if _moving:
 		return _put_down(c, face)
+	if _planting:
+		return _replant(c)
 	if phase not in ["prep", "raid"] or kind not in offers() or not fits(kind, c, face) or not can_pay(kind):
 		sound.play("bad", 1.5)
 		return false
@@ -1593,8 +1619,29 @@ func _add_sprout(c: Vector2i) -> void:
 	var s := Sprout.new()
 	s.cell = c
 	s.position = house.at(c)
+	s.ring = Sprout.circle(float(tuning.sprout_reach))
 	things.add_child(s)
 	sprouts[c] = s
+
+## A Sprout goes where he is put, as often as one likes.
+func pick_sprout(s: Sprout) -> void:
+	choose("")
+	choose("sprout")
+	_planting = s
+	s.visible = false
+	sound.play("pick")
+
+func _replant(c: Vector2i) -> bool:
+	if c != _planting.cell and not is_free(c):
+		sound.play("bad", 1.5)
+		return false
+	sprouts.erase(_planting.cell)
+	_planting.cell = c
+	_planting.position = house.at(c)
+	sprouts[c] = _planting
+	sound.play("hop")
+	choose("")
+	return true
 
 func _add_patch(c: Vector2i, left: float) -> void:
 	var p := Spore.new()
@@ -2038,18 +2085,31 @@ func _hit_him(n: float, kind: String) -> void:
 			nilbog.sick = tuning.venom_seconds
 			nilbog.sick_rate = n * 0.2
 
+## Who looks where he walks? Rookies hardly, veterans often. Nobody sees a hidden one, or what hangs on a wall.
+func _look_out() -> void:
+	for h in heroes:
+		if not h.is_up() or h.data.has("beast") or h.data.has("boneless") or h._fear > 0.0 or h.tumbling > 0.0:
+			continue
+		for c: Vector2i in h.ahead():
+			if traps.has(c) and not h.wary.has(c) and traps[c].ready_to_go() and "hidden" not in traps[c].ups and not traps[c].data.has("range") and not traps[c].data.has("trick"):
+				h.beware(c, clampf((float(h.level.skill) - float(tuning.wary_from)) * float(tuning.wary), 0.0, 0.9))
+
 func _mind_traps(delta: float) -> void:
 	for h in heroes.duplicate():
 		if not h.is_up():
 			continue
 		var c := house.cell(h.position)
-		if not traps.has(c) or not traps[c].ready_to_go() or h.position.distance_to(house.at(c)) >= 0.35:
+		if h.tumbling > 0.0 or not traps.has(c) or not traps[c].ready_to_go() or h.position.distance_to(house.at(c)) >= (0.5 if h.pushed > 0.0 else 0.35):
 			continue
 		var t: Trap = traps[c]
 		if h.data.get("epic", {}).has("blink") and h.blink(float(h.data.epic.blink), int(h.data.epic.blink_far)):
 			spray(house.at(c) + Vector3.UP * 0.8, Vector3.UP, Color("a060ff"), 20, true)
 			spray(h.position + Vector3.UP * 0.8, Vector3.UP, Color("a060ff"), 20, true)
 			sound.play("zap", 1.5)
+			continue
+		if not t.data.has("range") and not t.data.has("trick") and h.tumble():
+			sound.play("swish", 0.7)
+			spray(h.position + Vector3.UP * 0.2, Vector3.UP, Color("c8a878"), 14, true)
 			continue
 		if h.data.has("disarm") and randf() < h.data.disarm * h.level.skill * (0.3 if "hidden" in t.ups else 1.0):
 			t.spoil("disarmed")
@@ -2090,6 +2150,10 @@ func enter(cls: String, level: String, called := "") -> Hero:
 	h.cast.connect(_on_cast)
 	h.helpers = helpers
 	h.called.connect(_on_called)
+	h.dodged.connect(func() -> void:
+		pop("!", h.position + Vector3.UP * 0.4, "f0e080")
+		if randf() < 0.25:
+			call_out(h.title, words.dodged.pick_random(), h.data.voice))
 	h.shown.connect(func() -> void:
 		pop(words.epic_seen.pick_random(), h.position, "60d8c8")
 		spray(h.position + Vector3.UP * 0.8, Vector3.UP, Color("60d8c8"), 24, true))
@@ -2207,6 +2271,13 @@ func _fill_mimics() -> void:
 					break
 
 func _give_back(who: Hero) -> void:
+	if not who.booty.is_empty():
+		var it := who.booty
+		who.booty = {}
+		run.bag.append(it)
+		_dress()
+		pop("%s: back!" % gear[it.id].name, who.position + Vector3.UP * 0.6, Items.ranks[int(it.r)].color)
+		sound.play("good", 1.4)
 	if who.pocket.get("many", 0) < 1:
 		return
 	match who.pocket.what:
@@ -2218,8 +2289,120 @@ func _give_back(who: Hero) -> void:
 	pop("+%d %s" % [who.pocket.many, who.pocket.what], who.position, "ffd860")
 	who.pocket = {}
 
+## He cannot stay dead while Henrietta is near: that is her doing, and only she knows. But it costs him.
+func _fell() -> void:
+	say("henrietta", (words.out if at_home() else words.out_alone).pick_random())
+	var lost := mini(scrap, maxi(5, int(scrap * float(tuning.fall_scrap))))
+	if lost > 0:
+		scrap -= lost
+		for i in 3:
+			_drop_scrap(nilbog.position, lost / 3 + (lost % 3 if i == 0 else 0), true)
+		pop("-%d scrap" % lost, nilbog.position + Vector3.UP * 0.6, "ff8060")
+	if nilbog.falls >= int(tuning.fall_gear):
+		_strip()
+
+## The third time, and every time after: whoever is near helps himself to what he wears. Beat him and it comes back.
+func _strip() -> void:
+	var by: Hero = null
+	var near := float(tuning.fall_reach)
+	for h in heroes:
+		var far := h.position.distance_to(nilbog.position)
+		if h.is_up() and far < near and h.booty.is_empty() and not h.data.has("beast") and not h.data.has("boneless"):
+			near = far
+			by = h
+	if by == null or worn.is_empty():
+		return
+	var it: Dictionary = worn.pick_random()
+	by.booty = it
+	run.bag.erase(it)
+	_dress()
+	sound.play("curse", 0.9)
+	pop("%s: gone!" % gear[it.id].name, nilbog.position + Vector3.UP * 1.2, "ff8060")
+	call_out(by.title, words.stripped.pick_random(), by.data.voice)
+
+var _beam := MultiMeshInstance3D.new()
+var _halo := OmniLight3D.new()
+var _beam_at := 0.0
+
+func _make_beam() -> void:
+	_beam.multimesh = MultiMesh.new()
+	_beam.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	var bead := SphereMesh.new()
+	bead.radius = 0.055
+	bead.height = 0.11
+	bead.radial_segments = 8
+	bead.rings = 4
+	_beam.multimesh.mesh = bead
+	_beam.multimesh.instance_count = 70
+	_beam.material_override = Shapes.material("e89a18", 1.1)
+	_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_beam.custom_aabb = AABB(Vector3.ONE * -60, Vector3.ONE * 120)
+	_beam.hide()
+	add_child(_beam)
+	_halo.light_color = Color("ffd070")
+	_halo.omni_range = 2.6
+	_beam.add_child(_halo)
+
+## A thread of light from her nest to him: so one sees why he gets up again.
+func _thread(delta: float) -> void:
+	nilbog.helped = at_home()
+	_beam.visible = not nilbog.up() and at_home()
+	if not _beam.visible:
+		return
+	_beam_at += delta
+	var from: Vector3 = house.henrietta.global_position + Vector3.UP * 0.5
+	var to := nilbog.position + Vector3.UP * 0.25
+	for i in _beam.multimesh.instance_count:   # beads of light, one after another, smaller at both ends
+		var k := fposmod(float(i) / _beam.multimesh.instance_count + _beam_at * 0.35, 1.0)
+		var side := Vector3(sin(i * 2.4 + _beam_at * 3.0), cos(i * 1.7 + _beam_at * 2.0), cos(i * 2.4)) * 0.09
+		_beam.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * (0.35 + 0.65 * sin(k * PI)) * (0.6 + 0.4 * sin(i * 5.1))), from.lerp(to, k) + Vector3.UP * 1.3 * sin(k * PI) + side))
+	_halo.position = nilbog.position + Vector3.UP * 0.8
+	_halo.light_energy = 1.6 + 0.5 * sin(_beam_at * 5.0)
+
+## Loose scrap that fell out of his pockets is anybody's.
+func _scavenge() -> void:
+	for s: Node3D in scraps.get_children():
+		if not s.has_meta("fallen") or s.is_queued_for_deletion():
+			continue
+		for h in heroes:
+			if h.is_up() and h.position.distance_to(s.position) < 0.7 and (h.pocket.is_empty() or h.pocket.what == "scrap"):
+				h.pocket = {"what": "scrap", "many": int(h.pocket.get("many", 0)) + int(s.get_meta("amount"))}
+				pop("+%d, his" % int(s.get_meta("amount")), h.position, "ff8060")
+				s.queue_free()
+				break
+
+## Everybody who takes up room. Ants and grubs do not; who lies about, hides, runs for it or rolls does not either.
+func _jostle(delta: float) -> void:
+	var all := []
+	for h in heroes:
+		if h.is_up() and h.tumbling <= 0.0:
+			all.append([h, 0.5 if h.data.has("king") else clampf(float(h.data.height) * 0.2, 0.2, 0.4), 0.25 if h._stun > 0.0 else 1.0])
+	for c in cousins:
+		if is_instance_valid(c) and c.up():
+			all.append([c, 0.26, 1.0])
+	for m in menders:
+		if is_instance_valid(m):
+			all.append([m, 0.24, 1.0])
+	for k in _home_kobolds:
+		if is_instance_valid(k) and k.visible:
+			all.append([k, 0.2, 1.0])
+	for m in things.get_children():
+		if m is Minion and m.up() and not m.is_queued_for_deletion():
+			all.append([m, 0.24 * float(m.kind.size), 0.5 if m.kind.has("stays") else 1.0])
+	nilbog.squeezed = 0.0
+	if nilbog.up() and not nilbog.lurking and nilbog._dash <= 0.0 and more("slip") <= 0.0:
+		for b: Array in all:
+			var far: float = b[0].position.distance_to(nilbog.position)
+			if far < b[1] + 0.26:
+				nilbog.squeezed = maxf(nilbog.squeezed, (1.0 if b[0] is Hero else 0.5) * clampf((b[1] + 0.26 - far) / 0.25, 0.0, 1.0))
+		all.append([nilbog, 0.26, 0.0])
+	Crowd.part(all, house, delta)
+
 func _on_gone(who: Hero) -> void:
 	heroes.erase(who)
+	if not who.booty.is_empty():   # he got away with it
+		run.stolen.append(who.booty)
+		who.booty = {}
 	if who.slain and not who.data.has("boneless") and not who.has_meta("called") and more("grubs") > 0.0:
 		who.bury.kill()   # he stays until he is fetched
 		fallen.append(who)
@@ -2620,7 +2803,7 @@ func _on_cast(who: Hero) -> void:
 
 var _glint := Cave.glow().duplicate() as StandardMaterial3D
 
-func _drop_scrap(where: Vector3, amount: int) -> void:
+func _drop_scrap(where: Vector3, amount: int, fell := false) -> void:
 	var s := Shapes.prop("scrap")
 	s.rotation.y = randf() * TAU
 	var shine := MeshInstance3D.new()   # a glint, so that it can be found in the dark
@@ -2634,6 +2817,8 @@ func _drop_scrap(where: Vector3, amount: int) -> void:
 		c = house.door_cell
 	s.position = house.at(c) + Vector3(randf_range(-0.3, 0.3), 0.0, randf_range(-0.3, 0.3))
 	s.set_meta("amount", amount)
+	if fell:
+		s.set_meta("fallen", true)
 	scraps.add_child(s)
 
 func _on_swung(from: Vector3, way: Vector3, blow := 0) -> void:
@@ -2745,8 +2930,12 @@ func _physics_process(delta: float) -> void:
 		house.henrietta.fuss(0.3)
 	if _menu_trap and (not is_instance_valid(_menu_trap) or _menu_trap.position.distance_to(nilbog.position) > 9.0):
 		_close_menu()
+	_look_out()
 	_mind_traps(delta)
 	_epics(delta)
+	_jostle(delta)
+	_thread(delta)
+	_scavenge()
 	_use_patches(delta)
 	_rot(delta)
 	_pick_gear()
@@ -2838,6 +3027,8 @@ func _process(delta: float) -> void:
 	var left := "They come in %d" % ceili(clock) if phase == "prep" else "Raid: %d to come" % (_file.size() + _parties.reduce(func(n: int, p: Array) -> int: return n + p.size(), 0) + int(not _featured) + heroes.size())
 	ui.purse("Night %d" % (int(run.night) + 1), [["hoard", "%d of %d" % [loot, tuning.loot]], ["scrap", scrap], ["bones", bones], ["mushrooms", mushrooms], ["eggs", eggs]], "Level %d (%d%%)      %s" % [powers.earned() + 1, int(powers.part_way() * 100), left])
 	ui.prompt.text = _hint()
+	for s: Sprout in sprouts.values():
+		s.ring.visible = chosen == "sprout" or s.cell == aim()
 	if chosen != "":
 		var at := spot()
 		var c: Vector2i = at[0]
@@ -2847,7 +3038,7 @@ func _process(delta: float) -> void:
 		if on_wall(chosen):   # the ring lies on the floor in front of it
 			_ghost.position += Vector3(at[1].x, 0, at[1].y) * 0.4
 			_ghost.get_child(0).position.z = -0.4
-		_ghost.material_override.albedo_color = Color("60ff80") if (fits(chosen, c, at[1]) or _moving and c == _moving.cell) and (_moving or can_pay(chosen)) else Color("ff5040")
+		_ghost.material_override.albedo_color = Color("60ff80") if (fits(chosen, c, at[1]) or _moving and c == _moving.cell or _planting and c == _planting.cell) and (_moving or _planting or can_pay(chosen)) else Color("ff5040")
 		_ghost.material_override.emission = _ghost.material_override.albedo_color
 
 ## What a held button does: lays traps along the way, or keeps swinging.
@@ -3009,8 +3200,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif _moving:
 			var at := spot()
 			_put_down(at[0], at[1])
+		elif _planting:
+			_replant(spot()[0])
 		elif trap_here():
 			trap_menu(trap_here())
+		elif sprouts.has(aim()):
+			pick_sprout(sprouts[aim()])
 		else:
 			_holding = true
 			_pace()

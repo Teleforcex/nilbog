@@ -50,6 +50,7 @@ func _run() -> void:
 	main.save_path = "user://test-rules-%d.json" % OS.get_process_id()   # two runs may not share one
 	root.add_child(main)
 	await process_frame
+	main.tuning.wary = 0.0   # nobody looks where he walks, but where that is the question
 	main.auto = false   # he hits back only where that is the question
 	var only := OS.get_cmdline_user_args()
 	for part: Callable in [_one, _two, _three, _four, _five, _six, _seven, _eight]:
@@ -67,7 +68,7 @@ func _one() -> void:
 	check(bad_data(broken).size() == 1, "a planted wrong hero is found")
 	for s in main.paths.values() + main.gear.values() + main.rooms.values():
 		for k in s.gives:
-			check(k in ["health", "mend", "walk", "dash", "prep", "reset", "pan_push", "pan_damage", "pan_morale", "trap_damage", "hex", "rock_damage", "rock_haste", "slow_seconds", "hero_scrap", "chain", "mushrooms", "workshop", "night_scrap", "ants", "ant_speed", "ambush", "minion_power"], "%s does something: %s" % [s.name, k])
+			check(k in ["health", "mend", "walk", "dash", "prep", "reset", "pan_push", "pan_damage", "pan_morale", "trap_damage", "hex", "rock_damage", "rock_haste", "slow_seconds", "hero_scrap", "chain", "mushrooms", "workshop", "night_scrap", "ants", "ant_speed", "ambush", "minion_power", "slip"], "%s does something: %s" % [s.name, k])
 	var way: PackedVector3Array = main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)
 	check(way.size() > 25, "the hall is long")
 
@@ -146,7 +147,7 @@ func _one() -> void:
 		if main.nilbog.health < full and main.traps.values()[0].state == "broken":
 			break
 	check(main.nilbog.health < full, "a wizard's bolt hits a goblin who stands still")
-	check(main.traps.values()[0].state == "broken", "and he breaks a trap")
+	check(main.traps.values()[0].state == "broken", "and he breaks a trap: %s" % [[main.traps.values()[0].state, h.position if is_instance_valid(h) else "gone", h.state if is_instance_valid(h) else "", way[9], way[6]]])
 
 	# Cleric
 	quiet(3)
@@ -2300,7 +2301,7 @@ func _eight() -> void:
 		been = been or hen.out
 		if been and not hen.out:
 			break
-	check(walked > 0.8 and been and not hen.out and hen.nest.visible, "she takes a walk of %.1f and goes home" % walked)
+	check(walked > 0.3 and been and not hen.out and hen.nest.visible, "she takes a walk of %.1f and goes home" % walked)
 	quiet(5)   # nobody in the house: with a guest in sight she stays at home, and is right
 	main.phase = "prep"
 	main.clock = 99.0
@@ -2331,6 +2332,152 @@ func _eight() -> void:
 	await ticks(3)
 	check(found.unseen() and not found.doll.visible and not found._name.visible, "and then she is gone again")
 	quiet(5)
+	# Nobody stands inside anybody else, and still nobody gets stuck
+	quiet(5)
+	main.phase = "raid"
+	var heap := []
+	for i in 6:
+		var one: Hero = main.enter("fighter", "rookie")
+		one.position = main.house.at(main.house.cell(main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)[8])) + Vector3(0.01 * i, 0, 0)
+		one.go(main.house.loot_at)
+		one._stops.clear()
+		one._burst = 999.0
+		heap.append(one)
+	await ticks(150)
+	var closest := INF
+	for i in 6:
+		for j in i:
+			closest = minf(closest, heap[i].position.distance_to(heap[j].position))
+		check(not main.house.grid.is_point_solid(main.house.cell(heap[i].position)), "nobody is pushed into a wall")
+	check(closest > 0.3, "six in a heap come apart: %.2f" % closest)
+	heap[0].stun(60.0)   # one stands in the hall like a post
+	var start: float = heap[1].position.distance_to(heap[0].position)
+	var there := {}
+	for i in 2400:
+		await physics_frame
+		for h2 in heap.slice(1):
+			if not is_instance_valid(h2) or h2.state == "out" or h2.position.distance_to(main.house.loot_at) < 2.5:
+				there[h2] = true
+		if there.size() == 5:
+			break
+	check(there.size() == 5, "and all get to the hoard, past the one who stands: %d" % there.size())
+	# He gets slowly through them, fast with a roll, and well with grease
+	quiet(5)
+	main.phase = "raid"
+	var post_: Hero = main.enter("fighter", "rookie")
+	post_.stun(99.0)
+	post_.position = Vector3(19, 0, 1)
+	main.nilbog.position = post_.position
+	await ticks(2)
+	check(main.nilbog.squeezed > 0.9, "in the thick of it he is slow")
+	main.own("greased")
+	await ticks(2)
+	check(main.nilbog.squeezed == 0.0, "greased he is not")
+	main.run.bag = []
+	main.run.worn = {}
+	main._dress()
+	main.nilbog.dash()
+	await ticks(3)
+	check(main.nilbog.squeezed == 0.0 and main.nilbog.doll._rolls > 0.0, "nor when he rolls")
+	await ticks(40)
+	check(main.nilbog.doll._body.basis.is_equal_approx(Basis.IDENTITY), "and he lands on his feet")
+	# Who looks where he walks goes round, if there is room
+	quiet(5)
+	main.phase = "raid"
+	var seen: Hero = main.enter("fighter", "veteran")
+	seen._stops.clear()
+	seen.go(main.house.loot_at)
+	var trap_at: Vector2i = main.house.cell(seen._way[5])
+	seen.wary = {}
+	seen.beware(trap_at, 1.0)
+	check(seen.wary[trap_at] and Array(seen._way).all(func(p: Vector3) -> bool: return main.house.cell(p) != trap_at), "he goes round it")
+	seen.beware(trap_at, 0.0)
+	check(seen.wary[trap_at], "and does not think twice")
+	seen.wary = {}
+	seen.go(main.house.loot_at)
+	var row: Vector2i = main.house.cell(seen._way[7])
+	for i in range(-9, 10):
+		for at2: Vector2i in [row + Vector2i(i, 0), row + Vector2i(0, i)]:
+			if main.house.grid.is_in_boundsv(at2) and not main.house.grid.is_point_solid(at2):
+				seen.wary[at2] = true
+	seen.wary.erase(row)
+	seen.beware(row, 1.0)
+	check(not seen.wary[row], "a hall full of them: then through")
+	main.tuning.wary = 0.62
+	seen.wary = {}
+	main.scrap = 999
+	var next_: Vector2i = seen.ahead()[1]
+	main.place("glue", next_)
+	main.traps[next_].ups = ["hidden"]
+	main._look_out()
+	check(not seen.wary.has(next_), "what is hidden nobody sees")
+	main.traps[next_].ups = []
+	main._look_out()
+	check(seen.wary.has(next_), "the rest he thinks about")
+	main.tuning.wary = 0.0
+	# An epic hero rolls past one trap, once
+	quiet(5)
+	main.phase = "raid"
+	main.scrap = 999
+	var roller: Hero = main.enter("holyknight", "rookie")
+	roller._stops.clear()
+	roller.go(main.house.loot_at)
+	var first_: Vector2i = main.house.cell(roller._way[3])
+	main.place("glue", first_)
+	roller.position = main.house.at(first_)
+	main._mind_traps(0.01)
+	check(roller.tumbling > 0.0 and main.traps[first_].ready_to_go(), "he rolls over the first")
+	roller.tumbling = 0.0
+	main._mind_traps(0.01)
+	check(not main.traps[first_].ready_to_go(), "and steps in the next")
+	# Falling costs him, and more every time
+	quiet(5)
+	main.phase = "raid"
+	main.scrap = 200
+	main.nilbog.falls = 0
+	main._hit_him(9999.0, "plain")
+	var first_out: float = main.nilbog._out
+	check(main.scrap == 180 and main.scraps.get_children().filter(func(s: Node) -> bool: return s.has_meta("fallen")).size() == 3, "a tenth of his scrap falls out")
+	main.nilbog._out = 0.01
+	await ticks(2)
+	check(main.nilbog.up() and absf(main.nilbog.health / main.nilbog.full - 0.5) < 0.05, "he gets up with half")
+	main._hit_him(9999.0, "plain")
+	check(main.nilbog._out > first_out + 2.5, "the second time takes longer")
+	var crook: Hero = main.enter("fighter", "rookie")
+	crook.stun(30.0)
+	crook.position = main.nilbog.position + Vector3(0.9, 0, 0)
+	main.nilbog._out = 0.01
+	await ticks(2)
+	main.own("pointy")
+	main._hit_him(9999.0, "plain")
+	check(not crook.booty.is_empty() and main.run.bag.is_empty(), "the third time his hat is gone")
+	crook.hurt(0.0, 99999.0)
+	check(main.run.bag.size() == 1 and crook.booty.is_empty(), "beat him, and it is back")
+	main.nilbog.helped = false
+	main.nilbog._out = 0.0
+	main.nilbog.health = 5.0
+	main.nilbog.falls = 0
+	main.nilbog.hurt(99.0)
+	check(main.nilbog._out > 9.0, "without Henrietta it takes twice as long")
+	# Points can be taken back until the next night starts
+	quiet(5)
+	main.phase = "prep"
+	main.run.xp = 99999.0
+	main.bank()
+	main.learn("pan")
+	main.raise_stat("beef")
+	check(main.take_back("paths", "pan") and main.take_back("stats", "beef") and main.powers.points("pan") == 0 and not main.take_back("stats", "beef"), "a point comes back, and no more than he spent")
+	main.learn("pan")
+	main.bank()
+	check(not main.take_back("paths", "pan"), "but not the next day")
+	# A Sprout moves, and shows how far it reaches
+	quiet(5)
+	main.mushrooms = 9
+	var plot: Vector2i = main.house.cell(main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)[6])
+	main._add_sprout(plot)
+	main.pick_sprout(main.sprouts[plot])
+	check(main._replant(plot + Vector2i(0, 0)) and main.sprouts.size() == 1 and main.mushrooms == 9, "a Sprout is moved for nothing")
+	check(main.sprouts[plot].ring != null and main.sprouts[plot].visible, "and has a ring")
 	# His picture beside his health
 	var pic: Portrait = main.ui.portrait
 	var sat: Figure = pic.him

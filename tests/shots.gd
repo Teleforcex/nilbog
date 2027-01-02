@@ -219,6 +219,26 @@ func _run() -> void:
 			main.settings.zoom = main.NEAR if a[1] == "near" else main.FAR
 			for i in 25:
 				await process_frame
+		if a[1] == "fallen":   # he lies there, the light comes, and they help themselves
+			main.murphy.queue_free()
+			main.murphy = null
+			main.nilbog.steer = Vector2.ZERO
+			main.run.traps = []
+			main._clear()
+			main.phase = "raid"
+			main._parties = [[["fighter", "rookie"]]]
+			main._party_wait = 999.0
+			main.scrap = 120
+			main.nilbog.position = main.house.at(main.house.cell(main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)[-4]))
+			for c in ["fighter", "rogue", "wizard", "cleric", "fighter"]:
+				var h: Hero = main.enter(c, "adventurer")
+				h.position = main.nilbog.position + Vector3(randf_range(-0.4, 0.4), 0, randf_range(-0.4, 0.4))
+				h.stun(9.0)
+			for i in 22:
+				await process_frame
+			main._hit_him(9999.0, "plain")
+			for i in 24:
+				await process_frame
 		if a[1] == "combine":
 			main.murphy.queue_free()
 			main.murphy = null

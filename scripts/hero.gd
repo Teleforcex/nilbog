@@ -34,6 +34,7 @@ var paid := 0               # how often a chain on him has paid
 var breaking: Trap          # the false gold he is hitting
 var _blows := 0
 var _next_blow := 0.0
+signal dodged               # he has seen a trap and goes round it
 signal shown                # she was not there a moment ago
 signal battered(who: Hero, what: Trap)
 var _trick_seconds := 2.0
@@ -54,6 +55,7 @@ var _step := 1
 var _stops: Array = []        # [place, room or ""] he wants to see before the hoard
 var _snoop := 0.0           # having a look around
 var snooping := ""
+var booty := {}             # a thing Nilbog wore, until he was down
 var pocket := {}            # what he took from a room: {"what", "many"}
 var _slow := 1.0
 var _slow_left := 0.0
@@ -68,6 +70,10 @@ var _stage := 0
 var _rethink := false       # after a shove: find the way again
 var _bars: Array[MeshInstance3D] = []
 var _badge := Node3D.new()
+var pushed := 0.0           # somebody has just stood in his way: see Crowd
+var wary := {}              # squares with traps he has made up his mind about: true, he goes round
+var tumbling := 0.0         # over a trap, on his shoulder
+var _tumbled := false
 var _seen_for := 0.0        # who hides in plain sight shows when something hits him
 var _blink_wait := 0.0
 var _glow: OmniLight3D
@@ -228,8 +234,41 @@ func blink(every: float, far: int) -> bool:
 	return true
 
 func go(to: Vector3) -> void:
-	_way = house.path(position, to)
+	_way = house.path_round(position, to, wary)
 	_step = mini(1, _way.size() - 1)
+
+## There is a trap ahead. Now and then he sees it and steps round it, if there is room. He thinks about each only once.
+func beware(c: Vector2i, keen: float) -> void:
+	if wary.has(c):
+		return
+	wary[c] = false
+	if randf() >= keen or _way.is_empty():
+		return
+	wary[c] = true
+	var round_ := house.path_round(position, _way[-1], wary)
+	if round_.is_empty() or Vector2i(house.cell(round_[mini(1, round_.size() - 1)])) == c or Array(round_).any(func(p: Vector3) -> bool: return house.cell(p) == c):
+		wary[c] = false   # the hall is full of it: then through
+		return
+	_way = round_
+	_step = mini(1, _way.size() - 1)
+	dodged.emit()
+
+## The next square on his way, and the one after.
+func ahead() -> Array:
+	var out := []
+	for i in 2:
+		if _step + i < _way.size():
+			out.append(house.cell(_way[_step + i]))
+	return out
+
+## Head over heels past one trap. Once.
+func tumble() -> bool:
+	if _tumbled or _stun > 0.0 or _way.is_empty() or not data.get("epic", {}).has("rolls"):
+		return false
+	_tumbled = true
+	tumbling = 0.55
+	doll.tumble(tumbling)
+	return true
 
 func is_slow() -> bool:
 	return _slow_left > 0.0
@@ -546,6 +585,8 @@ func _physics_process(delta: float) -> void:
 	_stun -= delta
 	cursed -= delta
 	_blink_wait -= delta
+	pushed -= delta
+	tumbling -= delta
 	if _seen_for > 0.0:
 		_seen_for -= delta
 		if _seen_for <= 0.0:
@@ -590,11 +631,13 @@ func _physics_process(delta: float) -> void:
 				_burst = data.burst_every
 		if _fear > 0.0:
 			speed *= 1.8
+		elif tumbling > 0.0:
+			speed = maxf(speed, 1.6) * 2.6
 		elif _aim > 0.0:
 			doll.moving = false
 			_press(delta)
 			return
-		if nilbog and nilbog.seen() and _fear <= 0.0:
+		if nilbog and nilbog.seen() and _fear <= 0.0 and tumbling <= 0.0:
 			var away := position.distance_to(nilbog.position)
 			if data.has("cast") and away < data.reach and _cast_wait <= 0.0 and house.sees(position, nilbog.position):
 				_cast_wait = data.cast
@@ -606,7 +649,7 @@ func _physics_process(delta: float) -> void:
 				if _hit_wait <= 0.0:   # you can see it coming: step away or hit him first
 					_begin(nilbog)
 				return
-		if data.has("melee") and _hit_wait <= 0.0 and _fear <= 0.0 and not henrietta:
+		if data.has("melee") and _hit_wait <= 0.0 and _fear <= 0.0 and not henrietta and tumbling <= 0.0:
 			var other := _helper_near()   # he does not stop for those for long
 			if other:
 				_begin(other)
@@ -629,7 +672,7 @@ func _physics_process(delta: float) -> void:
 	var goal := _way[_step]
 	_face(goal - position, delta)
 	position = position.move_toward(goal, speed * delta)
-	if position.distance_to(goal) < 0.01:
+	if position.distance_to(goal) < (0.45 if pushed > 0.0 else 0.01):
 		_step += 1
 		if _step >= _way.size():
 			_step = _way.size() - 1

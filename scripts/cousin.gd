@@ -20,6 +20,7 @@ var _moves: Array = []
 var _life: Node3D
 var _gone := false
 var inside: Trap            # the mimic he hides in
+var pushed := 0.0          # somebody has just stood in his way: see Crowd
 var _tired := false
 
 func setup(number: int) -> void:

@@ -12,6 +12,7 @@ var tuning: Dictionary
 var post := Vector3.ZERO
 var doll := Figure.new()
 var job: Trap
+var pushed := 0.0          # somebody has just stood in his way: see Crowd
 var _left := 0.0
 var _knock := 0.0
 var _way: PackedVector3Array = []
@@ -28,6 +29,7 @@ func _needs(t: Variant) -> bool:
 
 func _physics_process(delta: float) -> void:
 	_look -= delta
+	pushed -= delta
 	if not _needs(job):
 		_drop()
 		if _look <= 0.0:
@@ -86,7 +88,7 @@ func _walk(goal: Vector3, delta: float, close: float) -> bool:
 	if way.length() > 0.02:
 		doll.rotation.y = lerp_angle(doll.rotation.y, atan2(way.x, way.z), minf(1.0, delta * 12.0))
 	position = position.move_toward(_way[0], float(tuning.mender_speed) * delta)
-	if position.distance_to(_way[0]) < 0.05:
+	if position.distance_to(_way[0]) < (0.45 if pushed > 0.0 else 0.05):
 		_way.remove_at(0)
 		if _way.is_empty() and position.distance_to(goal) < 1.3:
 			return true
