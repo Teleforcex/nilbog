@@ -30,6 +30,11 @@ var caller: Hero            # who called him up: without that one he does not st
 var bolts := 0
 var fooled: Array = []      # false hoards he has seen: he falls for each only once
 var trick: Trap
+var paid := 0               # how often a chain on him has paid
+var breaking: Trap          # the false gold he is hitting
+var _blows := 0
+var _next_blow := 0.0
+signal battered(who: Hero, what: Trap)
 var _trick_seconds := 2.0
 var bury: Tween
 var last := "plain"         # the kind of damage that hit him last
@@ -61,6 +66,7 @@ var _clock := 0.0
 var _stage := 0
 var _rethink := false       # after a shove: find the way again
 var _bars: Array[MeshInstance3D] = []
+var _badge := Node3D.new()
 var _bag: Node3D
 
 func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void:
@@ -89,6 +95,21 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 		add_child(b)
 		_bars.append(b)
 
+	if d.has("resist") and not d.has("king"):   # what he is made of, and what hurts that most
+		_badge.position.y = d.height * lv.size + 0.52
+		add_child(_badge)
+		var worst := ""
+		for k: String in d.resist:
+			if float(d.resist[k]) > float(d.resist.get(worst, 1.0)):
+				worst = k
+		for i in range(0 if d.has("made") else 1, 2):
+			var s := Sprite3D.new()
+			s.texture = load(["res://textures/made/%s.png" % d.get("made", ""), "res://textures/damage/%s.png" % worst][i])
+			s.pixel_size = 0.24 / s.texture.get_width()
+			s.position = Vector3([-0.48, 0.48][i], 0, 0.02)
+			s.no_depth_test = true
+			s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+			_badge.add_child(s)
 	if d.has("king"):   # the Radiant: he pays two men and a mirror for this
 		var glory := OmniLight3D.new()
 		glory.position = Vector3(0, 3.0, 0.9)
@@ -225,8 +246,8 @@ func shove(by: float) -> void:
 
 ## Burning or poisoned: so much health a second.
 func ail(rate: float, seconds: float, kind := "poison") -> void:
-	var was: Array = ails.get(kind, [0.0, 0.0, 0.0])
-	ails[kind] = [maxf(rate, was[0]), maxf(seconds, was[1]), was[2]]
+	var was: Array = ails.get(kind, [0.0, 0.0, 0.0, by])
+	ails[kind] = [maxf(rate, was[0]), maxf(seconds, was[1]), was[2], by if rate >= was[0] else was[3]]
 
 func _suffer(delta: float) -> void:
 	for kind: String in ails.keys():
@@ -234,7 +255,9 @@ func _suffer(delta: float) -> void:
 		var n: float = a[0] * minf(delta, a[1]) * soak(kind)
 		a[1] -= delta
 		a[2] += n
+		note(a[3], clampf(n, 0.0, maxf(0.0, health)) / health_full, 0, int(health > 0.0 and health <= n))
 		health -= n
+		by = a[3]
 		last = kind
 		if a[2] >= 4.0 or a[1] <= 0.0:
 			ached.emit(a[2], kind, soak(kind))
@@ -271,10 +294,13 @@ var _turn := 0              # where he is in his sequence
 func _pace() -> float:
 	return pow(level.power, 0.25)   # practice makes quick
 
-func _begin(foe: Node3D) -> void:
+func _moves() -> Array:
 	if plays.is_empty():
 		plays = JSON.parse_string(FileAccess.get_file_as_string("res://data/attacks.json")).heroes
-	var play: Array = plays[data.get("beast", data.get("figure", "fighter"))]
+	return plays[data.get("beast", data.get("figure", "fighter"))]
+
+func _begin(foe: Node3D) -> void:
+	var play := _moves()
 	_blow = play[_turn % play.size()]
 	_turn += 1
 	_foe = foe
@@ -330,6 +356,16 @@ func flinch(seconds: float) -> void:
 	stun(seconds)
 	doll.hold(0.07)
 
+## For the balance report (tools/balance.py): who has done how much harm, in heroes. One whole bar emptied is 1.
+static var ledger := {}     # who -> [harm, times, heroes finished]
+static var by := ""         # who is at it at this moment
+
+static func note(who: String, harm: float, times := 1, done := 0) -> void:
+	var was: Array = ledger.get_or_add(who, [0.0, 0, 0])
+	was[0] += harm
+	was[1] += times
+	was[2] += done
+
 func hurt(damage: float, nerve: float, deadly := false, kind := "plain") -> void:
 	if not is_up():
 		return
@@ -340,6 +376,7 @@ func hurt(damage: float, nerve: float, deadly := false, kind := "plain") -> void
 	nerve *= much if data.has("beast") or much < 1.0 else 1.0
 	if damage + nerve >= 1.0 or much < 0.1:
 		ached.emit(damage + nerve, kind, much)
+	note(by, clampf(damage, 0.0, maxf(0.0, health)) / health_full + (0.0 if data.has("king") else clampf(nerve, 0.0, maxf(0.0, morale)) / morale_full), 1, int(health <= damage or morale <= nerve and not data.has("king")))
 	health -= damage
 	if data.has("king"):
 		health -= nerve * 0.5
@@ -357,6 +394,7 @@ func hurt(damage: float, nerve: float, deadly := false, kind := "plain") -> void
 		state = "beaten"
 		_slow_left = 0.0
 		_stun = 0.0
+		_badge.hide()
 		for b in _bars:
 			b.hide()
 		if _bag:
@@ -378,6 +416,27 @@ func fool(t: Trap, seconds: float) -> void:
 	_stops.push_front([t.position, "@trick"])
 	go(t.position)
 
+## It is paint. Now he wants to hurt it.
+func smash(t: Trap, blows: int) -> void:
+	breaking = t
+	_blows = blows
+	_next_blow = 0.5
+
+func _batter(delta: float) -> void:
+	if not is_instance_valid(breaking) or breaking.state != "set" or _fear > 0.0 or _blows < 1:
+		breaking = null
+		_onward()
+		return
+	doll.moving = false
+	_face(breaking.position - position, delta)
+	_next_blow -= delta
+	if _next_blow <= 0.0:
+		_next_blow = 0.9
+		_blows -= 1
+		var play := _moves()
+		doll.attack(play[_blows % play.size()][0], 0.15, 0.5)
+		battered.emit(self, breaking)
+
 func _fall() -> void:
 	set_physics_process(false)
 	doll.die()
@@ -396,6 +455,7 @@ func rise() -> void:
 	health = health_full * 0.5
 	morale = morale_full * 0.5
 	_bars[0].show()
+	_badge.show()
 	_bars[1].visible = not data.has("king")
 	_stun = 1.0
 	_stops.clear()
@@ -483,6 +543,9 @@ func _physics_process(delta: float) -> void:
 			if other:
 				_begin(other)
 				return
+	if breaking != null and is_up():
+		_batter(delta)
+		return
 	if _snoop > 0.0 and is_up() and _fear <= 0.0:
 		_snoop -= delta
 		doll.moving = false
@@ -525,6 +588,7 @@ func _face(way: Vector3, delta: float) -> void:
 		doll.rotation.y = lerp_angle(doll.rotation.y, atan2(way.x, way.z), minf(1.0, delta * 10.0))
 
 func _show_bars() -> void:
+	_badge.rotation.y = Shapes.yaw
 	for b in _bars:
 		b.rotation.y = Shapes.yaw
 	_bars[0].scale.x = maxf(0.01, _bar_width() * health / health_full)

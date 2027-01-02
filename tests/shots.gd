@@ -258,6 +258,9 @@ func _run() -> void:
 			if a[1] == "beasts":
 				for k in main.helpers.size():
 					main.helpers[k].position = Vector3(8.2, 0, 2.2) if k == 2 else Vector3(4.6, 0, 5.1) + Vector3(1.9, 0, -1.9) * k
+			if a[1] == "elements":
+				main._add_trap("snowman", Vector2i(5, 7))
+				main._add_trap("icicles", Vector2i(7, 7))
 			var all := []
 			for k in ids.size():
 				var who: Hero = main.enter(ids[k], "adventurer")
@@ -280,7 +283,7 @@ func _run() -> void:
 			main.turn_by(PI if a[1] == "turned4" else PI / 2)
 			for i in 30:
 				await process_frame
-		if a[1] in ["forge", "sheet", "puddle", "blast", "den"]:
+		if a[1] in ["forge", "sheet", "controls", "puddle", "blast", "den"]:
 			main.murphy.queue_free()
 			main.murphy = null
 			main.nilbog.steer = Vector2.ZERO
@@ -301,6 +304,7 @@ func _run() -> void:
 			match a[1]:
 				"forge": main.forge.open(func() -> void: pass)
 				"sheet": main.open_sheet(func() -> void: pass)
+				"controls": main._controls(func() -> void: pass)
 				"puddle":
 					main.run.face = {"skin": 1, "ears": 3, "nose": 3, "eyes": 2, "pupils": 1, "scars": 0}
 					main.open_mirror(func() -> void: pass)

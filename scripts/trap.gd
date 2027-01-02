@@ -17,6 +17,8 @@ signal bitten
 const HIDES := ["feathers", "cauldron", "floor", "chili", "thrower", "boneshooter", "spear"]   # gone until they are set again
 var twin: Trap            # the second trap on the same square; it goes off together with this one
 var boost := 1.0          # a good recipe hurts more
+var hp := 0.0            # false gold only
+var _bar: MeshInstance3D
 var _sub := false
 var _touch := 0.0
 var _swing := 9.0         # seconds since the log came down
@@ -31,6 +33,7 @@ func setup(k: String, d: Dictionary, at: Vector2i) -> void:
 	kind = k
 	data = d
 	cell = at
+	hp = float(d.get("hp", 0.0))
 	for n in [_still, _moves, _flag, _marks]:
 		add_child(n)
 	var model: Node3D = Shapes.prop(kind)
@@ -59,6 +62,7 @@ func join(k: String, d: Dictionary, more := 1.0) -> void:
 	add_child(twin)
 	twin.setup(k, d, cell)
 	boost = more
+	hp = full_hp()
 	for it: Array in [[self, -0.16], [twin, 0.18]]:
 		if it[0].kind in ["feathers", "cauldron", "log"]:
 			continue
@@ -98,11 +102,34 @@ func sprung() -> void:
 	if twin:
 		twin.sprung()
 
+## False gold can be hit until it breaks.
+func batter(n: float) -> bool:
+	hp -= n
+	_show_hp()
+	if hp <= 0.0 and state == "set":
+		spoil("broken")
+		return true
+	return false
+
+func _show_hp() -> void:
+	if _bar == null:
+		_bar = Shapes.part({"shape": "box", "size": [0.7, 0.07, 0.02], "at": [0, 1.35, 0], "color": "e0a82c", "glow": 0.5})
+		_bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_bar)
+	_bar.visible = hp > 0.0 and hp < full_hp()
+	_bar.scale.x = maxf(0.01, hp / full_hp())
+	_bar.rotation.y = Shapes.yaw
+
+func full_hp() -> float:
+	return parts().reduce(func(n: float, d: Dictionary) -> float: return n + float(d.get("hp", 0.0)), 0.0)
+
 func spoil(how: String) -> void:
 	state = how
 	_touch = 0.0
 
 func mend() -> void:
+	hp = full_hp()
+	_show_hp()
 	state = "set"
 	wait = 0.0
 

@@ -33,6 +33,9 @@ const SHADES := {"fighter": ["b8ad9e", "8c98a4", "b08a60", "70685e"], "rogue": [
 const UNDER := ["body_default", "feet_default", "undies"]   # what is left when the armour comes off
 const GRIP := 0.24          # where on the pole of the pan his hand is
 var _kind := ""
+var _model: Node3D
+var _plain := Vector3.ONE     # its size before he is anybody in particular
+var _head := Vector3.ONE
 var _anim: AnimationPlayer
 var _own := 0.0        # so long an action goes before walking and standing
 var _still := 0.0
@@ -91,6 +94,8 @@ func build(d: Dictionary) -> void:
 				mat.rim_enabled = true
 				mat.rim = 0.5
 				mat.rim_tint = 0.4
+	_model = model
+	_plain = model.scale
 	_bones = model.find_children("*", "Skeleton3D", true, false)[0]
 	_hand = _bones.find_bone(k.hand)
 	if d.get("tool", "") == "pan":
@@ -343,9 +348,9 @@ func attacking() -> bool:
 	return not _move.is_empty()
 
 func _rest() -> Dictionary:
-	var up := Vector3(-0.5, 0.8, 0.34).normalized()
+	var up := Vector3(-0.72, 0.66, -0.05).normalized()
 	var side := up.cross(Vector3(0.2, 0, 1)).normalized()
-	return {"hand": Vector3(-0.62, -0.5, 0.5), "q": Basis(side, up, side.cross(up)).get_rotation_quaternion(), "turn": 0.0, "bend": 0.0}
+	return {"hand": Vector3(-0.2, -0.3, 0.98), "q": Basis(side, up, side.cross(up)).get_rotation_quaternion(), "turn": 0.0, "bend": 0.0}
 
 func _v(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
@@ -418,9 +423,9 @@ func _bend() -> void:
 	else:
 		l.point("R", l.sk.get_bone_global_pose(l.arms.R[2]).basis * _tip, b.y)
 	l.end(l.arms.R, _much)
-	if _move.has("left") or _pan and _from and _when < 0.15 and _own <= 0.0:
-		var on: Vector3 = held + b.y * float(_move.get("left", 0.14)) * (tall / 1.02 if _pan else 1.0)
-		l.grab("L", on, Vector3(0.7, -0.7, -0.2))
+	if _pan and not _pose.has("off") and _own <= 0.0 or _move.has("left"):   # a great axe takes both: his left hand is at the end of the pole
+		var on: Vector3 = held + b.y * (-0.17 * tall / 1.02 if _pan else float(_move.left))
+		l.grab("L", on, Vector3(1.0, -0.5, 0.1) if _pan else Vector3(0.7, -0.7, -0.2))
 		l.across("L", b.y)
 		l.end(l.arms.L, _much)
 	elif _pose.has("off") and _much > 0.3:
@@ -559,6 +564,10 @@ static var _shaped := {}     # meshes with other ears and noses, made once
 
 ## Skin, eyes, ears, nose and scars, as data/face.json has them. Only for goblins.
 func face(f: Dictionary) -> void:
+	var build_: Array = f.get("build", [1, 1])
+	_model.scale = _plain * Vector3(build_[0], build_[1], build_[0])
+	var head_: Array = f.get("head", [1, 1, 1])
+	_head = Vector3(head_[0], head_[1], head_[2])
 	for m: MeshInstance3D in _meshes:
 		match String(m.name):
 			"scars": m.visible = float(f.scars) > 0.5
@@ -610,6 +619,8 @@ func worn() -> Array:
 
 
 func _process(delta: float) -> void:
+	if _head != Vector3.ONE:
+		_bones.set_bone_pose_scale(_limbs.head, _head)   # hats, ears and eyes hang on it and go along
 	_swing_on(0.0 if _still > 0.0 else delta)
 	_own -= delta
 	if _still > 0.0:

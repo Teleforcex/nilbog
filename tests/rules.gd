@@ -60,7 +60,7 @@ func _run() -> void:
 	quit(1 if failed or checked < 15 else 0)
 
 func _one() -> void:
-	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 24, "nine nights, three paths, twenty-four traps")
+	check(main.nights.size() == 9 and main.paths.size() == 3 and main.traps_data.size() == 26, "nine nights, three paths, twenty-six traps")
 	check(bad_data(main.nights).is_empty(), str(bad_data(main.nights)))
 	var broken: Array = main.nights.duplicate(true)
 	broken[2].parties[0][0][0] = "plumber"
@@ -492,7 +492,7 @@ func _one() -> void:
 	check(not patch.ready_to_go() and main.powers._clouds.size() == 1, "the mushrooms breathe out")
 	var felt: float = sick.health
 	await ticks(120)
-	check(sick.health < felt - 9.0 and sick.health > felt - 15.0, "two seconds in the cloud hurt, %.1f" % (felt - sick.health))
+	check(sick.health < felt - 9.0 * main.tuning.trap_harm and sick.health > felt - 15.0 * main.tuning.trap_harm, "two seconds in the cloud hurt, %.1f" % (felt - sick.health))
 	check(well.health == well.health_full, "not outside it")
 	check(sick.cursed <= 0.0, "it is no spell")
 	late.position = Vector3(3, 0, 4)
@@ -547,7 +547,7 @@ func _one() -> void:
 	felt = l[0].health
 	main._spring(main._add_trap("shrooms", Vector2i(3, 2)), l[2])
 	await ticks(2)
-	check(main.powers._clouds.size() == 1 and main.powers._clouds[0].fire and l[0].health < felt - 25.0, "fire and poison: BOOM")
+	check(main.powers._clouds.size() == 1 and main.powers._clouds[0].fire and l[0].health < felt - 20.0, "fire and poison: BOOM")
 	check(main.unlocked().size() <= 12 and range(main.unlocked().size()).all(func(i: int) -> bool: return InputMap.has_action("trap%d" % (i + 1))), "a key for every trap")
 
 func _two() -> void:
@@ -1322,7 +1322,17 @@ func _four() -> void:
 		var ready := Plan.from_map(main.maps[i])
 		check(ready.problem(main.rooms, Plan.SQUARES) == "", "%s will do" % main.maps[i].name)
 		check(JSON.stringify(Plan.from_map(JSON.parse_string(JSON.stringify(ready.to_map()))).to_map()) == JSON.stringify(ready.to_map()), "and can be saved")
-	check(Plan.routes(Plan.from_map(main.maps[2]).grid(), Plan.STEP, Plan.from_map(main.maps[2]).middle()).size() == 2, "two ways around the ring")
+	# The front door goes into any side of the house, three or five wide
+	for spot: Array in [[Vector2i(3, 9), 5, Vector2i(-1, 0)], [Vector2i(30, 4), 3, Vector2i(1, 0)], [Vector2i(15, -4), 5, Vector2i(0, -1)], [Vector2i(4, 16), 5, Vector2i(0, 1)]]:
+		var moved := Plan.from_map(main.maps[2])
+		moved.put_door(spot[0], spot[1])
+		for c in moved.doors():
+			moved.dug[c - spot[2]] = true
+		var h := House.new()
+		h.build(moved.to_map())
+		check(h.way_out == spot[2] and moved.doors().size() == spot[1] and Plan.from_map(moved.to_map()).door == moved.door and h._cave._solid(h.door_cell.x + spot[2].x, h.door_cell.y + spot[2].y) == 0.0 and h._cave._solid(h.door_cell.x + 4 * spot[2].y + spot[2].x, h.door_cell.y + 4 * spot[2].x + spot[2].y) == 1.0, "the front door can be in the side towards %s, and the way out with it" % spot[2])
+		h.free()
+	check(Plan.routes(Plan.from_map(main.maps[2]).grid(), Plan.from_map(main.maps[2]).door, Plan.from_map(main.maps[2]).middle()).size() == 2, "two ways around the ring")
 	# Twenty houses by chance, every one of them lived in
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5
@@ -1385,7 +1395,7 @@ func _four() -> void:
 	main.redraw_house()
 	await process_frame
 	var table: Mapper = main.mapper
-	table.wide = false
+	table.wide = 0
 	check(table.late and table.most == Plan.SQUARES + int(main.tuning.squares_each_night), "six more squares after a night")
 	hand(MOUSE_BUTTON_LEFT, [Vector2i(4, -2), Vector2i(5, 12)])
 	check(int(table.plan.rooms.kitchen[0]) == 3, "a dug room stays where it is")
@@ -1406,7 +1416,7 @@ func _four() -> void:
 	for i in range(1, main.pans.size()):
 		check(main.pans[i].hits > main.pans[i - 1].hits and main.pans[i].damage > main.pans[i - 1].damage, "%s is better" % main.pans[i].name)
 	var hurt := []
-	for uses in [0, 900]:
+	for uses in [0, int(main.pans[5].hits)]:
 		quiet(0)
 		main.run.pan = uses
 		var h: Hero = main.enter("knight", "rookie")
@@ -1417,10 +1427,10 @@ func _four() -> void:
 		check(main.run.pan == uses + 1, "a blow that lands counts")
 	check(is_equal_approx(hurt[1] / hurt[0], 2.2), "the mythical one hits more than twice as hard, %.2f" % (hurt[1] / hurt[0]))
 	main._on_swung(Vector3(3, 0, 5), Vector3.LEFT)
-	check(main.run.pan == 901, "thin air does not")
-	main.run.pan = 39
+	check(main.run.pan == int(main.pans[5].hits) + 1, "thin air does not")
+	main.run.pan = int(main.pans[1].hits) - 1
 	main.use_weapon("pan", 1)
-	check(main.pan_rank() == 1, "forty blows take the rust off")
+	check(main.pan_rank() == 1, "enough blows take the rust off")
 
 ## What he wears: rarity, sets, the bag; then the undead, their armour, and traps made of bones.
 func _five() -> void:
@@ -1494,6 +1504,9 @@ func _five() -> void:
 	bag.refresh()
 	bag._melt(rare)
 	check(rare in main.run.bag, "a rare thing is not gone with one click")
+	bag._show(fine, true)
+	var said_ := "\n".join(bag._him._numbers.get_children().map(func(l: Label) -> String: return l.text))
+	check("→" in said_, "and the numbers beside him show it: %s" % said_.replace("\n", " "))
 	bag._melt(rare)
 	check(rare not in main.run.bag, "with two it is")
 	bag.left.emit()
@@ -1577,7 +1590,7 @@ func _five() -> void:
 	check(who.health < full, "it shoots")
 	main.sell(Vector2i(3, 3))
 	check(main.bones == 7, "bones come back too, %d" % main.bones)
-	check(main.bar().size() <= 5 and main.traps_data.size() == 24, "twenty-four traps in five groups")
+	check(main.bar().size() <= 5 and main.traps_data.size() == 26, "twenty-six traps in five groups")
 	main.nilbog.position = Vector3(19, 0, 1)
 	await process_frame
 	await process_frame
@@ -1644,14 +1657,14 @@ func _seven() -> void:
 		main.heroes.erase(h)
 		h.queue_free()
 		return n
-	check(is_equal_approx(bites.call("fighter", "plain"), 5.0) and bites.call("sorcerer", "fire") < 2.0 and bites.call("ice", "fire") > 9.0, "fire: little to a sorcerer, a lot to ice")
+	check(is_equal_approx(bites.call("fighter", "plain"), 5.0) and bites.call("sorcerer", "fire") < 3.0 and bites.call("ice", "fire") > 9.0, "fire: little to a sorcerer, a lot to ice")
 	check(bites.call("ghost", "poison") == 0.0 and bites.call("ghost", "plain") < 2.0 and bites.call("ghost", "spirit") > 9.0, "a ghost minds only spirits")
 	var two: Hero = put.call("fighter")
 	two.ail(4.0, 1.0, "fire")
 	two.ail(2.0, 2.0, "poison")
 	var was: float = two.health
 	await ticks(150)
-	check(absf(was - two.health - 8.0) < 0.5 and two.ails.is_empty(), "burning and poisoned at once: %.1f" % (was - two.health))
+	check(absf(was - two.health - 4.0 * two.soak("fire") - 4.0 * two.soak("poison")) < 0.5 and two.ails.is_empty(), "burning and poisoned at once: %.1f" % (was - two.health))
 	# Numbers: a picture for fire, none for plain
 	var pictures := func() -> int: return main.things.find_children("*", "Sprite3D", true, false).size()
 	await ticks(80)
@@ -1695,7 +1708,7 @@ func _seven() -> void:
 	me.position = main.house.at(Vector2i(20, 2))
 	var pal: Hero = put.call("fighter", Vector3(5, 0, 4))
 	var boom: Hero = put.call("bomber")
-	boom.hurt(99.0, 0.0, false, "fire")
+	boom.hurt(9999.0, 0.0, false, "fire")
 	check(not boom.is_up() and pal.health < pal.health_full, "a burning bomber takes his friends with him")
 	# He calls, they come, and without him they go
 	main._clear()
@@ -1733,6 +1746,9 @@ func _seven() -> void:
 	me.position = hall[k + 3]
 	var elf: Hero = main.enter("elf", "rookie")
 	elf.position = hall[k]
+	elf._stops.clear()
+	elf.go(me.position)
+	me._out = 0.0   # the wolf may have floored him
 	elf._cast_wait = 0.0
 	await ticks(110)
 	check(me.health < me.full, "an arrow hits a goblin who stands still")
@@ -2029,9 +2045,70 @@ func _eight() -> void:
 			main.helpers.erase(x)
 			x.queue_free()
 		who.stun(0.0)
-		for i in 300:
+		var gone := false   # he may come by again later, so it counts when he has once been away
+		for i in 1000:
 			await physics_frame
-		check(who.trick == null and (not who.is_up() or who.position.distance_to(t.position) > 0.8), "%s: then he goes on, %s" % [kind, [who.trick, who.state, who.position.distance_to(t.position), who._snoop, who._stun, who._fear, who._stops]])
+			gone = not who.is_up() or who.trick == null and who.position.distance_to(t.position) > 1.4
+			if gone:
+				break
+		check(gone, "%s: then he goes on, %s" % [kind, [who.trick, who.state, who.position.distance_to(t.position), who._snoop, who._stun, who._fear, who._stops]])
+	# It breaks, and the next one is not fooled by it
+	quiet(7)
+	main._clear()
+	main.phase = "raid"
+	main._parties = [[["fighter", "rookie"]]]
+	main._party_wait = 9999.0
+	main.nilbog.position = main.house.at(Vector2i(20, 2))
+	var spot_: Vector2i = main.house.cell(main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)[6])
+	var gold: Trap = main._add_trap("falsehoard", spot_)
+	check(main.false_gold().size() == 1 and gold.hp == float(main.traps_data.falsehoard.hp), "false gold has hit points")
+	who = main.enter("fighter", "rookie")
+	who.position = gold.position
+	who.health = 9999.0
+	who.morale = 9999.0
+	who.smash(gold, 5)
+	await ticks(60)
+	check(gold.hp < gold.full_hp() and gold.state == "set" and who.breaking == gold, "he hits it, and stays at it")
+	who.smash(gold, 99)
+	await ticks(840)
+	check(gold.state == "broken" and main.false_gold().is_empty() and who.breaking == null, "until it breaks, and then he goes on")
+	var other_: Hero = main.enter("fighter", "rookie")
+	other_.position = gold.position + Vector3(0.6, 0, 0)
+	main._lure(gold) if gold.ready_to_go() else null
+	check(other_.trick == null, "broken, it fools nobody")
+	gold.mend()
+	check(gold.hp == gold.full_hp(), "mended, it is as good as new")
+	var count := func(n: int) -> int:
+		for x: Trap in main.traps.values():
+			x.hide()
+		var at_ := 0
+		for x in range(1, 20):
+			if at_ < n and not main.traps.has(Vector2i(x, 3)) and main.house.can_place(Vector2i(x, 3)):
+				main._add_trap("falsehoard", Vector2i(x, 3))
+				at_ += 1
+		var went := 0
+		for k in 150:
+			var h: Hero = main.enter("volunteer", "rookie")
+			went += int(h.trick != null)
+			main.heroes.erase(h)
+			h.queue_free()
+		return went
+	var few: int = count.call(1)
+	var lots: int = count.call(4)
+	check(few > 3 and lots > few * 2, "more false gold draws more of them: %d, then %d of 150" % [few, lots])
+	# What he leaves lying, the ants bring home
+	quiet(1)
+	main._clear()
+	main.phase = "raid"
+	main._parties = [[["fighter", "rookie"]]]
+	main._party_wait = 9999.0
+	main.nilbog.position = main.house.at(Vector2i(20, 2))
+	var bagged: int = main.run.bag.size()
+	main.lay_gear("helmet", main.house.at(main.house.door_cell) + Vector3(3, 0, 0), 2)
+	await ticks(600)
+	check(main.run.bag.size() == bagged and main._found.size() == 1, "ten seconds it is left to Nilbog")
+	await ticks(1800)
+	check(main.run.bag.size() == bagged + 1 and main._found.is_empty(), "then an ant brings it home")
 	# His own face
 	main.run.face = {"ears": 3, "nose": 3, "skin": 2, "eyes": 1, "pupils": 2, "scars": 1}
 	main._dress()
@@ -2072,9 +2149,71 @@ func _eight() -> void:
 	var sheet: Sheet = main.ui.get_children().filter(func(c: Node) -> bool: return c is Sheet)[0]
 	check(main.learn("rock") and main.powers.points("rock") == 1 and main.raise_stat("hide"), "points are spent on the sheet")
 	sheet.refresh()
+	sheet.other.emit()
+	await process_frame
+	var things: Bag = main.ui.get_children().filter(func(c: Node) -> bool: return c is Bag and not c.is_queued_for_deletion())[0]
+	check(not is_instance_valid(sheet), "his things are one click from his levels")
+	things.other.emit()
+	await process_frame
+	sheet = main.ui.get_children().filter(func(c: Node) -> bool: return c is Sheet)[0]
 	sheet.left.emit()
 	await process_frame
 	check(closed[0] == 1 and not is_instance_valid(sheet), "and it closes")
+	# Steel, Cloth, Hide: a ring in which each is good against one and poor against the next
+	var made: Dictionary = main.read_json("res://data/made.json")
+	for id: String in main.heroes_data:
+		check(main.heroes_data[id].has("made") or id in ["fire", "ice"], "%s is made of something" % id)
+	for k: String in ["ice", "fire", "poison"]:
+		var good: Array = made.keys().filter(func(m: String) -> bool: return made[m].resist.get(k, 1.0) > 1.0)
+		var poor_: Array = made.keys().filter(func(m: String) -> bool: return made[m].resist.get(k, 1.0) < 1.0 and m != "dead")
+		check(good.size() == 1 and poor_.size() == 1 and good != poor_, "%s beats one and loses to one" % k)
+		check(main.traps_data.values().filter(func(d: Dictionary) -> bool: return d.get("kind", "") == k).size() >= 3, "three traps or more deal %s" % k)
+	quiet(5)
+	var iced: Hero = main.enter("knight", "rookie")
+	var wool: Hero = main.enter("wizard", "rookie")
+	check(iced.soak("ice") == 1.5 and iced.soak("fire") == 0.5 and wool.soak("poison") == 1.5 and wool.soak("ice") == 0.5, "steel cracks, cloth soaks")
+	check(iced._badge.get_child_count() == 2 and iced._badge.visible and main.enter("fire", "rookie")._badge.get_child_count() == 1, "and a badge says so")
+	check("Good against Steel, poor against Cloth" in main._about("icicles"), "the trap says whom it is for: %s" % main._about("icicles"))
+	# Henrietta
+	var hen: Hen = main.house.henrietta
+	check(hen.nest.visible and not hen.carried, "she sits on her nest")
+	for m: MeshInstance3D in hen.find_children("*", "MeshInstance3D", true, false):
+		for i in m.mesh.get_surface_count():
+			var paint := (m.mesh.surface_get_material(i) as StandardMaterial3D).albedo_color
+			check(maxf(paint.r, maxf(paint.g, paint.b)) < 2.0, "her feathers are painted once, %s" % paint)
+	var heads := {}
+	for i in 90:
+		await ticks(12)
+		heads[snappedf(hen._wants.y, 0.1)] = true
+	check(heads.size() > 5, "and looks about: %d ways" % heads.size())
+	iced.grab(0, hen)
+	await ticks(3)
+	check(hen.carried and not hen.nest.visible and main.house._nest.visible, "the nest stays when she goes")
+	# A grip for two hands
+	var doll_: Figure = main.nilbog.doll
+	await ticks(30)
+	var l_: Limbs = doll_._limbs
+	var pole: Basis = doll_._pan.transform.basis.orthonormalized()
+	for side: String in ["R", "L"]:
+		var off: Vector3 = l_.at(l_.arms[side][2]) - doll_._pan.transform.origin
+		check((off - pole.y * off.dot(pole.y)).length() < 0.16, "his hand %s is on the pole: %.2f beside it" % [side, (off - pole.y * off.dot(pole.y)).length()])
+	main.run.face = {"head": 3, "build": 3}
+	main._dress()
+	await ticks(3)
+	check(l_.sk.get_bone_pose_scale(l_.head).x > 1.2 and doll_._model.scale.x > doll_._plain.x * 1.3, "an enormous head on a round goblin")
+	main.run.face = {}
+	main._dress()
+	# The controls page tells of every key there is, and by its right name
+	var told := {}
+	for g: Dictionary in main.controls:
+		for l: Array in g.lines:
+			for a: String in l[2]:
+				told[a] = true
+				var key: InputEvent = InputMap.action_get_events(a)[0]
+				if key is InputEventKey and not InputMap.action_get_events(a).any(func(e: InputEvent) -> bool: return e is InputEventMouseButton):
+					check(OS.get_keycode_string(key.physical_keycode) in l[0].replace("Esc", "Escape") or a.begins_with("zoom"), "the page has the right key for %s" % a)
+	var silent := InputMap.get_actions().filter(func(a: StringName) -> bool: return not a.begins_with("ui_") and not a.begins_with("spatial") and not told.has(String(a)))
+	check(silent == [&"accept"], "no key is left out: %s" % [silent])
 	# What is on the screen: no key for two things, no card bigger than the window
 	main.run.paths = {"hex": 8}
 	main.bones = 30
@@ -2090,7 +2229,7 @@ func _eight() -> void:
 	main.run.rooms.workshop = 1
 	main.run.hired = {"kobold": 6}
 	main.run.eggs = 30
-	for card: Callable in [main.open_market, main.open_trips, main.open_mirror, main.forge.open, main.forge._slots, main.forge._blends, main.forge._wearing, main.forge._metals, main.forge._makes, main.level_up]:
+	for card: Callable in [main.open_market, main.open_trips, main.open_mirror, main._controls, main.forge.open, main.forge._slots, main.forge._blends, main.forge._wearing, main.forge._metals, main.forge._makes, main.level_up]:
 		card.call(func() -> void: pass)
 		await process_frame
 		await process_frame

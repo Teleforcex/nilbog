@@ -384,6 +384,23 @@
   "kind": "poison",
   "group": "shoot"
  },
+ "icicles": {
+  "name": "Frozen puddle",
+  "night": 3,
+  "cost": 35,
+  "kind": "ice",
+  "damage": 20,
+  "morale": 6,
+  "slow": 0.3,
+  "slow_seconds": 1.5,
+  "reset": 5.0,
+  "tip": "He left the icebox open. On purpose. Icicles shoot up out of it.",
+  "proud": [
+   "Mind the step. And the spikes IN the step.",
+   "I made WEATHER!"
+  ],
+  "group": "hurt"
+ },
  "icebox": {
   "name": "Open icebox",
   "night": 5,
@@ -406,18 +423,42 @@
   ],
   "group": "hold"
  },
+ "snowman": {
+  "name": "Snowman with a grudge",
+  "night": 4,
+  "cost": 45,
+  "range": 6.5,
+  "near": 1.5,
+  "flies": "frost",
+  "lob": true,
+  "speed": 8.0,
+  "kind": "ice",
+  "damage": 12,
+  "morale": 5,
+  "area": 1.1,
+  "slow": 0.3,
+  "slow_seconds": 2.0,
+  "reset": 5.0,
+  "tip": "Stands on the floor. Lobs snow over the walls at whoever comes near.",
+  "proud": [
+   "His name is Gerald. He hates everybody.",
+   "Gerald! GERALD! Good throw!"
+  ],
+  "group": "shoot"
+ },
  "falsehoard": {
   "name": "False hoard",
   "night": 4,
   "cost": 45,
   "trick": true,
+  "hp": 60,
   "lure": 4.5,
   "seconds": 2.6,
   "damage": 0,
   "morale": 18,
   "area": 1.3,
-  "reset": 14.0,
-  "tip": "Gold, from the front. Thieves who see it go there first: lay other traps around it.",
+  "reset": 4.0,
+  "tip": "Gold, from the front. Heroes run to it and hit it until it breaks. Two or more draw them from further off.",
   "proud": [
    "It's PAINT! I did the coins myself!",
    "They always go for the shiny plank."
@@ -429,6 +470,7 @@
   "night": 7,
   "cost": 70,
   "trick": true,
+  "hp": 90,
   "lure": 5.0,
   "seconds": 1.4,
   "damage": 38,

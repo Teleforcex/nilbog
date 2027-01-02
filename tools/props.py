@@ -1659,7 +1659,9 @@ def cauldron():
 
 def henrietta():
     # A Sapphire Gem olive egger: slate blue, darker at the neck, copper flecks, a puff on her head.
-    hen = Node("henrietta")
+    # In pieces, so that she can move (scripts/hen.gd): nest and feet stay, the rest turns at its joint.
+    nest, feet, hen, head, tail = (Node(n) for n in ("nest", "feet", "body", "head", "tail"))
+    wings = {-1: Node("left"), 1: Node("right")}
     white = ("8999ac", "6a7c92", "536277")
 
     def down(p):
@@ -1675,7 +1677,7 @@ def henrietta():
         )
         for k in range(18)
     ]
-    hen.add(
+    nest.add(
         tube(
             ring, [(0.105 + 0.012 * math.sin(k * 1.9), 0.1) for k in range(18)], 9, True
         ),
@@ -1683,7 +1685,7 @@ def henrietta():
         lambda p: mix("5c4520", "8d7035", 0.5 + 2 * wob(p, 14)),
         uv=3,
     )
-    hen.add(puddle(0.3, 0.3, lambda t: 0.13, 2, 12, 0), "plume", "4a3719")
+    nest.add(puddle(0.3, 0.3, lambda t: 0.13, 2, 12, 0), "plume", "4a3719")
     for _ in range(330):
         a = random.uniform(0, 2 * math.pi)
         b = random.uniform(-0.5, 2.9)
@@ -1706,7 +1708,7 @@ def henrietta():
         if flat > 0.41 or end.z < 0.004:
             way -= out * 0.5
             n *= 0.7
-        hen.add(
+        nest.add(
             straw(n, random.uniform(0.012, 0.02), 0.014),
             "plume",
             random.choice(("a98a45", "8c6f33", "c2a55c", "6e5527", "b8994f")),
@@ -1737,13 +1739,13 @@ def henrietta():
         (0.066, 0.066),
         (0.058, 0.06),
     ]
-    hen.add(tube(spine, radii, 16), "plume", down, uv=3)
-    glance = place((0, -0.15, 0)) @ place(rot=(0, 0, -38)) @ place((0, 0.15, 0))
-    hen.add(
+    hen.add(tube(spine[:8], radii[:8], 16), "plume", down, uv=3)
+    head.add(tube(spine[6:], [(a + 0.006, b + 0.006) for a, b in radii[6:]], 16), "plume", down, uv=3)
+    head.add(
         blob(0.15, 0.175, 0.155, 2),
         "plume",
         "627289",
-        glance @ place((0, -0.165, 0.805)),
+        place((0, -0.165, 0.805)),
     )
     # Breast and neck feathers in rows, lying down and back.
     for i, count in ((3, 10), (4, 11), (5, 11), (6, 10), (7, 9), (8, 8)):
@@ -1754,7 +1756,7 @@ def henrietta():
             if i < 5 and (out.y > 0.02 or abs(math.cos(a)) > 0.8):
                 continue
             way = Vector((out.x * 1.6, out.y * 1.6, -0.6 + random.uniform(-0.1, 0.1)))
-            hen.add(
+            (hen if i < 7 else head).add(
                 blade(random.uniform(0.09, 0.12), 0.066, -0.012, 2, 0.3, 0.55),
                 "plume",
                 random.choice(white if i < 6 else ("455064", "536277", "3e485a", "a8713a")),
@@ -1774,40 +1776,47 @@ def henrietta():
                 y = -0.07 + k * 0.045
                 at = (s * (0.205 - 0.02 * row - 0.008 * k), y, z - 0.008 * k)
                 way = (s * 0.02, 0.9, 0.16 - 0.35 * (1 - k / count))
-                hen.add(
+                wings[s].add(
                     blade(n * random.uniform(0.9, 1.08), 0.075, 0.0, 3, 0.3, 0.5),
                     "plume",
                     lambda p, n=n, tone=tone: mix(tone, "323b4a", (p.y / n - 0.6)),
                     aim(at, way, (s, 0, 0.35)),
                     uv=4,
                 )
-        hen.add(
-            blob(0.026, 0.03, 0.03, 2),
+        head.add(
+            blob(0.03, 0.036, 0.036, 2),
             "glass",
-            "160a06",
-            glance @ place((s * 0.067, -0.205, 0.825)),
+            "d8801c",
+            place((s * 0.066, -0.205, 0.825)),
             mottle=0,
         )
-        hen.add(
+        head.add(
+            blob(0.02, 0.022, 0.022, 2),
+            "glass",
+            "120804",
+            place((s * 0.078, -0.212, 0.826)),
+            mottle=0,
+        )
+        head.add(
             blob(0.009, 0.009, 0.009, 1),
             "glass",
             "fff0c8",
-            glance @ place((s * 0.078, -0.214, 0.834)),
+            place((s * 0.087, -0.218, 0.833)),
             mottle=0,
         )
-        hen.add(
+        head.add(
             blob(0.03, 0.04, 0.075, 2, 0.2),
             "hide",
             "9c1a14",
-            glance @ place((s * 0.024, -0.235, 0.735), (0, s * 8, 0)),
+            place((s * 0.024, -0.235, 0.735), (0, s * 8, 0)),
         )
-        hen.add(
+        head.add(
             blob(0.02, 0.06, 0.06, 1),
             "hide",
             "b52a20",
-            glance @ place((s * 0.067, -0.2, 0.805)),
+            place((s * 0.067, -0.2, 0.805)),
         )
-    hen.add(
+    head.add(
         tube(
             [(0, -0.225, 0.81), (0, -0.265, 0.805), (0, -0.305, 0.785)],
             [(0.03, 0.026), (0.02, 0.018), 0],
@@ -1815,7 +1824,6 @@ def henrietta():
         ),
         "hide",
         "c98a2a",
-        glance,
     )
     # Comb: a row of points, one of them nicked.
     bm = bmesh.new()
@@ -1842,7 +1850,7 @@ def henrietta():
                 (-0.006, y, hi),
             ]
         )
-    hen.add(stitch(bm, rings), "hide", "a81c15", glance)
+    head.add(stitch(bm, rings), "hide", "a81c15")
     # The puff on her head, and a beard under the beak.
     for _ in range(95):
         a, b = random.uniform(0, 2 * math.pi), random.uniform(0.0, 1.45)
@@ -1850,21 +1858,21 @@ def henrietta():
         at = Vector((0, -0.115, 0.885)) + Vector((out.x * 0.06, out.y * 0.06, out.z * 0.045))
         way = out + Vector((0, 0.25, 0.1)) + Vector([random.uniform(-0.25, 0.25) for _ in range(3)])
         side = out.cross(Vector((0, 0, 1))) + Vector((0.01, 0, 0))
-        hen.add(
+        head.add(
             blade(random.uniform(0.075, 0.115), 0.042, -0.035, 2, 0.3, 0.6),
             "plume",
             random.choice(("a6b5c7", "b9c6d5", "8494a9", "cdd6e1", "6a7b93")),
-            glance @ aim(at, way, side.cross(way)),
+            aim(at, way, side.cross(way)),
             uv=4,
         )
     for k in range(22):
         a = math.pi * (1.0 + (k + 0.5) / 22)
         out = Vector((math.cos(a), math.sin(a), 0))
-        hen.add(
+        head.add(
             blade(random.uniform(0.06, 0.085), 0.045, -0.02, 2, 0.3, 0.6),
             "plume",
             random.choice(("98a7ba", "aebbcb", "75859a")),
-            glance @ aim(Vector((0, -0.16, 0.765)) + out * 0.075, out * 0.9 + Vector((0, 0, -0.7)), out),
+            aim(Vector((0, -0.16, 0.765)) + out * 0.075, out * 0.9 + Vector((0, 0, -0.7)), out),
             uv=4,
         )
     for row, (count, n) in enumerate(((7, 0.27), (6, 0.18))):  # tail held high
@@ -1872,7 +1880,7 @@ def henrietta():
             f = (k / (count - 1) - 0.5) * 2
             at = (f * 0.035, 0.235 - 0.03 * row, 0.545)
             way = (f * 0.55, 0.34 - 0.1 * row, 1 - 0.3 * abs(f))
-            hen.add(
+            tail.add(
                 blade(n * random.uniform(0.92, 1.05), 0.088, 0.04, 3, 0.35, 0.6),
                 "plume",
                 lambda p, n=n, row=row: mix(
@@ -1895,9 +1903,14 @@ def henrietta():
         16,
     )
     shell = egg.copy()
-    hen.add(egg, "egg", "f2a81c", place((0.235, -0.27, 0.155), (24, 22, 0)), mottle=0.12)
-    hen.add(shell, "hide", "7d8a3c", place((-0.16, -0.325, 0.16), (-58, 15, 30)), mottle=0.25)
-    return [hen]
+    nest.add(egg, "egg", "f2a81c", place((0.235, -0.27, 0.155), (24, 22, 0)), mottle=0.12)
+    nest.add(shell, "hide", "7d8a3c", place((-0.16, -0.325, 0.16), (-58, 15, 30)), mottle=0.25)
+    for s in (-1, 1):  # only seen when somebody lifts her out of the nest
+        feet.add(tube([(s * 0.08, -0.01, 0.26), (s * 0.08, -0.03, 0.15), (s * 0.085, -0.02, 0.05)], [0.034, 0.02, 0.017], 7), "hide", "c98a2a")
+        for a in (-0.5, 0, 0.5, math.pi):
+            n = 0.07 if a < 3 else 0.04
+            feet.add(tube([(s * 0.085, -0.02, 0.05), (s * 0.085 + math.sin(a) * n, -0.02 - math.cos(a) * n, 0.03), (s * 0.085 + math.sin(a) * n * 1.4, -0.02 - math.cos(a) * n * 1.4, 0.008)], [0.015, 0.012, 0.003], 5), "hide", "c98a2a")
+    return [nest, feet, hen, head, tail, wings[-1], wings[1]]
 
 
 def greatpan():
@@ -2299,8 +2312,10 @@ PROPS = {
 
 
 def names_of(prop):
-    if prop in ("henrietta", "pan"):
+    if prop == "pan":
         return [prop]
+    if prop == "henrietta":
+        return ["nest", "feet", "body", "head", "tail", "left", "right"]
     if prop == "goose":
         return ["moves", "still", "left", "right"]
     return [f"heap{i}" for i in range(6)] if prop == "hoard" else ["moves", "still"]
@@ -2391,7 +2406,7 @@ def check(prop, folder):
             red, green, blue = paint.reshape(-1, 4)[:, :3].mean(axis=0)
             if (
                 red < 0.02 or max(red, green) - blue < 0.01
-            ):  # everything here is warm or green
+            ) and prop != "henrietta":  # everything here is warm or green, except her
                 wrong.append(
                     f"{name} has black or grey paint: {red:.3f} {green:.3f} {blue:.3f}"
                 )
@@ -2412,7 +2427,7 @@ def check(prop, folder):
             )
         if lo[2] < -0.02:
             wrong.append(f"{name} goes {-lo[2]:.3f} m under the floor")
-        if name != "moves" and lo[2] > 0.02:
+        if name != "moves" and lo[2] > 0.02 and (prop != "henrietta" or name == "nest"):
             wrong.append(f"{name} floats {lo[2]:.3f} m up")
         if prop == "hoard" and not low <= hi[2] <= high:
             wrong.append(f"{name} is {hi[2]:.2f} m high, not {low} to {high}")

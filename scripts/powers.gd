@@ -69,6 +69,7 @@ func text(path: String) -> String:
 
 func after_blow(h: Hero, heavy: bool) -> void:
 	if has("pan", 5) and h.is_up():
+		Hero.by = "pan"
 		h.ail(float(game.tuning.burn), 3.0, "fire")
 		game.spray(h.position + Vector3.UP, Vector3.UP, Color("ff7020"), 10, true)
 	if heavy and h.slain and has("pan", 8):
@@ -88,6 +89,7 @@ func throw_rock(from: Vector3, way: Vector3) -> void:
 			game.sound.play("slam")
 			game.bleed(h.position, Vector3.UP, 1.8)
 			h.flinch(0.5)
+			Hero.by = "boulder"
 			h.hurt(float(game.tuning.boulder_damage) * (1.0 + game.more("rock_damage")), 6.0, true))
 		game.things.add_child(b)
 		return
@@ -119,6 +121,7 @@ func _rock(from: Vector3, way: Vector3, not_him: Hero, pot := false) -> void:
 		game.sound.play("hit", 1.25)
 		game.bleed(at, to, 0.6)
 		h.flinch(0.14)
+		Hero.by = "rock"
 		var harm: float = float(t.rock_damage) * (1.0 + game.more("rock_damage") + float(game.rocks[game.rock_rank()].damage))
 		var push: float = game.rank_gives("rocks", "push")
 		var daze: float = game.rank_gives("rocks", "stun")
@@ -150,6 +153,7 @@ func _burst(at: Vector3) -> void:
 		if h.is_up() and h.position.distance_to(at) < 1.8:
 			h.slow(0.5, 2.5)
 			h.flinch(0.3)
+			Hero.by = "porridge pot"
 			h.hurt(float(game.tuning.rock_damage) * 2.2 * (1.0 + game.more("rock_damage")), 4.0)
 
 # --- hex ---
@@ -202,6 +206,7 @@ func _gas(at: Vector3, cloud_is: Dictionary, color: Color) -> void:
 		p.add_child(l)
 	game.things.add_child(p)
 	cloud_is.node = p
+	cloud_is.by = "stink cloud" if cloud_is.spell else Hero.by
 	_clouds.append(cloud_is)
 
 func _out(c: Dictionary) -> void:
@@ -238,7 +243,8 @@ func _boom(at: Vector3) -> void:
 	fade.tween_callback(flash.queue_free)
 	for h: Hero in game.heroes.duplicate():
 		if h.is_up() and Vector2(h.position.x - at.x, h.position.z - at.z).length() < t.boom_size:
-			var many: float = 1.0 + game.more("trap_damage")
+			var many: float = float(game.tuning.trap_harm) * (1.0 + game.more("trap_damage"))
+			Hero.by = "boom"
 			h.hurt(t.boom_damage * many, t.boom_morale * many, false, "fire")
 			h.shove(1.0)
 
@@ -287,6 +293,7 @@ func _physics_process(delta: float) -> void:
 		for h: Hero in game.heroes:
 			if not h.is_up() or Vector2(h.position.x - c.node.position.x, h.position.z - c.node.position.z).length() >= c.size:
 				continue
+			Hero.by = c.by
 			h.ail(float(game.tuning.poison) * (1.0 + game.more("hex")) if c.spell else c.rate, c.linger, "fire" if c.fire else "poison")
 			if c.spell:
 				h.slow(0.55, 0.3)
@@ -314,4 +321,5 @@ func _fight_bird(delta: float) -> void:
 		game.sound.play("honk", 1.6)
 		game.bleed(prey.position, Vector3.UP, 0.8)
 		prey.flinch(0.15)
+		Hero.by = "henrietta"
 		prey.hurt(float(game.tuning.fury_damage) * (1.0 + game.more("hex")), 3.0, true, "spirit")

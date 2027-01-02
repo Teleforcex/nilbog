@@ -5,7 +5,7 @@ extends Control
 signal done(map: Dictionary)
 signal left
 
-const S := 28.0                     # one square, on paper
+const S := 25.0                     # one square, on paper
 const INK := Color("3a2414")
 const COLORS := {"kitchen": "c8602c", "farm": "4f8a58", "workshop": "a87a24", "nursery": "b0604c"}
 
@@ -20,11 +20,12 @@ var _board := Control.new()
 var _count := Label.new()
 var _says := Label.new()
 var _go: Button
+var _gate: Button
 var _undo: Array = []
 var _routes: Array = []
 var _trouble := ""
-var wide := true                    # the spade: three squares wide, or one
-var _held := ""                     # "dig", "fill", "hoard" or a room
+var wide := 1                       # the spade: this many squares to every side of the middle
+var _held := ""                     # "dig", "fill", "hoard", "door" or a room
 var _grip := Vector2i.ZERO
 var _last := Vector2i.ZERO
 var _over := Vector2i(-99, -99)
@@ -57,13 +58,14 @@ func open(screen: Screen, p: Plan, room_names: Dictionary, maps: Array, squares:
 	_board.mouse_exited.connect(func() -> void:
 		_over = Vector2i(-99, -99)
 		_board.queue_redraw())
+	_board.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_board)
 	var side := VBoxContainer.new()
 	side.custom_minimum_size.x = 400
 	side.add_theme_constant_override("separation", 9)
 	row.add_child(side)
 	side.add_child(_line("Dig Some More" if late else "Draw Your House", 38, Color("e6b45c"), true))
-	side.add_child(_line("Left button: dig a path\nRight button: fill it in\nDrag the rooms%s to move them\n\nRooms stay earth until you dig them out. The path must reach every door." % ("" if late else " and the hoard"), 19, Color("d8c8a8")))
+	side.add_child(_line("Left button: dig a path\nRight button: fill it in\nDrag the rooms%s to move them\n\nRooms stay earth until you dig them out. The path must reach every door." % ("" if late else ", the hoard and the front door"), 19, Color("d8c8a8")))
 	_count.add_theme_font_size_override("font_size", 21)
 	side.add_child(_count)
 	_says.add_theme_font_size_override("font_size", 21)
@@ -83,13 +85,19 @@ func open(screen: Screen, p: Plan, room_names: Dictionary, maps: Array, squares:
 			p2.dug.clear()
 			use(p2)]))
 	var spade: Button = ui.button(["", func() -> void: pass])
-	var name_it := func() -> void: spade.text = "Spade: %s" % ("3 wide" if wide else "1 square")
+	var name_it := func() -> void: spade.text = "Spade: %d wide" % (2 * wide + 1)
 	name_it.call()
 	spade.pressed.connect(func() -> void:
-		wide = not wide
+		wide = (wide + 1) % 3
 		name_it.call()
 		_board.queue_redraw())
 	some.add_child(spade)
+	if not late:
+		_gate = ui.button(["", func() -> void:
+			_remember()
+			plan.put_door(plan.door, 8 - plan.gape)
+			changed()])
+		some.add_child(_gate)
 	some.add_child(ui.button(["Undo", undo]))
 	var last := HBoxContainer.new()
 	last.add_theme_constant_override("separation", 8)
@@ -140,7 +148,9 @@ func trouble() -> String:
 
 func changed() -> void:
 	_trouble = plan.problem(names, most)
-	_routes = Plan.routes(plan.grid(), Plan.STEP, plan.middle())
+	if _gate:
+		_gate.text = "Front door: %d wide" % plan.gape
+	_routes = Plan.routes(plan.grid(), plan.door, plan.middle())
 	_count.text = "Squares left to dig: %d of %d" % [most - plan.dug.size(), most]
 	if _trouble != "":
 		_says.text = _trouble
@@ -158,6 +168,8 @@ func _square(p: Vector2) -> Vector2i:
 func _thing(c: Vector2i) -> String:
 	if Rect2i(plan.hoard, Plan.HOARD).has_point(c):
 		return "hoard" if not late else ""
+	if c in plan.doors():
+		return "door" if not late else ""
 	for id: String in plan.rooms:
 		if plan.room_rect(id).has_point(c):
 			return id if id not in locked else ""
@@ -178,6 +190,8 @@ func _hand(event: InputEvent) -> void:
 			_held = _thing(c)
 			if _held == "hoard":
 				_grip = c - plan.hoard
+			elif _held == "door":
+				_grip = Vector2i.ZERO
 			elif _held != "":
 				_grip = c - Vector2i(plan.rooms[_held][0], plan.rooms[_held][1])
 			else:
@@ -200,9 +214,9 @@ func _hand(event: InputEvent) -> void:
 ## The squares the spade covers, the middle one first.
 func _blade(c: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = [c]
-	if wide:
-		for x in range(-1, 2):
-			for z in range(-1, 2):
+	if wide > 0:
+		for x in range(-wide, wide + 1):
+			for z in range(-wide, wide + 1):
 				if x != 0 or z != 0:
 					out.append(c + Vector2i(x, z))
 	return out
@@ -223,6 +237,9 @@ func _do(c: Vector2i) -> void:
 		"hoard":
 			if c - _grip == plan.hoard or not plan.put_hoard(c - _grip):
 				return
+		"door":
+			if not plan.put_door(c):
+				return
 		_:
 			var to := c - _grip
 			if to == Vector2i(plan.rooms[_held][0], plan.rooms[_held][1]) or not plan.put_room(_held, to.x, to.y):
@@ -236,13 +253,14 @@ func _at(c: Vector2i) -> Vector2:
 
 func _paint() -> void:
 	var b := _board
+	var doors := plan.doors()
 	var one := Vector2(S, S)
 	b.draw_rect(Rect2(Vector2.ZERO, _board.size), Color("8a6a44"))
 	for z in range(Plan.AREA.position.y, Plan.AREA.end.y):
 		for x in Plan.AREA.size.x:
 			var c := Vector2i(x, z)
 			var p := _at(c)
-			if plan.dug.has(c) or c in Plan.DOORS:
+			if plan.dug.has(c) or c in doors:
 				b.draw_rect(Rect2(p, one), Color("ecd9ac"))
 				continue
 			var h := absi(hash(c))   # strokes of a pen, for earth
@@ -256,7 +274,7 @@ func _paint() -> void:
 	for c: Vector2i in plan.dug:   # walls in ink
 		for side: Vector2i in House.SIDES:
 			var n := c + side
-			if not plan.dug.has(n) and n not in Plan.DOORS and not Rect2i(plan.hoard, Plan.HOARD).has_point(n):
+			if not plan.dug.has(n) and n not in doors and not Rect2i(plan.hoard, Plan.HOARD).has_point(n):
 				var m := _at(c) + one / 2 + Vector2(side) * S / 2
 				var along := Vector2(side.y, side.x) * S / 2
 				b.draw_line(m - along, m + along, INK, 3.0)
@@ -279,10 +297,11 @@ func _paint() -> void:
 	var gold := Rect2(_at(plan.hoard), one * 2)
 	b.draw_rect(gold, Color("e0a82c"))
 	b.draw_rect(gold, INK, false, 3.0)
-	b.draw_string(font, gold.position + Vector2(-20, S + 7), "Hoard", HORIZONTAL_ALIGNMENT_CENTER, gold.size.x + 40, 21, INK)
-	b.draw_rect(Rect2(_at(Plan.DOORS[0]), Vector2(S, S * Plan.DOORS.size())), Color("a01c14"))
-	b.draw_string(font, _at(Plan.DOORS[0]) + Vector2(4, -7), "Front door", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, Color("fff4d8"))
+	b.draw_string(font, gold.position + Vector2(-20, S + 7), "Hoard", HORIZONTAL_ALIGNMENT_CENTER, gold.size.x + 40, 17, INK)
+	var gate := Rect2(_at(doors[0]), Vector2(doors[-1] - doors[0] + Vector2i.ONE) * S)
+	b.draw_rect(gate, Color("a01c14"))
+	b.draw_string(font, Vector2(clampf(gate.get_center().x - 48, 4, _board.size.x - 100), gate.position.y - 7 if gate.position.y > 24 else gate.end.y + 20), "Front door", HORIZONTAL_ALIGNMENT_CENTER, 96, 19, Color("fff4d8"))
 	if Plan.AREA.has_point(_over):
 		var ok := plan.can_dig(_over) or _thing(_over) != ""
-		var big := wide and _held not in ["hoard"] and not plan.rooms.has(_held) and _thing(_over) == ""
-		b.draw_rect(Rect2(_at(_over - Vector2i(int(big), int(big))), one * (3 if big else 1)), Color("fff4d8") if ok else Color("b02c1c"), false, 2.0)
+		var big := wide if _held not in ["hoard", "door"] and not plan.rooms.has(_held) and _thing(_over) == "" else 0
+		b.draw_rect(Rect2(_at(_over - Vector2i(big, big)), one * (2 * big + 1)), Color("fff4d8") if ok else Color("b02c1c"), false, 2.0)

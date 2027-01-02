@@ -18,6 +18,15 @@ var _second: String = ["pan", "rock", "hex"].filter(func(p: String) -> bool: ret
 var _way: PackedVector3Array
 var _sick := false
 
+## Three players. think: looks around every so many steps; flees: goes to heal below this; plan: lays traps where they belong, or anywhere;
+## improve: uses the trap menu; shop: how often she minds the shops; tricks: sack, cloud and minions; thieves: knows who matters.
+const SKILLS := {
+	"good": {"think": 6, "flees": 0.4, "plan": 1.0, "improve": true, "shop": 1.0, "tricks": 1.0, "thieves": true},
+	"average": {"think": 14, "flees": 0.25, "plan": 0.65, "improve": true, "shop": 0.6, "tricks": 0.4, "thieves": true},
+	"clumsy": {"think": 26, "flees": 0.12, "plan": 0.2, "improve": false, "shop": 0.3, "tricks": 0.1, "thieves": false}}
+var skill: Dictionary = SKILLS.good
+var _minds := true          # the shops, this evening
+
 static func wanted() -> bool:
 	if OS.has_feature("web"):
 		return "watch" in str(JavaScriptBridge.eval("location.search"))
@@ -43,6 +52,16 @@ func _new_plan() -> void:
 					hook = [game.house.cell(_way[start + i]) + Vector2i(1, 0), Vector2i.ZERO]
 				if hook:
 					_plan.append([k, hook[0], hook[1]])
+	if skill.plan < 1.0:   # the rest goes wherever there is room
+		var floor_: Array = []
+		for x in range(1, game.house.area.size.x):
+			for z in range(game.house.area.position.y, game.house.area.end.y):
+				if game.house.can_place(Vector2i(x, z)):
+					floor_.append(Vector2i(x, z))
+		for p: Array in _plan:
+			if randf() > skill.plan and not game.on_wall(p[0]):
+				p[1] = floor_.pick_random()
+		_plan.shuffle()
 
 func _physics_process(delta: float) -> void:
 	_wait -= delta
@@ -51,13 +70,15 @@ func _physics_process(delta: float) -> void:
 	if game.phase != _seen:
 		_seen = game.phase
 		_wait = {"title": 3.0, "card": 8.0, "prep": 1.0, "won": 9.0, "lost": 7.0, "dig": 3.0, "skill": 3.0, "end": 20.0}.get(_seen, 0.4)
+		if _seen == "skill":
+			_minds = randf() < skill.shop
 		if _seen == "card":
 			_new_plan()
 			_seconds = 0.0
 		elif _seen in ["won", "lost", "end"]:
 			story.append([int(game.run.night) + 1, _seen != "lost", int(_seconds), game.loot, game.beaten_count, game.best_chain])
 	_think += 1
-	if game.phase in ["prep", "raid"] and _think % 6 == 0:   # ten times a second is quick enough
+	if game.phase in ["prep", "raid"] and _think % int(skill.think) == 0:   # ten times a second is quick enough
 		_walk()
 	if _wait > 0.0:
 		return
@@ -81,6 +102,9 @@ func _physics_process(delta: float) -> void:
 				game.start_raid()
 		"raid":
 			_wait = 0.5
+			if randf() > skill.tricks:
+				_build()
+				return
 			if game.can_raise() and game.nearest(6.0):
 				game.raise_bones()
 			if _bag_it():
@@ -109,7 +133,7 @@ func _physics_process(delta: float) -> void:
 			_wait = 1.0
 			if game.powers.open() > 0:
 				game.grow(path if game.powers.points(path) < 8 else _second)
-			elif _shop():
+			elif _minds and _shop():
 				_wait = 0.3
 			else:
 				game._after.call()
@@ -174,6 +198,8 @@ func _shop() -> bool:
 	return int(game.run.scrap) > 320 and game.swap_scrap()
 
 func _improve() -> bool:
+	if not skill.improve:
+		return false
 	for t: Trap in game.traps.values():
 		if t.state != "set":
 			return game.mend(t)
@@ -201,7 +227,7 @@ func _walk() -> void:
 	for h: Hero in game.heroes:
 		if h.is_up() and (foe == null or _worry(h) > _worry(foe)):
 			foe = h
-	_sick = me.health < me.full * (0.85 if _sick else 0.4)   # once she goes to the spores, she stays a while
+	_sick = me.health < me.full * (0.85 if _sick else skill.flees)   # once she goes to the spores, she stays a while
 	if _sick and not game.house.spores.is_empty() and not (foe and foe.carrying()):
 		goal = game.house.spores[0]
 	elif foe and (me.health > me.full * 0.3 or foe.henrietta):
@@ -225,4 +251,6 @@ func _walk() -> void:
 
 ## Who matters most: whoever has Henrietta, then thieves, then clerics, then the nearest.
 func _worry(h: Hero) -> float:
+	if not skill.thieves:
+		return -h.position.distance_to(game.nilbog.position)
 	return 100.0 * float(h.henrietta) + 50.0 * float(h.loot > 0) + 5.0 * float(h.data.has("revive")) - h.position.distance_to(game.nilbog.position)

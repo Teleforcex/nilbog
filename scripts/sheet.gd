@@ -3,11 +3,14 @@ extends Control
 ## C: who he is. Level, the three paths with their powers, his stats, and the way to his things.
 
 signal left
+signal other   # to the page with his things
 
 const TONE := {"pan": "ff8a5c", "rock": "d8c49a", "hex": "b98cff"}
 
 var game: Node
 var ui: Screen
+var _him := Him.new()
+var _tiles := Bag.new()
 var _row := HBoxContainer.new()
 
 func open(main: Node) -> void:
@@ -22,12 +25,15 @@ func open(main: Node) -> void:
 	var middle := CenterContainer.new()
 	add_child(middle)
 	middle.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	_row.add_theme_constant_override("separation", 28)
+	_row.add_theme_constant_override("separation", 20)
 	middle.add_child(_row)
 	refresh()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("sheet") or event.is_action_pressed("pause"):
+	if event.is_action_pressed("things"):
+		get_viewport().set_input_as_handled()
+		other.emit()
+	elif event.is_action_pressed("sheet") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
 		left.emit()
 
@@ -64,20 +70,20 @@ func refresh(hold := "") -> void:
 	for c in _row.get_children():
 		_row.remove_child(c)
 		c.queue_free()
-	var me := VBoxContainer.new()
-	me.custom_minimum_size.x = 280
-	me.add_theme_constant_override("separation", 8)
-	_row.add_child(me)
-	var title := _label("Nilbog, level %d" % (game.powers.earned() + 1), 34, "e6b45c")
-	ui.old_letters(title)
-	me.add_child(title)
-	me.add_child(_bar(game.powers.part_way(), "ffc040", 275))
-	me.add_child(game._mirror(Vector2i(280, 270)))
-	me.add_child(_label(game.pans[game.pan_rank()].name, 18, "e8d8b0"))
-	me.add_child(_label(game.sheet().replace("      ", "\n"), 17, "d8c8a8"))
+	_him = Him.new()
+	_row.add_child(_him)
+	_tiles.game = game
+	_tiles.ui = ui
+	_him.fill(game, func(it: Dictionary, wide: int, _on: bool) -> Button:
+		var b: Button = _tiles._tile({}, wide, false) if it.is_empty() else _tiles._picture(it, wide)
+		b.pressed.connect(func() -> void: other.emit())
+		return b)
 	var side := VBoxContainer.new()
-	side.add_theme_constant_override("separation", 7)
+	side.add_theme_constant_override("separation", 6)
 	_row.add_child(side)
+	var top := _label("Levels and Stats", 32, "e6b45c")
+	ui.old_letters(top)
+	side.add_child(ui.tabs(top, "Levels and stats", "His things", func() -> void: other.emit()))
 	var n: int = game.powers.open()
 	side.add_child(_label("Level points to spend: %d" % n if n > 0 else "No level points. Trap chains teach him the most.", 20, "90e070" if n > 0 else "b8a684"))
 	var paths := HBoxContainer.new()
@@ -91,12 +97,12 @@ func refresh(hold := "") -> void:
 		paths.add_child(made[0])
 		var box: VBoxContainer = made[1]
 		box.add_child(_label("%s  %d" % [d.name, has], 26, TONE[id]))
-		box.add_child(_bar(minf(1.0, has / 8.0), TONE[id], 262))
-		box.add_child(_label(d.text, 16, "d8c8a8", 262))
+		box.add_child(_bar(minf(1.0, has / 8.0), TONE[id], 240))
+		box.add_child(_label(d.text, 16, "d8c8a8", 240))
 		for at: String in d.powers:
 			var got := has >= int(at)
 			box.add_child(_label("%s %s" % ["Has:" if got else "At %s:" % at, d.powers[at][0]], 17, TONE[id] if got else "8c7c66"))
-			box.add_child(_label(d.powers[at][1], 14, "c8b898" if got else "75685a", 262))
+			box.add_child(_label(d.powers[at][1], 14, "c8b898" if got else "75685a", 240))
 		var room_ := Control.new()
 		room_.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		box.add_child(room_)
@@ -121,7 +127,7 @@ func refresh(hold := "") -> void:
 		var words := VBoxContainer.new()
 		line.add_child(words)
 		words.add_child(_label("%s  %d" % [game.stats[id].name, int(game.run.stats.get(id, 0))], 20, "f2e6cc"))
-		words.add_child(_label(game.stats[id].text, 14, "b8a684", 345))
+		words.add_child(_label(game.stats[id].text, 14, "b8a684", 320))
 		var b: Button = ui.button(["+", func() -> void:
 			if game.raise_stat(id):
 				game.sound.play("pick")
@@ -135,7 +141,6 @@ func refresh(hold := "") -> void:
 	side.add_child(last)
 	var done: Button = ui.button(["Done (C)", func() -> void: left.emit()])
 	last.add_child(done)
-	last.add_child(ui.button(["His things (I)", func() -> void: _away(game.open_bag)]))
 	if s > 0:
 		last.add_child(ui.button(["Share the stats out for me", func() -> void:
 			game.share_stats()
@@ -153,3 +158,7 @@ func _away(to: Callable) -> void:
 		refresh()
 	hide()
 	to.call(back)
+
+func _exit_tree() -> void:
+	if is_instance_valid(_tiles) and is_queued_for_deletion():
+		_tiles.free()

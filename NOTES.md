@@ -1,6 +1,8 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
+0.15.0 on `main`: balance bots (`tools/balance.py run`, skills in `scripts/murphy.gd`, ledger in `Hero.note()`), `data/made.json` (Steel, Cloth, Hide, Dead; `dressed()`), the front door
+(`Plan.put_door()`, `House.way_out`), `scripts/him.gd` (left half of the two pages about him), `scripts/hen.gd`, false gold (`Trap.hp`, `Hero.smash()`, `_rumour()`), gear carried by ants.
 0.14.0 on `main`: one price per thing (`price()`, `pay()`, `wealth()`), metals and ranks (`scripts/forge.gd`, `data/pans.json`, `data/rocks.json`, `rank_gives()`),
 laid spores (`scripts/spore.gd`, `patches`), losing (`_robbed()`), digs (`digs_left()`), the small map (`scripts/chart.gd`), the troll (`tuning.troll`, `_add_helper()`).
 In the code the third path is still called `hex`; only what the player reads says Magic.
@@ -18,11 +20,8 @@ Voices: Henrietta = bf_emma, King = bm_george; Nilbog = 8C (bm_lewis, treated in
 
 ## Next
 What merlin asked for and is not built yet, in the order planned (2027-01-01):
-1. merlin's list of 2027-01-01, what 0.14.0 does not have yet:
-   - Draw house: more space, a larger entry way, the front door can be moved, maybe wider passages still.
-   - Henrietta more lifelike. Nilbog's arms do not sit right.
-   - Nilbog creation: more colours, more head and body shapes.
-   - Character sheet: stats with what the equipment adds; character and inventory side by side.
+1. 0.16:
+   - Agreed: four epic heroes, turning up at random, each with a legendary drop. Holy Knight (white and gold plate, sun shield, heals those near him), Eldritch Knight (black plate, violet runes, floating sword, blinks past traps), Spellthief (hood, glowing daggers, unseen until hit, steals eggs), Beast Warden (antler helmet, bark armour, comes with a bear). In 0.16.
 2. The first mission: Nilbog and Henrietta run through a village they have just robbed, arguing whether it is a good
    neighbourhood. Teaches walking, dashing, hitting and the first trap; ends at the hole that becomes their house.
 3. The whole story as a page with voices, that first mission included.

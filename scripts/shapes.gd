@@ -76,7 +76,7 @@ static func prop(name: String) -> Node3D:
 		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false):
 			for i in m.mesh.get_surface_count():
 				var mat := m.mesh.surface_get_material(i) as StandardMaterial3D
-				if mat:
+				if mat and not (name == "henrietta" and mat.rim_enabled):   # her parts share one: once is enough. The others look right as they are
 					mat.albedo_color *= 1.0 if name == "hoard" else 1.9 if mat.metallic > 0.2 else 1.35
 					mat.metallic *= 0.35
 					mat.rim_enabled = true

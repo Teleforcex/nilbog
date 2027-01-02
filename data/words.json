@@ -219,6 +219,8 @@
   "\"Hit it until it's better,\" says Nilbog. It is the whole of his craft.",
   "Henrietta keeps the eggs well away from it."
  ],
+ "rumour": ["There is MORE gold over there, they say!", "Two hoards? Dibs on the other one!", "My cousin says the shiny one is round the corner."],
+ "broken_hoard": ["It's a PLANK! Nobody go there, it's a plank!", "Fake! Spread the word!", "I hit it, and paint came off."],
  "tricked": [
   "It's PAINTED! It's a painted PLANK!",
   "This gold is very... flat.",

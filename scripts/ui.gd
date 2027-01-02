@@ -345,6 +345,14 @@ func button(b: Array) -> Button:
 			b[1].call())
 	return it
 
+## The head of one of two pages that lie side by side, with the way to the other.
+func tabs(title: Label, _this: String, that: String, go: Callable) -> Control:
+	var row := HBoxContainer.new()
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(title)
+	row.add_child(button([that, go]))
+	return row
+
 func old_letters(l: Label) -> void:
 	l.add_theme_font_override("font", _serif)
 
@@ -353,6 +361,40 @@ func letters() -> Font:
 
 func close() -> void:
 	_shade.hide()
+
+## What every key does, in two columns: [{name, lines: [[key, what, _, on a pad]]}].
+func keys(groups: Array) -> Control:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 40)
+	var sides := [VBoxContainer.new(), VBoxContainer.new()]
+	for side: VBoxContainer in sides:
+		side.add_theme_constant_override("separation", 12)
+		row.add_child(side)
+	for i in groups.size():
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", 2)
+		sides[i % 2].add_child(box)
+		var head := Label.new()
+		head.text = groups[i].name
+		head.add_theme_font_size_override("font_size", 24)
+		head.add_theme_color_override("font_color", Color("e6b45c"))
+		old_letters(head)
+		box.add_child(head)
+		var grid := GridContainer.new()
+		grid.columns = 3
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 0)
+		box.add_child(grid)
+		for line: Array in groups[i].lines:
+			for k in 3:
+				var l := Label.new()
+				l.text = line[[0, 1, 3][k]]
+				l.custom_minimum_size.x = [112, 290, 110][k]
+				l.add_theme_font_size_override("font_size", [17, 17, 14][k])
+				l.add_theme_color_override("font_color", Color(["fff2d8", "d8c8a8", "8c7c66"][k]))
+				grid.add_child(l)
+	return row
 
 func card_open() -> bool:
 	return _shade.visible
@@ -419,7 +461,7 @@ func _group(g: Array, n: int) -> PanelContainer:
 	v.add_child(row)
 	for t: Dictionary in g[1]:
 		var tile := Panel.new()
-		tile.custom_minimum_size = Vector2(43, 56)
+		tile.custom_minimum_size = Vector2(40, 56)
 		tile.mouse_filter = Control.MOUSE_FILTER_STOP
 		var id: String = t.id
 		tile.gui_input.connect(func(e: InputEvent) -> void:
@@ -427,8 +469,8 @@ func _group(g: Array, n: int) -> PanelContainer:
 				tool_clicked.emit(id))
 		tile.mouse_entered.connect(func() -> void: over = id)
 		tile.mouse_exited.connect(func() -> void: over = "" if over == id else over)
-		_pic(tile, "res://textures/traps/%s.png" % id, Vector2(3, 1), 37)
-		_pic(tile, "res://textures/damage/%s.png" % t.kind if t.kind not in ["", "plain"] else "", Vector2(25, -3), 20)
+		_pic(tile, "res://textures/traps/%s.png" % id, Vector2(2, 1), 36)
+		_pic(tile, "res://textures/damage/%s.png" % t.kind if t.kind not in ["", "plain"] else "", Vector2(22, -3), 20)
 		var cost := Label.new()
 		cost.add_theme_font_size_override("font_size", 13)
 		cost.add_theme_constant_override("outline_size", 4)

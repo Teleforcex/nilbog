@@ -173,7 +173,7 @@ func _physics_process(delta: float) -> void:
 	wish = way
 	if chilled > 0.0:
 		way *= float(tuning.chill)
-	_life.visible = health < full - 0.5 and not lurking
+	_life.visible = active and health < full - 0.5 and not lurking
 	_life.rotation.y = Shapes.yaw
 	_life.scale.x = 0.9 * clampf(health / full, 0.02, 1.0)
 	if lurking:

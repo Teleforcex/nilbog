@@ -453,6 +453,47 @@ def icebox():
     return [moves, still]
 
 
+def icicles():
+    """Somebody left the icebox open. "moves" comes up out of the puddle."""
+    still, moves = Node("still"), Node("moves")
+    still.add(p.puddle(0.44, 0.42, lambda t: 0.025 * t, 4, 18, 0.25, 0, 0), "wet", "8cc4e4")
+    still.add(p.puddle(0.27, 0.25, lambda t: 0.035 + 0.01 * t, 3, 14, 0.3, 3, 0), "wet", "c4e6f8")
+    for k in range(9):
+        a = k * 2.4 + 0.4
+        x, y = 0.38 * math.cos(a), 0.36 * math.sin(a)
+        still.add(tube([(x, y, 0), (x * 1.06, y * 1.06, 0.07 + 0.03 * (k % 3))], [0.03, 0.002], 5), "wet", "d8f0ff")
+    tone = lambda q: mix("6ca8d0", "eefaff", q.z * 2.0)  # noqa: E731
+    for k in range(10):
+        a, r = k * 2.4, 0.05 + 0.026 * k
+        x, y, h = r * math.cos(a), r * math.sin(a), 0.62 - 0.035 * k
+        moves.add(tube([(x, y, 0), (x * 1.2, y * 1.2, h * 0.5), (x * 1.5, y * 1.5, h)], [0.055, 0.036, 0.002], 6), "wet", tone)
+    return [moves, still]
+
+
+def snowman():
+    """Gerald. "moves" is his throwing arm and the snowball in it."""
+    still, moves = Node("still"), Node("moves")
+    snow = lambda q: mix("a8c4d8", "f4faff", 0.25 + q.z * 0.9)  # noqa: E731
+    still.add(blob(0.6, 0.58, 0.5, 3, 0.03), "hide", snow, place((0, 0, 0.21)))
+    still.add(blob(0.44, 0.42, 0.38, 3, 0.03, 2), "hide", snow, place((0, 0, 0.54)))
+    still.add(blob(0.34, 0.32, 0.32, 3, 0.03, 4), "hide", snow, place((0, -0.01, 0.82)))
+    for s in (-1, 1):  # eyes of coal, and brows: he means it
+        still.add(blob(0.05, 0.04, 0.05, 1), "wet", "120c08", place((s * 0.06, -0.155, 0.86)))
+        still.add(tube([(s * 0.11, -0.15, 0.925), (s * 0.025, -0.172, 0.885)], [0.012, 0.014], 5), "wood", "2a1a10")
+    for k in range(5):
+        still.add(blob(0.028, 0.024, 0.028, 1), "wet", "120c08", place((-0.07 + 0.035 * k, -0.155, 0.745 + 0.012 * abs(k - 2) * -1 + 0.01)))
+    still.add(tube([(0, -0.15, 0.81), (0.02, -0.36, 0.79)], [0.03, 0.004], 7), "cloth", "e07020")
+    for z in (0.48, 0.56, 0.64):
+        still.add(blob(0.044, 0.036, 0.044, 1), "wet", "1a120c", place((0, -0.215, z)))
+    still.add(tube([(0.17 * math.cos(a * 0.7), 0.16 * math.sin(a * 0.7), 0.7 + 0.01 * (a % 2)) for a in range(10)], 0.04, 7), "cloth", "a02820")
+    still.add(box(0.07, 0.03, 0.24, 0.01, 2, 0.01), "cloth", "a02820", place((0.1, -0.2, 0.58), (0, 8, 0)))
+    still.add(lathe([(0, 0), (0.2, 0), (0.2, 0.025), (0.13, 0.03), (0.11, 0.2), (0, 0.21)], 14), "rust", "5a4a40", place((0.02, 0, 0.94), (-6, 8, 0)))  # somebody's pot
+    still.add(tube([(-0.2, 0, 0.58), (-0.34, -0.04, 0.48), (-0.42, -0.1, 0.5)], [0.016, 0.012, 0.006], 5), "wood", "4a3018")
+    moves.add(tube([(0.2, 0, 0.6), (0.36, 0.02, 0.72), (0.42, -0.02, 0.88)], [0.018, 0.014, 0.01], 5), "wood", "4a3018")
+    moves.add(blob(0.17, 0.17, 0.16, 2, 0.06), "hide", "eef8ff", place((0.42, -0.03, 0.95)))
+    return [moves, still]
+
+
 def falsehoard():
     """Gold, from the front. From the side it is a plank. "moves" falls over."""
     still, moves = Node("still"), Node("moves")
@@ -698,6 +739,8 @@ p.PROPS = {
     "darts": (darts, (0.56, 0.95, 1.25)),
     "pipe": (pipe, (0.56, 1.0, 1.3)),
     "icebox": (icebox, (0.8, 1.0, 1.35)),
+    "icicles": (icicles, (0.5, 0.35, 0.75)),
+    "snowman": (snowman, (0.56, 1.0, 1.3)),
     "falsehoard": (falsehoard, (0.56, 0.6, 0.85)),
     "mimic": (mimic, (0.62, 0.4, 0.6)),
     "nest": (bonenest, (0.85, 0.25, 0.5)),
@@ -710,11 +753,11 @@ p.PROPS = {
     "workshop": (workshop, (1.95, 0.55, 1.45)),
     "nursery": (nursery, (1.85, 0.5, 1.1)),
 }
-TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log", "thrower", "pipe", "icebox", "falsehoard", "mimic", "glove", "spoon", "wasps", "bonespikes", "boneshooter", "spear", "darts")
+TRAPS = ("shrooms", "chili", "floor", "boot", "chest", "log", "thrower", "pipe", "icebox", "icicles", "snowman", "falsehoard", "mimic", "glove", "spoon", "wasps", "bonespikes", "boneshooter", "spear", "darts")
 ROOMS = ("kitchen", "farm", "workshop", "nursery")
 p.names_of = lambda prop: ["one", "two"] if prop in ROOMS else ["moves", "still"] if prop in TRAPS else ["moves", "left", "right"] if prop in ("ant", "bones") else [prop]
 _check = p.check
-p.check = lambda prop, folder: [w for w in _check(prop, folder) if not (prop == "icebox" and "grey" in w or prop in ("falsehoard", "mimic") and "moves floats" in w)]  # the icebox is meant to be blue
+p.check = lambda prop, folder: [w for w in _check(prop, folder) if not (prop in ("icebox", "icicles", "snowman") and "grey" in w or prop in ("falsehoard", "mimic") and "moves floats" in w)]  # the icebox is meant to be blue
 
 if __name__ == "__main__":
     try:

@@ -49,7 +49,8 @@ func dig(cells: Array[Vector2i]) -> void:
 func _solid(x: int, z: int) -> float:
 	if dug.has(Vector2i(x, z)):
 		return 0.0
-	if x < 0 and z >= _doors[0].y and z <= _doors[-1].y:
+	var far := Vector2i(x, z) - _doors[0]
+	if far.x * _house.way_out.x + far.y * _house.way_out.y > 0 and absi(far.x * _house.way_out.y) + absi(far.y * _house.way_out.x) < _doors.size() and far.x * absi(_house.way_out.y) + far.y * absi(_house.way_out.x) >= 0:
 		return 0.0   # the way out
 	var c := Vector2i(x, z)
 	return 1.0 if not _house.grid.is_in_boundsv(c) or _house.grid.is_point_solid(c) else 0.0

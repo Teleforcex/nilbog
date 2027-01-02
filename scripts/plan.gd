@@ -2,16 +2,16 @@ class_name Plan
 extends RefCounted
 ## The house as it is drawn on the map table: where the path goes, where the hoard lies, and where rooms may come.
 
-const AREA := Rect2i(0, -5, 26, 19)
-const DOORS: Array[Vector2i] = [Vector2i(0, 1), Vector2i(0, 2), Vector2i(0, 3)]
-const STEP := Vector2i(0, 2)         # they come in through the middle of it
+const AREA := Rect2i(0, -5, 32, 22)
 const HOARD := Vector2i(2, 2)
 const ROOM := Vector2i(4, 5)        # the last row is the wall with the way in; the path runs below it
 const SHORTEST := 20                # steps from the door to the hoard
-const LONGEST := 62
-const SQUARES := 172                # he digs no more than this before the first night
+const LONGEST := 72
+const SQUARES := 230                # he digs no more than this before the first night
 const GATES := [3, 1, 2, 0]
 
+var door := Vector2i(0, 2)          # the middle of the front door, in any side of the house
+var gape := 3                       # how wide it is, 3 or 5
 var dug := {}                       # square -> true
 var hoard := Vector2i(19, 6)        # its top left square
 var rooms := {}                     # id -> [x, row of the wall, square of the way in]
@@ -25,29 +25,58 @@ static func blank(ids: Array) -> Plan:
 static func from_map(map: Dictionary) -> Plan:
 	var p := Plan.new()
 	p.hoard = Vector2i(99, 99)
+	var at: Array[Vector2i] = []
 	for y in map.rows.size():
 		for x in map.rows[y].length():
 			var c := Vector2i(x, y + int(map.top))
 			if map.rows[y][x] == ".":
 				p.dug[c] = true
+			elif map.rows[y][x] == "D":
+				at.append(c)
 			elif map.rows[y][x] == "L" and p.hoard.x == 99:
 				p.hoard = c
+	p.gape = at.size()
+	p.door = at[at.size() / 2]
 	for id in map.rooms:
 		p.rooms[id] = map.rooms[id].map(func(n: float) -> int: return int(n))
 	return p
 
 func to_map() -> Dictionary:
 	var rows := []
+	var gate_ := doors()
 	for z in range(AREA.position.y, AREA.end.y):
 		var row := ""
 		for x in AREA.size.x:
 			var c := Vector2i(x, z)
-			row += "D" if c in DOORS else "L" if Rect2i(hoard, HOARD).has_point(c) else "." if dug.has(c) else "#"
+			row += "D" if c in gate_ else "L" if Rect2i(hoard, HOARD).has_point(c) else "." if dug.has(c) else "#"
 		rows.append(row)
 	var where := {}
 	for id in rooms:
 		where[id] = [rooms[id][0], rooms[id][1], gate(id)]
 	return {"rows": rows, "top": AREA.position.y, "rooms": where}
+
+## The squares of the front door.
+func doors() -> Array[Vector2i]:
+	var along := Vector2i(0, 1) if door.x in [0, AREA.end.x - 1] else Vector2i(1, 0)
+	var out: Array[Vector2i] = []
+	for i in gape:
+		out.append(door + along * (i - gape / 2))
+	return out
+
+## Puts the front door into the side of the house that is nearest to c, clear of the corners.
+func put_door(c: Vector2i, width := gape) -> bool:
+	var was := [door, gape]
+	var low := AREA.position
+	var high := AREA.end - Vector2i.ONE
+	var off := [c.x - low.x, high.x - c.x, c.y - low.y, high.y - c.y]
+	var side := off.find(off.min())
+	gape = width
+	var room := gape / 2 + 1
+	if side < 2:
+		door = Vector2i(low.x if side == 0 else high.x, clampi(c.y, low.y + room, high.y - room))
+	else:
+		door = Vector2i(clampi(c.x, low.x + room, high.x - room), low.y if side == 2 else high.y)
+	return was != [door, gape]
 
 func copy() -> Plan:
 	return from_map(to_map())
@@ -112,7 +141,7 @@ func grid() -> AStarGrid2D:
 	g.fill_solid_region(AREA)
 	for c: Vector2i in dug:
 		g.set_point_solid(c, false)
-	for c in DOORS:
+	for c in doors():
 		g.set_point_solid(c, false)
 	for x in 2:
 		for z in 2:
@@ -157,11 +186,11 @@ func problem(names: Dictionary, most: int) -> String:
 	if dug.size() > most:
 		return "Too much digging. Fill in %d squares." % (dug.size() - most)
 	var g := grid()
-	var way := g.get_id_path(STEP, middle())
+	var way := g.get_id_path(door, middle())
 	if way.is_empty():
 		return "Dig a path from the door to the hoard."
 	for id: String in rooms:
-		if g.get_id_path(STEP, Vector2i(gate(id), rooms[id][1] + 1)).is_empty():
+		if g.get_id_path(door, Vector2i(gate(id), rooms[id][1] + 1)).is_empty():
 			return "%s: dig the path up to its door." % names[id].name
 	if way.size() < SHORTEST:
 		return "Too short: %d steps. Make them walk at least %d." % [way.size(), SHORTEST]
@@ -173,12 +202,13 @@ func problem(names: Dictionary, most: int) -> String:
 static func random(ids: Array, names: Dictionary, rng: RandomNumberGenerator) -> Plan:
 	for attempt in 400:
 		var p := Plan.new()
-		p.hoard = Vector2i(rng.randi_range(12, 22), rng.randi_range(-3, 9))
+		p.hoard = Vector2i(rng.randi_range(8, 28), rng.randi_range(-3, 13))
+		p.put_door(Vector2i(rng.randi_range(0, 31), rng.randi_range(-5, 16)), [3, 3, 5][rng.randi() % 3])
 		var placed := true
 		for id: String in ids:
 			var ok := false
 			for n in 40:
-				if p.put_room(id, rng.randi_range(2, 20), rng.randi_range(0, 9)):
+				if p.put_room(id, rng.randi_range(2, 26), rng.randi_range(0, 13)):
 					ok = true
 					break
 			placed = placed and ok
@@ -192,6 +222,7 @@ static func random(ids: Array, names: Dictionary, rng: RandomNumberGenerator) ->
 func behind() -> int:
 	var seen := {}
 	var edge: Array[Vector2i] = []
+	var gate_ := doors()
 	for x in 2:
 		for z in 2:
 			edge.append(hoard + Vector2i(x, z))
@@ -201,13 +232,14 @@ func behind() -> int:
 			var c := from + side
 			if seen.has(c) or Rect2i(hoard, HOARD).has_point(c) or c.x < 1 or dug.has(c) or not AREA.grow(4).has_point(c):
 				continue
-			if House.SIDES.any(func(s: Vector2i) -> bool: return dug.has(c + s) or c + s in DOORS) or rooms.keys().any(func(id: String) -> bool: return room_rect(id).grow(1).has_point(c)):
+			if House.SIDES.any(func(s: Vector2i) -> bool: return dug.has(c + s)) or gate_.any(func(d: Vector2i) -> bool: return Vector2(d - c).length() < 3.5) or rooms.keys().any(func(id: String) -> bool: return room_rect(id).grow(1).has_point(c)):
 				continue
 			seen[c] = true
 			edge.append(c)
 	return seen.size()
 
 func _carve(rng: RandomNumberGenerator) -> bool:
+	var gate_ := doors()
 	var g := AStarGrid2D.new()
 	g.region = AREA
 	g.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
@@ -215,13 +247,13 @@ func _carve(rng: RandomNumberGenerator) -> bool:
 	for x in AREA.size.x:
 		for z in range(AREA.position.y, AREA.end.y):
 			var c := Vector2i(x, z)
-			g.set_point_solid(c, not can_dig(c) and c not in DOORS and not Rect2i(hoard, HOARD).has_point(c))
+			g.set_point_solid(c, not can_dig(c) and c not in gate_ and not Rect2i(hoard, HOARD).has_point(c))
 			g.set_point_weight_scale(c, rng.randf_range(1.0, 7.0))
 	var goals: Array = rooms.keys().map(func(id: String) -> Vector2i: return Vector2i(rooms[id][0] + rng.randi_range(0, 3), rooms[id][1] + 1))
 	goals.append(middle())
 	var ways := []
 	for to: Vector2i in goals:
-		var way := g.get_id_path(STEP, to)
+		var way := g.get_id_path(door, to)
 		if way.is_empty():
 			return false
 		ways.append(way)

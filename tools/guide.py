@@ -111,6 +111,10 @@ class Guide:
             setattr(self, what, {k: v for k, v in getattr(self, what).items() if isinstance(v, dict)})
         self.tuning = Tuning(self.tuning)
         blows = root / "data" / "attacks.json"   # who hits how: may not be there
+        self.made = json.loads((root / "data" / "made.json").read_text(encoding="utf-8"))
+        for d in self.heroes.values():  # as dressed() in main.gd
+            if d.get("made") in self.made:
+                d["resist"] = {**self.made[d["made"]]["resist"], **d.get("resist", {})}
         self.blows = json.loads(blows.read_text(encoding="utf-8")).get("heroes", {}) if blows.exists() else {}
         self.main = self._script("main")
         names = dict(MORE_WORDS)
@@ -296,7 +300,7 @@ class Guide:
 
     def power(self, level, night):
         """As in enter() in main.gd."""
-        return float(self.levels.get(level, {}).get("power", 1)) * (1 + float(self.tuning.get("tougher_each_night", 0)) * (night - 1))
+        return float(self.levels.get(level, {}).get("power", 1)) * (1 + float(self.tuning.get("tougher_each_night", 0)) * (night - 1) + float(self.tuning.get("tougher_faster", 0)) * (night - 1) ** 2)
 
     def minds(self, d):
         """What kind of damage somebody does, and which kinds do more or less to him."""
@@ -304,6 +308,8 @@ class Guide:
             return ", ".join(('<img class="kind" src="pictures/kind-%s.png" alt="" width="18" height="18"> ' % k if k != "plain" else "") + escape(self.damage[k]["name"].lower()) for k in kinds)
 
         r, rows = d.get("resist", {}), []
+        if d.get("made") in self.made:
+            rows.append('<tr><th>Made of</th><td><img class="kind" src="pictures/made-%s.png" alt="" width="18" height="18"> %s</td></tr>' % (d["made"], escape(self.made[d["made"]]["name"])))
         own = d.get("bolts") or ([d["kind"]] if "kind" in d else [])
         for label, kinds in (
             ("Hurts with", own),
@@ -392,8 +398,8 @@ class Guide:
         tables = '<div class="tables"><div><h3>Who comes when</h3><table><thead><tr><th>Night</th><th></th><th>Guests</th></tr></thead><tbody>%s</tbody></table></div>' % "".join(rows)
         tables += '<div><h3>How good they are</h3><table><thead><tr><th></th><th>Strength</th><th>You know them by</th></tr></thead><tbody>%s</tbody></table>' % "".join(levels)
         if "tougher_each_night" in self.tuning:
-            tables += "<p>And everybody is another %s stronger with every night.</p>" % pct(self.tuning["tougher_each_night"])
-        self.section("enemies", "Enemies", ["Most of them bought the same map. Hit is what one blow costs Nilbog."], cards, tables + "</div></div>")
+            tables += "<p>And everybody is another %s stronger with every night, and the later it gets, the more.</p>" % pct(self.tuning["tougher_each_night"])
+        self.section("enemies", "Enemies", ["Most of them bought the same map. Hit is what one blow costs Nilbog.", "Beside every bar are two small pictures: what he is made of, and what hurts that most."] + ["%s: %s" % (m["name"], m["text"]) for m in self.made.values()], cards, tables + "</div></div>")
 
     # --- friends ---
 
@@ -561,7 +567,7 @@ class Guide:
         add("scrap", "Scrap", "What everything is made of.",
             ["Traps, improvements and mending"] + t.say("Iron, in the forge: {smelt[iron][scrap]} scrap a bar", "Golden eggs, at {egg_scrap:g} scrap each"),
             t.say("{start_scrap:g} to start with") + ["Beaten heroes drop it, and the ants carry it home. What still lies about after a won night is his too"]
-            + t.say("Trap chains: {chain_scrap:g} for every further trap a hero walks into", "Every won night: {night_scrap:g}, and {night_scrap_more:g} more for each night before it")
+            + t.say("Trap chains: {chain_scrap:g} for every further trap a hero walks into, {chain_pays:g} times at most", "Every won night: {night_scrap:g}, and {night_scrap_more:g} more for each night before it")
             + given("workshop", "The ", ", a little all the time") + ["A lost night costs %s of it, half the eggs, and the best thing in the bag until he wins again" % pct(t["robbed_scrap"])]
             + (["Carry on after a lost night and you keep %s of it" % pct(t["poorer_scrap"])] if "poorer_scrap" in t else []))
         add("metal", "Metal", "Iron, steel and moonsilver, in that order.",
@@ -629,6 +635,8 @@ class Guide:
         self.copy("panel", "textures/panel.png")
         for k in self.damage:
             self.copy("kind-" + k, "textures/damage/%s.png" % k)
+        for k in self.made:
+            self.copy("made-" + k, "textures/made/%s.png" % k)
         font, licence = self.root / "fonts/Hamlet-Cicero12.otf", self.root / "fonts/Hamlet-license.txt"
         face = ""
         if font.exists() and licence.exists():   # the licence wants to travel with the letters

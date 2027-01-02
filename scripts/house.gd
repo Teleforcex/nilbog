@@ -12,8 +12,10 @@ var rows: Array
 var grid := AStarGrid2D.new()
 var loot_cells: Array[Vector2i] = []
 var door_cell := Vector2i.ZERO
+var way_out := Vector2i(-1, 0)      # from the door into the night
 var loot_at := Vector3.ZERO
-var henrietta := Node3D.new()
+var henrietta := Hen.new()
+var _nest: Node3D           # what is left when she is away
 var _steps := Node3D.new()
 var _rooms := Node3D.new()
 var _pile: Array[Node3D] = []
@@ -44,7 +46,8 @@ func build(map: Dictionary) -> void:
 	for c in loot_cells:
 		loot_at += at(c) / loot_cells.size()
 	_wall_in()
-	_stop(Vector3(-1, 1, (doors[0].y + doors[-1].y) / 2.0), Vector3(1, 3, doors.size() + 1))   # Nilbog stays in
+	way_out = Vector2i(-1 if door_cell.x == 0 else 1, 0) if doors[0].x == doors[-1].x else Vector2i(0, -1 if door_cell.y == top else 1)
+	_stop(at(door_cell + way_out) + Vector3.UP, Vector3(1, 3, doors.size() + 1) if way_out.x != 0 else Vector3(doors.size() + 1, 3, 1))   # Nilbog stays in
 	if not plots.is_empty():
 		_plan_hoard()
 	for way: Array in Plan.routes(grid, door_cell, cell(loot_at)):
@@ -324,7 +327,7 @@ func _plan_hoard() -> void:
 		var from: Vector2i = edge.pop_front()
 		for side in SIDES:
 			var c := from + side
-			if _hole.has(c) or c in loot_cells or c.x < 1 or not area.grow(4).has_point(c) or taken.any(func(r: Rect2i) -> bool: return r.has_point(c)):
+			if _hole.has(c) or c in loot_cells or c.x < 1 or Vector2(c - door_cell).length() < 4.5 or not area.grow(4).has_point(c) or taken.any(func(r: Rect2i) -> bool: return r.has_point(c)):
 				continue
 			if grid.is_in_boundsv(c) and not grid.is_point_solid(c) or SIDES.any(func(s: Vector2i) -> bool: return tile(c + s) in [".", "D"]):
 				continue
@@ -412,7 +415,10 @@ func _hoard() -> void:
 	add_child(shine)
 	henrietta.position = nest()
 	add_child(henrietta)
-	henrietta.add_child(Shapes.prop("henrietta"))
+	_nest = henrietta.nest.duplicate()
+	_nest.position = nest()
+	_nest.hide()
+	add_child(_nest)
 
 func show_loot(left: int, full: int) -> void:
 	for i in _pile.size():
@@ -442,6 +448,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	for i in _embers.size():
 		_embers[i].light_energy = 1.2 + 0.12 * sin(_time * (7 + i)) + 0.08 * sin(_time * 17.0 + i)
-	henrietta.rotation.y = looks + sin(_time * 0.7) * 0.5
+	henrietta.rotation.y = looks + sin(_time * 0.31) * 0.35
+	henrietta.carried = flying or henrietta.get_parent() != self
+	_nest.visible = henrietta.carried
 	if henrietta.get_parent() == self and not flying:
 		henrietta.position = henrietta.position.lerp(nest(), minf(1.0, delta * 3.0))
