@@ -7,9 +7,10 @@
    26
   ],
   "risk": 0.04,
-  "big": "6 metal too",
+  "big": "8 metal and 60 scrap more",
   "haul": {
-   "metal": 6
+   "metal": 8,
+   "scrap": 60
   }
  },
  "graveyard": {
@@ -20,28 +21,28 @@
    5
   ],
   "risk": 0.1,
-  "big": "10 bones more",
+  "big": "15 bones more",
   "haul": {
-   "bones": 10
+   "bones": 15
   }
  },
  "camp": {
   "name": "The heroes' camp",
-  "text": "They are all at your place anyway. Things to wear, some scrap",
+  "text": "Things to wear, some scrap. Nobody is home",
   "scrap": [
    8,
    16
   ],
   "gear": 0.3,
   "risk": 0.15,
-  "big": "one good thing for sure",
+  "big": "something rare to wear",
   "haul": {
    "gear": 1
   }
  },
  "palace": {
   "name": "The palace kitchen",
-  "text": "Mushrooms, and sometimes a golden egg. Guards",
+  "text": "Mushrooms, maybe a golden egg. Guards",
   "night": 4,
   "mushrooms": [
    2,
@@ -49,9 +50,9 @@
   ],
   "eggs": 0.25,
   "risk": 0.2,
-  "big": "two golden eggs for sure",
+  "big": "three golden eggs for sure",
   "haul": {
-   "eggs": 2
+   "eggs": 3
   }
  }
 }

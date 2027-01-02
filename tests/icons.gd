@@ -38,7 +38,20 @@ func _run() -> void:
 	for id: String in gear:
 		var piece := "king_crown" if id == "crown" else "gear_" + id
 		var found := false
-		for m: MeshInstance3D in him.find_children("*", "MeshInstance3D", true, false):
+		him.outfit([piece])
+		if gear[id].has("hat"):
+			var box := AABB()
+			for m: MeshInstance3D in him._hats[piece].find_children("*", "MeshInstance3D", true, false):
+				var its: AABB = m.global_transform * m.get_aabb()
+				box = its if box.size == Vector3.ZERO else box.merge(its)
+			for m: MeshInstance3D in him._meshes:
+				m.hide()
+			_frame(eye, box, false)
+			await _shoot(view, "%s/%s.png" % [to, id])
+			continue
+		if gear[id].has("as"):
+			piece = "gear_" + String(gear[id].as)
+		for m: MeshInstance3D in him._meshes:
 			m.visible = m.name == piece or id == "greased" and m.name == "boxers"
 			if m.visible:
 				found = true

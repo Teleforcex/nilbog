@@ -253,6 +253,22 @@ func _tell(page: String) -> void:
 	if not room:
 		sound.tell(page)
 
+## The two of them, while nobody is in the house. Each chat once, before one comes again.
+var _small := 14.0
+var _said: Array = []
+
+func _small_talk(delta: float) -> void:
+	if phase not in ["prep", "raid"] or phase == "raid" and not heroes.is_empty() or ui.speech.text != "" or sound.telling() or not at_home() or not nilbog.up():
+		return
+	_small -= delta
+	if _small > 0.0:
+		return
+	_small = float(tuning.chat_every)
+	if _said.is_empty():
+		_said = range(words.chats.size())
+		_said.shuffle()
+	_talk = words.chats[_said.pop_back()].duplicate(true)
+
 ## Whoever waits too long at the door gets talked about.
 func _chatter(delta: float) -> void:
 	ui.version.visible = phase == "title"
@@ -602,12 +618,21 @@ func pick_element(kind: String) -> void:
 	_save_bag()
 	_dress()
 
+## Points of harm one kind of magic adds to every hit: one, and one more for every round of nine points after that.
+func touch(kind: String) -> float:
+	for r: Dictionary in spells:
+		if r.get("kind", "") == kind and powers.points("hex") >= int(r.points):
+			return float(tuning.imbue) * (1 + (powers.points("hex") - int(r.points)) / 9) * (1.0 + rank_gives("spells", "deep"))
+	return 0.0
+
 ## What magic adds to a blow of the pan or a rock, and what the pan or rock itself leaves behind.
 func imbue(h: Hero, harm: float, what: String) -> void:
 	var kind := element()
-	if kind != "" and h.is_up():
-		h.hurt(harm * (float(tuning.imbue) + float(tuning.imbue_each) * powers.points("hex")) * (1.0 + rank_gives("spells", "deep") + more("hex") * 0.3), 1.0, false, kind)
-		_fill(h, kind, harm)
+	for each: String in elements():   # all he ever learned, one on top of the other; the one he picked takes hold most
+		if h.is_up():
+			h.hurt(touch(each), 1.0 if each == kind else 0.0, false, each)
+			if each == kind or randf() < float(tuning.imbue_rest):
+				_fill(h, each, harm)
 	for k: String in ["fire", "ice", "pierce", "poison", "lightning"]:
 		for i in int(rank_gives(what, k)):
 			_fill(h, k, harm)
@@ -936,6 +961,16 @@ func _show_riches() -> void:
 func can_raise() -> bool:
 	return phase == "raid" and powers.has("hex", 5) and nilbog.up() and bones >= minion_price() and minions < minions_most()
 
+## Every point of magic after the fifth makes better bones: tougher, harder and a little bigger.
+func _stronger(kind: Dictionary) -> Dictionary:
+	var n := maxi(0, powers.points("hex") - 5)
+	var out := kind.duplicate()
+	out.health = float(kind.health) * (1.0 + float(tuning.minion_grows) * n)
+	out.power = float(kind.power) * (1.0 + float(tuning.minion_grows) * n)
+	out.size = float(kind.size) * (1.0 + 0.04 * mini(n, 6))
+	out.glows = n >= 2
+	return out
+
 func raise_bones() -> bool:
 	if not can_raise():
 		sound.play("bad", 1.5)
@@ -944,7 +979,7 @@ func raise_bones() -> bool:
 	var whose := next_undead()
 	minions += 1
 	var m := Minion.new()
-	m.kind = undead[whose]
+	m.kind = _stronger(undead[whose])
 	m.whose = whose
 	m.nilbog = nilbog
 	m.house = house
@@ -1043,10 +1078,20 @@ func raise_stat(id: String) -> bool:
 	_dress()
 	return true
 
-## Points spent since the last night can be taken back until the next one starts.
 func bank() -> void:
 	run.banked = {"paths": run.paths.duplicate(), "stats": run.stats.duplicate()}
 
+## How everything about him stands, and back to that: for Undo on his page.
+func built() -> Dictionary:
+	return {"paths": run.paths, "stats": run.stats, "ways": run.ways, "banked": run.banked, "element": run.element}.duplicate(true)
+
+func build_back(was: Dictionary) -> void:
+	for k: String in was:
+		run[k] = was[k]
+	_save_bag()
+	_dress()
+
+## Points spent since the last night can be taken back until the next one starts.
 func can_take_back(what: String, id: String) -> bool:
 	return phase != "raid" and int(run[what].get(id, 0)) > int(run.banked[what].get(id, 0))
 
@@ -1179,9 +1224,9 @@ func _evening() -> void:
 		{"id": "nilbog", "icon": "things/goblin", "name": "Nilbog (C)", "says": spend + " to spend" if spend != "" else "Levels, stats, skills and his things", "mark": spend != "", "key": "sheet", "go": open_sheet.bind(back)},
 		{"id": "helpers", "icon": "things/henrietta", "name": "Helpers", "says": "Hire them for golden eggs. You have %d" % int(run.eggs), "go": open_sheet.bind(back, "helpers")},
 		{"id": "forge", "icon": "things/metal", "name": "The forge", "says": "Melt, make and mend" if forge.lit() else "Needs a workshop", "off": not forge.lit(), "go": forge.open.bind(back)}]
-	var gone: bool = run.trip.has("to")
+	var gone := away()
 	var house_ := [
-		{"id": "trips", "icon": "things/hoard", "name": "Looting party", "says": "Hire kobolds first" if kobolds() == 0 else "Going to: " + String(trips[run.trip.to].name).to_lower() if gone else "%d kobolds sit at home" % kobolds(), "off": kobolds() == 0, "mark": kobolds() > 0 and not gone, "go": open_trips.bind(back)},
+		{"id": "trips", "icon": "things/hoard", "name": "Looting party", "says": "Hire kobolds first" if kobolds() == 0 else "%d go out, %d sit at home" % [gone, kobolds() - gone], "off": kobolds() == 0, "mark": kobolds() > gone, "go": open_trips.bind(back)},
 		{"id": "diggers", "icon": "things/shovel", "name": "Dig once more", "says": "Practice room: no digging" if room else "First dig the %d you have" % left if left > 0 else "%d golden eggs" % int(tuning.digger_eggs), "off": room or left > 0 or run.step != "skill" or int(run.eggs) < int(tuning.digger_eggs), "go": hire_diggers},
 		{"id": "map", "icon": "things/map", "name": "Change the house", "says": "Practice room: it stays" if room else "%d squares left to dig" % (squares() - Plan.from_map(maps[0] if run.map.is_empty() else run.map).dug.size()), "off": room or _after != next_night, "go": redraw_house}]
 	var coming := int(run.night) + (1 if _after == next_night else 0)
@@ -1478,7 +1523,7 @@ func _clear(at_title := false) -> void:
 	for i in int(more("grubs")):
 		_add_grub(i)
 	_home_kobolds.clear()
-	for i in int(more("kobolds")) - int(run.trip.get("many", 0)):
+	for i in int(more("kobolds")) - away():
 		_add_kobold()
 	_brought = false
 	_busy.clear()
@@ -1755,7 +1800,7 @@ func minion_price() -> int:
 	return maxi(1, int(tuning.minion_bones) - int(more("minion_cheap")))
 
 func minions_most() -> int:
-	return int(tuning.minions_most) + int(more("minions"))
+	return int(tuning.minions_most) + int(more("minions")) + int(powers.has("hex", 7)) + int(powers.has("hex", 9))
 
 func open_bag(back: Callable) -> void:
 	ui.close()
@@ -1788,6 +1833,8 @@ func _mirror(size := Vector2i(300, 220), near := false) -> Control:
 	him.aura(0 if near else powers.points("hex"))
 	him.face(face())
 	him.rotation.y = -0.5
+	if not near:
+		him.show_rock(rocks[rock_rank()])
 	if near:   # only from side to side: it is his face that matters
 		him.outfit([])
 		him._pan.hide()
@@ -2753,11 +2800,14 @@ func enter(cls: String, level: String, called := "") -> Hero:
 	h.helpers = helpers
 	h.called.connect(_on_called)
 	h.dodged.connect(func() -> void:
-		pop("! SAW IT !", h.position + Vector3.UP * 0.7, "ffe020")
+		pop("WALKS ROUND THE TRAP", h.position + Vector3.UP * 0.7, "ffe020")
+		if not run.get("told_dodge", false):   # once in a run, in full
+			run.told_dodge = true
+			say("henrietta", words.dodge_told)
 		spray(h.position + Vector3.UP * 1.9, Vector3.UP, Color("ffe020"), 12, true)
 		sound.play("pick", 1.8)
 		if randf() < 0.25:
-			call_out(h.title, words.dodged.pick_random(), h.data.voice))
+			call_out(h.title, words.dodged.pick_random(), h.data.voice, h.data.get("voiced", "")))
 	h.shown.connect(func() -> void:
 		pop(words.epic_seen.pick_random(), h.position, "60d8c8")
 		spray(h.position + Vector3.UP * 0.8, Vector3.UP, Color("60d8c8"), 24, true))
@@ -2768,7 +2818,7 @@ func enter(cls: String, level: String, called := "") -> Hero:
 	h.undressed.connect(func(what: String, line: String) -> void:
 		h.doll.take_off(what, things)
 		sound.play("clang", 0.7)
-		call_out(h.title, line, h.data.voice))
+		call_out(h.title, line, h.data.voice, h.data.get("voiced", "")))
 	h.battered.connect(_on_battered)
 	h.hit_nilbog.connect(func(n: float) -> void:
 		if nilbog.up():
@@ -2796,7 +2846,7 @@ func _on_snooped(who: Hero, id: String) -> void:
 	if id == "@trick":
 		_tricked(who)
 		return
-	call_out(who.title, words.snoop[id].pick_random(), who.data.voice)
+	call_out(who.title, words.snoop[id].pick_random(), who.data.voice, who.data.get("voiced", ""))
 	sound.play("pick", 0.8)
 	match id:
 		"kitchen":
@@ -2828,7 +2878,7 @@ func _rumour(h: Hero) -> void:
 	var t: Trap = gold.pick_random()
 	h.fooled.append(t)
 	h.fool(t, float(t.data.seconds))
-	call_out(h.title, words.rumour.pick_random(), h.data.voice)
+	call_out(h.title, words.rumour.pick_random(), h.data.voice, h.data.get("voiced", ""))
 
 func _on_battered(who: Hero, t: Trap) -> void:
 	sound.play("hit", 0.7)
@@ -2836,7 +2886,7 @@ func _on_battered(who: Hero, t: Trap) -> void:
 	if t.batter(float(who.data.hit)):
 		sound.play("slam", 1.1)
 		spray(t.position + Vector3.UP * 0.4, Vector3.UP, Color("8a5a2c"), 24)
-		call_out(who.title, words.broken_hoard.pick_random(), who.data.voice)
+		call_out(who.title, words.broken_hoard.pick_random(), who.data.voice, who.data.get("voiced", ""))
 
 ## Whoever sees false gold goes there first. A rogue looks twice, sometimes.
 func _lure(t: Trap) -> void:
@@ -2857,14 +2907,14 @@ func _unhook(t: Trap, h: Hero) -> void:
 	var good: bool = h.level.has("gold") or h.title != h.data.name
 	if not good or randf() >= float(tuning.trap_thief) or t.twin:
 		t.spoil("disarmed")
-		call_out(h.title, words.disarmed.pick_random(), h.data.voice)
+		call_out(h.title, words.disarmed.pick_random(), h.data.voice, h.data.get("voiced", ""))
 		return
 	h.set_meta("bag", int(h.get_meta("bag", 0)) + t.worth())
 	pop("%s: gone!" % t.data.name, t.position + Vector3.UP * 0.5, "ff8a70")
 	traps.erase(t.cell)
 	_cover(t, false)
 	t.queue_free()
-	call_out(h.title, words.pocketed.pick_random(), h.data.voice)
+	call_out(h.title, words.pocketed.pick_random(), h.data.voice, h.data.get("voiced", ""))
 
 func _tricked(who: Hero) -> void:
 	var t := who.trick
@@ -2874,7 +2924,7 @@ func _tricked(who: Hero) -> void:
 	_spring(t, who)
 	if who.is_up():
 		who.smash(t, int(tuning.hoard_blows))
-	call_out(who.title, (words.bitten if t.kind == "mimic" else words.tricked).pick_random(), who.data.voice)
+	call_out(who.title, (words.bitten if t.kind == "mimic" else words.tricked).pick_random(), who.data.voice, who.data.get("voiced", ""))
 	for c in cousins:
 		if c.inside == t:
 			c.jump_out()
@@ -2938,7 +2988,7 @@ func _strip() -> void:
 	_dress()
 	sound.play("curse", 0.9)
 	pop("%s: gone!" % gear[it.id].name, nilbog.position + Vector3.UP * 1.2, "ff8060")
-	call_out(by.title, words.stripped.pick_random(), by.data.voice)
+	call_out(by.title, words.stripped.pick_random(), by.data.voice, by.data.get("voiced", ""))
 
 var _beam := MultiMeshInstance3D.new()
 var _halo := OmniLight3D.new()
@@ -3124,10 +3174,10 @@ func _on_beaten(who: Hero) -> void:
 			if c != who and c.is_up() and c.data.has("revive") and c.get_meta("revive") <= 0.0 and c.position.distance_to(who.position) < tuning.revive_reach:
 				c.set_meta("revive", float(c.data.revive))
 				who.rise()
-				call_out(c.title, words.revived.pick_random(), c.data.voice)
+				call_out(c.title, words.revived.pick_random(), c.data.voice, c.data.get("voiced", ""))
 				return
 	if not had_her and not who.slain:
-		call_out(who.title, who.data.beaten.pick_random(), who.data.voice)
+		call_out(who.title, who.data.beaten.pick_random(), who.data.voice, who.data.get("voiced", ""))
 
 ## He throws it at where Nilbog stands now. It hurts whoever is there when it goes off, his own friends too.
 func _toss(who: Hero) -> void:
@@ -3317,37 +3367,77 @@ func _rot(delta: float) -> void:
 func kobolds() -> int:
 	return int(run.hired.get("kobold", 0))
 
-func send(id: String) -> void:
-	run.trip = {} if id == "" else {"to": id, "many": kobolds()}
+## Who goes where: {place: how many}. An old save knew one place for all of them.
+func going() -> Dictionary:
+	var t: Dictionary = run.trip
+	if t.has("to"):
+		t = {String(t.to): int(t.many)}
+	var left := kobolds()
+	var out := {}
+	for id: String in t:
+		if trips.has(id) and left > 0 and int(t[id]) > 0:
+			out[id] = mini(int(t[id]), left)
+			left -= int(out[id])
+	return out
+
+func away() -> int:
+	return going().values().reduce(func(a: int, b: int) -> int: return a + b, 0)
+
+## n more go there, or come back if it is less than nothing. "" calls everybody home.
+func send(id: String, n := 1) -> void:
+	var t := going()
+	if id == "":
+		t = {}
+	else:
+		t[id] = clampi(int(t.get(id, 0)) + n, 0, int(t.get(id, 0)) + kobolds() - away())
+		if t[id] == 0:
+			t.erase(id)
+	run.trip = t
 	_save()
 
 func open_trips(back: Callable) -> void:
-	var go := func(id: String) -> void:
-		send(id)
-		sound.play("pick")
+	var go := func(id: String, n: int) -> void:
+		send(id, n)
+		sound.play("pick" if n > 0 else "drop")
 		open_trips(back)
-	var list := []
+	var t := going()
+	var home := kobolds() - away()
+	var three := int(tuning.haul_from)
+	var out_ := []
+	var in_ := []
 	for id: String in trips:
-		var t: Dictionary = trips[id]
-		var soon: bool = int(t.get("night", 1)) > int(run.night) + 1
-		var there: bool = run.trip.get("to", "") == id
-		list.append({"id": id, "icon": "things/hoard", "name": t.name, "says": "From night %d" % int(t.night) if soon else "%s%s. %d or more back: %s. Lost: %d in 100" % ["They go here. " if there else "", t.text, int(tuning.haul_from), t.big, roundi(float(t.risk) * 100)],
-			"off": soon or kobolds() == 0, "mark": there, "go": go.bind(id)})
-	list.append({"id": "home", "icon": "things/map", "name": "Stay at home", "says": "They stay here" if run.trip.is_empty() else "Call them back", "mark": run.trip.is_empty(), "go": go.bind("")})
-	Board.new().open(ui, "The Looting Party", "They leave before the heroes come, and are back in the morning. Most of them.", wealth(),
-		[["Kobolds: %d. Where to?" % kobolds(), list]], {"name": "Done", "says": "Back to the evening", "go": back})
+		var d: Dictionary = trips[id]
+		var soon: bool = int(d.get("night", 1)) > int(run.night) + 1
+		var n := int(t.get(id, 0))
+		out_.append({"id": id, "icon": "things/hoard", "name": "%s: %d" % [d.name, n] if n > 0 else d.name, "says": "From night %d" % int(d.night) if soon else "%s. Lost: %d in 100. %s" % [d.text, roundi(float(d.risk) * 100), "TOGETHER: %s" % d.big if n >= three else "With %d: %s" % [three, d.big]],
+			"off": soon or home == 0, "mark": n >= three, "go": go.bind(id, 1)})
+		in_.append({"id": "back_" + id, "icon": "things/map", "name": "One back", "says": "Nobody goes there" if n == 0 else "%d of them go there" % n, "off": n == 0, "go": go.bind(id, -1)})
+	Board.new().open(ui, "The Looting Party", "They leave before the heroes come, and are back in the morning. Most of them. %d together carry something big, %d carry it twice." % [three, three * 2], wealth(),
+		[["Kobolds: %d. At home: %d. Click a place to send one more" % [kobolds(), home], out_], ["Call one back", in_]], {"name": "Done", "says": "Back to the evening", "go": back},
+		[["All stay at home", go.bind("", 0), t.is_empty()]])
 
 ## In the morning. What they bring goes straight to what he has; the answer is what to say about it.
 func party_back() -> String:
-	if run.trip.is_empty() or not trips.has(run.trip.to):
-		run.trip = {}
-		return ""
-	var t: Dictionary = trips[run.trip.to]
+	var out := ""
+	var t := going()
+	for id: String in t.keys():
+		var lost := 0
+		var got := _from(trips[id], int(t[id]))
+		lost = got[1]
+		out += got[0]
+		t[id] = int(t[id]) - lost     # the others go again tomorrow, until somebody says otherwise
+		run.hired.kobold = kobolds() - lost
+		_brought = true
+	run.trip = t
+	run.trip = going()
+	return out
+
+func _from(t: Dictionary, many: int) -> Array:
 	var got := {"scrap": 0, "bones": 0, "mushrooms": 0, "eggs": 0}
 	var things_ := []
 	var lost := 0
 	var home := 0
-	for i in mini(int(run.trip.many), kobolds()):
+	for i in many:
 		if randf() < float(t.risk):
 			lost += 1
 			continue
@@ -3359,22 +3449,19 @@ func party_back() -> String:
 		home += 1
 		if randf() < float(t.get("gear", 0.0)):
 			things_.append(own(forge._kinds().pick_random(), Items.roll(int(run.night), more("luck"), float(tuning.luck_each_night))))
-	var big: Dictionary = t.haul if home >= int(tuning.haul_from) else {}   # enough of them can carry something big
-	for k: String in big:
-		if k == "gear":
-			things_.append(own(forge._kinds().pick_random(), mini(Items.ranks.size() - 1, maxi(1, Items.roll(int(run.night) + 2, more("luck"), float(tuning.luck_each_night))))))
-		else:
-			got[k] = int(got.get(k, 0)) + int(big[k])
+	for together in home / int(tuning.haul_from):   # enough of them can carry something big
+		for k: String in t.haul:
+			if k == "gear":
+				things_.append(own(forge._kinds().pick_random(), mini(Items.ranks.size() - 1, maxi(2, Items.roll(int(run.night) + 3, more("luck"), float(tuning.luck_each_night))))))
+			else:
+				got[k] = int(got.get(k, 0)) + int(t.haul[k])
 	run.scrap = _purse() + got.scrap
 	run.metal = int(run.metal) + int(got.get("metal", 0))
 	for k: String in ["bones", "mushrooms", "eggs"]:
 		run[k] = int(run[k]) + got[k]
-	run.hired.kobold = kobolds() - lost
-	run.trip = {"to": run.trip.to, "many": kobolds()} if kobolds() > 0 else {}   # again tomorrow, until somebody says otherwise
-	_brought = true
 	var say_ := got.keys().filter(func(k: String) -> bool: return got[k] > 0).map(func(k: String) -> String: return "%d %s" % [got[k], "golden eggs" if k == "eggs" and got[k] > 1 else "golden egg" if k == "eggs" else k])
 	say_ += things_.map(func(it: Dictionary) -> String: return Forge.named(it))
-	return "\n\nThe kobolds are back from %s with %s.%s" % [String(t.name).to_lower(), ", ".join(say_) if say_ else "nothing but a good story", " " + (words.kobold_lost[0] if lost == 1 else words.kobold_lost[1] % lost) if lost else ""]
+	return ["\n\nThe kobolds are back from %s with %s.%s" % [String(t.name).to_lower(), ", ".join(say_) if say_ else "nothing but a good story", " " + (words.kobold_lost[0] if lost == 1 else words.kobold_lost[1] % lost) if lost else ""], lost]
 
 # --- his face ---
 
@@ -3518,12 +3605,11 @@ func _wave(from: Vector3, wide: float) -> void:
 func say(who: String, text: String) -> void:
 	if who == "henrietta":
 		house.henrietta.talk(0.6 + text.length() * 0.035)
-	call_out(NAMES[who], text, {"nilbog": 1.3, "henrietta": 1.9, "king": 0.9}[who])
+	call_out(NAMES[who], text, {"nilbog": 1.3, "henrietta": 1.9, "king": 0.9}[who], who)
 
-func call_out(who: String, text: String, pitch: float) -> void:
+func call_out(who: String, text: String, pitch: float, cast := "") -> void:
 	ui.speech.text = "%s:  “%s”" % [who, text]
-	_talk_left = clampf(text.length() * 0.07, 2.2, 5.0)
-	sound.speak(text, pitch)
+	_talk_left = maxf(clampf(text.length() * 0.07, 2.2, 5.0), sound.speak(text, pitch, cast) + 0.25)
 
 func _raid(delta: float) -> void:
 	_burn(delta)
@@ -3555,7 +3641,7 @@ func _raid(delta: float) -> void:
 			var f: Array = _file.pop_front()
 			var h := enter(f[0], f[1])
 			if randf() < 0.5:
-				call_out(h.title, h.data.lines.pick_random(), h.data.voice)
+				call_out(h.title, h.data.lines.pick_random(), h.data.voice, h.data.get("voiced", ""))
 	elif not _parties.is_empty():
 		if _party_wait <= 0.0 or heroes.is_empty():
 			_file = _parties.pop_front()
@@ -3567,7 +3653,7 @@ func _raid(delta: float) -> void:
 		_featured = true
 		var f: Dictionary = nights[run.night].featured
 		enter(f.class, f.level, f.name)
-		call_out(f.name, f.line, heroes_data[f.class].voice)
+		call_out(f.name, f.line, heroes_data[f.class].voice, heroes_data[f.class].get("voiced", ""))
 	if phase == "raid" and loot <= 0 and heroes.all(func(h: Hero) -> bool: return h.loot == 0):
 		_finish(false)   # all of it is out of the door
 
@@ -3658,6 +3744,7 @@ func _process(delta: float) -> void:
 	camera.v_offset = randf_range(-1, 1) * _shake * 0.5 * float(settings.shake)
 	_talk_left -= delta
 	_chatter(delta)
+	_small_talk(delta)
 	if _told != "" and phase != _told:   # the page is gone: he may hear the rest of it all the same
 		_told = ""
 		if not settings.read_on or phase == "title":

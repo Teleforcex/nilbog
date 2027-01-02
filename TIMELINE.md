@@ -3,6 +3,19 @@
 The tower defence from its first version on. Made by `tools/progress.py`; the entries are in `media/timeline.json`.
 Pictures up to 11:12 on January 1 were taken later that day, each by the game exactly as it was saved at that time.
 
+## 0.19.3: Everybody has a voice
+*2027-01-02 01:13*
+
+Nearly every line is spoken now: by Nilbog, by Henrietta, and by everybody who comes to rob them. The two of them talk more while the house is empty. Two new songs, one heavier and one slow. Fifteen more things to wear, ten real rocks, and heroes who do not all look alike. Points can be undone, and every rank says what it does. Kobolds go one by one. Bone fighters grow with his magic.
+
+![Fifteen more things to steal: eight hats, a cape, a lid on his back](media/2027-01-02/0.19.3-0113-gear.jpg)
+
+![Every hero comes in several outfits now](media/2027-01-02/0.19.3-0113-outfits.jpg)
+
+![Rocks and eggs in his left hand, each kind with a look of its own](media/2027-01-02/0.19.3-0113-rocks.jpg)
+
+![The looting party: each kobold goes where he is sent, and three together bring something big](media/2027-01-02/0.19.3-0113-trips.jpg)
+
 ## 0.19.2: Finders Keepers
 *2027-01-01 23:57*
 

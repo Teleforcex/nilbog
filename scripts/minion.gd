@@ -44,6 +44,15 @@ func _ready() -> void:
 	for n in ["left", "right"]:
 		_legs.append(looks.find_child(n, true, false))
 	_hat()
+	if kind.get("glows", false):   # strong magic: one sees it from afar
+		var l := OmniLight3D.new()
+		l.light_color = Color("b050ff")
+		l.omni_range = 1.5
+		l.light_energy = 1.1
+		l.position = Vector3(0, 0.95, 0.35)
+		_body.add_child(l)
+		for x in [-0.06, 0.06]:
+			_body.add_child(Shapes.part({"shape": "sphere", "size": [0.05, 0.05, 0.05], "at": [x, 0.92, 0.16], "color": "d890ff", "glow": 2.0}))
 	scale = Vector3(kind.size, 0.05, kind.size)
 
 func _physics_process(delta: float) -> void:

@@ -6,9 +6,10 @@ const NAMES := ["pick", "drop", "throw", "thud", "hop", "bell", "coin", "good", 
 var _streams := {}
 var _players: Array[AudioStreamPlayer] = []
 var _music := AudioStreamPlayer.new()
+var _in_passing := false                # one line, not a page
 var _teller := AudioStreamPlayer.new()   # reads the night pages
 var _song := ""
-const NIGHTS := ["slow", "night", "fast"]   # slow, middling, fast
+const NIGHTS := ["slow", "night", "fast", "beat", "iron"]   # a raid plays them one after the other
 var _turn := 0
 var _left := 0
 var _pitch := 1.0
@@ -53,7 +54,7 @@ func song(what: String) -> void:
 	if _mode == "one":      # he likes this one
 		if not _music.playing:
 			_start(PIECES[_at])
-	elif what == "night":   # a raid has three, one after the other
+	elif what == "night":   # a raid has five, one after the other
 		_start(NIGHTS[_turn % NIGHTS.size()] if _mode == "all" else _other())
 	else:
 		_start(what)
@@ -79,12 +80,12 @@ func _next_song() -> void:
 	else:
 		_start(_song)
 
-## Which of the three begins tonight.
+## Which of them begins tonight.
 func first(n: int) -> void:
 	_turn = n
 
-const PIECES := ["home", "slow", "night", "fast"]
-const TITLES := ["The hearth", "Slow and heavy", "Torchlight", "Boots on the stairs"]
+const PIECES := ["home", "slow", "night", "fast", "beat", "iron"]
+const TITLES := ["The hearth", "Slow and heavy", "Torchlight", "Boots on the stairs", "Feet in the gravel", "Iron and teeth"]
 const MODES := {"all": "One after another", "one": "Repeat this one", "mix": "Shuffle"}
 var _mode := "all"
 var _at := 0
@@ -109,6 +110,7 @@ func title() -> String:
 ## Reads a page aloud, if there is a reading of it. The music steps back meanwhile.
 func tell(page: String) -> void:
 	hush()
+	_in_passing = false
 	var file := "res://voices/%s.ogg" % page
 	if ResourceLoader.exists(file):
 		_teller.stream = load(file)
@@ -120,14 +122,24 @@ func hush() -> void:
 func telling() -> bool:
 	return _teller.playing
 
-func speak(text: String, pitch: float) -> void:
-	if telling():
-		return   # a real voice is enough
+## One line in the real voice of whoever says it, if there is a recording; else a mumble. How long it takes.
+func speak(text: String, pitch: float, cast := "") -> float:
+	if telling() and not _in_passing:
+		return 0.0   # a page is being read
+	var file := said(cast, text)
+	if cast != "" and ResourceLoader.exists(file):
+		tell(file.get_file().get_basename())
+		_in_passing = true
+		return _teller.stream.get_length()
 	_left = clampi(text.length() / 5, 3, 22)
 	_pitch = pitch
+	return 0.0
+
+static func said(cast: String, text: String) -> String:
+	return "res://voices/s_%s.ogg" % (cast + "|" + text).md5_text().left(12)
 
 func _process(delta: float) -> void:
-	_music.volume_db = move_toward(_music.volume_db, -9.0 if telling() else 0.0, delta * 20.0)
+	_music.volume_db = move_toward(_music.volume_db, 0.0 if not telling() else -4.0 if _in_passing else -9.0, delta * 20.0)
 	_wait -= delta
 	if _left > 0 and _wait <= 0.0:
 		_left -= 1

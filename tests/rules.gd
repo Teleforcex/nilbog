@@ -897,6 +897,11 @@ func _two() -> void:
 	for i in 6:
 		main.raise_bones()
 	check(main.minions == int(main.tuning.minions_most), "four at most")
+	var thin_: float = main._stronger(main.undead.fighter).health
+	var had_: Dictionary = main.run.paths
+	main.run.paths = {"hex": 9}
+	check(main._stronger(main.undead.fighter).health > thin_ * 1.7 and main.minions_most() == int(main.tuning.minions_most) + 2, "more magic: stronger bones, and two more of them")
+	main.run.paths = had_
 	main._finish(true)
 	check(int(main.run.bones) == main.bones, "bones are kept")
 	quiet(0)
@@ -1214,13 +1219,25 @@ func _three() -> void:
 	main.run.paths = {}
 	main._dress()
 	# Every hero has his own look, and loses it
-	for cls in main.heroes_data:
+	var every_: Array = []     # who, and which of his outfits
+	for cls: String in main.heroes_data:
+		for n_ in Figure.MORE.get(cls, []).size() + 1:
+			every_.append([cls, n_])
+	check(every_.size() > 50, "%d looks to check" % every_.size())
+	for pair_: Array in every_:
+		var cls: String = pair_[0]
+		main.heroes_data[cls].outfit = pair_[1]
 		var who: Hero = main.enter(cls, "rookie")
+		main.heroes_data[cls].erase("outfit")
 		if who.data.has("beast"):
 			check(who.doll is Beast and not who.doll.take_off("pants", main.things), "%s has none to lose" % cls)
 			continue
 		var on := who.doll._meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).size() as int
-		check(on == Figure.WEARS[cls].on.size(), "%s wears everything" % cls)
+		var should_: int = Figure.WEARS[cls].on.size()
+		if int(pair_[1]) > 0:
+			var o_: Dictionary = Figure.MORE[cls][int(pair_[1]) - 1]
+			should_ += o_.on.size() - o_.off.size()
+		check(on == should_, "%s wears all of outfit %d" % [cls, pair_[1]])
 		for stage in ["crown", "robe", "pants"] if cls == "king" else ["pants"]:
 			check(who.doll.take_off(stage, main.things), "%s loses %s" % [cls, stage])
 		var left: Array = who.doll._meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).map(func(m: MeshInstance3D) -> String: return who.doll._piece(m))
@@ -1431,6 +1448,44 @@ func _six() -> void:
 		check(" to " in main.up_says(imp_, "brutal"), "brutal in numbers: " + main.up_says(imp_, "brutal"))
 		break
 	check(not main.traps.is_empty(), "and there was one to look at")
+	# Undo on his page, and nothing he learned gets lost
+	main.run = main.new_run()
+	main.run.xp = 100000.0
+	main.phase = "won"
+	main.open_sheet(func() -> void: pass, "skills")
+	var page_: Sheet = main.ui.get_children().filter(func(c: Node) -> bool: return c is Sheet and not c.is_queued_for_deletion())[-1]
+	page_._try(main.learn.bind("pan"))
+	page_._try(main.choose_way.bind("pan", 1, "heavy"))
+	page_._try(main.raise_stat.bind("beef"))
+	page_._try(main.choose_way.bind("pan", 9, "heavy"))
+	check(page_._before.size() == 3, "only what changed something can be undone: %d" % page_._before.size())
+	page_.undo()
+	check(int(main.run.stats.get("beef", 0)) == 0 and main.way_at("pan", 1) == "heavy", "undo: the last click")
+	page_.undo()
+	check(main.way_at("pan", 1) == "" and main.powers.points("pan") == 1, "undo: the way he chose")
+	page_.undo()
+	page_.undo()
+	check(main.powers.points("pan") == 0, "undo: the point, and then nothing more")
+	page_.left.emit()
+	for what_: String in ["pans", "rocks", "spells"]:
+		for rank_: Dictionary in main.get(what_).slice(1):
+			check(rank_.does.length() > 35, "%s says what it does" % rank_.name)
+	main.run.paths = {"pan": 9, "hex": 9}
+	check(main.rank_gives("pan", "fire") == 2.0 and main.rank_gives("pan", "stun") > 0.0 and main.rank_gives("pan", "reach") > 0.0, "the last pan can do all the others could")
+	quiet(3)
+	main.run.paths = {"hex": 9}
+	var many_: Hero = main.enter("fighter", "veteran")
+	many_.health = 9000.0
+	for i in 400:
+		main.imbue(many_, 1.0, "pan")
+	var kinds_: Array = main.elements()
+	check(kinds_.size() == 7, "seven kinds of magic")
+	check(is_equal_approx(main.touch("poison"), 1.5) and is_equal_approx(main.touch("good"), 1.5), "one point each, and half as much again with Deep magic")
+	main.run.paths.hex = 11
+	check(is_equal_approx(main.touch("poison"), 3.0) and is_equal_approx(main.touch("evil"), 1.5), "the second round: two points, one kind after the other")
+	main.run.paths.hex = 9
+	for kind_: String in kinds_:
+		check(many_._full_of.has(kind_) or many_.soak(kind_) < 0.1, "still at work: " + kind_)
 	# Helpers can be hired in the middle of a raid, and start at once
 	quiet(4)
 	main.eggs = 40
@@ -2431,7 +2486,8 @@ func _eight() -> void:
 	for i in 60:
 		run.hired.kobold = 6
 		run.scrap = 0
-		main.send("mine")
+		main.send("")
+		main.send("mine", 9)
 		main.party_back()
 		lost += 6 - main.kobolds()
 		got += int(run.scrap)
@@ -2441,26 +2497,51 @@ func _eight() -> void:
 	var mush: int = run.mushrooms
 	for i in 20:
 		run.hired.kobold = 6
-		main.send("palace")
+		main.send("")
+		main.send("palace", 6)
 		main.party_back()
 	check(run.eggs > eggs_was and run.mushrooms > mush, "the palace kitchen: eggs and mushrooms")
 	run.bag = []
 	run.worn = {}
 	for i in 20:
 		run.hired.kobold = 6
-		main.send("camp")
+		main.send("")
+		main.send("camp", 6)
 		main.party_back()
 	check(run.bag.size() >= 20, "three or more bring one good thing for sure: %d" % run.bag.size())
 	run.hired.kobold = 6
 	var metal_was: int = run.metal
 	main.trips.mine.risk = 0.0
-	main.send("mine")
+	main.send("")
+	main.send("mine", 9)
 	main.party_back()
-	check(int(run.metal) == metal_was + int(main.trips.mine.haul.metal), "the mine: metal, if enough of them carry it")
+	check(int(run.metal) == metal_was + 2 * int(main.trips.mine.haul.metal), "the mine: metal, if enough of them carry it")
 	run.hired.kobold = 2
-	main.send("mine")
+	main.send("")
+	main.send("mine", 9)
 	main.party_back()
-	check(int(run.metal) == metal_was + int(main.trips.mine.haul.metal), "two cannot carry it")
+	check(int(run.metal) == metal_was + 2 * int(main.trips.mine.haul.metal), "two cannot carry it")
+	# One at a time, each where he wants
+	run.hired.kobold = 5
+	main.send("")
+	main.send("mine")
+	main.send("mine")
+	main.send("camp")
+	check(main.going() == {"mine": 2, "camp": 1} and main.away() == 3, "two here, one there, two at home: %s" % [main.going()])
+	main.send("mine", -1)
+	main.send("camp", -1)
+	check(main.going() == {"mine": 1}, "called back one by one: %s" % [main.going()])
+	main.send("camp", 9)
+	check(main.away() == 5, "no more than there are")
+	run.trip = {"to": "mine", "many": 4}
+	check(main.going() == {"mine": 4}, "an old save still knows where they went")
+	run.hired.kobold = 6
+	metal_was = run.metal
+	run.trip = {"mine": 6}
+	main.party_back()
+	check(int(run.metal) == metal_was + 2 * int(main.trips.mine.haul.metal), "six carry two big things")
+	run.hired.kobold = 2
+	run.trip = {}
 	# Sprouts in boots
 	quiet(3)
 	for boots_: bool in [false, true]:
@@ -2489,7 +2570,8 @@ func _eight() -> void:
 	run.worn = {}
 	for i in 20:
 		run.hired.kobold = 6
-		main.send("camp")
+		main.send("")
+		main.send("camp", 6)
 		main.party_back()
 	check(run.bag.size() > 5 and run.bag.all(func(b: Dictionary) -> bool: return b.id != "crown"), "the camp: things to wear")
 	run.hired.kobold = 0
@@ -2763,15 +2845,15 @@ func _eight() -> void:
 	main.save_path = mine
 	main.ui.close()
 	quiet(0)
-	# A raid has three songs, and they take turns
+	# A raid has five songs, and they take turns
 	main.sound.first(0)
 	main.sound._song = ""
 	main.sound.song("night")
 	var heard_ := {}
-	for k in 3:
+	for k in 5:
 		heard_[main.sound._music.stream.resource_path] = true
 		main.sound._next_song()
-	check(heard_.size() == 3, "three songs, one after the other")
+	check(heard_.size() == 5, "five songs, one after the other")
 	# Ten kinds of damage, no ring: everybody has his own strength and weakness
 	for id: String in main.heroes_data:
 		var r_: Dictionary = main.heroes_data[id].get("resist", {})
@@ -3333,7 +3415,7 @@ func _eight() -> void:
 	check(not main.ui.board.go.disabled and main.ui.board.tiles.kitchen.disabled and not main.ui.board.tiles.forge.disabled, "then the way is open")
 	var page_: Board = main.ui.board
 	page_.tiles.trips.pressed.emit()
-	check(main.ui.board != page_ and main.ui.board.tiles.has("home"), "one page at a time")
+	check(main.ui.board != page_ and main.ui.board.tiles.has("back_mine"), "one page at a time")
 	main.ui.board.go.pressed.emit()
 	check(main.ui.board.tiles.has("trips") and main.phase == "skill", "and back again")
 	main.ui.close()

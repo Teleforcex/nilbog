@@ -34,6 +34,50 @@ const WEARS := {
 	"woman": {"kind": "women", "on": ["light_armor_3", "light_boots", "hands_default", "head_2", "hair_2"], "tint": {"light_armor": "a06a5a", "light_boots": "6a4a34"}},
 	"king": {"kind": "men", "on": ["hands_default", "feet_default", "head_5", "hair_2", "kingcrown", "kingrobe", "kingbeard"], "tint": {}},
 }
+## The same trade in other clothes: what comes off, what goes on, in which colours, what sits on the head and lies in the hand.
+const MORE := {
+	"fighter": [
+		{"off": ["heavy_helmet", "shield"], "on": ["hair_4", "scarf"], "tint": {"heavy": "7a5a44", "scarf": "b03020", "hair": "4a2c18"}, "extra": "kettle", "tool": "spear"},
+		{"off": ["heavy_helmet", "heavy_armor", "head_default"], "on": ["light_armor_2", "head_4", "beard"], "tint": {"light_armor": "8a4a38", "beard": "3a2418"}, "extra": "bandana", "tool": "morningstar"},
+		{"off": ["shield"], "on": ["plume", "cape"], "tint": {"heavy": "5c6a80", "plume": "3060c0", "cape": "284878"}, "tool": "cleaver"}],
+	"rogue": [
+		{"off": ["medium_helmet"], "on": ["hair_2"], "tint": {"medium": "705878", "hair": "281820"}, "extra": "bandana+patch"},
+		{"off": ["medium_helmet"], "on": ["hair_3", "cape"], "tint": {"medium": "586a50", "hair": "a04018", "cape": "303c28"}, "extra": "feather"}],
+	"wizard": [
+		{"off": ["light_helmet"], "on": ["hair_2"], "tint": {"light": "c0a8e8", "hair": "e0e0e0", "beard": "e0e0e0"}, "extra": "tallhat"},
+		{"off": ["light_helmet", "beard", "head_6"], "on": ["head_3"], "tint": {"light": "60a890"}, "extra": "turban"}],
+	"cleric": [
+		{"off": ["mitre"], "on": [], "tint": {"light_armor": "!8a3a3a", "hair": "d8c8a0"}, "extra": "halo"},
+		{"off": ["mitre", "stole"], "on": ["cape"], "tint": {"light_armor": "!40506a", "cape": "!e0d8c0"}, "extra": "candles"}],
+	"knight": [
+		{"off": ["plume", "heavy_helmet"], "on": [], "tint": {"heavy": "c8ccd8", "knight": "!3a5a9a", "cape": "3a5a9a"}, "extra": "bucket"},
+		{"off": ["cape"], "on": ["shield"], "tint": {"heavy": "8a3030", "plume": "201818", "knight": "!201818"}, "tool": "morningstar"}],
+	"volunteer": [
+		{"off": ["straw", "scarf"], "on": [], "tint": {"light_armor": "b0a070"}, "extra": "bucket", "tool": "pitchfork"},
+		{"off": ["straw"], "on": ["beard"], "tint": {"light_armor": "708070", "beard": "8a4a20", "hair": "8a4a20"}, "extra": "candles"},
+		{"off": ["straw", "hair_4"], "on": [], "tint": {"light_armor": "a06848"}, "extra": "bandana", "tool": "cleaver"}],
+	"dwarf": [
+		{"off": [], "on": ["scarf"], "tint": {"heavy": "6a7a5a", "beard": "d8c8b0", "scarf": "704020"}, "extra": "candles", "tool": "pick"},
+		{"off": [], "on": [], "tint": {"heavy": "b08040", "beard": "301c14"}, "extra": "bullhorns"}],
+	"elf": [
+		{"off": ["hair_3"], "on": ["hair_2", "cape"], "tint": {"medium": "b0b8c8", "hair": "!e8e4d8", "cape": "506888"}, "extra": "ears+leaves"}],
+	"bomber": [
+		{"off": ["scarf"], "on": ["beard"], "tint": {"light_armor": "585048", "beard": "1c1410"}, "extra": "goggles+kettle"}],
+	"ranger": [
+		{"off": [], "on": ["scarf"], "tint": {"light": "6a6a78", "cape": "5a2420", "scarf": "5a2420"}, "extra": "feather"},
+		{"off": ["cape"], "on": ["beard"], "tint": {"light": "a08858", "beard": "a05020", "hair": "a05020"}, "extra": "wolfhood"}],
+	"axer": [
+		{"off": [], "on": ["cape"], "tint": {"heavy": "4a3c34", "beard": "b03818", "hair": "b03818", "cape": "5a4028"}, "extra": "wolfhood"},
+		{"off": ["hair_4"], "on": [], "tint": {"heavy": "5c6068", "beard": "201814"}, "extra": "crest"}],
+	"knifer": [
+		{"off": [], "on": [], "tint": {"light": "3868b0", "medium": "283048", "hair": "c07830"}, "extra": "bandana+patch"}],
+	"sorcerer": [
+		{"off": ["hair_2"], "on": ["beard", "cape"], "tint": {"light": "48a8e0", "beard": "e0f0ff", "cape": "203860"}, "extra": "turban"}],
+	"necromancer": [
+		{"off": ["light_helmet"], "on": ["hair_2", "cape"], "tint": {"light": "702838", "hair": "e0d8d0", "cape": "301018"}, "extra": "candles"}],
+	"druid": [
+		{"off": [], "on": ["cape"], "tint": {"light_armor": "b07830", "beard": "b8a890", "hair": "b8a890", "cape": "6a4018"}, "extra": "leaves"}],
+}
 ## Not two of them come in the same things.
 const SHADES := {"fighter": ["b8ad9e", "8c98a4", "b08a60", "70685e"], "rogue": ["d4bcf4", "a0b8c8", "c89090", "8c9a78"], "volunteer": ["ffffff", "c8a888", "a8b898", "98a0b8"], "dwarf": ["9a8468", "7c8894", "a06848"], "elf": ["88c060", "60a0a0", "c0a050"], "wizard": ["8ca0ff", "70c0b0", "c090e0"]}
 const UNDER := ["body_default", "feet_default", "undies"]   # what is left when the armour comes off
@@ -59,6 +103,8 @@ var _meshes: Array = []
 var _bones: Skeleton3D
 var _hand := -1
 var _pan: Node3D
+var _high := 0.0
+var _shows: Node3D           # what he holds up in his left hand, on the paper doll
 var _pole := 0.86          # how far up the middle of the pan is, and how far its edge reaches from there
 var _far := 0.29
 var _casts := false
@@ -70,6 +116,16 @@ func _init() -> void:
 
 func build(d: Dictionary) -> void:
 	var dress: Dictionary = WEARS.get(d.figure, {})
+	var other := -1     # which of his outfits; the first is the one in WEARS
+	if MORE.has(d.figure):
+		other = (int(d.outfit) if d.has("outfit") else randi() % (MORE[d.figure].size() + 1)) - 1
+	if other >= 0:
+		var o: Dictionary = MORE[d.figure][other]
+		dress = dress.duplicate(true)
+		dress.on = dress.on.filter(func(p: String) -> bool: return p not in o.off) + o.on
+		dress.tint.merge(o.tint, true)
+		if o.has("extra"):
+			dress.extra = o.extra
 	_kind = dress.get("kind", d.figure)
 	_casts = d.has("cast")
 	tall = d.height
@@ -105,7 +161,7 @@ func build(d: Dictionary) -> void:
 	_blink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_blink.albedo_color = Color(1, 0.75, 0.6, 0.55)
 	_blink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var shade: String = SHADES[d.figure].pick_random() if SHADES.has(d.figure) else ""
+	var shade: String = SHADES[d.figure].pick_random() if SHADES.has(d.figure) and other < 0 else ""
 	for m: MeshInstance3D in _meshes:
 		if dress:
 			m.visible = _piece(m) in dress.on or _piece(m) == "cape" and d.has("cape") and not d.has("king")
@@ -137,12 +193,13 @@ func build(d: Dictionary) -> void:
 		_bones.add_child(hand)
 		_arm.scale = Vector3.ONE * k.high / tall
 		hand.add_child(_arm)
-		_held_thing(d.get("tool", "sword"))
+		_held_thing(MORE[d.figure][other].get("tool", d.get("tool", "sword")) if other >= 0 else d.get("tool", "sword"))
 	_limbs = Limbs.new(_bones, _body, _kind)
 	if _pan:
 		_limbs.wrap(tall / 1.02)
 	if dress.has("extra"):
-		_extra(dress.extra, k.high / tall)
+		for e: String in String(dress.extra).split("+"):
+			_extra(e, k.high / tall)
 	if moves.is_empty():
 		moves = JSON.parse_string(FileAccess.get_file_as_string("res://data/attacks.json")).moves
 	if _pan == null:   # the blade lies along y of the weapon's bone
@@ -170,14 +227,14 @@ func _iron(mesh: Mesh, at: Vector3, color := "50545c", turn := Vector3.ZERO, glo
 	_arm.add_child(m)
 
 ## What the wardrobe does not have: it sits on the head.
-func _extra(what: String, times: float) -> void:
+func _extra(what: String, times: float, off := Vector3.ZERO) -> Node3D:
 	var at := BoneAttachment3D.new()
 	at.bone_idx = _limbs.head
 	_bones.add_child(at)
 	var n := Node3D.new()
 	at.add_child(n)
 	# The bone may lie any way round: stand the things upright, as the head is at rest.
-	n.transform = Transform3D(_bones.get_bone_global_rest(_limbs.head).basis.orthonormalized().inverse().scaled(Vector3.ONE * times), Vector3.ZERO)
+	n.transform = Transform3D(_bones.get_bone_global_rest(_limbs.head).basis.orthonormalized().inverse().scaled(Vector3.ONE * times), Vector3.ZERO).translated_local(off)
 	var bits: Array = []
 	match what:
 		"ears":
@@ -199,6 +256,58 @@ func _extra(what: String, times: float) -> void:
 				for s in [-1, 1]:
 					bits.append({"shape": "cone", "size": [0.07, 0.17, 0.07], "at": [s * 0.19, 0.25, 0], "color": "d8c8a0", "tilt": -s * 70.0})
 					bits.append({"shape": "cone", "size": [0.045, 0.14, 0.045], "at": [s * 0.27, 0.33, 0], "color": "e8dcc0", "tilt": -s * 12.0})
+		"kettle":   # an iron hat with a brim against what falls from above
+			bits.append({"shape": "sphere", "size": [0.28, 0.24, 0.3], "at": [0, 0.21, 0], "color": "7c8088"})
+			bits.append({"shape": "cylinder", "size": [0.48, 0.02, 0.5], "at": [0, 0.19, 0], "color": "6c7078"})
+			bits.append({"shape": "sphere", "size": [0.05, 0.05, 0.05], "at": [0, 0.34, 0], "color": "a07838"})
+		"bandana":
+			bits.append({"shape": "sphere", "size": [0.27, 0.2, 0.29], "at": [0, 0.2, 0], "color": "a02820"})
+			bits.append({"shape": "cylinder", "size": [0.28, 0.04, 0.3], "at": [0, 0.17, 0], "color": "c8b890"})
+			for s in [-1, 1]:
+				bits.append({"shape": "cone", "size": [0.06, 0.16, 0.03], "at": [s * 0.04, 0.1, -0.17], "color": "a02820", "tilt": 180.0 - s * 18.0})
+		"patch":
+			bits.append({"shape": "sphere", "size": [0.08, 0.075, 0.04], "at": [0.05, 0.12, 0.14], "color": "140c08"})
+		"feather":   # a soft hat, and something that was once a pheasant
+			bits.append({"shape": "cylinder", "size": [0.4, 0.025, 0.44], "at": [0, 0.19, 0], "color": "4a5030"})
+			bits.append({"shape": "cone", "size": [0.3, 0.2, 0.32], "at": [0, 0.27, 0], "color": "566038"})
+			bits.append({"shape": "cone", "size": [0.05, 0.42, 0.02], "at": [0.15, 0.4, -0.04], "color": "c85028", "tilt": -28.0})
+		"tallhat":
+			bits.append({"shape": "cylinder", "size": [0.5, 0.02, 0.5], "at": [0, 0.19, 0], "color": "3a2870"})
+			bits.append({"shape": "cone", "size": [0.29, 0.6, 0.29], "at": [0.02, 0.48, 0], "color": "46318a", "tilt": -7.0})
+			bits.append({"shape": "cylinder", "size": [0.285, 0.05, 0.285], "at": [0, 0.22, 0], "color": "d8a830"})
+			for i in 3:
+				bits.append({"shape": "sphere", "size": [0.04, 0.04, 0.02], "at": [[-0.06, 0.34, 0.1], [0.05, 0.42, 0.08], [0.0, 0.56, 0.05]][i], "color": "ffe070", "glow": 1.2})
+		"turban":
+			for i in 3:
+				bits.append({"shape": "sphere", "size": [0.34 - 0.05 * i, 0.11, 0.35 - 0.05 * i], "at": [0.01 * (i % 2), 0.19 + 0.065 * i, 0], "color": "d8c8a0" if i % 2 == 0 else "b89a60"})
+			bits.append({"shape": "sphere", "size": [0.06, 0.07, 0.04], "at": [0, 0.23, 0.17], "color": "40e0a0", "glow": 1.0})
+		"candles":   # a miner's cap with its own light
+			bits.append({"shape": "sphere", "size": [0.28, 0.22, 0.3], "at": [0, 0.2, 0], "color": "5a4028"})
+			for x in [-0.08, 0.0, 0.08]:
+				bits.append({"shape": "cylinder", "size": [0.035, 0.12, 0.035], "at": [x, 0.35 - absf(x) * 0.4, 0.04], "color": "e8dcc0"})
+				bits.append({"shape": "cone", "size": [0.03, 0.07, 0.03], "at": [x, 0.44 - absf(x) * 0.4, 0.04], "color": "ffb040", "glow": 3.0})
+		"bucket":   # with two holes. He counted them twice
+			bits.append({"shape": "cylinder", "size": [0.3, 0.34, 0.32], "at": [0, 0.19, 0], "color": "98a0a8"})
+			bits.append({"shape": "cylinder", "size": [0.32, 0.03, 0.34], "at": [0, 0.03, 0], "color": "6a7078"})
+			bits.append({"shape": "cylinder", "size": [0.315, 0.02, 0.335], "at": [0, 0.25, 0], "color": "6a7078"})
+			for s in [-1, 1]:
+				bits.append({"shape": "box", "size": [0.08, 0.025, 0.03], "at": [s * 0.06, 0.15, 0.15], "color": "0c0806"})
+		"leaves":
+			for i in 9:
+				var a := i * TAU / 9.0
+				bits.append({"shape": "cone", "size": [0.07, 0.17, 0.025], "at": [sin(a) * 0.14, 0.25, cos(a) * 0.15], "color": ["5a8030", "88983a", "b07028"][i % 3], "tilt": -sin(a) * 40.0})
+		"wolfhood":   # he did not buy it
+			bits.append({"shape": "sphere", "size": [0.32, 0.3, 0.33], "at": [0, 0.2, -0.03], "color": "5c5048"})
+			bits.append({"shape": "sphere", "size": [0.16, 0.1, 0.2], "at": [0, 0.28, 0.14], "color": "6c5e52"})
+			bits.append({"shape": "sphere", "size": [0.045, 0.035, 0.04], "at": [0, 0.29, 0.24], "color": "120c0a"})
+			for s in [-1, 1]:
+				bits.append({"shape": "cone", "size": [0.08, 0.15, 0.05], "at": [s * 0.1, 0.39, -0.03], "color": "4a4038", "tilt": -s * 14.0})
+				bits.append({"shape": "sphere", "size": [0.03, 0.03, 0.02], "at": [s * 0.05, 0.325, 0.16], "color": "e0c040"})
+				bits.append({"shape": "cone", "size": [0.018, 0.05, 0.018], "at": [s * 0.045, 0.215, 0.2], "color": "f0e8d0", "tilt": 180.0})
+		"crest":
+			for i in 7:
+				var a := (i - 1.5) * 0.36
+				bits.append({"shape": "cone", "size": [0.05, 0.2, 0.09], "at": [0, 0.12 + cos(a) * 0.2, -sin(a) * 0.16], "color": "c03818"})
 		"skull":
 			bits.append({"shape": "sphere", "size": [0.17, 0.16, 0.16], "at": [0, 0.33, 0.08], "color": "e8dcc0"})
 			for s in [-1, 1]:
@@ -234,6 +343,7 @@ func _extra(what: String, times: float) -> void:
 				bits.append({"shape": "cone", "size": [0.022, 0.13, 0.022], "at": [s * 0.11, 0.47, 0], "color": "d8c49c", "tilt": s * 25.0})
 	for b: Dictionary in bits:
 		n.add_child(Shapes.part(b))
+	return n
 
 func _held_thing(tool: String) -> void:
 	match tool:
@@ -254,6 +364,62 @@ func _held_thing(tool: String) -> void:
 			var bar := BoxMesh.new()
 			bar.size = Vector3(0.2, 0.025, 0.025)
 			_iron(bar, Vector3(0, 0.95, 0), "8a8478")
+		"spear":
+			var shaft := CylinderMesh.new()
+			shaft.top_radius = 0.014
+			shaft.bottom_radius = 0.018
+			shaft.height = 1.6
+			_iron(shaft, Vector3(0, 0.3, 0), "6a4a2a")
+			var point := CylinderMesh.new()
+			point.top_radius = 0.0
+			point.bottom_radius = 0.045
+			point.height = 0.26
+			_iron(point, Vector3(0, 1.22, 0), "b8c0c8")
+			var rag := BoxMesh.new()
+			rag.size = Vector3(0.05, 0.08, 0.05)
+			_iron(rag, Vector3(0, 1.06, 0), "a02820")
+		"morningstar":
+			var haft_ := CylinderMesh.new()
+			haft_.top_radius = 0.02
+			haft_.bottom_radius = 0.024
+			haft_.height = 0.66
+			_iron(haft_, Vector3(0, 0.16, 0), "4a3222")
+			var head_ := SphereMesh.new()
+			head_.radius = 0.095
+			head_.height = 0.19
+			_iron(head_, Vector3(0, 0.54, 0), "70747c")
+			for i in 10:
+				var a := i * TAU / 5.0 + (0.6 if i > 4 else 0.0)
+				var way := Vector3(cos(a), 0.55 if i > 4 else -0.15, sin(a)).normalized()
+				var spike := CylinderMesh.new()
+				spike.top_radius = 0.0
+				spike.bottom_radius = 0.022
+				spike.height = 0.08
+				_iron(spike, Vector3(0, 0.54, 0) + way * 0.115, "a8acb4", Basis(Quaternion(Vector3.UP, way)).get_euler())
+		"pick":
+			var haft_p := CylinderMesh.new()
+			haft_p.top_radius = 0.022
+			haft_p.bottom_radius = 0.026
+			haft_p.height = 0.9
+			_iron(haft_p, Vector3(0, 0.25, 0), "5a3a22")
+			for s: int in [-1, 1]:
+				var tip := CylinderMesh.new()
+				tip.top_radius = 0.004
+				tip.bottom_radius = 0.035
+				tip.height = 0.36
+				_iron(tip, Vector3(s * 0.17, 0.63, 0), "8c9098", Vector3(0, 0, -s * 1.8))
+		"cleaver":   # from the kitchen, where else
+			var grip_ := CylinderMesh.new()
+			grip_.top_radius = 0.02
+			grip_.bottom_radius = 0.024
+			grip_.height = 0.26
+			_iron(grip_, Vector3(0, 0.02, 0), "4a3020")
+			var blade := BoxMesh.new()
+			blade.size = Vector3(0.2, 0.44, 0.018)
+			_iron(blade, Vector3(0.05, 0.36, 0), "b0b6bc")
+			var edge := BoxMesh.new()
+			edge.size = Vector3(0.02, 0.44, 0.008)
+			_iron(edge, Vector3(0.155, 0.36, 0), "e8ecf0")
 		"axe":
 			var haft := CylinderMesh.new()
 			haft.top_radius = 0.024
@@ -601,7 +767,10 @@ func _bend() -> void:
 	l.end(l.arms.R, _much)
 	if _pose.has("one") or _pose.has("off"):
 		_grip = 0.0
-	if _pan and not _pose.has("off") and not _pose.has("one") and _own <= 0.0 or _move.has("left"):   # a great axe takes both: his left hand is at the end of the pole
+	if _shows:
+		var up_ := l.grab("L", l.clear(l.chest() + Vector3(0.85, -0.25, 0.6) * l.reach, 0.05), Vector3(0.9, -0.7, 0.0))
+		_shows.position = up_ + Vector3(0.03, _high, 0.05)
+	elif _pan and not _pose.has("off") and not _pose.has("one") and _own <= 0.0 or _move.has("left"):   # a great axe takes both: his left hand is at the end of the pole
 		var on: Vector3 = held + b.y * (-0.17 * tall / 1.02 if _pan else float(_move.left))
 		if _pan:
 			# It takes the pole where it can reach it. Nowhere? Then that arm keeps the balance until he can have it back.
@@ -657,6 +826,16 @@ func _hold_pan(b: Basis, at: Vector3) -> Vector3:
 	return at
 
 ## Every rank is a tool of its own: another model, another size, and some of them shine.
+## His rocks, held up for everybody to see.
+func show_rock(looks: Dictionary) -> void:
+	if _shows:
+		_shows.queue_free()
+	_shows = Rock.model(looks)
+	_shows.scale = Vector3.ONE * 0.85
+	_high = 0.085 * float(looks.get("size", 1.0)) - 0.055
+	_body.add_child(_shows)
+	_shows.create_tween().set_loops().tween_property(_shows, "rotation:y", TAU, 5.0).as_relative()
+
 func pan_look(rank: Dictionary, magic := "", tone := Color.WHITE) -> void:
 	if _pan == null:
 		return
@@ -798,11 +977,37 @@ func take_off(what: String, onto: Node3D) -> bool:
 	return true
 
 ## The pieces of clothing that come with the model; the boxers never come off.
+const HAT := 13.5           # his head beside that of a person
+const HAT_AT := Vector3(0, 0.02, 0.12)
+var _hats := {}
+var _others: Array = []      # worn, but under another name or not in his model
+
 func outfit(pieces: Array) -> void:
 	for m: MeshInstance3D in _meshes:
 		for path in ["pan", "rock", "hex", "king", "gear"]:
 			if m.name.begins_with(path):
 				m.visible = String(m.name) in pieces
+				if m.has_meta("dyed"):   # it was somebody else's for a while
+					m.remove_meta("dyed")
+					for i in m.mesh.get_surface_count():
+						m.set_surface_override_material(i, null)
+	for h: Node3D in _hats.values():
+		h.hide()
+	_others = []
+	for p: String in pieces:
+		var it: Dictionary = Items.all.get(p.trim_prefix("gear_"), {})
+		if it.has("hat"):   # straight off a hero's head
+			if not _hats.has(p):
+				_hats[p] = _extra(it.hat, HAT, HAT_AT)
+			_hats[p].show()
+			_others.append(p)
+		elif it.has("as"):   # the same cut in another colour
+			for m: MeshInstance3D in _meshes:
+				if m.name == "gear_" + String(it.as):
+					_dye(m, it.dye)
+					m.set_meta("dyed", true)
+					m.show()
+					_others.append(p)
 	_comb()
 
 static var _shaped := {}     # meshes with other ears and noses, made once
@@ -942,7 +1147,7 @@ func _comb() -> void:
 	if _wig:
 		_wig.visible = not _meshes.any(func(m: MeshInstance3D) -> bool:
 			var w := String(m.name)
-			return m.visible and (w in ["king_crown", "hex3_skull"] or "helm" in w or w.begins_with("gear_") and Items.all.get(w.trim_prefix("gear_"), {}).get("slot", "") == "head"))
+			return m.visible and (w in ["king_crown", "hex3_skull"] or "helm" in w or w.begins_with("gear_") and Items.all.get(w.trim_prefix("gear_"), {}).get("slot", "") == "head")) and not _others.any(func(p: String) -> bool: return Items.all[p.trim_prefix("gear_")].slot == "head")
 
 func _tint(m: MeshInstance3D, what: String, color: Color) -> void:
 	for i in m.mesh.get_surface_count():
@@ -988,7 +1193,7 @@ static func _shape(from: ArrayMesh, piece: String, ears: float, nose: float, pup
 	return out
 
 func worn() -> Array:
-	return _meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).map(func(m: MeshInstance3D) -> String: return m.name)
+	return _meshes.filter(func(m: MeshInstance3D) -> bool: return m.visible).map(func(m: MeshInstance3D) -> String: return m.name) + _others
 
 
 ## Once over his own shoulder.

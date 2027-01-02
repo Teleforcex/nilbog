@@ -33,6 +33,28 @@ func open(main: Node) -> void:
 
 var must := false          # the first level: nobody leaves before every point is spent
 
+var _before: Array = []   # how he stood before every click on this page
+
+## Do it, and remember how it was.
+func _try(what: Callable) -> void:
+	var was: Dictionary = game.built()
+	what.call()
+	if game.built() != was:
+		_before.append(was)
+
+func undo() -> void:
+	if _before.is_empty():
+		return
+	game.build_back(_before.pop_back())
+	game.sound.play("drop")
+	refresh()
+
+## The right mouse button, anywhere on the page.
+func _input(event: InputEvent) -> void:
+	if visible and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and not _before.is_empty():
+		get_viewport().set_input_as_handled()
+		undo()
+
 func _owes() -> bool:
 	return must and (game.powers.open() > 0 or game.stat_left() > 0)
 
@@ -116,16 +138,21 @@ func refresh(hold := "") -> void:
 			owes.append("%d %s%s" % [o[0], o[1], "" if o[0] == 1 else "s"])
 	var done: Button = ui.button(["Spend %s first" % " and ".join(owes) if _owes() else "Done (C)", func() -> void: left.emit(), _owes()])
 	last.add_child(done)
+	if page != "helpers":
+		var back: Button = ui.button(["Undo", undo, _before.is_empty()])
+		back.tooltip_text = "Take the last click back. The right mouse button does the same."
+		last.add_child(back)
 	if s > 0 and page == "stats":
 		last.add_child(ui.button(["Share the stats out for me", func() -> void:
-			game.share_stats()
+			_try(game.share_stats)
 			game.sound.play("good")
 			refresh()]))
 	if page != "helpers":
 		var what := "paths" if page == "skills" else "stats"
 		var anew: Button = ui.button(["Reset skills" if page == "skills" else "Reset stats", func() -> void:
-			if game.reset(what):
-				game.sound.play("splosh")
+			_try(func() -> void:
+				if game.reset(what):
+					game.sound.play("splosh"))
 			refresh(), not game.can_reset(what)])
 		anew.tooltip_text = "All points back in hand, to spend again. Free, but not while heroes are in the house."
 		last.add_child(anew)
@@ -160,8 +187,9 @@ func _stats(side: Control, n: int, s: int, hold: String) -> Button:
 		words.add_child(_label(game.stats[id].name, 20, "f2e6cc"))
 		words.add_child(_label(game.stats[id].text, 16, "b8a684", 520))
 		var b: Button = ui.button(["+", func() -> void:
-			if game.raise_stat(id):
-				game.sound.play("pick")
+			_try(func() -> void:
+				if game.raise_stat(id):
+					game.sound.play("pick"))
 			refresh("stat " + id), s < 1])
 		b.custom_minimum_size.x = 46
 		line.add_child(_with_minus(b, "stats", id))
@@ -175,12 +203,13 @@ const RANKS := {"pan": "pan", "rock": "rocks", "hex": "spells"}
 func _skills(side: Control, n: int, hold: String) -> Button:
 	var first: Button = null
 	side.add_child(_label("Skill points to spend: %d" % n if n > 0 else "No skill points. One comes with every level.", 20, "90e070" if n > 0 else "b8a684"))
+	side.add_child(_label("Nothing gets lost: a new pan, rock or spell can do all the earlier ones could.", 16, "b8a684"))
 	var heads := HBoxContainer.new()
 	heads.add_theme_constant_override("separation", 10)
 	side.add_child(heads)
 	var scroll := ScrollContainer.new()
 	scroll.name = "trees"
-	scroll.custom_minimum_size = Vector2(800, 372)
+	scroll.custom_minimum_size = Vector2(800, 348)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	side.add_child(scroll)
 	var paths := HBoxContainer.new()
@@ -196,8 +225,13 @@ func _skills(side: Control, n: int, hold: String) -> Button:
 		heads.add_child(top[0])
 		top[1].add_child(_label("%s  %d" % [d.name, has], 24, TONE[id]))
 		top[1].add_child(_label("Each point: " + String(d.text).to_lower(), 13, "d8c8a8", 236))
+		var now := "+%d%% harm" % roundi(float(game.ranks_of(RANKS[id])[game.rank_of(RANKS[id])].get("damage", 0.0)) * 100)
+		if id == "hex":   # every kind stacks: one look says what a hit brings
+			var sum: float = game.elements().reduce(func(a: float, k: String) -> float: return a + game.touch(k), 0.0)
+			now = "%s harm with every hit" % ("+" + String.num(sum, 1)) if sum > 0.0 else "no magic in his hands yet"
+		top[1].add_child(_label("Now: " + now, 14, "f2e6cc", 236))
 		var b: Button = ui.button(["+ %s" % d.name, func() -> void:
-			game.learn(id)
+			_try(game.learn.bind(id))
 			refresh("+ %s" % d.name), n <= 0])
 		top[1].add_child(_with_minus(b, "paths", id))
 		if not b.disabled and (first == null or b.text == hold):
@@ -239,28 +273,28 @@ func _knot(id: String, at: int, has: int, rank: Dictionary, power: Array) -> Con
 	head.add_child(_label(rank.name, 16, Color(rank.color).lightened(0.25).to_html(false) if got else "9c8c76", 168 if rank.has("kind") else 204))
 	if rank.has("kind"):   # magic for his hands: one of them at a time
 		var mine: bool = game.element() == rank.kind
-		var use := _small("res://textures/damage/%s.png" % rank.kind, "In pan and rocks now" if mine else "Put this into pan and rocks", mine, got, func() -> void:
-			game.pick_element(rank.kind)
+		var use := _small("res://textures/damage/%s.png" % rank.kind, "The strongest in pan and rocks now" if mine else "Make this the strongest. All the others go on working, at a quarter", mine, got, func() -> void:
+			_try(game.pick_element.bind(rank.kind))
 			refresh())
 		head.add_child(use)
-	words.add_child(_label(rank.does, 13, "c8b898" if got else "75685a", 204))
+	if rank.has("damage"):
+		words.add_child(_label("Harm +%d%% in all" % roundi(float(rank.damage) * 100), 13, "e6b45c" if got else "75685a", 204))
+	words.add_child(_label(String(rank.does[0]).to_upper() + String(rank.does).substr(1) + ".", 13, "c8b898" if got else "75685a", 204))
 	if not power.is_empty():
 		words.add_child(_label(power[0], 15, tone if got else "8c7c66", 204))
-		words.add_child(_label(power[1], 13, "c8b898" if got else "75685a", 204))
+		words.add_child(_label(String(power[1][0]).to_upper() + String(power[1]).substr(1) + ".", 13, "c8b898" if got else "75685a", 204))
 	if at in game.STEPS:
-		var pick := HBoxContainer.new()
-		pick.add_theme_constant_override("separation", 5)
-		words.add_child(pick)
 		var chosen: String = game.way_at(id, at)
+		words.add_child(_label("And choose one of two:" if chosen == "" else "He chose:", 13, "90e070" if got and chosen == "" else "8c7c66", 204))
 		for way: String in game.ways[id]:
 			var w: Array = game.ways[id][way]
+			var pick := HBoxContainer.new()
+			pick.add_theme_constant_override("separation", 5)
 			pick.add_child(_small("res://textures/%s/%s.png" % ["things" if w[2] == "roll" else "damage", w[2]], "%s: %s" % [w[0], w[1]], chosen == way, got and (chosen == "" or game.phase != "raid"), func() -> void:
-				game.choose_way(id, at, way)
+				_try(game.choose_way.bind(id, at, way))
 				refresh()))
-		if chosen != "":
-			pick.add_child(_label(game.ways[id][chosen][1], 13, "a8d878", 130))
-		elif got:
-			pick.add_child(_label("choose one", 14, "90e070"))
+			pick.add_child(_label("%s: %s" % [w[0], w[1]], 13, "a8d878" if chosen == way else "d8c8a8" if got and chosen == "" else "75685a", 165))
+			words.add_child(pick)
 	return row
 
 func _small(picture: String, tip: String, on: bool, can: bool, go: Callable) -> Button:
@@ -329,8 +363,9 @@ func _with_minus(plus: Button, what: String, id: String) -> Control:
 	var both := HBoxContainer.new()
 	both.add_theme_constant_override("separation", 4)
 	var minus: Button = ui.button(["-", func() -> void:
-		if game.take_back(what, id):
-			game.sound.play("drop")
+		_try(func() -> void:
+			if game.take_back(what, id):
+				game.sound.play("drop"))
 		refresh(), not game.can_take_back(what, id)])
 	minus.custom_minimum_size.x = 40
 	minus.tooltip_text = "Take one back. Until the next night starts."

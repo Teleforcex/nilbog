@@ -327,3 +327,14 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - Twice the release check held this version back: one of the bot's games never came to an end. 84 more games on three machines and a whole new release check did not show it again, so the cause is not known. The bot now writes down where she is every minute, and a game that hangs is stopped and says in which line.
   runs as fast as 0.19.1; the limit was too short for three tries at a long night, and is now seven minutes.
 - Checked by machine: the whole mission from the first boot to the king's map. Not checked: play by a person.
+
+## 2027-01-02
+### Everybody has a voice: 0.19.3
+- merlin: more talk between Henrietta and Nilbog, and a voice for every line. 22 new chats. 589 different lines, recorded on our own machine (Kokoro, local), by
+  `tools/narrate.py`; nobody's real voice was copied.
+- merlin: more metal and slow songs: two more, made by `tools/sounds.py`.
+- merlin: more designs for gear and enemies: fifteen things to wear, ten models of rocks, 26 more outfits for the heroes.
+- merlin: undo for spent points, a pan that keeps its abilities, descriptions that say what a rank does. The left hand holds the rock, on the paper doll too. Beef is Beefy.
+- merlin: kobolds can be sent one at a time, each to another place. Three together bring something big, six two of it.
+- merlin asked what "! SAW IT !" means: it now says "WALKS ROUND THE TRAP", and Henrietta explains it once.
+- Bone fighters get stronger with every point of Magic after the fifth.

@@ -184,7 +184,12 @@ def lead(f, s):
     return env(np.tanh(2.5 * (x + 0.4 * np.sign(x))), 0.01, 1.6)
 
 
-def metal(name, bpm, riffs, tune, order, heavy=1.0):
+def bass(f, s):
+    k = t(s)
+    return env(np.tanh(1.8 * (np.sin(2 * np.pi * f * k) + 0.35 * np.sin(4 * np.pi * f * k))), 0.004, 2.4)
+
+
+def metal(name, bpm, riffs, tune, order, heavy=1.0, down=1.0):
     """Sixteen steps to a bar. riffs: {letter: (root of each step, or . for nothing, - for a chug on the last root)}."""
     st = 60 / bpm / 4
     n = int(R * st * 16 * len(order))
@@ -199,15 +204,23 @@ def metal(name, bpm, riffs, tune, order, heavy=1.0):
             if c in roots:
                 last = c
                 rest = len(steps[i + 1 :]) - len(steps[i + 1 :].lstrip("_"))
-                at(buf, guitar(hz(roots[c]), (1 + rest) * st + 0.08) * 0.33 * heavy, s)
+                at(buf, guitar(hz(roots[c]) * down, (1 + rest) * st + 0.08) * 0.33 * heavy, s)
             elif c == "-":
-                at(buf, guitar(hz(roots[last]), st * 1.6, True) * 0.3 * heavy, s)
+                at(buf, guitar(hz(roots[last]) * down, st * 1.6, True) * 0.3 * heavy, s)
+            if beat in "gG":   # a slow beat: the drum drags its feet, a bass walks under it
+                if i in (0, 7, 10):
+                    at(buf, kick(0.4) * 0.85, s)
+                    at(buf, bass(hz(roots[last]), 4 * st) * 0.42, s)
+                if i in (4, 12):
+                    at(buf, snare(0.3) * 0.5, s)
+                if i % 2 == 0 or beat == "G" and i in (13, 15):
+                    at(buf, hat() * (0.28 if i % 4 == 2 else 0.14), s + (0.3 * st if i % 4 == 2 else 0))
             if beat in "xX":
                 at(buf, acid(hz(roots[last]) * (2 if i % 4 == 2 else 1), st * 0.95, 0.5 + 0.5 * np.sin(bar * 0.8 + i * 0.4)) * 0.16, s)
                 at(buf, hat() * (0.3 if i % 4 == 2 else 0.12), s)
             if beat == "X" and i % 4 == 0 or beat == "x" and i in (0, 8) or beat == "D" and (i % 2 == 0 or i % 8 in (5, 7)):
                 at(buf, kick() * 0.75, s)
-            if beat != "." and i in (4, 12) or beat == "D" and i == 14:
+            if beat not in ".gG" and i in (4, 12) or beat == "D" and i == 14:
                 at(buf, snare() * 0.5, s)
         if sing:
             for when, note, long in tune[sing]:
@@ -283,5 +296,45 @@ metal(
     },
     TUNE,
     "ababAbABdDdDababttABABdDdDAbs",
+)
+TUNE[5] = [(0, "E4", 6), (6, "D4", 2), (8, "E4", 4), (12, "G4", 4), (16, "A4", 6), (22, "G4", 2), (24, "E4", 8)]
+TUNE[6] = [(0, "B4", 4), (4, "A4", 4), (8, "G4", 6), (14, "F4", 2), (16, "E4", 4), (20, "D4", 4), (24, "E4", 8)]
+metal(
+    "beat",
+    76,
+    {
+        "i": ("................", "g", 0),
+        "a": ("e_______________", "g", 0),
+        "b": ("c_______d_______", "G", 0),
+        "A": ("e_______________", "g", 5),
+        "B": ("c_______d_______", "G", 0),
+        "C": ("a_______g_______", "g", 6),
+        "D": ("f_______e_______", "G", 0),
+        "h": ("e___--__g___--__", "G", 0),
+        "H": ("c___--__f___e___", "G", 0),
+    },
+    TUNE,
+    "iiabABabCDABhHhHCD",
+    0.55,
+)
+TUNE[7] = [(0, "E4", 2), (2, "F4", 2), (4, "E4", 2), (6, "A#4", 2), (8, "A4", 4), (12, "F4", 4), (16, "E4", 2), (18, "F4", 2), (20, "G4", 2), (22, "A#4", 2), (24, "B4", 8)]
+metal(
+    "iron",
+    190,
+    {
+        "a": ("e-----f-e-----b-", "D", 0),
+        "b": ("e-----f-g---f-e-", "D", 0),
+        "A": ("e-----f-e-----b-", "D", 7),
+        "B": ("e-----f-g---f-e-", "D", 0),
+        "h": ("e_______f_______", "x", 0),
+        "H": ("b_______a___f___", "x", 0),
+        "k": ("e-.e-.e-.e-.e-f-", "D", 0),
+        "K": ("c-.c-.b-.b-.a-f-", "D", 0),
+        "s": ("e_______________", "x", 0),
+    },
+    TUNE,
+    "sababkKkKhHhHABABkKkKhHABabs",
+    1.25,
+    2 ** (-3 / 12),   # tuned down: it has to rattle the bones on the wall
 )
 print(len(os.listdir(OUT)), "files")

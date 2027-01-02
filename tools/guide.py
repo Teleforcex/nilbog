@@ -402,7 +402,7 @@ class Guide:
         tables = '<div class="tables"><div><h3>Who comes when</h3><table><thead><tr><th>Night</th><th></th><th>Guests</th></tr></thead><tbody>%s</tbody></table></div>' % "".join(rows)
         tables += '<div><h3>How good they are</h3><table class="ranks"><thead><tr><th>Name over his head</th><th></th><th>Strength</th><th>And by</th></tr></thead><tbody>%s</tbody></table>' % "".join(levels)
         tables += "<p>Everybody gets stronger with every night, and the later it gets, the more. The first nights are the gentlest.</p>"
-        self.section("enemies", "Enemies", ["Most of them bought the same map.", "Everybody has his name over his head, and its colour says how good he is: red for simple ones, orange for better ones, violet for veterans, gold for anybody with a name of his own and for the epic ones. The king needs none: his bar goes across the whole screen.", "Health, nerve and hit are those of a simple one, before the night makes him stronger. Hit is what one blow costs Nilbog.", "Beside every bar are two small pictures: on the shield what hardly gets through, and beside it what hurts him most.", "Every kind of damage builds up: each further hit of the same kind within %s seconds makes it likelier that it gets the better of him." % num(self.tuning["build_seconds"]), "Whoever sees a trap may step round it, if there is room. A yellow \"! SAW IT !\" over his head tells you. Rookies hardly ever do, veterans often. Nobody sees a hidden one, or what hangs on a wall."] + ["%s: %s." % (m["name"], m["does"]) for m in self.damage.values() if "does" in m], cards, tables + "</div></div>")
+        self.section("enemies", "Enemies", ["Most of them bought the same map.", "Everybody has his name over his head, and its colour says how good he is: red for simple ones, orange for better ones, violet for veterans, gold for anybody with a name of his own and for the epic ones. The king needs none: his bar goes across the whole screen.", "Health, nerve and hit are those of a simple one, before the night makes him stronger. Hit is what one blow costs Nilbog.", "Beside every bar are two small pictures: on the shield what hardly gets through, and beside it what hurts him most.", "Every kind of damage builds up: each further hit of the same kind within %s seconds makes it likelier that it gets the better of him." % num(self.tuning["build_seconds"]), "Whoever sees a trap may step round it, if there is room. Yellow words over his head tell you: \"WALKS ROUND THE TRAP\". Fill the whole width of the hall, or hide the trap. Rookies hardly ever do, veterans often. Nobody sees a hidden one, or what hangs on a wall."] + ["%s: %s." % (m["name"], m["does"]) for m in self.damage.values() if "does" in m], cards, tables + "</div></div>")
 
     def rank_row(self, key, title, strength, by):
         tint = self.tints.get(key)
@@ -424,6 +424,8 @@ class Guide:
                 "Raise %s of every kind and they make him a present, in %s. It cannot be melted down." % (num(t["undead_each"]), count(len(bones), "piece")), self.links("", "gear", bones)], kind="wide"))
         intro = t.say("A hero struck down for good leaves {bones_each:g} bones. {minion_bones:g} bones raise a minion during a raid, and {minions_most:g} can be on their feet at once.",
                       "Whose bones get up is up to the bones. He tends to raise the kind he has raised least. By morning they all lie down again.")
+        if "minion_grows" in t:
+            intro += ["Every point of Magic after the fifth makes a minion %s tougher and stronger. With 7 points there can be one more of them, with 9 two, and their eyes glow." % pct(t["minion_grows"])]
         self.section("minions", "Minions", intro, cards)
 
     def page_helpers(self):
@@ -495,7 +497,7 @@ class Guide:
             if "eggs" in d:
                 facts.append(("A golden egg", pct(d["eggs"]) + " each"))
             cards.append(self.card("trip", k, d["name"], "from night %s" % num(d.get("night", 1)), facts=facts, body=[d["text"] + ".", "If %s or more come back: %s." % (num(self.tuning["haul_from"]), d["big"])]))
-        self.section("trips", "The looting party", ["Kobolds go out while you fight, and are back in the morning. Most of them. They go to the same place every night until you say otherwise.",
+        self.section("trips", "The looting party", ["Kobolds go out while you fight, and are back in the morning. Most of them. Send them one by one, each where you want. They go to the same place every night until you say otherwise. Three together carry something big, six carry it twice.",
                                                      "Scrap trips bring two more for each kobold with every night that has passed."], cards)
 
     # --- Nilbog ---
@@ -537,13 +539,13 @@ class Guide:
         at = re.search(r"const STEPS := \[([\d, ]+)\]", self.main)
         steps = at.group(1).split(", ") if at else []
         choices = [self.card("way", k, name_of(self.paths[k], k), body=[["%s: %s" % (w[0], w[1]) for w in d.values()]]) for k, d in self.ways.items()]
-        add = [pct(t["imbue"] + t["imbue_each"] * n) for n in (2, 9)]
+        add = num(t["imbue"])
         self.section("nilbog", "Nilbog", intro + forget,
                      "<h3 class=\"group\">Three skills</h3><p class=\"intro\">Every point is a new rank: a better pan, better rocks or more magic. There are ten of each, counting the one he starts with. Points beyond the ninth still give what every point gives.</p>", ways,
-                     "<h3 class=\"group\">Heavy or quick</h3><p class=\"intro\">With %s and %s points in a skill he also chooses a way. Two small icons stand beside that rank on the skills page: click one. It can be changed until heroes are in the house.</p>" % (", ".join(steps[:-1]), steps[-1]) if steps else "", choices,
+                     "<h3 class=\"group\">Heavy or quick</h3><p class=\"intro\">With %s and %s points in a skill he also chooses a way. Both stand below that rank on the skills page: click one. It can be changed until heroes are in the house.</p>" % (", ".join(steps[:-1]), steps[-1]) if steps else "", choices,
                      "<h3 class=\"group\">The pan</h3><p class=\"intro\">One point in Pan, one better pan. Each keeps what the ones before it do.</p>", pans,
                      "<h3 class=\"group\">The rocks</h3><p class=\"intro\">The same with points in Rock.</p>", stones,
-                     "<h3 class=\"group\">The magic</h3><p class=\"intro\">From the second point on it goes into his hands, so into the pan and the rocks: one kind at a time, and you see it on them. He uses the newest, until you click the small picture of another on the skills page. It adds %s of the blow with 2 points and %s with 9, and magic strength makes it more.</p>" % tuple(add), magic,
+                     "<h3 class=\"group\">The magic</h3><p class=\"intro\">From the second point on it goes into his hands, so into the pan and the rocks. Every kind he has learned adds %s point of harm to each hit, and they all count together. After nine points a second round begins, and makes them two points, one kind after the other. One kind is the strongest, and you see it on pan and rocks: the newest, until you click the small picture of another on the skills page. It takes hold most often; the others do so one time in four.</p>" % add, magic,
                      "<h3 class=\"group\">What he is made of</h3><p class=\"intro\">Each point gives a little less than the one before.</p>", made)
 
     # --- clothes ---

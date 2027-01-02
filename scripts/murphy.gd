@@ -178,8 +178,8 @@ func _shop() -> bool:
 	for id in ["mender", "cousin", "kobold", "grub", "smith", "cook", "ant", "breakfast", "grease"]:
 		if game.hire(id):
 			return true
-	if game.kobolds() > 0 and game.run.trip.is_empty():
-		game.send("mine" if int(game.run.night) < 4 else "camp")
+	if game.kobolds() > game.away():
+		game.send("mine" if int(game.run.night) < 4 else "camp", game.kobolds())
 		return true
 	if game._purse() > 220 and game.forge.smelt():
 		return true

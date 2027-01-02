@@ -1,11 +1,11 @@
 {
  "pan": {"name": "Pan", "text": "Hits harder, more health", "gives": {"pan_damage": 0.12, "pan_morale": 0.12, "health": 3},
-  "powers": {"1": ["Seconds, anyone?", "a blow goes on into whoever stands right behind"], "3": ["Spinning slam", "the heavy blow hits everyone around him"], "5": ["Burning pan", "whoever it hits goes on burning"],
-   "7": ["Rage", "killing somebody with the heavy blow makes him swing twice as fast for a while"], "9": ["Too stubborn to fall", "once a night he gets straight up again"]}},
+  "powers": {"1": ["Seconds, anyone?", "a blow goes on into whoever stands right behind, with half the harm"], "3": ["Spinning slam", "the heavy blow, every third one, hits everyone around him and not only in front"], "5": ["Burning pan", "whoever it hits burns for 3 seconds, always"],
+   "7": ["Rage", "kill a hero with the heavy blow, and he swings twice as fast for 5 seconds"], "9": ["Too stubborn to fall", "once a night, when he is struck down, he gets straight up again"]}},
  "rock": {"name": "Rock", "text": "Throws harder and faster, traps reset sooner", "gives": {"rock_damage": 0.1, "rock_haste": 0.08, "reset": 0.05},
-  "powers": {"1": ["Good morning", "the first rock at somebody unhurt hits half as hard again"], "3": ["Skipping stone", "a rock bounces on to a second hero"], "5": ["Exploding porridge", "every fourth throw is a pot that bursts"],
-   "7": ["Boulder", "now and then one rolls down the hall"], "9": ["Both hands", "every third throw is two rocks"]}},
+  "powers": {"1": ["Good morning", "the first rock at a hero who is still unhurt does half as much harm again"], "3": ["Skipping stone", "every rock bounces on to a second hero within 4 steps"], "5": ["Exploding porridge", "every fourth throw is a porridge pot: it bursts, hurts everyone near and slows them"],
+   "7": ["Boulder", "every 12 seconds a boulder rolls down the hall, over everyone in its way"], "9": ["Both hands", "every third throw is two rocks at once"]}},
  "hex": {"name": "Magic", "text": "Stronger traps and spells", "gives": {"trap_damage": 0.05, "hex": 0.15, "slow_seconds": 0.2},
-  "powers": {"1": ["Stink cloud (F)", "slows and poisons all inside"], "3": ["Curse", "traps hurt a hero from the cloud twice as much"], "5": ["Up you get! (B)", "raises heroes he struck down as bone minions"],
-   "7": ["Dread", "the cloud sends them back over your traps"], "9": ["Henrietta looks", "heroes near her nest are hurt, slow and afraid. She never gets up for it"]}}
+  "powers": {"1": ["Stink cloud (F)", "all inside are slowed to half speed and lose health, for 9 seconds"], "3": ["Curse", "a hero who was in the cloud takes twice as much harm from traps for 6 seconds"], "5": ["Up you get! (B)", "with five bones, key B raises a hero he struck down as a bone minion, who fights for him. Every point after this one makes them a fifth stronger, and at 7 and 9 there is one more of them"],
+   "7": ["Dread", "when it bursts, the cloud frightens everyone in it back the way they came, over your traps"], "9": ["Henrietta looks", "heroes near her nest are hurt, slow and afraid. She never gets up for it"]}}
 }

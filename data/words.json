@@ -309,6 +309,7 @@
   "He won't need it. He's asleep.",
   "Ooh. Still warm."
  ],
+ "dodge_told": "That one saw your trap and walked round it. Leave no room beside it, or hide it.",
  "dodged": [
   "Ha! Saw that one!",
   "Mind the floor, lads!",
@@ -316,6 +317,30 @@
   "Round it. ROUND it."
  ],
  "levelup": "BAWK! Nilbog! You LEVELLED UP! Spend your points, dear, and get better.",
+ "chats": [
+  [["nilbog", "They LEFT it here. That makes it lost."], ["henrietta", "They dropped it while you hit them, dear."], ["nilbog", "LOST."]],
+  [["henrietta", "Is that somebody's wedding ring?"], ["nilbog", "Found it. On a finger."], ["henrietta", "And the finger?"], ["nilbog", "Also found."]],
+  [["nilbog", "I'm not a thief. I'm a COLLECTOR."], ["henrietta", "What do you collect, dear?"], ["nilbog", "Other people's."]],
+  [["henrietta", "That helmet has a name sewn in it."], ["nilbog", "Good. Now it has TWO."]],
+  [["nilbog", "If they want it back, they can fill in the form."], ["henrietta", "We have a form?"], ["nilbog", "No."]],
+  [["henrietta", "You found me too, you know."], ["nilbog", "Best thing I ever found."], ["henrietta", "Better than the spoon?"], ["nilbog", "...It's a very good spoon."]],
+  [["nilbog", "Do you miss the palace?"], ["henrietta", "I miss the cushion."], ["nilbog", "I'll find you a cushion."], ["henrietta", "From whom, dear?"], ["nilbog", "We'll see who comes."]],
+  [["henrietta", "The king used to read to me."], ["nilbog", "I can read!"], ["henrietta", "That is a boot, dear."]],
+  [["nilbog", "The label said RETURN TO THE KING."], ["henrietta", "Said?"], ["nilbog", "It was chewy."]],
+  [["henrietta", "One day somebody will come in and simply ask for his things."], ["nilbog", "And then?"], ["henrietta", "I honestly don't know, dear. It has never happened."]],
+  [["nilbog", "Why do they always shout CHARGE?"], ["henrietta", "So that they don't hear themselves thinking."]],
+  [["henrietta", "You've put the porridge in front of the door."], ["nilbog", "It's a WELCOME."], ["henrietta", "It's Tuesday's."], ["nilbog", "It's a STRONG welcome."]],
+  [["nilbog", "I counted the gold. There's six."], ["henrietta", "Six what?"], ["nilbog", "Six GOLD."]],
+  [["henrietta", "Stand up straight. Somebody might be watching."], ["nilbog", "Who?"], ["henrietta", "I have never liked to ask."]],
+  [["nilbog", "Smell that? That's HOME."], ["henrietta", "That's you, dear."], ["nilbog", "Same thing."]],
+  [["henrietta", "Wash the pan."], ["nilbog", "It's SEASONED."], ["henrietta", "With what?"], ["nilbog", "Knights."]],
+  [["nilbog", "When I'm king, every door gets a trap."], ["henrietta", "Every door here has a trap."], ["nilbog", "Then I'm KING."]],
+  [["henrietta", "Eggs don't lay themselves, you know."], ["nilbog", "They don't?"], ["henrietta", "Eat your mushroom, dear."]],
+  [["nilbog", "I had a dream. Everybody was polite, and nobody hit anybody."], ["henrietta", "How awful."], ["nilbog", "I woke up SCREAMING."]],
+  [["henrietta", "Your hearts are showing."], ["nilbog", "They're meant to."], ["henrietta", "Then I shall say no more about the hole."]],
+  [["nilbog", "That skeleton waved at me."], ["henrietta", "Did you wave back?"], ["nilbog", "Obviously. I'm not RUDE."]],
+  [["henrietta", "They say there's a reward for me."], ["nilbog", "How much?"], ["henrietta", "Why do you ask, dear?"], ["nilbog", "Somebody OUGHT to be insulted."]]
+ ],
  "level": [
   "NILBOG! You have LEARNED something! Nobody is more surprised than me. SPEND IT!",
   "LEVEL! LEVEL! Put the pan down and THINK, for once!",

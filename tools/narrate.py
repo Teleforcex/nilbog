@@ -24,6 +24,8 @@ CAST = {
     "wizard": ("bm_daniel", 0.9, -1),
     "petra": ("bf_isabella", 1.05, 0),
     "maud": ("bf_alice", 0.95, 0),
+    "brute": ("am_onyx", 0.95, -2),
+    "posh": ("am_puck", 1.0, 1),
 }
 # Who speaks each quotation, in the order of the page: the same list the page itself is drawn from.
 WHO = {k: [w[0] for w in v] for k, v in json.loads((HERE / "data/speakers.json").read_text())["pages"].items()}
@@ -62,7 +64,41 @@ def pages():
     out["levelup"] = [("henrietta", json.loads((HERE / "data/words.json").read_text())["levelup"])]
     for name, (who, text) in json.loads((HERE / "data/road.json").read_text()).items():  # the first mission, line by line
         out[f"road_{name}"] = [(who, text)]
+    for who, text in spoken():
+        if not re.search(r"\w", text):
+            continue   # somebody says nothing, meaningfully
+        out["s_" + hashlib.md5(f"{who}|{text}".encode(), usedforsecurity=False).hexdigest()[:12]] = [(who, text)]
     return out
+
+
+def spoken():
+    """Every single line somebody calls out: (voice, words)."""
+    def data(f):
+        return json.loads((HERE / f"data/{f}.json").read_text())
+
+    w, heroes = data("words"), data("heroes")
+    for who, lists in {"henrietta": ("stolen", "grabbed", "saved", "out", "out_alone", "possessed", "snooped", "cousin"),
+                       "nilbog": ("boxers", "bones", "bonearmour")}.items():
+        for name in lists:
+            yield from ((who, t) for t in w[name])
+    for talk in [*w["chats"], *w["idle"], w["keg"], w["blast"], *w["epic"].values()]:
+        yield from ([tuple(talk)] if isinstance(talk[0], str) else map(tuple, talk))
+    yield from (("nilbog", r["says"]) for r in data("recipes").values())
+    yield from (("nilbog", r["line"]) for f in ("pans", "rocks", "spells") for r in data(f) if "line" in r)
+    yield from (("nilbog", t) for d in data("traps").values() for t in d.get("proud", []))
+    for n in data("nights"):
+        yield from map(tuple, n["say"])
+        yield heroes[n["featured"]["class"]]["voiced"], n["featured"]["line"]
+    for h in heroes.values():
+        if "voiced" in h:
+            yield from ((h["voiced"], t) for t in h["lines"] + h["beaten"])
+    # what any of them may say
+    any_ = [t for k in ("dodged", "rumour", "broken_hoard", "disarmed", "pocketed", "bitten", "tricked", "stripped") for t in w[k]]
+    any_ += [t for k in w["snoop"].values() for t in k]
+    for cast in sorted({h["voiced"] for h in heroes.values() if h.get("voiced", "king") != "king"}):
+        yield from ((cast, t) for t in any_)
+    yield from (("maud", t) for t in w["revived"])
+    yield "henrietta", w["dodge_told"]
 
 
 def say_it(t):

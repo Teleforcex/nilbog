@@ -1,6 +1,7 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
+0.19.3 on `main`: voices for every line (`spoken()` in `tools/narrate.py`, `Sound.said()`), gear as `"hat"` or `"as"`+`"dye"` in `data/gear.json`, outfits (`Figure.MORE`), Undo (`built()`, `build_back()`), one kobold per place (`send()`, `going()`).
 0.19.2 on `main`: the first mission (`scripts/road.gd`, `scripts/passer.gd`, lines in `data/road.json`, test `tests/road.gd`), the box with all help text (`scripts/infobox.gd`), the first level (`scripts/bawk.gd`).
 0.19.1, the polish round: the goblin maker (`scripts/puddle.gd`, `data/face.json`, `data/looks.json`, `shaders/markings.gdshader`), Draw Your House (`scripts/mapper.gd`, gifts and skulls in `scripts/plan.gd`, `hidden` maps are for tests and the title), the cave (`scripts/cave.gd`, `scripts/rat.gd`, `tools/den.py`), who speaks (`data/speakers.json`),
 the pan by points and by hand (`open_pan()`, `run.pan_ways`, `rank_of()`), the aura (`Figure.aura()`), blows with his whole body (`"body"` in `data/attacks.json`, `Figure._weigh_in()`), four pages under C (`pages()`, `scripts/sheet.gd`, `scripts/bag.gd`), the forge on one page (`scripts/anvil.gd`; the rules stay in `forge.gd`), hotkeys on the left (`scripts/hotkeys.gd`),
