@@ -13,6 +13,9 @@ var head := -1
 var arms := {}
 var reach := 0.5          # how long an arm is, in metres
 var _into: Transform3D    # from the body's space to the skeleton's
+var girth := 0.0          # how wide he is built; 0: nobody minds his belly
+var _hips: Array = []
+var _roll := {"R": 0.0, "L": 0.0}   # the elbow has turned that far from where it would like to be
 var _base := {}           # bone: its turn by the animation alone
 var _wrote := {}          # bone: what was written here last
 
@@ -24,6 +27,38 @@ func _init(skeleton: Skeleton3D, whose: Node3D, kind: String) -> void:
 	head = sk.find_bone(b.head)
 	for s in ["R", "L"]:
 		arms[s] = b[s].map(func(n: String) -> int: return sk.find_bone(n))
+
+## His body, as wide and as deep as it is from the hips up to the shoulders, in metres.
+const TRUNK := [Vector2(0.135, 0.15), Vector2(0.15, 0.155), Vector2(0.15, 0.15), Vector2(0.14, 0.13), Vector2(0.125, 0.105)]
+
+func wrap(wide: float) -> void:
+	girth = wide
+	_hips = [sk.find_bone("hip_L"), sk.find_bone("hip_R")]
+
+## How far a point in the body's space is outside him; below 0 it is inside.
+func outside(p: Vector3) -> float:
+	var hip := (at(_hips[0]) + at(_hips[1])) * 0.5
+	var up := chest() - hip
+	var t := clampf((p - hip).dot(up) / up.length_squared(), 0.0, 1.0)
+	var d := p - hip - up * t
+	if absf(d.y) > 0.1:
+		return 0.2
+	var r: Vector2 = TRUNK[roundi(t * (TRUNK.size() - 1))] * girth
+	return (Vector2(d.x / r.x, d.z / r.y).length() - 1.0) * minf(r.x, r.y)
+
+## The same point, or the nearest one on his skin.
+func clear(p: Vector3, room := 0.02) -> Vector3:
+	var n := outside(p)
+	if n >= room:
+		return p
+	var mid := chest()
+	var away := Vector3(p.x - mid.x, 0, p.z - mid.z)
+	away = away.normalized() if away.length() > 0.01 else Vector3(0, 0, 1)
+	for i in 12:
+		p += away * 0.02
+		if outside(p) >= room:
+			break
+	return p
 
 ## Before anything is bent: back to what the animation wants. Not every animation moves every bone.
 func begin() -> void:
@@ -87,6 +122,24 @@ func grab(side: String, goal: Vector3, elbow: Vector3) -> Vector3:
 	var way := to.normalized()
 	var out := _into.basis * elbow
 	out = (out - way * out.dot(way)).normalized()
+	if girth > 0.0:   # the elbow goes round his belly, not through it
+		var half := (upper * upper - lower * lower + far * far) / (2.0 * far)
+		var wide := sqrt(maxf(0.0, upper * upper - half * half))
+		var back_ := _into.affine_inverse()
+		var best := 0.0
+		var least := INF
+		for k in 13:
+			var turn: float = ceili(k / 2.0) * 0.22 * (1 if k % 2 else -1)
+			var j := s + way * half + out.rotated(way, turn) * wide
+			var end_ := s + way * far
+			var deep := 0.0
+			for q: Vector3 in [j, j.lerp(end_, 0.45), s.lerp(j, 0.7)]:
+				deep += maxf(0.0, 0.03 - outside(back_ * q))
+			if deep * 12.0 + absf(turn) * 0.12 < least:
+				least = deep * 12.0 + absf(turn) * 0.12
+				best = turn
+		_roll[side] = lerpf(_roll[side], best, 0.45)   # it swings there, it does not jump
+		out = out.rotated(way, _roll[side])
 	var along := (upper * upper - lower * lower + far * far) / (2.0 * far)
 	var joint := s + way * along + out * sqrt(maxf(0.0, upper * upper - along * along))
 	_spin(a[0], Quaternion((e - s).normalized(), (joint - s).normalized()))

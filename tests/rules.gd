@@ -67,7 +67,7 @@ func _one() -> void:
 	check(bad_data(broken).size() == 1, "a planted wrong hero is found")
 	for s in main.paths.values() + main.gear.values() + main.rooms.values():
 		for k in s.gives:
-			check(k in ["health", "mend", "walk", "dash", "prep", "reset", "pan_push", "pan_damage", "pan_morale", "trap_damage", "hex", "rock_damage", "rock_haste", "slow_seconds", "hero_scrap", "chain", "mushrooms", "workshop", "night_scrap", "ants", "ant_speed"], "%s does something: %s" % [s.name, k])
+			check(k in ["health", "mend", "walk", "dash", "prep", "reset", "pan_push", "pan_damage", "pan_morale", "trap_damage", "hex", "rock_damage", "rock_haste", "slow_seconds", "hero_scrap", "chain", "mushrooms", "workshop", "night_scrap", "ants", "ant_speed", "ambush", "minion_power"], "%s does something: %s" % [s.name, k])
 	var way: PackedVector3Array = main.house.path(main.house.at(main.house.door_cell), main.house.loot_at)
 	check(way.size() > 25, "the hall is long")
 
@@ -463,7 +463,7 @@ func _one() -> void:
 	quiet(0)
 	var fig: Figure = main.nilbog.doll
 	var lowest := 9.0
-	for what in ["idle", "run", "left", "right", "heavy", "die"]:
+	for what in ["idle", "run", "right", "die"]:
 		fig.moving = what == "run"
 		if what not in ["idle", "run"]:
 			fig.play(what, 1.5)
@@ -1638,7 +1638,7 @@ func _seven() -> void:
 				come[h[0]] = true
 				for c: String in all[h[0]].get("calls", {}).get("what", []):
 					come[c] = true
-	check(all.keys().all(func(k: String) -> bool: return come.has(k) or k == "king"), "everybody comes some night: not %s" % [all.keys().filter(func(k: String) -> bool: return not come.has(k))])
+	check(all.keys().all(func(k: String) -> bool: return come.has(k) or k == "king" or all[k].has("epic")), "everybody comes some night: not %s" % [all.keys().filter(func(k: String) -> bool: return not come.has(k))])
 
 	quiet(5)
 	await ticks(5)
@@ -2191,6 +2191,156 @@ func _eight() -> void:
 	iced.grab(0, hen)
 	await ticks(3)
 	check(hen.carried and not hen.nest.visible and main.house._nest.visible, "the nest stays when she goes")
+	# The four of whom there are songs
+	var epic: Array = main.heroes_data.keys().filter(func(id: String) -> bool: return main.heroes_data[id].has("epic"))
+	check(epic.size() == 4, "four epic heroes")
+	quiet(5)
+	main.run.met = []
+	var guests := {}
+	for i in 4:
+		main._parties = [[["fighter", "rookie"]], [["fighter", "rookie"]]]
+		main._invite()
+		while main.run.met.size() < i + 1:
+			main._invite()
+		guests[main.run.met[-1]] = true
+		check(main._parties.size() == 3 and main._parties.find([[main.run.met[-1], "rookie"]]) > 0, "one comes, and not first")
+	check(guests.size() == 4, "all four before one comes again")
+	for night in [0, 8]:
+		main.run.night = night
+		main._parties = [[["fighter", "rookie"]]]
+		for i in 30:
+			main._invite()
+		check(main._parties.size() == 1, "none on night %d" % (night + 1))
+	quiet(5)
+	main.phase = "raid"
+	main._party_wait = 999.0
+	main.nilbog.position = main.house.at(Vector2i(20, 2))
+	var holy: Hero = main.enter("holyknight", "rookie")
+	var hurt_one: Hero = main.enter("fighter", "rookie")
+	var far_one: Hero = main.enter("fighter", "rookie")
+	for h: Hero in [holy, hurt_one, far_one]:
+		h.stun(30.0)
+		h.health *= 0.5
+	holy.position = Vector3(5, 0, 4)
+	hurt_one.position = Vector3(6, 0, 4)
+	far_one.position = Vector3(12, 0, 4)
+	await ticks(90)
+	check(hurt_one.health > hurt_one.health_full * 0.53 and is_equal_approx(far_one.health, far_one.health_full * 0.5) and is_equal_approx(holy.health, holy.health_full * 0.5), "the Holy Knight mends those near him, not himself")
+	main._clear()
+	main.phase = "raid"
+	main._party_wait = 999.0
+	var rune: Hero = main.enter("eldritch", "rookie")
+	rune._stops.clear()
+	rune.go(main.house.loot_at)
+	var first: Trap = main._add_trap("spikes", main.house.cell(rune._way[5]))
+	var second: Trap = main._add_trap("spikes", main.house.cell(rune._way[9]))
+	for i in 900:
+		await physics_frame
+		if not second.ready_to_go():
+			break
+	check(first.ready_to_go() and not second.ready_to_go(), "the Eldritch Knight blinks past one trap, and walks into the next")
+	main._clear()
+	main.phase = "raid"
+	main._party_wait = 999.0
+	main.eggs = 9
+	var thief: Hero = main.enter("spellthief", "rookie")
+	thief._stops.clear()
+	thief.stun(1.0)
+	main.nilbog.position = thief.position + Vector3(0.6, 0, 0)
+	check(thief.unseen() and not thief.doll.visible and main.nearest(5.0) == null, "nobody sees her")
+	thief.hurt(1.0, 0.0)
+	check(not thief.unseen() and thief.doll.visible and main.nearest(5.0) == thief, "until something hits her")
+	thief._seen_for = 0.02
+	await ticks(4)
+	check(thief.unseen() and not thief.doll.visible and not thief._bars[0].visible, "then she is gone again")
+	main._on_loot(thief)
+	check(main.eggs == 5 and thief.state == "out" and thief.loot == 0, "she takes four golden eggs: %d left" % main.eggs)
+	var bags: int = main._found.size()
+	thief.hurt(9999.0, 0.0)
+	check(main.eggs == 9 and not thief.is_up() and thief.doll.visible, "and gives them back")
+	check(main._found.size() == bags + 1 and main._found[-1].get_meta("gear") == "nobody" and int(main._found[-1].get_meta("r")) == Items.ranks.size() - 1, "a legend leaves a legend")
+	main._clear()
+	main.phase = "raid"
+	main._party_wait = 999.0
+	var woods: Hero = main.enter("warden", "rookie")
+	await ticks(50)
+	check(main.heroes.filter(func(h: Hero) -> bool: return h.caller == woods).size() == 1, "the Beast Warden has brought his bear")
+	for id: String in main.gear:
+		if main.gear[id].has("epic"):
+			check(ResourceLoader.exists("res://textures/gear/%s.png" % id) and main.nilbog.doll._meshes.any(func(m: MeshInstance3D) -> bool: return m.name == "gear_" + id), "%s can be worn and has a picture" % id)
+			check(not main.gear[id].from in ["fighter"] and not id in main.forge._kinds(), "%s cannot be forged" % id)
+	check(Items.power(Items.make(1, "sunshield", 5)).has("revive"), "and has a power of its own")
+	quiet(5)
+	iced = main.enter("knight", "rookie")
+	hen = main.house.henrietta
+	for act: String in ["idle", "run", "die", "right"]:
+		check(main.nilbog.doll._anim.has_animation(act), "he knows how to %s" % act)
+	# The gate, names, and a hen on her own feet
+	check(main.house.has_node("gateway") and main.house.get_node("gateway").position.distance_to(main.house.at(main.house.door_cell)) < 0.6, "a gate stands where the door is")
+	main.phase = "raid"
+	main._party_wait = 999.0
+	var sung: Hero = main.enter("fighter", "rookie", "Sir Nobody the Loud")
+	check(sung._name.text == "Sir Nobody the Loud" and iced._name == null and main.enter("warden", "rookie")._name.text == "Beast Warden", "names over those one has heard of")
+	quiet(5)
+	hen = main.house.henrietta
+	main.nilbog.position = main.house.at(main.house.door_cell)
+	main.house._rest = 0.0
+	await ticks(40)
+	main.house._walks = 2   # a short one
+	var walked := 0.0
+	var last_spot := hen.position
+	var been := false
+	for i in 2400:
+		await physics_frame
+		if hen.walking:
+			walked += hen.position.distance_to(last_spot)
+			var under: Vector2i = main.house.cell(hen.position)
+			check(not main.house.grid.is_point_solid(under) and hen.position.distance_to(main.house.loot_at) < 2.4, "") if i % 60 == 0 else null
+		last_spot = hen.position
+		been = been or hen.out
+		if been and not hen.out:
+			break
+	check(walked > 0.8 and been and not hen.out and hen.nest.visible, "she takes a walk of %.1f and goes home" % walked)
+	main.phase = "prep"
+	main.clock = 99.0
+	main.house._rest = 0.0
+	await ticks(60)
+	check(hen.out and not hen.nest.visible and main.house._nest.visible and main.at_home(), "the nest stays where it is")
+	main.phase = "raid"
+	main._party_wait = 999.0
+	iced = main.enter("knight", "rookie")
+	iced.position = main.house.loot_at + Vector3(0.5, 0, 0)
+	iced.stun(9.0)
+	await ticks(200)
+	check(not hen.out, "somebody comes: back on the nest")
+	quiet(5)
+	iced = main.enter("knight", "rookie")
+	# His arms go round his belly, not through it
+	var goblin := Figure.new()
+	root.add_child(goblin)
+	goblin.build({"figure": "goblin", "height": 1.02, "tool": "pan"})
+	goblin.outfit([])
+	var arm: Limbs = goblin._limbs
+	var deepest := 0.0
+	var points := 0
+	for blow: String in ["", "pan_side", "pan_back", "pan_over"]:
+		for runs: bool in [false, true]:
+			goblin.moving = runs
+			goblin.drop()
+			for frame in 70:
+				if frame == 30 and blow != "":
+					goblin.attack(blow, 0.3, 0.8)
+				goblin._anim.advance(0.025)
+				goblin._process(0.025)
+				for side: String in ["R", "L"]:
+					var elbow: Vector3 = arm.at(arm.arms[side][1])
+					var hand: Vector3 = arm.at(arm.arms[side][2])
+					for p: Vector3 in [elbow, elbow.lerp(hand, 0.5), hand]:
+						points += 1
+						deepest = maxf(deepest, -arm.outside(p))
+	check(points == 3360 and arm.girth > 0.9 and deepest < 0.045, "his arms stay out of his body: %.3f deep" % deepest)
+	check(arm.outside(arm.chest() - Vector3(0, 0.1, 0)) < -0.05, "and his middle does count as inside")
+	goblin.queue_free()
 	# A grip for two hands
 	quiet(5)
 	main._hit_him(9999.0, "plain")

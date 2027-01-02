@@ -55,6 +55,7 @@ func build(map: Dictionary) -> void:
 	_eggs.position = standing(loot_at + Vector3(0.95, 0, -1.7))
 	_cave.build(self, doors, map.get("torches", _torches()))
 	add_child(_cave)
+	_gateway(doors)
 	_hoard()
 	_light()
 
@@ -70,6 +71,9 @@ func bring_back() -> void:
 		henrietta.reparent(self)
 	henrietta.rotation = Vector3.ZERO
 	henrietta.scale = Vector3.ONE
+	henrietta.out = false
+	_hop = 0.0
+	_rest = randf_range(9.0, 20.0)
 
 func at(c: Vector2i) -> Vector3:
 	return Vector3(c.x, 0, c.y)
@@ -444,12 +448,128 @@ func _light() -> void:
 	night.light_energy = 0.12
 	add_child(night)
 
+## Where they come in: a gate of old beams, two lamps, the moon behind it, a sign, and arrows on the floor.
+var _arrows: Array[MeshInstance3D] = []
+
+func _gateway(doors: Array[Vector2i]) -> void:
+	var gate := Node3D.new()
+	var mid := (at(doors[0]) + at(doors[-1])) / 2.0
+	gate.name = "gateway"
+	gate.position = mid + Vector3(way_out.x, 0, way_out.y) * 0.45
+	gate.rotation.y = atan2(way_out.x, way_out.y)   # its z points out into the night
+	add_child(gate)
+	var half := doors.size() / 2.0 + 0.1
+	var bits := [{"shape": "box", "size": [half * 2 + 0.7, 0.24, 0.26], "at": [0, 2.3, 0], "color": "5a3c22"}]
+	for s in [-1, 1]:
+		bits.append({"shape": "box", "size": [0.26, 2.4, 0.26], "at": [s * half, 1.2, 0], "color": "4c321c"})
+		bits.append({"shape": "box", "size": [0.16, 0.24, 0.16], "at": [s * (half - 0.28), 1.85, -0.1], "color": "4878d8", "glow": 0.6})
+		bits.append({"shape": "box", "size": [0.2, 0.05, 0.2], "at": [s * (half - 0.28), 2.0, -0.1], "color": "2a2420"})
+	bits.append({"shape": "sphere", "size": [0.3, 0.32, 0.26], "at": [0, 2.55, 0], "color": "d8ccb0"})   # the last one who forgot to knock
+	for s in [-1, 1]:
+		bits.append({"shape": "sphere", "size": [0.08, 0.09, 0.05], "at": [s * 0.065, 2.56, -0.12], "color": "ff3020", "glow": 0.8})
+	for b: Dictionary in bits:
+		gate.add_child(Shapes.part(b))
+	var moon := OmniLight3D.new()
+	moon.position = Vector3(0, 1.9, -0.6)
+	moon.light_color = Color("80a8ff")
+	moon.light_energy = 1.1
+	moon.omni_range = 4.0 + half
+	gate.add_child(moon)
+	var l := Label3D.new()
+	l.text = "Front door"
+	l.font_size = 64
+	l.pixel_size = 0.0055
+	l.modulate = Color("a8c8ff")
+	l.outline_size = 16
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.position = Vector3(0, 1.45, 0)
+	l.no_depth_test = true
+	gate.add_child(l)
+	_arrows.clear()
+	for i in 3:
+		for s in [-1, 1]:   # two strokes make an arrowhead that points into the house
+			var a := Shapes.part({"shape": "box", "size": [0.62, 0.015, 0.14], "at": [s * 0.2, 0.03, -0.9 - i * 0.55], "color": "4070d8", "glow": 0.35})
+			a.rotation.y = s * 0.85
+			a.material_override = a.material_override.duplicate() if a.material_override else null
+			a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			a.set_meta("row", i)
+			gate.add_child(a)
+			_arrows.append(a)
+
+## When nobody is about she gets off her nest, has a look at the hoard, and goes back.
+var may_stroll := false
+var _rest := 9.0            # until she gets up, or moves on
+var _spot := Vector3.ZERO   # where she is going
+var _walks := 0             # so many spots more before she goes home
+var _hop := 0.0             # on the way down from the nest, or up to it
+var _hop_from := Vector3.ZERO
+
+func _stroll(delta: float) -> void:
+	var calm := may_stroll and not henrietta.watch.is_finite()
+	henrietta.walking = false
+	if _hop > 0.0:
+		_hop = maxf(0.0, _hop - delta * 2.2)
+		var k := 1.0 - _hop
+		henrietta.position = _hop_from.lerp(_spot, k) + Vector3.UP * 0.5 * sin(k * PI)
+		henrietta.fuss(0.1)
+		if _hop <= 0.0:
+			_rest = 0.6
+			if _spot == nest():
+				henrietta.out = false
+				_rest = randf_range(14.0, 30.0)
+		return
+	if not henrietta.out:
+		henrietta.position = henrietta.position.lerp(nest(), minf(1.0, delta * 3.0))
+		henrietta.rotation.y = lerp_angle(henrietta.rotation.y, looks + sin(_time * 0.31) * 0.35, minf(1.0, delta * 5.0))
+		_rest -= delta
+		if calm and _rest <= 0.0:
+			_walks = randi_range(3, 6)
+			_leap(_around(randf() * TAU))
+			henrietta.out = true
+		return
+	var way := _spot - henrietta.position
+	way.y = 0.0
+	if way.length() > 0.05:
+		henrietta.walking = true
+		henrietta.position = henrietta.position.move_toward(_spot, delta * (0.55 if calm else 2.2))
+		henrietta.rotation.y = lerp_angle(henrietta.rotation.y, atan2(way.x, way.z), minf(1.0, delta * 9.0))
+		return
+	_rest -= delta
+	if not calm or _rest <= 0.0 and _walks <= 0:
+		_leap(nest())
+	elif _rest <= 0.0:
+		_walks -= 1
+		_rest = randf_range(1.2, 4.5)
+		var from := henrietta.position - loot_at
+		_spot = _around(atan2(from.z, from.x) + randf_range(0.5, 1.1) * [-1, 1].pick_random())
+
+func _leap(to: Vector3) -> void:
+	_hop = 1.0
+	_hop_from = henrietta.position
+	_spot = to
+	var way := to - henrietta.position
+	henrietta.rotation.y = atan2(way.x, way.z)
+
+## A spot on the floor round the hoard, in this direction or the next one that is free.
+func _around(a: float) -> Vector3:
+	for i in 12:
+		var to := loot_at + Vector3(cos(a), 0, sin(a)) * randf_range(1.3, 1.7)
+		if grid.is_in_boundsv(cell(to)) and not grid.is_point_solid(cell(to)):
+			return standing(to)
+		a += TAU / 12.0
+	return nest()
+
 func _process(delta: float) -> void:
 	_time += delta
+	for a in _arrows:   # one after the other, inwards
+		a.visible = fmod(_time * 1.6 - int(a.get_meta("row")) * 0.5, 2.0) < 1.3
 	for i in _embers.size():
 		_embers[i].light_energy = 1.2 + 0.12 * sin(_time * (7 + i)) + 0.08 * sin(_time * 17.0 + i)
-	henrietta.rotation.y = looks + sin(_time * 0.31) * 0.35
 	henrietta.carried = flying or henrietta.get_parent() != self
-	_nest.visible = henrietta.carried
+	if henrietta.carried:
+		henrietta.out = false
+		_hop = 0.0
+		_rest = 12.0
+	_nest.visible = henrietta.carried or henrietta.out
 	if henrietta.get_parent() == self and not flying:
-		henrietta.position = henrietta.position.lerp(nest(), minf(1.0, delta * 3.0))
+		_stroll(delta)

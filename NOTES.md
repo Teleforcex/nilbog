@@ -1,6 +1,8 @@
 # Handoff notes (keep short; replace old entries)
 
 ## Now
+0.16.0 on `main`: epic heroes (`"epic"` in `data/heroes.json`, `_invite()` and `_epics()` in main.gd, `unseen()` and `blink()` in hero.gd), their gear (`"epic"` in `data/gear.json`),
+names (`Hero._name`), the gate (`House._gateway()`), Henrietta's walks (`House._stroll()`).
 0.15.0 on `main`: balance bots (`tools/balance.py run`, skills in `scripts/murphy.gd`, ledger in `Hero.note()`), `data/made.json` (Steel, Cloth, Hide, Dead; `dressed()`), the front door
 (`Plan.put_door()`, `House.way_out`), `scripts/him.gd` (left half of the two pages about him), `scripts/hen.gd`, false gold (`Trap.hp`, `Hero.smash()`, `_rumour()`), gear carried by ants.
 0.14.0 on `main`: one price per thing (`price()`, `pay()`, `wealth()`), metals and ranks (`scripts/forge.gd`, `data/pans.json`, `data/rocks.json`, `rank_gives()`),
@@ -20,8 +22,16 @@ Voices: Henrietta = bf_emma, King = bm_george; Nilbog = 8C (bm_lewis, treated in
 
 ## Next
 What merlin asked for and is not built yet, in the order planned (2027-01-01):
-1. 0.16:
-   - Agreed: four epic heroes, turning up at random, each with a legendary drop. Holy Knight (white and gold plate, sun shield, heals those near him), Eldritch Knight (black plate, violet runes, floating sword, blinks past traps), Spellthief (hood, glowing daggers, unseen until hit, steals eggs), Beast Warden (antler helmet, bark armour, comes with a bear). In 0.16.
+1. 0.17, asked for on 2027-01-01:
+   - Draw house: a cleaner screen; every layout gets a difficulty rating; harder houses pay better; the ready-made ones each bring something of their own.
+   - The cave gets character: low eerie fog, bones stuck in the walls, rats and mice, gems that give light in places instead of torches.
+   - Bone fighters get better with the levels of Magic.
+   - A portrait of Nilbog beside his health bar, in the style of the old role-playing games: his own face, and it changes with his looks and his gear.
+   - Nobody stands inside anybody else: heroes, cousins, hirelings and the undead have room of their own. Ants do not. Nilbog gets past with a roll, or slowly, or with a magic item.
+   - Heroes look where they walk and try to go round traps; an epic hero may roll past one, no more.
+   - The story of how he came by the heart boxers.
+   - A spider hatchery for golden eggs instead of bought spiders: small ones on a timer, and they grow while they live. Perhaps the same for kobolds. Perhaps as an upgrade of the nursery.
+   - "Maybe item renaming": ask whether the player renames his things, or the names themselves should change.
 2. The first mission: Nilbog and Henrietta run through a village they have just robbed, arguing whether it is a good
    neighbourhood. Teaches walking, dashing, hitting and the first trap; ends at the hole that becomes their house.
 3. The whole story as a page with voices, that first mission included.

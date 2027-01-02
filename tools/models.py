@@ -223,6 +223,10 @@ if os.environ.get("LOOK"):  # front, side and back, as plain pictures
         scene.render.filepath = os.environ["LOOK_TO"] + "-" + name + ".png"
         bpy.ops.render.render(write_still=True)
     sys.exit()
+if kind == "goblin":  # the game plays four; the rest only makes the file bigger
+    for action in list(bpy.data.actions):
+        if action.name not in ("idle", "run", "die", "right"):
+            bpy.data.actions.remove(action)
 bpy.ops.export_scene.gltf(
     filepath=out,
     export_format="GLB",

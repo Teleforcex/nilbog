@@ -32,6 +32,7 @@ SCENES = [
     ("forge", 5, 1, 0, "The forge in the workshop"),
     ("sheet", 5, 1, 0, "C: levels, stats and powers on one screen"),
     ("controls", 5, 1, 0, "Every key on one page"),
+    ("epics", 6, 1, 0, "The four of whom there are songs"),
     ("den", 5, 1, 0, "Kobolds, the nest, a false hoard and a mimic"),
     ("blast", 5, 1, 0, "A bomb goes off"),
     ("throwers", 6, 1, 0, "Elf, ranger, axe and knife throwers, a bomb tosser and a dwarf"),

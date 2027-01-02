@@ -40,6 +40,8 @@
  "tougher_faster": 0.1,
  "crowd_after": 14,
  "crowd": 0.03,
+ "epic_from": 2,
+ "epic_chance": 0.55,
  "pan_heavy": 2.4,
  "rock_damage": 1.5,
  "rock_morale": 0.6,

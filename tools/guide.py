@@ -384,10 +384,10 @@ class Guide:
             drops = [(g, name_of(v, g)) for g, v in self.gear.items() if v.get("from") == k] if not d.get("king") else []
             carry = d.get("carry", 0)
             cards.append(self.card(
-                "enemy", k, name_of(d, k), "Night%s %s" % ("" if len(nights) == 1 else "s", spans(nights)) if nights else "Only when somebody calls",
+                "enemy", k, name_of(d, k), "Epic: any night from %d on, if you are unlucky" % (self.tuning["epic_from"] + 1) if "epic" in d else "Night%s %s" % ("" if len(nights) == 1 else "s", spans(nights)) if nights else "Only when somebody calls",
                 self.picture("hero-" + k, name_of(d, k), "tall"),
                 [("Speed", num(d.get("speed", 0))), ("Carries off", count(carry, "thing") if carry else "nothing"), ("Leaves", "%s scrap" % num(d["scrap"]) if "scrap" in d else "")],
-                [Html(table) if table else "", self.minds(d), self.hero_is(d), self.links("May drop: ", "gear", drops)], kind="enemy"))
+                [Html(table) if table else "", self.minds(d), *([escape(d["epic"]["does"])] if "epic" in d else []), self.hero_is(d), self.links("Always leaves, and always legendary: " if "epic" in d else "May drop: ", "gear", drops)], kind="enemy"))
         rows = []
         for i, (n, tally) in enumerate(zip(self.nights, when, strict=False), 1):
             rows.append("<tr><th>%d</th><td>%s</td><td>%s</td></tr>" % (i, escape(n.get("title", "")), ", ".join(
@@ -541,7 +541,7 @@ class Guide:
             strong = float(self.rarity[BONE_RANK].get("strength", 1)) if bone and len(self.rarity) > BONE_RANK else 1.0
             hero = self.heroes.get(d.get("from"), {})
             whose = ("Raise %s of every kind of minion" % num(t["undead_each"]) if "undead_each" in t else "From the minions") if bone else "Only %s has one" % name_of(hero, d["from"]) if hero.get("king") else ""
-            source = [self.links("Dropped by: ", "enemy", [(d["from"], name_of(hero, d["from"]))])] if hero and not hero.get("king") else []
+            source = [self.links("Always left behind, and always legendary, by: " if d.get("epic") else "Dropped by: ", "enemy", [(d["from"], name_of(hero, d["from"]))])] if hero and not hero.get("king") else []
             chips = [human(d.get("slot", "")).capitalize()] + ([name_of(self.sets[d["set"]], d["set"]) + " set"] if d.get("set") in self.sets else [])
             cards.append(self.card("gear", k, name_of(d, k), ", ".join(self.lines({a: b * strong for a, b in d.get("gives", {}).items() if isinstance(b, (int, float))})),
                                    self.picture("gear/" + k, "", "small"), body=source + [whose and whose + ".", "Also " + prize[k][:1].lower() + prize[k][1:] + "." if k in prize else ""], chips=[c for c in chips if c], kind="gear"))

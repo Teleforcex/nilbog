@@ -238,7 +238,7 @@ func _run() -> void:
 			for i in 15:
 				await process_frame
 			main.trap_menu(main.traps[Vector2i(8, 3)])
-		if a[1] in ["throwers", "casters", "beasts", "elements"]:   # a new lot, and their kinds of damage
+		if a[1] in ["throwers", "casters", "beasts", "elements", "epics"]:   # a new lot, and their kinds of damage
 			main.murphy.queue_free()
 			main.murphy = null
 			main.nilbog.steer = Vector2.ZERO
@@ -254,7 +254,7 @@ func _run() -> void:
 			main.nilbog.facing = Vector3(1, 0, 1).normalized()
 			main.settings.zoom = lerpf(main.NEAR, 1.0, 0.25)
 			var ids: Array = {"throwers": ["elf", "ranger", "axer", "knifer", "bomber", "dwarf"], "casters": ["sorcerer", "summoner", "necromancer", "druid", "beastcaller"],
-				"beasts": ["wolf", "bear", "ghost"], "elements": ["golem", "fire", "ice"]}[a[1]]
+				"beasts": ["wolf", "bear", "ghost"], "epics": ["holyknight", "eldritch", "spellthief", "warden"], "elements": ["golem", "fire", "ice"]}[a[1]]
 			if a[1] == "beasts":
 				for k in main.helpers.size():
 					main.helpers[k].position = Vector3(8.2, 0, 2.2) if k == 2 else Vector3(4.6, 0, 5.1) + Vector3(1.9, 0, -1.9) * k
@@ -264,6 +264,9 @@ func _run() -> void:
 			var all := []
 			for k in ids.size():
 				var who: Hero = main.enter(ids[k], "adventurer")
+				if ids[k] == "spellthief":   # or there is nothing to see
+					who._seen_for = 99.0
+					who._show_or_hide()
 				who.position = Vector3(6.3, 0, 5.0) + Vector3(0.7, 0, -0.7) * (k - (ids.size() - 1) / 2.0) * (1.15 if ids.size() > 4 else 1.9)   # across the screen
 				who.doll.rotation.y = PI / 4
 				who.stun(9.0)

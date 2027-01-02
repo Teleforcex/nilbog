@@ -203,3 +203,13 @@ Times are Mountain Time. The jam opened December 31, 2026 at 11:00 PM (January 1
 - merlin: false hoards have hit points, draw more heroes the more there are, and can be broken. Ants bring home the gear he leaves lying.
 - merlin: a controls page on the title and the pause screen.
 - Checked by machine only. Not yet played by a person.
+
+### The four of whom there are songs: 0.16.0
+- merlin: all four epic heroes, and nobody knows when. From the third night on one of them may turn up, and all four come before one comes again.
+- The Holy Knight mends everybody near him. The Eldritch Knight blinks past a trap, then has to wait. The Spellthief cannot be seen until something hits her, and is after the golden eggs. The Beast Warden brings a bear called Bernard.
+- Each leaves something legendary that nobody else has and the forge cannot make: a sun shield, rune gloves, the ring of nobody at all, antlers.
+- merlin: a name over the bars of everybody who has one.
+- merlin: one could not see where the front door is. Now there is a gate with lamps, moonlight, a sign and arrows on the floor.
+- merlin: Henrietta gets off her nest and walks about the hoard room. When somebody comes near she runs back.
+- merlin: his arms fold into his body. Measured: up to 11 cm deep, because the grip was further away than his arm is long. Now he holds the pan at his chest, the left hand slides to where it can reach, and elbows go round the belly. A check keeps it so.
+- Checked by machine only. Not yet played by a person.

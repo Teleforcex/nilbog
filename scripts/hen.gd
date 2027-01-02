@@ -6,6 +6,8 @@ const JOINTS := {"head": Vector3(0, 0.57, 0.15), "tail": Vector3(0, 0.5, -0.2), 
 
 var nest: Node3D               # stays where it is when she goes
 var carried := false
+var out := false               # off her nest, on her own feet
+var walking := false
 var watch := Vector3.INF       # whom she keeps an eye on
 var _parts := {}
 var _time := randf() * 9.0
@@ -38,8 +40,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	for t in ["_next_look", "_pecks", "_settles", "_next_settle", "_flick", "_upset", "_talks"]:
 		set(t, get(t) - delta)
-	nest.visible = not carried
-	_parts.feet.visible = carried
+	nest.visible = not carried and not out
+	_parts.feet.visible = carried or out
 	var worried := carried or _upset > 0.0
 	if _next_look <= 0.0:   # a hen's head jumps from one thing to the next
 		_next_look = randf_range(0.18, 0.5) if worried else randf_range(0.5, 2.4)
@@ -52,7 +54,7 @@ func _process(delta: float) -> void:
 			_next_look = 1.2
 		if randf() < 0.3:
 			_flick = 0.35
-	if _next_settle <= 0.0 and not carried:
+	if _next_settle <= 0.0 and not carried and not out:
 		_next_settle = randf_range(5.0, 12.0)
 		_settles = 0.9
 	_look = _look.lerp(_wants, minf(1.0, delta * 20.0))
@@ -65,6 +67,12 @@ func _process(delta: float) -> void:
 	var wriggle := sin(_settles * 24.0) * 0.1 * clampf(_settles * 2.0, 0.0, 1.0) if _settles > 0.0 else 0.0
 	_up = lerpf(_up, 0.07 if _settles > 0.35 or _upset > 0.0 else 0.0, minf(1.0, delta * 9.0))
 	var all := Transform3D(Basis(Vector3.UP, wriggle) * Basis.from_scale(Vector3(1.0 + breath, 1.0 + breath * 0.6, 1.0 + breath)), Vector3.UP * _up)
+	if walking:   # she rocks from foot to foot, and the head goes ahead and waits
+		all = Transform3D(Basis(Vector3.BACK, 0.09 * sin(_time * 11.0)), Vector3(0, 0.02 * absf(sin(_time * 11.0)), 0)) * all
+		_parts.feet.rotation.x = 0.3 * sin(_time * 11.0)
+		head = Vector3(0.2 * sin(_time * 22.0), _look.y * 0.3, 0)
+	else:
+		_parts.feet.rotation.x = 0.0
 	_parts.body.transform = all
 	_joint("head", all, Basis(Vector3.UP, head.y) * Basis(Vector3.RIGHT, head.x) * Basis(Vector3.BACK, head.z))
 	_joint("tail", all, Basis(Vector3.UP, 0.35 * sin(_flick * 40.0) if _flick > 0.0 else 0.05 * sin(_time * 1.3)))

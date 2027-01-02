@@ -80,7 +80,7 @@ func beat(what: String) -> bool:
 # --- new armour ---
 
 func _kinds(slot := "") -> Array:
-	return game.gear.keys().filter(func(id: String) -> bool: return game.gear[id].from not in ["bone", "king"] and id != "crown" and (slot == "" or game.gear[id].slot == slot))
+	return game.gear.keys().filter(func(id: String) -> bool: return game.gear[id].from not in ["bone", "king"] and not game.gear[id].has("epic") and id != "crown" and (slot == "" or game.gear[id].slot == slot))
 
 func make_price(metal: String) -> int:
 	return int(game.tuning.forge_make[metal])

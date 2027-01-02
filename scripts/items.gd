@@ -62,7 +62,7 @@ static func gives(it: Dictionary) -> Dictionary:
 	return out
 
 static func power(it: Dictionary) -> Dictionary:
-	return sets[all[it.id].set].power if all[it.id].has("set") else {"chain": 0.5}
+	return all[it.id].power if all[it.id].has("power") else sets[all[it.id].set].power if all[it.id].has("set") else {"chain": 0.5}
 
 static func _add(to: Dictionary, what: Dictionary) -> void:
 	for k: String in what:

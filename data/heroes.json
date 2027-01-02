@@ -926,5 +926,180 @@
   "beaten": [
    "Drip."
   ]
+ },
+ "holyknight": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "melee": true,
+  "name": "Holy Knight",
+  "figure": "holyknight",
+  "tool": "sunblade",
+  "made": "steel",
+  "grave": "knight",
+  "speed": 1.2,
+  "health": 120,
+  "morale": 110,
+  "hit": 11,
+  "sturdy": true,
+  "scrap": 45,
+  "height": 1.95,
+  "voice": 0.75,
+  "color": "f4ecd4",
+  "pants": "d8a830",
+  "skin": "d8a47c",
+  "hat": "knight",
+  "epic": {
+   "gear": "sunshield",
+   "light": "ffd880",
+   "bright": 1.6,
+   "mends": 0.035,
+   "mend_reach": 3.2,
+   "does": "Heals everybody near him, all the time. Lure him away from the others, or take him first."
+  },
+  "lines": [
+   "Fear not! I have brought my own light!",
+   "Be healed! And you! And you, sir, whoever you are!",
+   "I do not steal. I RELOCATE, righteously."
+  ],
+  "beaten": [
+   "My halo! It's only SCREWED on!",
+   "The light! It's gone out! Has anybody a match?",
+   "Forgive him! No. Actually, don't!"
+  ]
+ },
+ "eldritch": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "melee": true,
+  "name": "Eldritch Knight",
+  "figure": "eldritch",
+  "tool": "runeblade",
+  "made": "steel",
+  "kind": "spirit",
+  "grave": "knight",
+  "speed": 1.35,
+  "health": 100,
+  "morale": 100,
+  "hit": 13,
+  "sturdy": true,
+  "scrap": 45,
+  "height": 1.92,
+  "voice": 0.5,
+  "color": "1c1a26",
+  "pants": "6a30c0",
+  "skin": "b8a8c0",
+  "hat": "knight",
+  "epic": {
+   "gear": "runegloves",
+   "light": "9040ff",
+   "bright": 1.5,
+   "blink": 4.5,
+   "blink_far": 3,
+   "does": "Blinks past a trap, then needs 4.5 seconds before he can do it again. Lay a second one right behind the first."
+  },
+  "lines": [
+   "Your little box of nails bores me.",
+   "I studied nine years for this. There was a discount.",
+   "Behold! I was there. Now I am HERE."
+  ],
+  "beaten": [
+   "I meant to do that.",
+   "The sword still believes in me. Sword? SWORD?",
+   "I can't feel my runes!"
+  ]
+ },
+ "spellthief": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "melee": true,
+  "name": "Spellthief",
+  "figure": "spellthief",
+  "tool": "moondagger",
+  "made": "cloth",
+  "grave": "rogue",
+  "speed": 2.0,
+  "health": 62,
+  "morale": 70,
+  "hit": 8,
+  "scrap": 45,
+  "height": 1.66,
+  "voice": 1.25,
+  "color": "2c2840",
+  "pants": "40c8c0",
+  "skin": "c89878",
+  "hat": "hood",
+  "wants": "eggs",
+  "epic": {
+   "gear": "nobody",
+   "light": "40e0d0",
+   "bright": 1.0,
+   "unseen": 5.0,
+   "eggs": 4,
+   "does": "Nobody sees her until something hits her, and five seconds later she is gone again. Watch for footprints. She is after the golden eggs: beat her and they come back."
+  },
+  "lines": [
+   "...",
+   "You didn't hear that.",
+   "Two for me. Two for also me."
+  ],
+  "beaten": [
+   "You SAW that? Nobody sees that!",
+   "They were in my pockets when I got here!",
+   "I'll be back! You won't notice!"
+  ]
+ },
+ "warden": {
+  "burst": 1.0,
+  "burst_every": 99.0,
+  "burst_seconds": 0.0,
+  "carry": 1,
+  "melee": true,
+  "name": "Beast Warden",
+  "figure": "warden",
+  "tool": "barkaxe",
+  "made": "hide",
+  "grave": "druid",
+  "speed": 1.3,
+  "health": 110,
+  "morale": 95,
+  "hit": 12,
+  "sturdy": true,
+  "scrap": 45,
+  "height": 1.98,
+  "voice": 0.45,
+  "color": "5a4a2c",
+  "pants": "3a5a24",
+  "skin": "9a7450",
+  "hat": "hood",
+  "calls": {
+   "what": [
+    "bear"
+   ],
+   "every": 22.0,
+   "most": 1
+  },
+  "epic": {
+   "gear": "antlers",
+   "light": "80c040",
+   "bright": 0.9,
+   "at_once": true,
+   "does": "Brings a bear, and whistles for another when it is gone. Both of them burn well."
+  },
+  "lines": [
+   "This is Bernard. Bernard is a bear.",
+   "The forest is angry! Well. Bernard is.",
+   "Sit, Bernard. Bernard. BERNARD."
+  ],
+  "beaten": [
+   "Bernard! Tell my mother I was eaten by something BIGGER!",
+   "My antlers! They take a YEAR to grow!",
+   "Run, Bernard! He has a PAN!"
+  ]
  }
 }

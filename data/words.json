@@ -219,8 +219,16 @@
   "\"Hit it until it's better,\" says Nilbog. It is the whole of his craft.",
   "Henrietta keeps the eggs well away from it."
  ],
- "rumour": ["There is MORE gold over there, they say!", "Two hoards? Dibs on the other one!", "My cousin says the shiny one is round the corner."],
- "broken_hoard": ["It's a PLANK! Nobody go there, it's a plank!", "Fake! Spread the word!", "I hit it, and paint came off."],
+ "rumour": [
+  "There is MORE gold over there, they say!",
+  "Two hoards? Dibs on the other one!",
+  "My cousin says the shiny one is round the corner."
+ ],
+ "broken_hoard": [
+  "It's a PLANK! Nobody go there, it's a plank!",
+  "Fake! Spread the word!",
+  "I hit it, and paint came off."
+ ],
  "tricked": [
   "It's PAINTED! It's a painted PLANK!",
   "This gold is very... flat.",
@@ -246,5 +254,29 @@
  "left_behind": [
   "It let go of something.",
   "Finally. It held on to that for ninety years."
- ]
+ ],
+ "epic": {
+  "holyknight": [
+   "henrietta",
+   "Somebody is GLOWING on the doorstep, dear. I don't like it. It shows the dust."
+  ],
+  "eldritch": [
+   "henrietta",
+   "That one isn't walking round the traps, dear. He's simply not there when they go off."
+  ],
+  "spellthief": [
+   "henrietta",
+   "Count my eggs, dear. Now count them again."
+  ],
+  "warden": [
+   "nilbog",
+   "He's got a BEAR. Why've we not got a bear?"
+  ]
+ },
+ "epic_seen": [
+  "There you are!",
+  "I SEE you!",
+  "Found somebody!"
+ ],
+ "epic_drop": "LEGENDARY"
 }

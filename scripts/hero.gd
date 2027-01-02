@@ -34,6 +34,7 @@ var paid := 0               # how often a chain on him has paid
 var breaking: Trap          # the false gold he is hitting
 var _blows := 0
 var _next_blow := 0.0
+signal shown                # she was not there a moment ago
 signal battered(who: Hero, what: Trap)
 var _trick_seconds := 2.0
 var bury: Tween
@@ -67,6 +68,10 @@ var _stage := 0
 var _rethink := false       # after a shove: find the way again
 var _bars: Array[MeshInstance3D] = []
 var _badge := Node3D.new()
+var _seen_for := 0.0        # who hides in plain sight shows when something hits him
+var _blink_wait := 0.0
+var _glow: OmniLight3D
+var _name: Label3D          # epic or named in a song
 var _bag: Node3D
 
 func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void:
@@ -95,6 +100,17 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 		add_child(b)
 		_bars.append(b)
 
+	if (d.has("epic") or called != "") and not d.has("king"):   # somebody one has heard of
+		_name = Label3D.new()
+		_name.text = title
+		_name.font_size = 44
+		_name.pixel_size = 0.0055
+		_name.outline_size = 14
+		_name.modulate = Color(d.epic.light).lightened(0.35) if d.has("epic") else Color("f0c860")
+		_name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_name.no_depth_test = true
+		_name.position.y = d.height * lv.size + 0.85
+		add_child(_name)
 	if d.has("resist") and not d.has("king"):   # what he is made of, and what hurts that most
 		_badge.position.y = d.height * lv.size + 0.52
 		add_child(_badge)
@@ -110,6 +126,16 @@ func setup(d: Dictionary, lv: Dictionary, in_house: House, called := "") -> void
 			s.no_depth_test = true
 			s.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 			_badge.add_child(s)
+	if d.has("epic"):
+		_glow = OmniLight3D.new()
+		_glow.position = Vector3(0, d.height * 0.75, 0.5)
+		_glow.light_color = Color(d.epic.light)
+		_glow.light_energy = d.epic.bright
+		_glow.omni_range = 4.0
+		add_child(_glow)
+		if d.epic.has("at_once"):
+			_call_wait = 0.4
+		_show_or_hide()
 	if d.has("king"):   # the Radiant: he pays two men and a mirror for this
 		var glory := OmniLight3D.new()
 		glory.position = Vector3(0, 3.0, 0.9)
@@ -173,6 +199,33 @@ func _onward() -> void:
 		_roam()
 		return
 	go(house.loot_at if _stops.is_empty() else _stops[0][0])
+
+## In plain sight, and nobody sees her.
+func unseen() -> bool:
+	return data.get("epic", {}).has("unseen") and is_up() and _seen_for <= 0.0
+
+func _show_or_hide() -> void:
+	if not data.get("epic", {}).has("unseen"):
+		return
+	var on := not unseen()
+	doll.visible = on
+	_badge.visible = on and is_up()
+	_name.visible = on and is_up()
+	_glow.visible = on
+	for b in _bars:
+		b.visible = on and is_up()
+
+## Over the trap, and a few steps further along his way. False: he did it a moment ago, or there is nowhere to go.
+func blink(every: float, far: int) -> bool:
+	if _blink_wait > 0.0 or _stun > 0.0 or _way.is_empty():
+		return false
+	_blink_wait = every
+	var i := mini(_step, _way.size() - 1)
+	for n in far:
+		i = mini(i + 1, _way.size() - 1)
+	position = _way[i]
+	_step = i
+	return true
 
 func go(to: Vector3) -> void:
 	_way = house.path(position, to)
@@ -377,6 +430,12 @@ func hurt(damage: float, nerve: float, deadly := false, kind := "plain") -> void
 	if damage + nerve >= 1.0 or much < 0.1:
 		ached.emit(damage + nerve, kind, much)
 	note(by, clampf(damage, 0.0, maxf(0.0, health)) / health_full + (0.0 if data.has("king") else clampf(nerve, 0.0, maxf(0.0, morale)) / morale_full), 1, int(health <= damage or morale <= nerve and not data.has("king")))
+	if data.get("epic", {}).has("unseen"):
+		var hidden := unseen()
+		_seen_for = float(data.epic.unseen)
+		if hidden:
+			_show_or_hide()
+			shown.emit()
 	health -= damage
 	if data.has("king"):
 		health -= nerve * 0.5
@@ -395,6 +454,8 @@ func hurt(damage: float, nerve: float, deadly := false, kind := "plain") -> void
 		_slow_left = 0.0
 		_stun = 0.0
 		_badge.hide()
+		if _name:
+			_name.hide()
 		for b in _bars:
 			b.hide()
 		if _bag:
@@ -456,6 +517,8 @@ func rise() -> void:
 	morale = morale_full * 0.5
 	_bars[0].show()
 	_badge.show()
+	if _name:
+		_name.show()
 	_bars[1].visible = not data.has("king")
 	_stun = 1.0
 	_stops.clear()
@@ -482,6 +545,11 @@ func _physics_process(delta: float) -> void:
 	_pan_wait -= delta
 	_stun -= delta
 	cursed -= delta
+	_blink_wait -= delta
+	if _seen_for > 0.0:
+		_seen_for -= delta
+		if _seen_for <= 0.0:
+			_show_or_hide()
 	_show_bars()
 	if not ails.is_empty() and is_up():
 		_suffer(delta)

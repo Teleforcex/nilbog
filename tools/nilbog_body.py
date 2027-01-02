@@ -847,4 +847,42 @@ def dress(body, arm, surface, hearts):
             for s in (-1, 1):
                 t.solid("wing", "spine3", ivory, "cone", (s * 0.62, y + 0.1, z + 0.1), (0.09, 0.09, 0.55 - 0.05 * k), (-0.3, s * 1.25, 0))
     done.append(t.join("gear_bonespine"))
+
+    # What the four legends leave behind
+    rune = surface("rune", color=(0.35, 0.06, 1.0, 1), rough=0.3)
+    teal = surface("teal", color=(0.05, 0.85, 0.75, 1), rough=0.2)
+    turn = (-math.pi / 2 - 0.12, 0, 0)
+    at = Vector((0, 2.5, 7.8))
+    t.solid("board", "spine3", ivory, "ball", at, (1.6, 1.6, 0.22), turn)
+    t.solid("rim", "spine3", gilt, "ring", at, (1.55, 1.55, 1.4), turn, r=0.09)
+    t.solid("sun", "spine3", gilt, "ball", at + Vector((0, 0.2, 0)), (0.62, 0.62, 0.26), turn)
+    for k in range(12):
+        a = k * math.tau / 12
+        far = 1.05 if k % 2 else 0.9
+        t.solid("ray", "spine3", gilt, "cone", at + Vector((far * math.sin(a), 0.2, far * math.cos(a))), (0.13, 0.08, 0.42 if k % 2 else 0.28), (0, a, 0))
+        t.solid("flame", "spine3", gilt, "cone", at + Vector((1.78 * math.sin(a), 0.02, 1.78 * math.cos(a))), (0.14, 0.08, 0.3), (0, a, 0))
+    done.append(t.join("gear_sunshield"))
+
+    gloves("runegloves", plum, 0.1, rune, 0.64)
+    for s, side in sides:
+        for bone, at in (("hand_", (4.62, -1.25, 6.9)), ("index_1_", (5.0, -1.55, 6.5)), ("pinky_1_", (5.4, -0.95, 6.45))):
+            t.solid("rune", bone + side, rune, "cube", (s * at[0], at[1], at[2]), (0.17, 0.09, 0.17), (0.5, s * 0.5, 0.78))
+    done.append(t.join("gear_runegloves"))
+
+    ring("gear_nobody", plum, teal, 0.36)
+
+    at, rx, ry = hat(crown - 0.75, 0.1)
+    t.solid("cap", "head", leather, "half", at, (rx, ry, 1.1), (0.1, 0, 0), rough=0.05)
+    t.solid("rim", "head", moss, "ring", at, (rx * 1.02, ry * 1.02, 1.0), (0.1, 0, 0), r=0.16, rough=0.05)
+    for s in (-1, 1):
+        foot = at + Vector((s * rx * 0.55, 0, 0.75))
+        joints = [foot, foot + Vector((s * 0.75, 0.1, 0.8)), foot + Vector((s * 1.15, 0.15, 1.75)), foot + Vector((s * 1.0, 0.1, 2.7))]
+        for k in range(3):
+            way = joints[k + 1] - joints[k]
+            t.solid("beam", "head", ivory, "cone", (joints[k] + joints[k + 1]) / 2, (0.17 - 0.035 * k, 0.17 - 0.035 * k, way.length / 2 * 1.08), way.to_track_quat("Z", "Y").to_euler(), r2=0.75, rough=0.02)
+        for root, way in ((joints[1], (1.0, -0.1, 0.25)), (joints[2], (0.95, -0.1, 0.5)), (joints[2], (-0.55, -0.1, 0.75)), (joints[1], (-0.25, -0.5, 0.75))):
+            way = Vector((s * way[0], way[1], way[2])).normalized()
+            t.solid("tine", "head", ivory, "cone", root + way * 0.42, (0.1, 0.1, 0.5), way.to_track_quat("Z", "Y").to_euler())
+        t.solid("leaf", "head", moss, "ball", foot + Vector((s * 0.1, -0.25, 0)), (0.34, 0.26, 0.16), rough=0.05)
+    done.append(t.join("gear_antlers"))
     return done

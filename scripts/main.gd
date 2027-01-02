@@ -102,7 +102,7 @@ static func read_json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 static func new_run() -> Dictionary:
-	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "sprouts": [], "rooms": {}, "xp": 0.0, "paths": {}, "stats": {}, "eggs": 0, "bones": 0, "hired": {}, "recipes": [], "tonight": {}, "bag": [], "worn": {}, "made": 0, "graves": {}, "raised": {}, "bone_armour": false, "pants": 0, "chain": 1.0, "poorer": 0, "step": "", "map": {}, "pan": 0, "rocks": 0, "iron": 0, "steel": 0, "moonsilver": 0, "patches": [], "stolen": [], "robbed": false, "digs": 0, "trip": {}, "face": {}, "format": FORMAT}
+	return {"night": 0, "scrap": -1, "mushrooms": 0, "traps": [], "sprouts": [], "rooms": {}, "xp": 0.0, "paths": {}, "stats": {}, "eggs": 0, "bones": 0, "hired": {}, "recipes": [], "tonight": {}, "bag": [], "worn": {}, "made": 0, "graves": {}, "raised": {}, "bone_armour": false, "pants": 0, "chain": 1.0, "poorer": 0, "step": "", "map": {}, "pan": 0, "rocks": 0, "iron": 0, "steel": 0, "moonsilver": 0, "patches": [], "stolen": [], "robbed": false, "digs": 0, "met": [], "trip": {}, "face": {}, "format": FORMAT}
 
 ## What paths, rooms and clothes add up to, for one thing.
 func more(what: String) -> float:
@@ -410,8 +410,40 @@ func start_raid() -> void:
 	_parties = nights[run.night].parties.duplicate(true)
 	_party_wait = 0.0
 	_featured = false
+	_invite()
 	_pace()
 	sound.play("bell")
+
+## Now and then somebody comes of whom there are songs. Nobody knows when; all four before one of them comes again. Not on the king's night.
+func _invite(who := "") -> void:
+	if who == "":
+		if int(run.night) < int(tuning.epic_from) or int(run.night) >= nights.size() - 1 or _parties.is_empty() or randf() > float(tuning.epic_chance):
+			return
+		var can: Array = heroes_data.keys().filter(func(id: String) -> bool: return heroes_data[id].has("epic"))
+		if can.all(func(id: String) -> bool: return id in run.met):
+			run.met = []
+		who = can.filter(func(id: String) -> bool: return id not in run.met).pick_random()
+	run.met.append(who)
+	_parties.insert(randi_range(ceili(_parties.size() / 2.0), _parties.size()), [[who, "rookie"]])
+
+## What those four can do that others cannot.
+func _epics(delta: float) -> void:
+	for h in heroes:
+		if not h.data.has("epic") or not h.is_up():
+			continue
+		var e: Dictionary = h.data.epic
+		if not h.has_meta("epic"):
+			h.set_meta("epic", true)
+			say(words.epic[h.get_meta("cls")][0], words.epic[h.get_meta("cls")][1])
+			sound.play("bell", 0.6)
+		if e.has("mends"):
+			for friend in heroes:
+				if friend != h and friend.is_up() and friend.health < friend.health_full and friend.position.distance_to(h.position) < float(e.mend_reach):
+					friend.health = minf(friend.health_full, friend.health + friend.health_full * float(e.mends) * delta)
+					if randf() < delta * 2.0:
+						spray(friend.position + Vector3.UP, Vector3.UP, Color("ffe090"), 3, true)
+		if h.unseen() and h.doll.moving and randf() < delta * 5.0:   # only her feet
+			spray(h.position + Vector3.UP * 0.05, Vector3.UP, Color("60d8c8"), 2, true)
 
 func _finish(won: bool) -> void:
 	phase = "won" if won else "lost"
@@ -1739,7 +1771,7 @@ func _in_reach(t: Trap, d: Dictionary) -> Hero:
 	var least := INF
 	for h in heroes:
 		var far := h.position.distance_to(t.position)
-		if not h.is_up() or far > float(d.range) or far < float(d.get("near", 0.0)) or not d.has("lob") and not house.sees(t.position, h.position):
+		if not h.is_up() or h.unseen() or far > float(d.range) or far < float(d.get("near", 0.0)) or not d.has("lob") and not house.sees(t.position, h.position):
 			continue
 		if h.carrying():
 			far -= 10.0
@@ -2013,6 +2045,11 @@ func _mind_traps(delta: float) -> void:
 		if not traps.has(c) or not traps[c].ready_to_go() or h.position.distance_to(house.at(c)) >= 0.35:
 			continue
 		var t: Trap = traps[c]
+		if h.data.get("epic", {}).has("blink") and h.blink(float(h.data.epic.blink), int(h.data.epic.blink_far)):
+			spray(house.at(c) + Vector3.UP * 0.8, Vector3.UP, Color("a060ff"), 20, true)
+			spray(h.position + Vector3.UP * 0.8, Vector3.UP, Color("a060ff"), 20, true)
+			sound.play("zap", 1.5)
+			continue
 		if h.data.has("disarm") and randf() < h.data.disarm * h.level.skill * (0.3 if "hidden" in t.ups else 1.0):
 			t.spoil("disarmed")
 			h.stun(0.8)
@@ -2052,6 +2089,9 @@ func enter(cls: String, level: String, called := "") -> Hero:
 	h.cast.connect(_on_cast)
 	h.helpers = helpers
 	h.called.connect(_on_called)
+	h.shown.connect(func() -> void:
+		pop(words.epic_seen.pick_random(), h.position, "60d8c8")
+		spray(h.position + Vector3.UP * 0.8, Vector3.UP, Color("60d8c8"), 24, true))
 	h.ached.connect(func(n: float, kind: String, much: float) -> void: show_hit(n, kind, much, h.position))
 	h.swiped.connect(func(hit: bool) -> void:
 		if not hit or not h._foe is Nilbog:
@@ -2202,6 +2242,13 @@ func _on_loot(who: Hero) -> void:
 		who.grab(0, house.henrietta)
 		say("henrietta", words.grabbed.pick_random())
 		return
+	if who.data.get("wants", "") == "eggs" and eggs > 0:
+		who.pocket = {"what": "golden egg", "many": mini(eggs, int(who.data.epic.eggs))}
+		eggs -= who.pocket.many
+		house.show_eggs(eggs)
+		pop("-%d golden eggs" % who.pocket.many, who.position, "ff8060")
+		who.grab(0)
+		return
 	var n := mini(loot, int(who.data.carry))
 	loot -= n
 	house.show_loot(loot, tuning.loot)
@@ -2249,7 +2296,12 @@ func _on_beaten(who: Hero) -> void:
 			lay()
 		powers.gain(float(tuning.kill_xp) * who.level.power)
 		_drop_scrap(who.position, int(who.data.scrap) + int(more("hero_scrap")))
-		_drop_gear(who)
+		if who.data.has("epic"):   # a legend leaves a legend
+			lay_gear(who.data.epic.gear, who.position, Items.ranks.size() - 1)
+			pop(words.epic_drop, who.position + Vector3.UP * 0.4, Items.ranks[-1].color)
+			sound.play("good", 0.8)
+		else:
+			_drop_gear(who)
 	if not who.slain and not who.risen and not who.data.has("king") and not who.data.has("beast"):
 		for c in heroes:
 			if c != who and c.is_up() and c.data.has("revive") and c.get_meta("revive") <= 0.0 and c.position.distance_to(who.position) < tuning.revive_reach:
@@ -2677,6 +2729,7 @@ func _raid(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	_proud_wait -= delta
+	house.may_stroll = phase in ["prep", "raid"]
 	if phase not in ["prep", "raid"]:
 		return
 	_hands()
@@ -2691,6 +2744,7 @@ func _physics_process(delta: float) -> void:
 	if _menu_trap and (not is_instance_valid(_menu_trap) or _menu_trap.position.distance_to(nilbog.position) > 9.0):
 		_close_menu()
 	_mind_traps(delta)
+	_epics(delta)
 	_use_patches(delta)
 	_rot(delta)
 	_pick_gear()
@@ -2765,7 +2819,7 @@ func _process(delta: float) -> void:
 	ui.till.visible = on
 	ui.life(nilbog.health if nilbog.up() else 0.0, nilbog.full, on)
 	ui.weapon([[pans, pan_rank(), int(run.pan)], [rocks, rock_rank(), int(run.rocks)]], on)
-	var boss: Array = heroes.filter(func(h: Hero) -> bool: return h.data.has("king") and h.is_up()) if on else []
+	var boss: Array = heroes.filter(func(h: Hero) -> bool: return (h.data.has("king") or h.data.has("epic") and not h.unseen()) and h.is_up()) if on else []
 	if boss.is_empty():
 		ui.boss("", 0.0)
 	else:
@@ -2813,7 +2867,7 @@ func nearest(reach: float) -> Hero:
 	var best: Hero = null
 	for h in heroes:
 		var far := h.position.distance_to(nilbog.position)
-		if h.is_up() and far < reach and house.sees(nilbog.position, h.position):
+		if h.is_up() and not h.unseen() and far < reach and house.sees(nilbog.position, h.position):
 			best = h
 			reach = far
 	return best
@@ -2824,7 +2878,7 @@ func _pointed() -> Hero:
 		return null
 	var at := aim_at()
 	for h in heroes:
-		if h.is_up() and h.position.distance_to(at) < 0.9 and h.position.distance_to(nilbog.position) < tuning.rock_reach and house.sees(nilbog.position, h.position):
+		if h.is_up() and not h.unseen() and h.position.distance_to(at) < 0.9 and h.position.distance_to(nilbog.position) < tuning.rock_reach and house.sees(nilbog.position, h.position):
 			return h
 	return null
 

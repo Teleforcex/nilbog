@@ -26,6 +26,10 @@ const WEARS := {
 	"necromancer": {"kind": "men", "on": ["light_armor_4", "light_boots", "light_gloves", "light_helmet", "head_5"], "tint": {"light": "486858"}, "extra": "skull"},
 	"druid": {"kind": "men", "on": ["light_armor_4", "light_boots_2", "hands_default", "head_6", "hair_4", "beard"], "tint": {"light_armor": "78a048", "beard": "6a5230", "hair": "6a5230"}, "extra": "antlers"},
 	"beastcaller": {"kind": "women", "on": ["light_armor_3", "light_boots", "light_gloves_3", "head_2", "hair_2", "cape"], "tint": {"light": "a07848", "cape": "4a3420", "hair": "8a3a1c"}, "extra": "antlers"},
+	"holyknight": {"kind": "men", "on": ["heavy_armor", "heavy_boots", "heavy_gloves", "heavy_helmet", "head_default", "plume", "knight", "cape", "shield"], "tint": {"heavy": "!f4ecd8", "knight": "!d8a028", "cape": "!e8b030", "plume": "ffe090"}, "extra": "halo"},
+	"eldritch": {"kind": "men", "on": ["heavy_armor", "heavy_boots", "heavy_gloves", "heavy_helmet", "head_default", "knight", "cape"], "tint": {"heavy": "!24202e", "knight": "!40187c", "cape": "!4a1c88"}, "extra": "runes"},
+	"spellthief": {"kind": "women", "wide": 0.95, "on": ["medium_armor", "medium_boots", "medium_gloves", "medium_helmet", "head_default", "cape"], "tint": {"medium": "!342e4c", "cape": "!1c6a70"}, "extra": "thiefeyes"},
+	"warden": {"kind": "men", "wide": 1.18, "on": ["light_armor_2", "light_boots_2", "heavy_gloves", "head_6", "hair_4", "beard", "knight", "cape"], "tint": {"light": "!6a4c28", "knight": "!4a3c1a", "heavy": "!54401f", "beard": "5a7030", "hair": "5a7030", "cape": "!34481c"}, "extra": "greatantlers"},
 	"king": {"kind": "men", "on": ["hands_default", "feet_default", "head_5", "hair_2", "kingcrown", "kingrobe", "kingbeard"], "tint": {}},
 }
 ## Not two of them come in the same things.
@@ -34,6 +38,9 @@ const UNDER := ["body_default", "feet_default", "undies"]   # what is left when 
 const GRIP := 0.24          # where on the pole of the pan his hand is
 var _kind := ""
 var _model: Node3D
+const HOLDS := [0.13, 0.11, 0.15, 0.09, 0.17]   # his left hand below his right one, in metres
+var _grip := 1.0            # of his left hand, on the pole
+var _slid := 0.13
 var _plain := Vector3.ONE     # its size before he is anybody in particular
 var _head := Vector3.ONE
 var _anim: AnimationPlayer
@@ -109,6 +116,8 @@ func build(d: Dictionary) -> void:
 		hand.add_child(_arm)
 		_held_thing(d.get("tool", "sword"))
 	_limbs = Limbs.new(_bones, _body, _kind)
+	if _pan:
+		_limbs.wrap(tall / 1.02)
 	if dress.has("extra"):
 		_extra(dress.extra, k.high / tall)
 	if moves.is_empty():
@@ -171,6 +180,29 @@ func _extra(what: String, times: float) -> void:
 			bits.append({"shape": "sphere", "size": [0.17, 0.16, 0.16], "at": [0, 0.33, 0.08], "color": "e8dcc0"})
 			for s in [-1, 1]:
 				bits.append({"shape": "sphere", "size": [0.05, 0.055, 0.04], "at": [s * 0.036, 0.33, 0.15], "color": "c070ff", "glow": 2.0})
+		"halo":   # the sun, on a wire
+			for i in 12:
+				var a := i * TAU / 12.0
+				bits.append({"shape": "box", "size": [0.03, 0.15 if i % 2 else 0.1, 0.02], "at": [sin(a) * 0.3, 0.2 + cos(a) * 0.3, -0.17], "color": "ffb818", "tilt": -rad_to_deg(a), "glow": 0.9})
+				bits.append({"shape": "box", "size": [0.125, 0.025, 0.02], "at": [sin(a) * 0.22, 0.2 + cos(a) * 0.22, -0.17], "color": "ffc838", "tilt": -rad_to_deg(a), "glow": 0.9})
+		"runes":   # eyes in the visor, and shards that go round with him
+			for s in [-1, 1]:
+				bits.append({"shape": "sphere", "size": [0.05, 0.025, 0.03], "at": [s * 0.05, 0.13, 0.155], "color": "a030ff", "glow": 1.6})
+				bits.append({"shape": "cone", "size": [0.06, 0.26, 0.05], "at": [s * 0.13, 0.33, -0.02], "color": "1c1828", "tilt": -s * 22.0})
+			for i in 5:
+				var a := (i - 2) * 0.62
+				bits.append({"shape": "cone", "size": [0.045, 0.13, 0.03], "at": [sin(a) * 0.36, 0.3 + cos(a) * 0.3, -0.06], "color": "8028ff", "tilt": -rad_to_deg(a), "glow": 1.3})
+		"thiefeyes":
+			for s in [-1, 1]:
+				bits.append({"shape": "sphere", "size": [0.045, 0.022, 0.03], "at": [s * 0.042, 0.11, 0.135], "color": "18e8d0", "glow": 1.4})
+		"greatantlers":   # a helmet of bark under half a tree
+			bits.append({"shape": "sphere", "size": [0.29, 0.26, 0.3], "at": [0, 0.2, -0.01], "color": "4a3820"})
+			for s in [-1, 1]:
+				bits.append({"shape": "cylinder", "size": [0.045, 0.36, 0.045], "at": [s * 0.2, 0.38, 0], "color": "c8b088", "tilt": -s * 42.0})
+				bits.append({"shape": "cylinder", "size": [0.038, 0.34, 0.038], "at": [s * 0.36, 0.63, 0], "color": "d0b890", "tilt": -s * 12.0})
+				for t: Array in [[0.3, 0.44, 75, 0.2], [0.44, 0.62, 62, 0.22], [0.27, 0.68, -24, 0.24], [0.4, 0.86, 8, 0.2], [0.48, 0.8, 42, 0.17]]:
+					bits.append({"shape": "cone", "size": [0.036, t[3], 0.036], "at": [s * t[0], t[1], 0], "color": "e0cca0", "tilt": -s * t[2]})
+				bits.append({"shape": "sphere", "size": [0.1, 0.06, 0.12], "at": [s * 0.12, 0.31, 0.03], "color": "5a8030"})
 		"antlers":
 			for s in [-1, 1]:
 				bits.append({"shape": "cylinder", "size": [0.026, 0.3, 0.026], "at": [s * 0.13, 0.37, 0], "color": "c8b088", "tilt": -s * 28.0})
@@ -300,6 +332,42 @@ func _held_thing(tool: String) -> void:
 					spike.bottom_radius = 0.022
 					spike.height = 0.11 if tool == "mace" else 0.2
 					_iron(spike, Vector3(cos(a) * 0.11, top - (0.0 if tool == "mace" else 0.03), sin(a) * 0.11), "c8a860" if tool != "staff" else "4a3020", Vector3(sin(a) * 1.5, 0, -cos(a) * 1.5) if tool == "mace" else Vector3.ZERO)
+		"barkaxe":   # a branch with a stone in it
+			var haft := CylinderMesh.new()
+			haft.top_radius = 0.045
+			haft.bottom_radius = 0.028
+			haft.height = 1.25
+			_iron(haft, Vector3(0, 0.34, 0), "4c3820")
+			var stone := PrismMesh.new()
+			stone.size = Vector3(0.5, 0.3, 0.07)
+			_iron(stone, Vector3(0.15, 0.82, 0), "7c8478", Vector3(0, 0, PI / 2))
+			for i in 3:
+				var leaf := SphereMesh.new()
+				leaf.radius = 0.05
+				leaf.height = 0.07
+				_iron(leaf, Vector3(-0.05, 0.62 + i * 0.13, 0.04 * (i - 1)), "60a030", Vector3.ZERO, 0.4)
+		"sunblade", "runeblade", "moondagger":
+			var long: float = {"sunblade": 1.25, "runeblade": 1.35, "moondagger": 0.5}[tool]
+			var light: String = {"sunblade": "ffd860", "runeblade": "8028ff", "moondagger": "18d8c8"}[tool]
+			var blade := PrismMesh.new()
+			blade.size = Vector3(0.11 if long > 1.0 else 0.06, 0.95 * long, 0.025)
+			_iron(blade, Vector3(0, 0.16 + 0.48 * long, 0), {"sunblade": "fff4d0", "runeblade": "201a30", "moondagger": "b0f0e8"}[tool], Vector3.ZERO, 0.8 if tool == "sunblade" else 0.0)
+			for i in 5 if long > 1.0 else 2:   # what is written on it
+				var rune := BoxMesh.new()
+				rune.size = Vector3(0.035, 0.09, 0.034)
+				_iron(rune, Vector3(0.008 * (i % 2 * 2 - 1), 0.3 + i * 0.17 * long, 0), light, Vector3(0, 0, 0.6 * (i % 2 * 2 - 1)), 1.3)
+			var guard := BoxMesh.new()
+			guard.size = Vector3(0.32 if long > 1.0 else 0.14, 0.045, 0.06)
+			_iron(guard, Vector3(0, 0.14, 0), "c89830" if tool == "sunblade" else "3a3048")
+			var knob := SphereMesh.new()
+			knob.radius = 0.04
+			knob.height = 0.08
+			_iron(knob, Vector3(0, -0.14, 0), light, Vector3.ZERO, 1.2)
+			var grip := CylinderMesh.new()
+			grip.top_radius = 0.02
+			grip.bottom_radius = 0.02
+			grip.height = 0.28
+			_iron(grip, Vector3.ZERO, "3a2618")
 		_:
 			var big: float = {"dagger": 0.45, "greatsword": 1.45}.get(tool, 1.0)
 			var blade := PrismMesh.new()
@@ -350,7 +418,7 @@ func attacking() -> bool:
 func _rest() -> Dictionary:
 	var up := Vector3(-0.72, 0.66, -0.05).normalized()
 	var side := up.cross(Vector3(0.2, 0, 1)).normalized()
-	return {"hand": Vector3(-0.2, -0.3, 0.98), "q": Basis(side, up, side.cross(up)).get_rotation_quaternion(), "turn": 0.0, "bend": 0.0}
+	return {"hand": Vector3(-0.14, -0.2, 0.72), "q": Basis(side, up, side.cross(up)).get_rotation_quaternion(), "turn": 0.0, "bend": 0.0}
 
 func _v(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
@@ -415,6 +483,8 @@ func _bend() -> void:
 	l.end(l.back + [l.head], _much)
 	var b := Basis(_pose.q as Quaternion)
 	var goal: Vector3 = l.chest() + (_pose.hand as Vector3) * l.reach
+	if _pan:
+		goal = l.clear(goal, 0.035)
 	var held := l.grab("R", goal, Vector3(-0.7, -0.7, -0.35))
 	if _pan:
 		l.across("R", b.y)
@@ -425,8 +495,23 @@ func _bend() -> void:
 	l.end(l.arms.R, _much)
 	if _pan and not _pose.has("off") and _own <= 0.0 or _move.has("left"):   # a great axe takes both: his left hand is at the end of the pole
 		var on: Vector3 = held + b.y * (-0.17 * tall / 1.02 if _pan else float(_move.left))
+		if _pan:
+			# It takes the pole where it can reach it. Nowhere? Then that arm keeps the balance until he can have it back.
+			var s: Vector3 = l.at(l.arms.L[0])
+			var can := false
+			for d: float in HOLDS:
+				var there: Vector3 = held - b.y * d * tall / 1.02
+				if l.outside(there) > 0.0 and there.distance_to(s) < l.reach * 1.02 and there.z > s.z - 0.02:
+					can = true
+					_slid = lerpf(_slid, d, 0.35)
+					break
+			on = held - b.y * _slid * tall / 1.02
+			_grip = move_toward(_grip, 1.0 if can else 0.0, 0.16)
+			var free: Vector3 = l.chest() + Vector3(1.02, -0.5, 0.42) * l.reach
+			on = l.clear(free.lerp(on, smoothstep(0.0, 1.0, _grip)))
 		l.grab("L", on, Vector3(1.0, -0.5, 0.1) if _pan else Vector3(0.7, -0.7, -0.2))
-		l.across("L", b.y)
+		if not _pan or _grip > 0.6:
+			l.across("L", b.y)
 		l.end(l.arms.L, _much)
 	elif _pose.has("off") and _much > 0.3:
 		l.grab("L", l.chest() + (_pose.off as Vector3) * l.reach, Vector3(0.7, -0.2, -0.5))
@@ -566,6 +651,8 @@ static var _shaped := {}     # meshes with other ears and noses, made once
 func face(f: Dictionary) -> void:
 	var build_: Array = f.get("build", [1, 1])
 	_model.scale = _plain * Vector3(build_[0], build_[1], build_[0])
+	if _pan:
+		_limbs.wrap(tall / 1.02 * float(build_[0]))
 	var head_: Array = f.get("head", [1, 1, 1])
 	_head = Vector3(head_[0], head_[1], head_[2])
 	for m: MeshInstance3D in _meshes:
